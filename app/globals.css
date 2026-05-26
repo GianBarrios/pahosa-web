@@ -64,16 +64,17 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 }
 .modal-enter { animation: fadeInScale 0.2s ease-out forwards; }
 
-/* ── Gradiente login ── */
+/* ── Gradiente login con patrón de puntos superpuesto ── */
 .login-gradient {
-  background: linear-gradient(135deg, #052e16 0%, #14532d 40%, #166534 70%, #15803d 100%);
+  background-color: #052e16;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px),
+    linear-gradient(135deg, #052e16 0%, #14532d 40%, #166534 70%, #15803d 100%);
+  background-size: 24px 24px, 100% 100%;
 }
 
-/* ── Patrón de puntos fondo ── */
-.dot-pattern {
-  background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
+/* dot-pattern queda vacío — el patrón ya está incluido en login-gradient */
+.dot-pattern {}
 
 /* ── Tabla: cabecera oscura ── */
 .thead-dark th {
