@@ -1,23 +1,27 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 
+// Componente separado para leer searchParams (requiere Suspense en Next.js)
+function AvisoInactividad({ onAviso }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('razon') === 'inactividad') {
+      onAviso('Sesión cerrada automáticamente por inactividad.');
+    }
+  }, [searchParams, onAviso]);
+  return null;
+}
+
 export default function LoginPage() {
-  const router        = useRouter();
-  const searchParams  = useSearchParams();
+  const router     = useRouter();
   const [usuario,  setUsuario]  = useState('');
   const [password, setPassword] = useState('');
   const [verPass,  setVerPass]  = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error,    setError]    = useState('');
   const [aviso,    setAviso]    = useState('');
-
-  useEffect(() => {
-    if (searchParams.get('razon') === 'inactividad') {
-      setAviso('Sesión cerrada automáticamente por inactividad.');
-    }
-  }, [searchParams]);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -49,6 +53,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-full flex">
+      {/* Lee el parámetro ?razon=inactividad sin romper el prerendering */}
+      <Suspense fallback={null}>
+        <AvisoInactividad onAviso={setAviso} />
+      </Suspense>
       {/* ── Panel izquierdo (brand) ── */}
       <div className="hidden lg:flex lg:w-[45%] login-gradient dot-pattern flex-col justify-between p-12 relative overflow-hidden">
         {/* Círculos decorativos */}
