@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+* {
+  box-sizing: border-box;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar personalizado ── */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: #dde3ed; }
+::-webkit-scrollbar-thumb  { background: #94a3b8; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* ── Animaciones suaves (solo propiedades seguras) ── */
+button, a, input, select, textarea {
+  transition: background-color 150ms ease, border-color 150ms ease,
+              color 150ms ease, box-shadow 150ms ease, opacity 150ms ease,
+              transform 150ms ease;
+}
+
+/* ── Focus ring mejorado ── */
+input:focus, select:focus, textarea:focus, button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+}
+
+/* ── Sidebar gradient ── */
+.sidebar-bg {
+  background: linear-gradient(180deg, #0d2818 0%, #14432a 50%, #0f3621 100%);
+}
+
+/* ── Fondo principal del dashboard ── */
+.dash-bg {
+  background-color: #e4e9f0;
+}
+
+/* ── Card hover lift ── */
+.card-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -6px rgba(0,0,0,0.15), 0 4px 8px -2px rgba(0,0,0,0.08);
+}
+
+/* ── Fila de tabla ── */
+.table-row:hover {
+  background-color: #f0f5ff;
+}
+
+/* ── Animación de entrada de modal ── */
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.96) translateY(10px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+.modal-enter { animation: fadeInScale 0.2s ease-out forwards; }
+
+/* ── Gradiente login ── */
+.login-gradient {
+  background: linear-gradient(135deg, #052e16 0%, #14532d 40%, #166534 70%, #15803d 100%);
+}
+
+/* ── Patrón de puntos fondo ── */
+.dot-pattern {
+  background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Tabla: cabecera oscura ── */
+.thead-dark th {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  padding: 12px 16px;
+}
+.thead-dark th:first-child { border-radius: 0; }
+
+/* ── Sección header en formularios ── */
+.sec-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  border-left: 4px solid #16a34a;
+  border-radius: 0 8px 8px 0;
+  padding: 6px 12px;
+  margin-top: 16px;
+  margin-bottom: 12px;
+}
+.sec-form:first-child { margin-top: 0; }
+.sec-form span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }

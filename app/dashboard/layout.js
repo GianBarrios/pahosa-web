@@ -1,0 +1,236 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { supabase } from '../../lib/supabase';
+
+/* ── Íconos SVG ── */
+function IcoDashboard({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+    </svg>
+  );
+}
+function IcoBajas({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 13.5l3 3m0 0l3-3m-3 3v-6m1.06-4.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+    </svg>
+  );
+}
+function IcoInventario({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+    </svg>
+  );
+}
+function IcoUsuarios({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+    </svg>
+  );
+}
+function IcoSalir({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+    </svg>
+  );
+}
+
+const NAV = [
+  { href: '/dashboard',            Ico: IcoDashboard,  label: 'Dashboard'  },
+  { href: '/dashboard/bajas',      Ico: IcoBajas,      label: 'Bajas'      },
+  { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Inventario' },
+  { href: '/dashboard/usuarios',   Ico: IcoUsuarios,   label: 'Usuarios'   },
+];
+
+function Avatar({ nombre, size = 'md' }) {
+  const iniciales = (nombre || 'U').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  const colores = ['bg-emerald-500','bg-teal-500','bg-cyan-600','bg-sky-600','bg-indigo-500','bg-violet-500'];
+  const color   = colores[(nombre || 'U').charCodeAt(0) % colores.length];
+  const sz      = size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm';
+  return (
+    <div className={`${sz} ${color} rounded-xl flex items-center justify-center font-bold text-white shrink-0`}>
+      {iniciales}
+    </div>
+  );
+}
+
+export default function DashboardLayout({ children }) {
+  const router   = useRouter();
+  const pathname = usePathname();
+  const [perfil,   setPerfil]   = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) { router.replace('/login'); return; }
+      const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+      setPerfil(data);
+      setCargando(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (!session) router.replace('/login');
+    });
+    return () => subscription.unsubscribe();
+  }, [router]);
+
+  async function cerrarSesion() {
+    await supabase.auth.signOut();
+    router.replace('/login');
+  }
+
+  if (cargando) {
+    return (
+      <div className="flex items-center justify-center h-full bg-slate-900">
+        <div className="flex flex-col items-center gap-3">
+          <svg className="w-8 h-8 animate-spin text-green-400" viewBox="0 0 24 24" fill="none">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          <p className="text-green-400 text-sm font-medium">Cargando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const esSupervisor = perfil?.rol === 'supervisor';
+  const navItems     = esSupervisor ? NAV : NAV.filter(n => n.href !== '/dashboard/usuarios');
+
+  function NavItem({ item, onClick }) {
+    const activo = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+    return (
+      <Link
+        href={item.href}
+        onClick={onClick}
+        className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+          activo
+            ? 'bg-green-600/20 text-white border border-green-500/30'
+            : 'text-slate-400 hover:bg-white/8 hover:text-white border border-transparent'
+        }`}
+      >
+        <div className={`flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${
+          activo ? 'bg-green-500/25 text-green-300' : 'text-slate-400 group-hover:text-white'
+        }`}>
+          <item.Ico cls="w-4.5 h-4.5 w-[18px] h-[18px]" />
+        </div>
+        <span>{item.label}</span>
+        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-green-400" />}
+      </Link>
+    );
+  }
+
+  const SidebarContent = ({ onClose }) => (
+    <>
+      {/* Logo */}
+      <div className="px-5 pt-6 pb-5 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center">
+            <IcoDashboard cls="w-4.5 h-4.5 w-[18px] h-[18px] text-green-300" />
+          </div>
+          <div>
+            <p className="text-white font-bold text-base tracking-wide leading-none">PAHOSA</p>
+            <p className="text-slate-400 text-[10px] mt-0.5 leading-none">Activos Fijos</p>
+          </div>
+        </div>
+        {onClose && (
+          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {/* Perfil usuario */}
+      {perfil && (
+        <div className="mx-3 mb-4 p-3 rounded-xl bg-white/6 border border-white/10">
+          <div className="flex items-center gap-3">
+            <Avatar nombre={perfil.nombre} />
+            <div className="flex-1 min-w-0">
+              <p className="text-white text-sm font-semibold truncate">{perfil.nombre || 'Usuario'}</p>
+              <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-2 py-0.5 mt-0.5 ${
+                esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
+              }`}>
+                {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Separador */}
+      <div className="px-5 mb-2">
+        <p className="text-slate-500 text-[10px] font-semibold uppercase tracking-widest">Navegación</p>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 px-3 space-y-1">
+        {navItems.map(item => <NavItem key={item.href} item={item} onClick={onClose} />)}
+      </nav>
+
+      {/* Footer */}
+      <div className="px-3 pb-6 mt-4">
+        <div className="h-px bg-white/10 mb-3" />
+        <button
+          onClick={cerrarSesion}
+          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all"
+        >
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+            <IcoSalir cls="w-[18px] h-[18px]" />
+          </div>
+          Cerrar sesión
+        </button>
+        <p className="text-slate-600 text-[10px] text-center mt-4">v2.0.0 — GCTS-F-722 / F-726</p>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="flex h-full dash-bg">
+      {/* ── Sidebar desktop ── */}
+      <aside className="hidden md:flex flex-col w-60 sidebar-bg shrink-0 h-full">
+        <SidebarContent />
+      </aside>
+
+      {/* ── Mobile top bar ── */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 sidebar-bg border-b border-white/10">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-green-600/30 flex items-center justify-center">
+            <IcoDashboard cls="w-3.5 h-3.5 text-green-300" />
+          </div>
+          <span className="text-white font-bold text-base">PAHOSA</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {perfil && <Avatar nombre={perfil.nombre} size="sm" />}
+          <button onClick={() => setMenuOpen(true)} className="text-slate-300 hover:text-white p-1">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* ── Mobile drawer ── */}
+      {menuOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <div className="sidebar-bg w-64 flex flex-col h-full shadow-2xl">
+            <SidebarContent onClose={() => setMenuOpen(false)} />
+          </div>
+          <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
+        </div>
+      )}
+
+      {/* ── Contenido principal ── */}
+      <main className="flex-1 overflow-auto md:pt-0 pt-14 min-h-full">
+        {children}
+      </main>
+    </div>
+  );
+}
