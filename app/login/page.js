@@ -1,15 +1,23 @@
 'use client';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 
 export default function LoginPage() {
-  const router   = useRouter();
+  const router        = useRouter();
+  const searchParams  = useSearchParams();
   const [usuario,  setUsuario]  = useState('');
   const [password, setPassword] = useState('');
   const [verPass,  setVerPass]  = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error,    setError]    = useState('');
+  const [aviso,    setAviso]    = useState('');
+
+  useEffect(() => {
+    if (searchParams.get('razon') === 'inactividad') {
+      setAviso('Sesión cerrada automáticamente por inactividad.');
+    }
+  }, [searchParams]);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -160,6 +168,16 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {/* Aviso inactividad */}
+            {aviso && (
+              <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-300 rounded-xl px-4 py-3">
+                <svg className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                <p className="text-amber-800 text-sm">{aviso}</p>
+              </div>
+            )}
 
             {/* Error */}
             {error && (

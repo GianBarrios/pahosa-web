@@ -1,8 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
+
+const INACTIVIDAD_MS  = 2 * 60 * 1000;  // 2 minutos → cerrar sesión
+const ADVERTENCIA_MS  = 30 * 1000;       // avisar 30 s antes
 
 /* ── Íconos SVG ── */
 function IcoDashboard({ cls }) {
@@ -63,9 +66,14 @@ function Avatar({ nombre, size = 'md' }) {
 export default function DashboardLayout({ children }) {
   const router   = useRouter();
   const pathname = usePathname();
-  const [perfil,   setPerfil]   = useState(null);
-  const [cargando, setCargando] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [perfil,      setPerfil]      = useState(null);
+  const [cargando,    setCargando]    = useState(true);
+  const [menuOpen,    setMenuOpen]    = useState(false);
+  const [advertencia, setAdvertencia] = useState(false); // banner "30s para cerrar"
+  const [segundos,    setSegundos]    = useState(30);    // cuenta regresiva
+  const timerPrincipal = useRef(null);
+  const timerAviso     = useRef(null);
+  const timerCuenta    = useRef(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -81,7 +89,56 @@ export default function DashboardLayout({ children }) {
     return () => subscription.unsubscribe();
   }, [router]);
 
+  // ── Auto-bloqueo por inactividad ──────────────────────────────────────────
+  const cerrarPorInactividad = useCallback(async () => {
+    clearTimeout(timerPrincipal.current);
+    clearTimeout(timerAviso.current);
+    clearInterval(timerCuenta.current);
+    setAdvertencia(false);
+    await supabase.auth.signOut();
+    router.replace('/login?razon=inactividad');
+  }, [router]);
+
+  const reiniciarTimer = useCallback(() => {
+    clearTimeout(timerPrincipal.current);
+    clearTimeout(timerAviso.current);
+    clearInterval(timerCuenta.current);
+    setAdvertencia(false);
+    setSegundos(30);
+
+    // A los (INACTIVIDAD_MS - ADVERTENCIA_MS) mostrar aviso
+    timerAviso.current = setTimeout(() => {
+      setAdvertencia(true);
+      setSegundos(30);
+      let s = 30;
+      timerCuenta.current = setInterval(() => {
+        s -= 1;
+        setSegundos(s);
+        if (s <= 0) clearInterval(timerCuenta.current);
+      }, 1000);
+    }, INACTIVIDAD_MS - ADVERTENCIA_MS);
+
+    // A los INACTIVIDAD_MS cerrar sesión
+    timerPrincipal.current = setTimeout(cerrarPorInactividad, INACTIVIDAD_MS);
+  }, [cerrarPorInactividad]);
+
+  useEffect(() => {
+    if (cargando) return;
+    const eventos = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    eventos.forEach(e => document.addEventListener(e, reiniciarTimer, true));
+    reiniciarTimer();
+    return () => {
+      clearTimeout(timerPrincipal.current);
+      clearTimeout(timerAviso.current);
+      clearInterval(timerCuenta.current);
+      eventos.forEach(e => document.removeEventListener(e, reiniciarTimer, true));
+    };
+  }, [cargando, reiniciarTimer]);
+
   async function cerrarSesion() {
+    clearTimeout(timerPrincipal.current);
+    clearTimeout(timerAviso.current);
+    clearInterval(timerCuenta.current);
     await supabase.auth.signOut();
     router.replace('/login');
   }
@@ -231,6 +288,23 @@ export default function DashboardLayout({ children }) {
       <main className="flex-1 overflow-auto md:pt-0 pt-14 min-h-full">
         {children}
       </main>
+
+      {/* ── Banner de inactividad ── */}
+      {advertencia && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3
+                        bg-amber-900 border border-amber-500 text-amber-100 text-sm font-medium
+                        rounded-2xl px-5 py-3 shadow-2xl animate-pulse">
+          <svg className="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <span>Sesión cerrará por inactividad en <strong>{segundos}s</strong></span>
+          <button
+            onClick={reiniciarTimer}
+            className="ml-2 bg-amber-500 hover:bg-amber-400 text-amber-900 font-bold text-xs rounded-lg px-3 py-1.5 transition-colors">
+            Seguir conectado
+          </button>
+        </div>
+      )}
     </div>
   );
 }
