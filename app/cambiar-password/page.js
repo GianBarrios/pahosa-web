@@ -190,7 +190,7 @@ export default function CambiarPasswordPage() {
           </form>
         </div>
 
-        <p className="text-center text-slate-400 text-xs mt-6">PAHOSA · v2.0.0</p>
+        <p className="text-center text-slate-400 text-xs mt-6">Soporte Tecnico · v2.0.0</p>
       </div>
     </div>
   );

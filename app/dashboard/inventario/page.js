@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { sanitizarObjeto } from '../../../lib/sanitizar';
 
 const EQUIPO_VACIO = {
   activo:'', localidad:'', fecha:'', tecnico:'', ubicacion:'',
@@ -66,38 +67,81 @@ export default function InventarioPage() {
     setErrModal('');
     setGuardando(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) throw new Error('No autenticado');
-      const { error } = await supabase.from('inventario').insert({
+
+      // Siempre usar el nombre del usuario logueado como técnico
+      const tecnicoNombre = perfil?.nombre || '';
+
+      const eq = sanitizarObjeto(equipo);
+      const { data: inserted, error } = await supabase.from('inventario').insert({
         tecnico_id:         user.id,
-        activo:             equipo.activo,
-        localidad:          equipo.localidad,
-        fecha:              equipo.fecha,
-        tecnico_nombre:     equipo.tecnico,
-        ubicacion:          equipo.ubicacion,
-        responsable_activo: equipo.responsableActivo,
-        empresa:            equipo.empresa,
-        orden_c:            equipo.ordenC,
-        estado:             equipo.estado,
-        garantia:           equipo.garantia,
-        tipo:               equipo.tipo,
-        marca:              equipo.marca,
-        modelo:             equipo.modelo,
-        serie:              equipo.serie,
-        host:               equipo.host,
-        mac:                equipo.mac,
-        ip:                 equipo.ip,
-        almacenamiento:     equipo.almacenamiento,
-        ram:                equipo.ram,
-        arq:                equipo.arq,
-        familia:            equipo.familia,
-        generacion_sku:     equipo.generacionSKU,
-        frec:               equipo.frec,
-        otros:              equipo.otros,
-      });
+        activo:             eq.activo,
+        localidad:          eq.localidad,
+        fecha:              eq.fecha,
+        tecnico_nombre:     tecnicoNombre,
+        ubicacion:          eq.ubicacion,
+        responsable_activo: eq.responsableActivo,
+        empresa:            eq.empresa,
+        orden_c:            eq.ordenC,
+        estado:             eq.estado,
+        garantia:           eq.garantia,
+        tipo:               eq.tipo,
+        marca:              eq.marca,
+        modelo:             eq.modelo,
+        serie:              eq.serie,
+        host:               eq.host,
+        mac:                eq.mac,
+        ip:                 eq.ip,
+        almacenamiento:     eq.almacenamiento,
+        ram:                eq.ram,
+        arq:                eq.arq,
+        familia:            eq.familia,
+        generacion_sku:     eq.generacionSKU,
+        frec:               eq.frec,
+        otros:              eq.otros,
+      }).select().single();
       if (error) throw error;
+
+      // Sincronizar con Excel (fire-and-forget)
+      fetch('/api/sheets-sync', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accion: 'crear_inventario',
+          registro: {
+            id:               inserted.id,
+            activo:           inserted.activo,
+            localidad:        inserted.localidad,
+            fecha:            inserted.fecha,
+            tecnico:          inserted.tecnico_nombre,
+            ubicacion:        inserted.ubicacion,
+            responsableActivo:inserted.responsable_activo,
+            empresa:          inserted.empresa,
+            ordenC:           inserted.orden_c,
+            estado:           inserted.estado,
+            garantia:         inserted.garantia,
+            tipo:             inserted.tipo,
+            marca:            inserted.marca,
+            modelo:           inserted.modelo,
+            serie:            inserted.serie,
+            host:             inserted.host,
+            mac:              inserted.mac,
+            ip:               inserted.ip,
+            almacenamiento:   inserted.almacenamiento,
+            ram:              inserted.ram,
+            arq:              inserted.arq,
+            familia:          inserted.familia,
+            generacionSKU:    inserted.generacion_sku,
+            frec:             inserted.frec,
+            otros:            inserted.otros,
+          },
+        }),
+      }).catch(e => console.warn('[sheets-sync inventario web]', e));
+
       setModal(false);
-      setEquipo({ ...EQUIPO_VACIO, tecnico: perfil?.nombre || '' });
+      setEquipo({ ...EQUIPO_VACIO, tecnico: tecnicoNombre });
       await cargar();
     } catch (err) {
       setErrModal(err.message || 'Error al guardar');
@@ -294,7 +338,15 @@ export default function InventarioPage() {
                   <Campo label="Localidad"  value={equipo.localidad}  onChange={set('localidad')} />
                   <Campo label="Ubicación"  value={equipo.ubicacion}  onChange={set('ubicacion')} />
                   <Campo label="Responsable del activo" value={equipo.responsableActivo} onChange={set('responsableActivo')} />
-                  <Campo label="Técnico"    value={equipo.tecnico}    onChange={set('tecnico')} />
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5">Técnico</label>
+                    <div className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-500 bg-slate-50 flex items-center gap-2">
+                      <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                      </svg>
+                      {perfil?.nombre || 'Usuario actual'}
+                    </div>
+                  </div>
 
                   <SeccionH titulo="Equipo" />
                   <Campo label="Tipo"   value={equipo.tipo}   onChange={set('tipo')}   placeholder="Laptop, Desktop, Impresora..." />

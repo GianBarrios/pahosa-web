@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { abrirPDF } from '../../../lib/generarPdf';
 import { descargarExcel } from '../../../lib/generarExcel';
+import { sanitizarObjeto } from '../../../lib/sanitizar';
 
 const ESTADOS      = ['Todos', 'Pendiente de firmar', 'Firmado', 'Procesado', 'Rechazado'];
 const ESTADOS_FORM = ['Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
@@ -313,8 +314,8 @@ export default function BajasPage() {
 
       const { data: inserted, error } = await supabase.from('registros').insert({
         tecnico_id:  user.id,
-        diagnostico: diag,
-        bajas,
+        diagnostico: sanitizarObjeto(diag),
+        bajas:       sanitizarObjeto(bajas),
         fotos:       fotosGuardadas,
         archivos:    {},
         estado:      bajas.estado || 'Pendiente de firmar',

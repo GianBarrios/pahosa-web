@@ -4,7 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 
-const INACTIVIDAD_MS  = 2 * 60 * 1000;  // 2 minutos → cerrar sesión
+const INACTIVIDAD_MS  = 5 * 60 * 1000;  // 5 minutos → cerrar sesión
 const ADVERTENCIA_MS  = 30 * 1000;       // avisar 30 s antes
 
 /* ── Íconos SVG ── */
@@ -43,12 +43,20 @@ function IcoSalir({ cls }) {
     </svg>
   );
 }
+function IcoReporte({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+    </svg>
+  );
+}
 
 const NAV = [
-  { href: '/dashboard',            Ico: IcoDashboard,  label: 'Dashboard'  },
-  { href: '/dashboard/bajas',      Ico: IcoBajas,      label: 'Bajas'      },
-  { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Inventario' },
-  { href: '/dashboard/usuarios',   Ico: IcoUsuarios,   label: 'Usuarios'   },
+  { href: '/dashboard',               Ico: IcoDashboard,  label: 'Dashboard',   soloSupervisor: false },
+  { href: '/dashboard/bajas',         Ico: IcoBajas,      label: 'Bajas',        soloSupervisor: false },
+  { href: '/dashboard/inventario',    Ico: IcoInventario, label: 'Inventario',   soloSupervisor: false },
+  { href: '/dashboard/reporteria',    Ico: IcoReporte,    label: 'Reportería',   soloSupervisor: true  },
+  { href: '/dashboard/usuarios',      Ico: IcoUsuarios,   label: 'Usuarios',     soloSupervisor: true  },
 ];
 
 function Avatar({ nombre, size = 'md' }) {
@@ -158,7 +166,7 @@ export default function DashboardLayout({ children }) {
   }
 
   const esSupervisor = perfil?.rol === 'supervisor';
-  const navItems     = esSupervisor ? NAV : NAV.filter(n => n.href !== '/dashboard/usuarios');
+  const navItems     = NAV.filter(n => !n.soloSupervisor || esSupervisor);
 
   function NavItem({ item, onClick }) {
     const activo = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
@@ -192,7 +200,7 @@ export default function DashboardLayout({ children }) {
             <IcoDashboard cls="w-4.5 h-4.5 w-[18px] h-[18px] text-green-300" />
           </div>
           <div>
-            <p className="text-white font-bold text-base tracking-wide leading-none">PAHOSA</p>
+            <p className="text-white font-bold text-base tracking-wide leading-none">Soporte Tecnico</p>
             <p className="text-slate-400 text-[10px] mt-0.5 leading-none">Activos Fijos</p>
           </div>
         </div>
@@ -262,7 +270,7 @@ export default function DashboardLayout({ children }) {
           <div className="w-7 h-7 rounded-lg bg-green-600/30 flex items-center justify-center">
             <IcoDashboard cls="w-3.5 h-3.5 text-green-300" />
           </div>
-          <span className="text-white font-bold text-base">PAHOSA</span>
+          <span className="text-white font-bold text-base">Soporte Tecnico</span>
         </div>
         <div className="flex items-center gap-2">
           {perfil && <Avatar nombre={perfil.nombre} size="sm" />}

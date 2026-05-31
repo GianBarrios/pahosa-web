@@ -22,13 +22,14 @@ export default function LoginPage() {
   const [cargando, setCargando] = useState(false);
   const [error,    setError]    = useState('');
   const [aviso,    setAviso]    = useState('');
+  const [dominio,  setDominio]  = useState('@pahosa.com');
 
   async function handleLogin(e) {
     e.preventDefault();
     setError('');
     setCargando(true);
     try {
-      const email = usuario.includes('@') ? usuario : `${usuario}@pahosa.app`;
+      const email = usuario.includes('@') ? usuario : `${usuario}${dominio}`;
       const { data: authData, error: err } = await supabase.auth.signInWithPassword({ email, password });
       if (err) throw err;
 
@@ -72,7 +73,7 @@ export default function LoginPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-white font-bold text-xl tracking-wide">PAHOSA</h1>
+              <h1 className="text-white font-bold text-xl tracking-wide">Soporte Tecnico</h1>
               <p className="text-green-300 text-xs">Gestión de Activos Fijos</p>
             </div>
           </div>
@@ -87,19 +88,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="relative z-10 grid grid-cols-3 gap-4">
-          {[
-            { valor: 'GCTS', sub: 'Formulario F-722' },
-            { valor: 'F-726', sub: 'Diagnóstico' },
-            { valor: 'v2.0', sub: 'Versión actual' },
-          ].map((s, i) => (
-            <div key={i} className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/10">
-              <p className="text-white font-bold text-sm">{s.valor}</p>
-              <p className="text-green-300 text-xs mt-0.5">{s.sub}</p>
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* ── Panel derecho (formulario) ── */}
@@ -111,7 +99,7 @@ export default function LoginPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
             </svg>
           </div>
-          <h1 className="text-gray-900 font-bold text-xl">PAHOSA</h1>
+          <h1 className="text-gray-900 font-bold text-xl">Soporte Tecnico</h1>
           <p className="text-gray-500 text-sm">Gestión de Activos Fijos</p>
         </div>
 
@@ -135,11 +123,28 @@ export default function LoginPage() {
                   type="text"
                   value={usuario}
                   onChange={e => setUsuario(e.target.value)}
-                  placeholder="usuario o correo@dominio.com"
+                  placeholder="nombre de usuario"
                   required
                   autoComplete="username"
                   className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-green-500 focus:outline-none"
                 />
+              </div>
+              {/* Selector de dominio */}
+              <div className="flex gap-2 mt-2">
+                {['@pahosa.com', '@alamo.com'].map(d => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDominio(d)}
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                      dominio === d
+                        ? 'bg-green-50 border-green-600 text-green-700'
+                        : 'bg-gray-50 border-gray-300 text-gray-400 hover:border-gray-400'
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -215,7 +220,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="text-center text-gray-400 text-xs mt-8">v2.0.0 · GCTS-F-722 / F-726</p>
         </div>
       </div>
     </div>
