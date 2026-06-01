@@ -182,11 +182,13 @@ export default function BajasPage() {
   useEffect(() => {
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
+      let p = null;
       if (session) {
-        const { data: p } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+        const { data: perfData } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+        p = perfData;
         setPerfil(p);
       }
-      await cargarRegistros();
+      await cargarRegistros(p);
     }
     init();
   }, []);
@@ -217,15 +219,28 @@ export default function BajasPage() {
     setInvEncontrado(null);
   }
 
-  async function cargarRegistros() {
+  async function cargarRegistros(perfilActual) {
     setCargando(true);
+    const { data: { user } } = await supabase.auth.getUser();
     const { data, error } = await supabase
       .from('registros')
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (!error) setRegistros(data || []);
-    else setRegistros([]);
+    if (!error) {
+      // Para registros viejos sin tecnico_nombre: si el tecnico_id coincide con
+      // el usuario actual (siempre podemos leer nuestro propio perfil), usamos
+      // el nombre del perfil como respaldo.
+      const p = perfilActual ?? perfil;
+      setRegistros((data || []).map(r => ({
+        ...r,
+        tecnico_nombre: r.tecnico_nombre ||
+          (r.tecnico_id === user?.id ? p?.nombre : null) ||
+          '',
+      })));
+    } else {
+      setRegistros([]);
+    }
     setCargando(false);
   }
 
