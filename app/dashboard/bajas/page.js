@@ -221,9 +221,24 @@ export default function BajasPage() {
     setCargando(true);
     const { data, error } = await supabase
       .from('registros')
-      .select('*, tecnico:profiles!tecnico_id(nombre, email)')
+      .select('*')
       .order('created_at', { ascending: false });
-    if (!error) setRegistros(data || []);
+
+    if (!error && data) {
+      // Obtener nombres de técnicos en una consulta aparte (más robusto que JOIN)
+      const ids = [...new Set(data.map(r => r.tecnico_id).filter(Boolean))];
+      let profMap = {};
+      if (ids.length > 0) {
+        const { data: profs } = await supabase
+          .from('profiles')
+          .select('id, nombre, email')
+          .in('id', ids);
+        profMap = Object.fromEntries((profs || []).map(p => [p.id, p]));
+      }
+      setRegistros(data.map(r => ({ ...r, tecnico: profMap[r.tecnico_id] || null })));
+    } else {
+      setRegistros([]);
+    }
     setCargando(false);
   }
 
