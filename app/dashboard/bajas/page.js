@@ -503,7 +503,7 @@ export default function BajasPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex gap-1.5">
-                          <button onClick={() => abrirPDF(r.diagnostico, r.bajas, r.fotos)} title="Ver PDF"
+                          <button onClick={() => abrirPDF(r.diagnostico, r.bajas, r.fotos, r.bajas?.firma)} title="Ver PDF"
                             className="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg px-2.5 py-1.5 font-semibold shadow-sm">
                             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                               <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
