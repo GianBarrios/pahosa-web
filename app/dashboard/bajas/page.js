@@ -219,7 +219,10 @@ export default function BajasPage() {
 
   async function cargarRegistros() {
     setCargando(true);
-    const { data, error } = await supabase.from('registros').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('registros')
+      .select('*, tecnico:profiles!tecnico_id(nombre, email)')
+      .order('created_at', { ascending: false });
     if (!error) setRegistros(data || []);
     setCargando(false);
   }
@@ -368,13 +371,15 @@ export default function BajasPage() {
   const filtrados = registros.filter(r => {
     const d = r.diagnostico || {}, b = r.bajas || {};
     const q = busqueda.toLowerCase();
+    const tecnicoNombre = (r.tecnico?.nombre || r.tecnico?.email || '').toLowerCase();
     const ok = !q ||
       (d.codigoActivo || '').toLowerCase().includes(q) ||
       (d.nombre       || '').toLowerCase().includes(q) ||
       (d.empresa      || '').toLowerCase().includes(q) ||
       (d.equipo       || '').toLowerCase().includes(q) ||
       (d.marcaModelo  || '').toLowerCase().includes(q) ||
-      (b.numCompania  || '').toLowerCase().includes(q);
+      (b.numCompania  || '').toLowerCase().includes(q) ||
+      tecnicoNombre.includes(q);
     return ok && (filtroEstado === 'Todos' || r.estado === filtroEstado);
   });
 
@@ -479,7 +484,9 @@ export default function BajasPage() {
                       <td className="px-4 py-3.5 font-mono text-xs text-slate-900 font-bold">{d.codigoActivo || '—'}</td>
                       <td className="px-4 py-3.5 text-slate-800 font-medium max-w-[140px] truncate">{d.equipo || d.marcaModelo || '—'}</td>
                       <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">{d.empresa || '—'}</td>
-                      <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">{d.nombre || '—'}</td>
+                      <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">
+                        {r.tecnico?.nombre || r.tecnico?.email || '—'}
+                      </td>
                       <td className="px-4 py-3.5 text-slate-700 font-mono text-xs font-medium">{b.numCompania || '—'}</td>
                       <td className="px-4 py-3.5"><BadgeEstado estado={r.estado} /></td>
                       {/* Fotos */}
