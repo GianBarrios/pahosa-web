@@ -224,21 +224,8 @@ export default function BajasPage() {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (!error && data) {
-      // Obtener nombres de técnicos en una consulta aparte (más robusto que JOIN)
-      const ids = [...new Set(data.map(r => r.tecnico_id).filter(Boolean))];
-      let profMap = {};
-      if (ids.length > 0) {
-        const { data: profs } = await supabase
-          .from('profiles')
-          .select('id, nombre, email')
-          .in('id', ids);
-        profMap = Object.fromEntries((profs || []).map(p => [p.id, p]));
-      }
-      setRegistros(data.map(r => ({ ...r, tecnico: profMap[r.tecnico_id] || null })));
-    } else {
-      setRegistros([]);
-    }
+    if (!error) setRegistros(data || []);
+    else setRegistros([]);
     setCargando(false);
   }
 
@@ -317,6 +304,11 @@ export default function BajasPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('No autenticado');
 
+      // Obtener nombre del técnico ANTES del insert para guardarlo en el registro
+      const { data: perfilData } = await supabase
+        .from('profiles').select('nombre').eq('id', user.id).single();
+      const tecnicoNombreGuardado = perfilData?.nombre || '';
+
       // Guardar solo referencia a Drive (driveId) — nunca el base64 completo
       function serializarFoto(f) {
         if (!f) return null;
@@ -331,17 +323,18 @@ export default function BajasPage() {
       };
 
       const { data: inserted, error } = await supabase.from('registros').insert({
-        tecnico_id:  user.id,
-        diagnostico: sanitizarObjeto(diag),
-        bajas:       sanitizarObjeto(bajas),
-        fotos:       fotosGuardadas,
-        archivos:    {},
-        estado:      bajas.estado || 'Pendiente de firmar',
+        tecnico_id:    user.id,
+        tecnico_nombre: tecnicoNombreGuardado,
+        diagnostico:   sanitizarObjeto(diag),
+        bajas:         sanitizarObjeto(bajas),
+        fotos:         fotosGuardadas,
+        archivos:      {},
+        estado:        bajas.estado || 'Pendiente de firmar',
       }).select().single();
       if (error) throw error;
 
       // Sincronizar con Google Sheets (no bloquea si falla)
-      const perfil = await supabase.from('profiles').select('nombre').eq('id', user.id).single();
+      const perfil = { data: { nombre: tecnicoNombreGuardado } };
       fetch('/api/sheets-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -386,7 +379,7 @@ export default function BajasPage() {
   const filtrados = registros.filter(r => {
     const d = r.diagnostico || {}, b = r.bajas || {};
     const q = busqueda.toLowerCase();
-    const tecnicoNombre = (r.tecnico?.nombre || r.tecnico?.email || '').toLowerCase();
+    const tecnicoNombre = (r.tecnico_nombre || '').toLowerCase();
     const ok = !q ||
       (d.codigoActivo || '').toLowerCase().includes(q) ||
       (d.nombre       || '').toLowerCase().includes(q) ||
@@ -500,7 +493,7 @@ export default function BajasPage() {
                       <td className="px-4 py-3.5 text-slate-800 font-medium max-w-[140px] truncate">{d.equipo || d.marcaModelo || '—'}</td>
                       <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">{d.empresa || '—'}</td>
                       <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">
-                        {r.tecnico?.nombre || r.tecnico?.email || '—'}
+                        {r.tecnico_nombre || '—'}
                       </td>
                       <td className="px-4 py-3.5 text-slate-700 font-mono text-xs font-medium">{b.numCompania || '—'}</td>
                       <td className="px-4 py-3.5"><BadgeEstado estado={r.estado} /></td>
