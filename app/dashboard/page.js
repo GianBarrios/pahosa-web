@@ -59,18 +59,24 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function DashboardPage() {
-  const [registros,  setRegistros]  = useState([]);
-  const [inventario, setInventario] = useState([]);
-  const [cargando,   setCargando]   = useState(true);
+  const [registros,    setRegistros]    = useState([]);
+  const [invComputo,   setInvComputo]   = useState([]);
+  const [invAC,        setInvAC]        = useState([]);
+  const [invAntenas,   setInvAntenas]   = useState([]);
+  const [cargando,     setCargando]     = useState(true);
 
   useEffect(() => {
     async function cargar() {
-      const [{ data: regs }, { data: inv }] = await Promise.all([
+      const [{ data: regs }, { data: comp }, { data: ac }, { data: ant }] = await Promise.all([
         supabase.from('registros').select('*').order('created_at', { ascending: false }),
-        supabase.from('inventario').select('*').order('created_at', { ascending: false }),
+        supabase.from('inventario').select('id, created_at'),
+        supabase.from('inventario_ac').select('id, created_at'),
+        supabase.from('inventario_antenas').select('id, created_at'),
       ]);
-      setRegistros(regs || []);
-      setInventario(inv || []);
+      setRegistros(regs  || []);
+      setInvComputo(comp || []);
+      setInvAC(ac        || []);
+      setInvAntenas(ant  || []);
       setCargando(false);
     }
     cargar();
@@ -91,10 +97,8 @@ export default function DashboardPage() {
   }
 
   const totalBajas      = registros.length;
-  const pendientes      = registros.filter(r => r.estado === 'Pendiente de firmar').length;
-  const firmadas        = registros.filter(r => r.estado === 'Firmado').length;
   const procesadas      = registros.filter(r => r.estado === 'Procesado').length;
-  const totalInventario = inventario.length;
+  const totalInventario = invComputo.length + invAC.length + invAntenas.length;
 
   const estadoCounts = registros.reduce((acc, r) => {
     const e = r.estado || 'Pendiente de firmar';
@@ -112,9 +116,10 @@ export default function DashboardPage() {
     }).length,
   }));
 
+  const todoInventario = [...invComputo, ...invAC, ...invAntenas];
   const invPorMes = Array.from({ length: 12 }, (_, i) => ({
     mes: MESES[i],
-    Equipos: inventario.filter(e => {
+    Equipos: todoInventario.filter(e => {
       const d = new Date(e.created_at);
       return d.getFullYear() === añoActual && d.getMonth() <= i;
     }).length,
@@ -141,24 +146,41 @@ export default function DashboardPage() {
       </div>
 
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KpiCard icono="📋" titulo="Total Bajas"   valor={totalBajas}
-            sub={`${procesadas} procesadas`}
-            color="bg-gradient-to-r from-emerald-500 to-green-600"
-            bgIcon="bg-emerald-100" />
-          <KpiCard icono="⏳" titulo="Pendientes"    valor={pendientes}
-            sub="Por firmar"
-            color="bg-gradient-to-r from-amber-400 to-orange-500"
-            bgIcon="bg-amber-100" />
-          <KpiCard icono="✔" titulo="Firmadas"       valor={firmadas}
-            sub="Aprobadas"
-            color="bg-gradient-to-r from-blue-500 to-indigo-600"
-            bgIcon="bg-blue-100" />
-          <KpiCard icono="📦" titulo="Inventario"    valor={totalInventario}
-            sub="Equipos registrados"
-            color="bg-gradient-to-r from-violet-500 to-purple-600"
-            bgIcon="bg-violet-100" />
+        {/* KPI Bajas */}
+        <div>
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">📋 Formatos — Bajas</p>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            <KpiCard icono="📋" titulo="Total Bajas" valor={totalBajas}
+              sub={`${procesadas} procesadas`}
+              color="bg-gradient-to-r from-emerald-500 to-green-600"
+              bgIcon="bg-emerald-100" />
+            <KpiCard icono="📦" titulo="Total Inventario" valor={totalInventario}
+              sub="Todos los equipos"
+              color="bg-gradient-to-r from-violet-500 to-purple-600"
+              bgIcon="bg-violet-100" />
+          </div>
+        </div>
+
+        {/* KPI Inventario */}
+        <div>
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">📦 Inventario por tipo</p>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+            <KpiCard icono="💻" titulo="Cómputo"
+              valor={invComputo.length}
+              sub="Equipos de cómputo"
+              color="bg-gradient-to-r from-blue-500 to-blue-600"
+              bgIcon="bg-blue-100" />
+            <KpiCard icono="❄️" titulo="Aire Acondicionado"
+              valor={invAC.length}
+              sub="Equipos de A/C"
+              color="bg-gradient-to-r from-cyan-500 to-sky-600"
+              bgIcon="bg-cyan-100" />
+            <KpiCard icono="📡" titulo="Antenas"
+              valor={invAntenas.length}
+              sub="Antenas registradas"
+              color="bg-gradient-to-r from-orange-500 to-amber-600"
+              bgIcon="bg-orange-100" />
+          </div>
         </div>
 
         {/* Gráficas */}

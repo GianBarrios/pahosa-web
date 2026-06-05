@@ -432,6 +432,39 @@ export default function BajasPage() {
       </div>
 
       <div className="p-6 space-y-5 max-w-7xl mx-auto">
+
+      {/* ── Tarjetas de totales ── */}
+      {!cargando && (() => {
+        const total      = registros.length;
+        const pendientes = registros.filter(r => (r.estado || 'Pendiente de firmar') === 'Pendiente de firmar').length;
+        const firmadas   = registros.filter(r => r.estado === 'Firmadas').length;
+        const entregadas = registros.filter(r => r.estado === 'Entregadas a AF').length;
+        const deBaja     = registros.filter(r => r.estado === 'De baja').length;
+        const cards = [
+          { emoji:'📋', titulo:'Total',             valor: total,      color:'bg-gradient-to-r from-slate-600 to-slate-700',     bg:'bg-slate-100'   },
+          { emoji:'⏳', titulo:'Pendiente de firmar',valor: pendientes, color:'bg-gradient-to-r from-amber-400 to-orange-500',    bg:'bg-amber-100'   },
+          { emoji:'✅', titulo:'Firmadas',            valor: firmadas,   color:'bg-gradient-to-r from-blue-500 to-indigo-600',     bg:'bg-blue-100'    },
+          { emoji:'📤', titulo:'Entregadas a AF',     valor: entregadas, color:'bg-gradient-to-r from-purple-500 to-violet-600',   bg:'bg-purple-100'  },
+          { emoji:'🔴', titulo:'De baja',             valor: deBaja,     color:'bg-gradient-to-r from-rose-500 to-red-600',        bg:'bg-rose-100'    },
+        ];
+        return (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {cards.map(c => (
+              <div key={c.titulo} className="bg-white rounded-2xl border border-slate-200 shadow p-4 relative overflow-hidden">
+                <div className={`absolute inset-x-0 top-0 h-1.5 ${c.color}`} />
+                <div className="pt-1 flex items-start justify-between">
+                  <div>
+                    <p className="text-slate-500 text-[10px] font-semibold uppercase tracking-wide leading-tight">{c.titulo}</p>
+                    <p className="text-3xl font-bold text-slate-900 mt-1.5">{c.valor}</p>
+                  </div>
+                  <div className={`w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center text-xl`}>{c.emoji}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
       {/* Filtros */}
       <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-300 rounded-2xl p-4 shadow-sm">
         <div className="relative flex-1">
