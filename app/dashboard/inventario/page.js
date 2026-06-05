@@ -413,7 +413,7 @@ const ANTENA_VACIO = { nombre:'', ubicacion:'', modelo:'', ip:'', tipo:'', contr
 const TIPOS_ANTENA = ['AP','ST','REPETIDORA'];
 
 function CeldaPassword({ valor }) {
-  const [ver, setVer] = React.useState(false);
+  const [ver, setVer] = useState(false);
   if (!valor) return <span className="text-slate-400">—</span>;
   return (
     <span className="flex items-center gap-1.5">
