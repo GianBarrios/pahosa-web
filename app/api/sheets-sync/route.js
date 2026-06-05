@@ -384,7 +384,6 @@ export async function POST(req) {
           },
         });
       }
-    }
 
     // ── Inventario Antenas ───────────────────────────────────────────────────
 
