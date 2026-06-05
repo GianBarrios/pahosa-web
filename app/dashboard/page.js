@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import {
-  PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  Tooltip, Legend, ResponsiveContainer,
+  XAxis, YAxis, CartesianGrid,
   LineChart, Line,
 } from 'recharts';
 import { supabase } from '../../lib/supabase';
@@ -100,29 +100,18 @@ export default function DashboardPage() {
   const procesadas      = registros.filter(r => r.estado === 'Procesado').length;
   const totalInventario = invComputo.length + invAC.length + invAntenas.length;
 
-  const estadoCounts = registros.reduce((acc, r) => {
-    const e = r.estado || 'Pendiente de firmar';
-    acc[e] = (acc[e] || 0) + 1;
-    return acc;
-  }, {});
-  const pieData = Object.entries(estadoCounts).map(([name, value]) => ({ name, value }));
-
   const añoActual = new Date().getFullYear();
-  const bajasPorMes = Array.from({ length: 12 }, (_, i) => ({
-    mes: MESES[i],
-    Bajas: registros.filter(r => {
-      const d = new Date(r.created_at);
-      return d.getFullYear() === añoActual && d.getMonth() === i;
-    }).length,
-  }));
 
-  const todoInventario = [...invComputo, ...invAC, ...invAntenas];
+  const acumPorMes = (lista, i) => lista.filter(e => {
+    const d = new Date(e.created_at);
+    return d.getFullYear() === añoActual && d.getMonth() <= i;
+  }).length;
+
   const invPorMes = Array.from({ length: 12 }, (_, i) => ({
-    mes: MESES[i],
-    Equipos: todoInventario.filter(e => {
-      const d = new Date(e.created_at);
-      return d.getFullYear() === añoActual && d.getMonth() <= i;
-    }).length,
+    mes:     MESES[i],
+    Cómputo: acumPorMes(invComputo, i),
+    'Aire A/C': acumPorMes(invAC, i),
+    Antenas: acumPorMes(invAntenas, i),
   }));
 
   const ultimas = registros.slice(0, 10);
@@ -172,67 +161,27 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Gráficas */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Pie */}
-          <div className="bg-white rounded-2xl border border-slate-300 shadow p-5">
-            <div className="mb-4 pb-3 border-b border-slate-100">
-              <h2 className="font-bold text-slate-800 text-sm">Distribución por estado</h2>
-              <p className="text-slate-500 text-xs mt-0.5">Bajas clasificadas por su estado actual</p>
-            </div>
-            {pieData.length === 0 ? (
-              <div className="flex items-center justify-center h-52 text-slate-400 text-sm">Sin datos disponibles</div>
-            ) : (
-              <ResponsiveContainer width="100%" height={230}>
-                <PieChart>
-                  <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={85} innerRadius={45}
-                    paddingAngle={3}>
-                    {pieData.map((entry, i) => (
-                      <Cell key={i} fill={ESTADO_CFG[entry.name]?.color || '#8b5cf6'} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize:'11px' }} />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
+        {/* Inventario acumulado por tipo */}
+        <div className="bg-white rounded-2xl border border-slate-300 shadow p-5">
+          <div className="mb-4 pb-3 border-b border-slate-100">
+            <h2 className="font-bold text-slate-800 text-sm">Inventario acumulado por tipo</h2>
+            <p className="text-slate-500 text-xs mt-0.5">Equipos registrados hasta cada mes — {añoActual}</p>
           </div>
-
-          {/* Bar */}
-          <div className="bg-white rounded-2xl border border-slate-300 shadow p-5">
-            <div className="mb-4 pb-3 border-b border-slate-100">
-              <h2 className="font-bold text-slate-800 text-sm">Bajas por mes</h2>
-              <p className="text-slate-500 text-xs mt-0.5">Registros mensuales del año {añoActual}</p>
-            </div>
-            <ResponsiveContainer width="100%" height={230}>
-              <BarChart data={bajasPorMes} margin={{ top: 5, right: 10, left: -25, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="mes" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="Bajas" fill="#16a34a" radius={[6,6,0,0]} maxBarSize={32} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Line */}
-          <div className="bg-white rounded-2xl border border-slate-300 shadow p-5 lg:col-span-2">
-            <div className="mb-4 pb-3 border-b border-slate-100">
-              <h2 className="font-bold text-slate-800 text-sm">Inventario acumulado</h2>
-              <p className="text-slate-500 text-xs mt-0.5">Total de equipos registrados hasta cada mes — {añoActual}</p>
-            </div>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={invPorMes} margin={{ top: 5, right: 10, left: -25, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="mes" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="Equipos" stroke="#7c3aed" strokeWidth={2.5}
-                  dot={{ r: 3, fill: '#7c3aed', strokeWidth: 2, stroke: '#fff' }}
-                  activeDot={{ r: 5 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart data={invPorMes} margin={{ top: 5, right: 16, left: -25, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="mes" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize:'11px' }} />
+              <Line type="monotone" dataKey="Cómputo"    stroke="#2563eb" strokeWidth={2.5}
+                dot={{ r: 3, fill: '#2563eb', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 5 }} />
+              <Line type="monotone" dataKey="Aire A/C"   stroke="#0891b2" strokeWidth={2.5}
+                dot={{ r: 3, fill: '#0891b2', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 5 }} />
+              <Line type="monotone" dataKey="Antenas"    stroke="#ea580c" strokeWidth={2.5}
+                dot={{ r: 3, fill: '#ea580c', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 5 }} />
+            </LineChart>
+          </ResponsiveContainer>
         </div>
 
         {/* Últimas bajas */}
