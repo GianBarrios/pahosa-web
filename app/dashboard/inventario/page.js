@@ -409,8 +409,24 @@ function TabAC({ perfil }) {
 // ── Pestaña Antenas ───────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
 
-const ANTENA_VACIO = { nombre:'', ubicacion:'', modelo:'', ip:'', tipo:'' };
+const ANTENA_VACIO = { nombre:'', ubicacion:'', modelo:'', ip:'', tipo:'', contrasena:'' };
 const TIPOS_ANTENA = ['AP','ST','REPETIDORA'];
+
+function CeldaPassword({ valor }) {
+  const [ver, setVer] = React.useState(false);
+  if (!valor) return <span className="text-slate-400">—</span>;
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={`font-mono text-xs ${ver ? 'text-slate-800' : 'tracking-widest text-slate-400'}`}>
+        {ver ? valor : '●●●●●●●'}
+      </span>
+      <button onClick={() => setVer(v => !v)}
+        className="text-slate-400 hover:text-slate-700 text-xs px-1 py-0.5 rounded hover:bg-slate-100">
+        {ver ? '🙈' : '👁️'}
+      </button>
+    </span>
+  );
+}
 const TIPO_COLORS  = { AP:'bg-blue-100 text-blue-900 border-blue-200', ST:'bg-green-100 text-green-900 border-green-200', REPETIDORA:'bg-orange-100 text-orange-900 border-orange-200' };
 
 function TabAntenas() {
@@ -441,7 +457,7 @@ function TabAntenas() {
       const f = sanitizarObjeto(form);
       const { data: inserted, error } = await supabase.from('inventario_antenas').insert({
         tecnico_id: user.id, nombre: f.nombre, ubicacion: f.ubicacion,
-        modelo: f.modelo, ip: f.ip, tipo: f.tipo,
+        modelo: f.modelo, ip: f.ip, tipo: f.tipo, contrasena: f.contrasena,
       }).select().single();
       if (error) throw error;
       fetch('/api/sheets-sync', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -477,7 +493,7 @@ function TabAntenas() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="thead-dark">
-                <tr>{['Nombre','Ubicación','Modelo','IP','Tipo'].map(h => <th key={h}>{h}</th>)}</tr>
+                <tr>{['Nombre','Ubicación','Modelo','IP','Tipo','Contraseña'].map(h => <th key={h}>{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
@@ -491,6 +507,7 @@ function TabAntenas() {
                         ? <span className={`text-xs border rounded-lg px-2 py-1 font-bold ${TIPO_COLORS[r.tipo] || 'bg-slate-100 text-slate-700 border-slate-200'}`}>{r.tipo}</span>
                         : '—'}
                     </td>
+                    <td className="px-4 py-3"><CeldaPassword valor={r.contrasena} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -528,6 +545,26 @@ function TabAntenas() {
                         {t}
                       </button>
                     ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                    Contraseña <span className="text-slate-400 font-normal">(se almacena de forma segura)</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={form._verPw ? 'text' : 'password'}
+                      value={form.contrasena}
+                      onChange={e => set('contrasena')(e.target.value)}
+                      placeholder="Contraseña del equipo"
+                      autoComplete="off"
+                      className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono text-slate-800 bg-white focus:border-orange-500 focus:outline-none"
+                    />
+                    <button type="button"
+                      onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                      {form._verPw ? '🙈' : '👁️'}
+                    </button>
                   </div>
                 </div>
               </div>
