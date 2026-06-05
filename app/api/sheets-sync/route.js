@@ -1,8 +1,11 @@
 // POST /api/sheets-sync
-// Sincroniza registros de baja e inventario con Excel Online (Office 365)
-// usando Microsoft Graph API.
-// Misma interfaz que antes — la app móvil y el web no necesitan cambios.
-// Acciones: crear | actualizar_estado | crear_inventario | actualizar_inventario | eliminar_inventario
+// Sincroniza registros con Google Sheets usando las credenciales OAuth existentes.
+// Acciones soportadas:
+//   Bajas      → crear | actualizar_estado
+//   Inventario → crear_inventario | actualizar_inventario | eliminar_inventario
+//   A/C        → crear_ac | actualizar_ac | eliminar_ac
+
+import { google } from 'googleapis';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin':  '*',
@@ -14,15 +17,31 @@ export async function OPTIONS() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-// ── Nombres de hojas y tablas ──────────────────────────────────────────────
+// ── Cliente Sheets ─────────────────────────────────────────────────────────────
+
+function getSheetsClient() {
+  const { GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN } = process.env;
+  if (!GOOGLE_OAUTH_CLIENT_ID || !GOOGLE_OAUTH_CLIENT_SECRET || !GOOGLE_OAUTH_REFRESH_TOKEN) {
+    throw new Error('Faltan credenciales OAuth de Google en las variables de entorno.');
+  }
+  const auth = new google.auth.OAuth2(GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET);
+  auth.setCredentials({ refresh_token: GOOGLE_OAUTH_REFRESH_TOKEN });
+  return google.sheets({ version: 'v4', auth });
+}
+
+function getSpreadsheetId() {
+  const id = process.env.GOOGLE_SHEETS_ID;
+  if (!id) throw new Error('Falta GOOGLE_SHEETS_ID en las variables de entorno.');
+  return id;
+}
+
+// ── Nombres de hojas ──────────────────────────────────────────────────────────
 
 const HOJA_BAJAS = 'Bajas';
-const TABLA_BAJAS = 'TablaBajas';
+const HOJA_INV   = 'Inventario';
+const HOJA_AC    = 'Inventario AC';
 
-const HOJA_INV = 'Inventario';
-const TABLA_INV = 'TablaInventario';
-
-// ── Encabezados ────────────────────────────────────────────────────────────
+// ── Encabezados ───────────────────────────────────────────────────────────────
 
 const HEADERS_BAJAS = [
   'N°', 'Fecha Creación', 'Estado', 'Técnico',
@@ -35,7 +54,7 @@ const HEADERS_BAJAS = [
   'Denuncia MP', 'Reclamo Seguro', 'Acta Notarial',
   'Factura Venta', 'Diagnóstico Técnico', 'Fotografía',
   'Foto 1', 'Foto 2',
-  'UUID', // columna interna — no borrar
+  'UUID',
 ];
 
 const HEADERS_INV = [
@@ -45,177 +64,68 @@ const HEADERS_INV = [
   'Host', 'MAC', 'IP',
   'Almacenamiento', 'RAM', 'Arquitectura', 'Familia', 'Generación/SKU', 'Frecuencia',
   'Observaciones',
-  'UUID', // columna interna — no borrar
+  'UUID',
 ];
 
-// ── Autenticación Microsoft Graph (client credentials) ─────────────────────
+const HEADERS_AC = [
+  'N°', 'Activo', 'Responsable', 'Ubicación', 'Año en Servicio',
+  'Empresa', 'Unidad de Negocio', 'Marca', 'Capacidad (BTU)',
+  'Cultivo', 'Refrigerante', 'Refrigerante (GRS)',
+  'UUID',
+];
 
-async function getAccessToken() {
-  const { MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET } = process.env;
+// ── Asegurar que la hoja exista con sus encabezados ───────────────────────────
 
-  if (!MS_TENANT_ID || !MS_CLIENT_ID || !MS_CLIENT_SECRET) {
-    throw new Error(
-      'Faltan variables de entorno: MS_TENANT_ID, MS_CLIENT_ID o MS_CLIENT_SECRET'
-    );
-  }
+async function ensureSheet(sheets, spreadsheetId, nombre, headers) {
+  const meta  = await sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' });
+  const hojas = meta.data.sheets || [];
+  const existe = hojas.some(s => s.properties.title === nombre);
 
-  const res = await fetch(
-    `https://login.microsoftonline.com/${MS_TENANT_ID}/oauth2/v2.0/token`,
-    {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type:    'client_credentials',
-        client_id:     MS_CLIENT_ID,
-        client_secret: MS_CLIENT_SECRET,
-        scope:         'https://graph.microsoft.com/.default',
-      }).toString(),
-    }
-  );
-
-  const data = await res.json();
-  if (!res.ok || !data.access_token) {
-    throw new Error(
-      `Error al obtener token de Microsoft: ${data.error_description || JSON.stringify(data)}`
-    );
-  }
-  return data.access_token;
-}
-
-// ── URL base del workbook ──────────────────────────────────────────────────
-
-function workbookBase() {
-  const { MS_DRIVE_ID, MS_WORKBOOK_ID } = process.env;
-  if (!MS_DRIVE_ID || !MS_WORKBOOK_ID) {
-    throw new Error('Faltan variables de entorno: MS_DRIVE_ID o MS_WORKBOOK_ID');
-  }
-  return `https://graph.microsoft.com/v1.0/drives/${MS_DRIVE_ID}/items/${MS_WORKBOOK_ID}/workbook`;
-}
-
-// ── Fetch genérico a Graph API ─────────────────────────────────────────────
-
-async function gFetch(token, method, path, body = null) {
-  const opts = {
-    method,
-    headers: {
-      Authorization:  `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-  };
-  if (body !== null) opts.body = JSON.stringify(body);
-
-  const res = await fetch(`${workbookBase()}/${path}`, opts);
-
-  if (res.status === 204) return null; // DELETE exitoso
-  const json = await res.json();
-
-  if (!res.ok) {
-    throw new Error(
-      `Graph API ${res.status} en ${path}: ${json.error?.message || JSON.stringify(json)}`
-    );
-  }
-  return json;
-}
-
-// ── Letra de columna (1 → A, 26 → Z, 27 → AA …) ──────────────────────────
-
-function colLetra(n) {
-  let result = '';
-  while (n > 0) {
-    n--;
-    result = String.fromCharCode(65 + (n % 26)) + result;
-    n = Math.floor(n / 26);
-  }
-  return result;
-}
-
-// ── Asegurar que la hoja y la tabla existen ────────────────────────────────
-
-async function ensureTable(token, hoja, tabla, headers) {
-  // 1. Verificar si la hoja existe
-  const hojas = await gFetch(token, 'GET', 'worksheets');
-  const hojaExiste = hojas.value?.some(s => s.name === hoja);
-
-  if (!hojaExiste) {
-    await gFetch(token, 'POST', 'worksheets/add', { name: hoja });
-  }
-
-  // 2. Verificar si la tabla existe
-  const tablas = await gFetch(
-    token, 'GET', `worksheets/${encodeURIComponent(hoja)}/tables`
-  );
-  const tablaExiste = tablas.value?.some(t => t.name === tabla);
-
-  if (!tablaExiste) {
-    const colFin = colLetra(headers.length);
-
-    // Escribir encabezados en A1:colFin1
-    await gFetch(
-      token, 'PATCH',
-      `worksheets/${encodeURIComponent(hoja)}/range(address='A1:${colFin}1')`,
-      { values: [headers] }
-    );
-
-    // Crear tabla sobre ese rango
-    const nuevaTabla = await gFetch(
-      token, 'POST',
-      `worksheets/${encodeURIComponent(hoja)}/tables/add`,
-      { address: `${hoja}!A1:${colFin}1`, hasHeaders: true }
-    );
-
-    // Renombrar la tabla recién creada
-    if (nuevaTabla?.id) {
-      await gFetch(token, 'PATCH', `tables/${nuevaTabla.id}`, { name: tabla });
-    }
+  if (!existe) {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId,
+      requestBody: { requests: [{ addSheet: { properties: { title: nombre } } }] },
+    });
+    await sheets.spreadsheets.values.update({
+      spreadsheetId,
+      range: `${nombre}!A1`,
+      valueInputOption: 'USER_ENTERED',
+      requestBody: { values: [headers] },
+    });
   }
 }
 
-// ── Contar filas de datos en una tabla (sin encabezado) ───────────────────
+// ── Contar filas de datos (sin encabezado) ────────────────────────────────────
 
-async function contarFilas(token, hoja, tabla) {
+async function contarFilas(sheets, spreadsheetId, nombre) {
   try {
-    const rng = await gFetch(
-      token, 'GET',
-      `worksheets/${encodeURIComponent(hoja)}/tables/${tabla}/dataBodyRange`
-    );
-    // rowCount = número de filas de datos (sin encabezado)
-    // Si la tabla está vacía, Graph lanza error → catch retorna 0
-    return rng?.rowCount ?? 0;
-  } catch {
-    return 0; // tabla vacía
-  }
+    const res  = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${nombre}!A:A` });
+    const rows = res.data.values || [];
+    return Math.max(0, rows.length - 1);
+  } catch { return 0; }
 }
 
-// ── Buscar índice (0-based) de una fila por su UUID (última columna) ───────
+// ── Buscar número de fila (1-based) por UUID (última columna) ─────────────────
 
-async function findRowIndex(token, hoja, tabla, uuid) {
-  // Paginamos de 200 en 200 para soportar tablas grandes
-  const BATCH = 200;
-  let skip = 0;
-  let absoluteIdx = 0;
-
-  while (true) {
-    const data = await gFetch(
-      token, 'GET',
-      `worksheets/${encodeURIComponent(hoja)}/tables/${tabla}/rows?$top=${BATCH}&$skip=${skip}`
-    );
-    const rows = data.value || [];
-    if (rows.length === 0) break;
-
-    for (const row of rows) {
-      const cols = row.values[0];
-      if (String(cols[cols.length - 1]) === String(uuid)) return absoluteIdx;
-      absoluteIdx++;
-    }
-
-    if (rows.length < BATCH) break; // última página
-    skip += BATCH;
+async function findRowNumber(sheets, spreadsheetId, nombre, uuid) {
+  const res  = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${nombre}!A:ZZ` });
+  const rows = res.data.values || [];
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (String(row[row.length - 1]) === String(uuid)) return i + 1; // 1-based
   }
-
-  return -1; // no encontrado
+  return -1;
 }
 
-// ── Conversión registro → fila (Bajas) ────────────────────────────────────
+// ── Obtener sheetId numérico por nombre ───────────────────────────────────────
+
+async function getSheetId(sheets, spreadsheetId, nombre) {
+  const meta = await sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' });
+  const hoja = (meta.data.sheets || []).find(s => s.properties.title === nombre);
+  return hoja?.properties?.sheetId ?? null;
+}
+
+// ── Conversión registro → fila (Bajas) ───────────────────────────────────────
 
 function registroAFila(registro, seqId) {
   const d = registro.diagnostico || {};
@@ -278,11 +188,11 @@ function registroAFila(registro, seqId) {
     b.fotografia         ? 'Sí' : 'No',
     foto1Link,
     foto2Link,
-    String(registro.id || ''), // UUID — última columna
+    String(registro.id || ''),
   ];
 }
 
-// ── Conversión equipo → fila (Inventario) ─────────────────────────────────
+// ── Conversión equipo → fila (Inventario Cómputo) ────────────────────────────
 
 function equipoAFila(equipo, seqId) {
   return [
@@ -311,11 +221,31 @@ function equipoAFila(equipo, seqId) {
     equipo.generacionSKU     || '',
     equipo.frec              || '',
     equipo.otros             || '',
-    String(equipo.id || ''), // UUID — última columna
+    String(equipo.id || ''),
   ];
 }
 
-// ── Handler principal ──────────────────────────────────────────────────────
+// ── Conversión AC → fila (Inventario AC) ─────────────────────────────────────
+
+function acAFila(ac, seqId) {
+  return [
+    seqId || '',
+    ac.activo        || '',
+    ac.responsable   || '',
+    ac.ubicacion     || '',
+    ac.anioServicio  || '',
+    ac.empresa       || '',
+    ac.unidadNegocio || '',
+    ac.marca         || '',
+    ac.capacidad     || '',
+    ac.cultivo       || '',
+    ac.refrigerante  || '',
+    ac.refrigeranteGrs ?? 0,
+    String(ac.id || ''),
+  ];
+}
+
+// ── Handler principal ─────────────────────────────────────────────────────────
 
 export async function POST(req) {
   try {
@@ -328,92 +258,133 @@ export async function POST(req) {
       );
     }
 
-    const token = await getAccessToken();
+    const sheets        = getSheetsClient();
+    const spreadsheetId = getSpreadsheetId();
 
-    // ── Acciones de Bajas ─────────────────────────────────────────────────
+    // ── Bajas ────────────────────────────────────────────────────────────────
 
     if (accion === 'crear') {
-      await ensureTable(token, HOJA_BAJAS, TABLA_BAJAS, HEADERS_BAJAS);
-
-      const total = await contarFilas(token, HOJA_BAJAS, TABLA_BAJAS);
+      await ensureSheet(sheets, spreadsheetId, HOJA_BAJAS, HEADERS_BAJAS);
+      const total = await contarFilas(sheets, spreadsheetId, HOJA_BAJAS);
       const seqId = String(total + 1).padStart(4, '0');
-
-      await gFetch(
-        token, 'POST',
-        `worksheets/${encodeURIComponent(HOJA_BAJAS)}/tables/${TABLA_BAJAS}/rows/add`,
-        { values: [registroAFila(registro, seqId)] }
-      );
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${HOJA_BAJAS}!A:A`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [registroAFila(registro, seqId)] },
+      });
 
     } else if (accion === 'actualizar_estado') {
-      await ensureTable(token, HOJA_BAJAS, TABLA_BAJAS, HEADERS_BAJAS);
-
-      const idx = await findRowIndex(token, HOJA_BAJAS, TABLA_BAJAS, registro.id);
-      if (idx >= 0) {
-        // Leer la fila actual para no pisar los demás campos
-        const rowActual = await gFetch(
-          token, 'GET',
-          `worksheets/${encodeURIComponent(HOJA_BAJAS)}/tables/${TABLA_BAJAS}/rows/itemAt(index=${idx})`
-        );
-        const vals = rowActual.values[0];
-        vals[2] = registro.estado; // columna 3 = Estado (índice 2)
-
-        await gFetch(
-          token, 'PATCH',
-          `worksheets/${encodeURIComponent(HOJA_BAJAS)}/tables/${TABLA_BAJAS}/rows/itemAt(index=${idx})`,
-          { values: [vals] }
-        );
+      await ensureSheet(sheets, spreadsheetId, HOJA_BAJAS, HEADERS_BAJAS);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_BAJAS, registro.id);
+      if (rowNum > 0) {
+        const cur  = await sheets.spreadsheets.values.get({
+          spreadsheetId, range: `${HOJA_BAJAS}!A${rowNum}:ZZ${rowNum}`,
+        });
+        const vals = cur.data.values?.[0] || [];
+        vals[2] = registro.estado;
+        await sheets.spreadsheets.values.update({
+          spreadsheetId,
+          range: `${HOJA_BAJAS}!A${rowNum}`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: [vals] },
+        });
       }
 
-    // ── Acciones de Inventario ────────────────────────────────────────────
+    // ── Inventario Cómputo ───────────────────────────────────────────────────
 
     } else if (accion === 'crear_inventario') {
-      await ensureTable(token, HOJA_INV, TABLA_INV, HEADERS_INV);
-
-      const total = await contarFilas(token, HOJA_INV, TABLA_INV);
+      await ensureSheet(sheets, spreadsheetId, HOJA_INV, HEADERS_INV);
+      const total = await contarFilas(sheets, spreadsheetId, HOJA_INV);
       const seqId = String(total + 1).padStart(4, '0');
-
-      await gFetch(
-        token, 'POST',
-        `worksheets/${encodeURIComponent(HOJA_INV)}/tables/${TABLA_INV}/rows/add`,
-        { values: [equipoAFila(registro, seqId)] }
-      );
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${HOJA_INV}!A:A`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [equipoAFila(registro, seqId)] },
+      });
 
     } else if (accion === 'actualizar_inventario') {
-      await ensureTable(token, HOJA_INV, TABLA_INV, HEADERS_INV);
-
-      const idx = await findRowIndex(token, HOJA_INV, TABLA_INV, registro.id);
-      if (idx >= 0) {
-        // Conservar el N° secuencial original
-        const rowActual = await gFetch(
-          token, 'GET',
-          `worksheets/${encodeURIComponent(HOJA_INV)}/tables/${TABLA_INV}/rows/itemAt(index=${idx})`
-        );
-        const seqId = rowActual.values[0][0];
-
-        await gFetch(
-          token, 'PATCH',
-          `worksheets/${encodeURIComponent(HOJA_INV)}/tables/${TABLA_INV}/rows/itemAt(index=${idx})`,
-          { values: [equipoAFila(registro, seqId)] }
-        );
+      await ensureSheet(sheets, spreadsheetId, HOJA_INV, HEADERS_INV);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_INV, registro.id);
+      if (rowNum > 0) {
+        const cur   = await sheets.spreadsheets.values.get({
+          spreadsheetId, range: `${HOJA_INV}!A${rowNum}:A${rowNum}`,
+        });
+        const seqId = cur.data.values?.[0]?.[0] || '';
+        await sheets.spreadsheets.values.update({
+          spreadsheetId,
+          range: `${HOJA_INV}!A${rowNum}`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: [equipoAFila(registro, seqId)] },
+        });
       }
 
     } else if (accion === 'eliminar_inventario') {
-      await ensureTable(token, HOJA_INV, TABLA_INV, HEADERS_INV);
+      await ensureSheet(sheets, spreadsheetId, HOJA_INV, HEADERS_INV);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_INV, registro.id);
+      if (rowNum > 0) {
+        const sheetId = await getSheetId(sheets, spreadsheetId, HOJA_INV);
+        await sheets.spreadsheets.batchUpdate({
+          spreadsheetId,
+          requestBody: {
+            requests: [{ deleteDimension: {
+              range: { sheetId, dimension: 'ROWS', startIndex: rowNum - 1, endIndex: rowNum },
+            }}],
+          },
+        });
+      }
 
-      const idx = await findRowIndex(token, HOJA_INV, TABLA_INV, registro.id);
-      if (idx >= 0) {
-        await gFetch(
-          token, 'DELETE',
-          `worksheets/${encodeURIComponent(HOJA_INV)}/tables/${TABLA_INV}/rows/itemAt(index=${idx})`
-        );
+    // ── Inventario AC ────────────────────────────────────────────────────────
+
+    } else if (accion === 'crear_ac') {
+      await ensureSheet(sheets, spreadsheetId, HOJA_AC, HEADERS_AC);
+      const total = await contarFilas(sheets, spreadsheetId, HOJA_AC);
+      const seqId = String(total + 1).padStart(4, '0');
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${HOJA_AC}!A:A`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [acAFila(registro, seqId)] },
+      });
+
+    } else if (accion === 'actualizar_ac') {
+      await ensureSheet(sheets, spreadsheetId, HOJA_AC, HEADERS_AC);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_AC, registro.id);
+      if (rowNum > 0) {
+        const cur   = await sheets.spreadsheets.values.get({
+          spreadsheetId, range: `${HOJA_AC}!A${rowNum}:A${rowNum}`,
+        });
+        const seqId = cur.data.values?.[0]?.[0] || '';
+        await sheets.spreadsheets.values.update({
+          spreadsheetId,
+          range: `${HOJA_AC}!A${rowNum}`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: [acAFila(registro, seqId)] },
+        });
+      }
+
+    } else if (accion === 'eliminar_ac') {
+      await ensureSheet(sheets, spreadsheetId, HOJA_AC, HEADERS_AC);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_AC, registro.id);
+      if (rowNum > 0) {
+        const sheetId = await getSheetId(sheets, spreadsheetId, HOJA_AC);
+        await sheets.spreadsheets.batchUpdate({
+          spreadsheetId,
+          requestBody: {
+            requests: [{ deleteDimension: {
+              range: { sheetId, dimension: 'ROWS', startIndex: rowNum - 1, endIndex: rowNum },
+            }}],
+          },
+        });
       }
     }
 
-    console.log(`[excel-sync] ✓ accion=${accion} id=${registro.id}`);
+    console.log(`[sheets-sync] ✓ accion=${accion} id=${registro.id}`);
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
 
   } catch (err) {
-    console.error('[excel-sync] ✗ Error:', err.message);
+    console.error('[sheets-sync] ✗ Error:', err.message);
     return Response.json({ error: err.message }, { status: 500, headers: CORS_HEADERS });
   }
 }
