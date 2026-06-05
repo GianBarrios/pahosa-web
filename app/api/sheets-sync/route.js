@@ -37,9 +37,10 @@ function getSpreadsheetId() {
 
 // ── Nombres de hojas ──────────────────────────────────────────────────────────
 
-const HOJA_BAJAS = 'Bajas';
-const HOJA_INV   = 'Inventario';
-const HOJA_AC    = 'Inventario AC';
+const HOJA_BAJAS   = 'Bajas';
+const HOJA_INV     = 'Inventario';
+const HOJA_AC      = 'Inventario AC';
+const HOJA_ANTENAS = 'Inventario Antenas';
 
 // ── Encabezados ───────────────────────────────────────────────────────────────
 
@@ -71,6 +72,11 @@ const HEADERS_AC = [
   'N°', 'Activo', 'Responsable', 'Ubicación', 'Año en Servicio',
   'Empresa', 'Unidad de Negocio', 'Marca', 'Capacidad (BTU)',
   'Cultivo', 'Refrigerante', 'Refrigerante (GRS)',
+  'UUID',
+];
+
+const HEADERS_ANTENAS = [
+  'N°', 'Nombre', 'Ubicación', 'Modelo', 'IP', 'Tipo',
   'UUID',
 ];
 
@@ -376,6 +382,61 @@ export async function POST(req) {
               range: { sheetId, dimension: 'ROWS', startIndex: rowNum - 1, endIndex: rowNum },
             }}],
           },
+        });
+      }
+    }
+
+    // ── Inventario Antenas ───────────────────────────────────────────────────
+
+    } else if (accion === 'crear_antena') {
+      await ensureSheet(sheets, spreadsheetId, HOJA_ANTENAS, HEADERS_ANTENAS);
+      const total = await contarFilas(sheets, spreadsheetId, HOJA_ANTENAS);
+      const seqId = String(total + 1).padStart(4, '0');
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${HOJA_ANTENAS}!A:A`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [[
+          seqId,
+          registro.nombre    || '',
+          registro.ubicacion || '',
+          registro.modelo    || '',
+          registro.ip        || '',
+          registro.tipo      || '',
+          String(registro.id || ''),
+        ]]},
+      });
+
+    } else if (accion === 'actualizar_antena') {
+      await ensureSheet(sheets, spreadsheetId, HOJA_ANTENAS, HEADERS_ANTENAS);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_ANTENAS, registro.id);
+      if (rowNum > 0) {
+        const cur   = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${HOJA_ANTENAS}!A${rowNum}:A${rowNum}` });
+        const seqId = cur.data.values?.[0]?.[0] || '';
+        await sheets.spreadsheets.values.update({
+          spreadsheetId,
+          range: `${HOJA_ANTENAS}!A${rowNum}`,
+          valueInputOption: 'USER_ENTERED',
+          requestBody: { values: [[
+            seqId,
+            registro.nombre    || '',
+            registro.ubicacion || '',
+            registro.modelo    || '',
+            registro.ip        || '',
+            registro.tipo      || '',
+            String(registro.id || ''),
+          ]]},
+        });
+      }
+
+    } else if (accion === 'eliminar_antena') {
+      await ensureSheet(sheets, spreadsheetId, HOJA_ANTENAS, HEADERS_ANTENAS);
+      const rowNum = await findRowNumber(sheets, spreadsheetId, HOJA_ANTENAS, registro.id);
+      if (rowNum > 0) {
+        const sheetId = await getSheetId(sheets, spreadsheetId, HOJA_ANTENAS);
+        await sheets.spreadsheets.batchUpdate({
+          spreadsheetId,
+          requestBody: { requests: [{ deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: rowNum - 1, endIndex: rowNum } } }] },
         });
       }
     }
