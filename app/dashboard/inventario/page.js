@@ -263,11 +263,21 @@ function TabAC({ perfil }) {
       const user = session?.user;
       if (!user) throw new Error('No autenticado');
       const f = sanitizarObjeto(form);
+      // Conversión de tipos para coincidir con las columnas de Supabase
+      const toInt  = v => { const n = parseInt(v,10); return isNaN(n) ? null : n; };
+      const toDate = v => { if (!v) return null; const p = v.split('/'); return p.length===3 ? `${p[2]}-${p[1]}-${p[0]}` : null; };
       const { data: inserted, error } = await supabase.from('inventario_ac').insert({
-        tecnico_id: user.id, activo: f.activo, responsable: f.responsable,
-        ubicacion: f.ubicacion, anio_servicio: f.anioServicio, empresa: f.empresa,
-        unidad_negocio: f.unidadNegocio, marca: f.marca, capacidad: f.capacidad,
-        cultivo: f.cultivo, refrigerante: f.refrigerante,
+        tecnico_id: user.id,
+        activo:          toInt(f.activo),
+        responsable:     f.responsable,
+        ubicacion:       f.ubicacion,
+        anio_servicio:   toDate(f.anioServicio),
+        empresa:         toInt(f.empresa),
+        unidad_negocio:  toInt(f.unidadNegocio),
+        marca:           f.marca,
+        capacidad:       f.capacidad,
+        cultivo:         f.cultivo,
+        refrigerante:    f.refrigerante,
         refrigerante_grs: GRS_MAP[f.capacidad] ?? 0,
       }).select().single();
       if (error) throw error;
@@ -317,7 +327,7 @@ function TabAC({ perfil }) {
                     <td className="px-4 py-3 font-mono text-xs font-bold text-slate-900">{r.activo||'—'}</td>
                     <td className="px-4 py-3 text-slate-700">{r.responsable||'—'}</td>
                     <td className="px-4 py-3 text-slate-700">{r.ubicacion||'—'}</td>
-                    <td className="px-4 py-3 text-slate-700">{r.anio_servicio||'—'}</td>
+                    <td className="px-4 py-3 text-slate-700">{r.anio_servicio ? r.anio_servicio.split('-').reverse().join('/') : '—'}</td>
                     <td className="px-4 py-3 text-slate-700">{r.empresa||'—'}</td>
                     <td className="px-4 py-3 text-slate-700">{r.unidad_negocio||'—'}</td>
                     <td className="px-4 py-3 text-slate-800 font-medium">{r.marca||'—'}</td>
