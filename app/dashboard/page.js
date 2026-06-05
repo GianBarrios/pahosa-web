@@ -146,25 +146,14 @@ export default function DashboardPage() {
       </div>
 
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
-        {/* KPI Bajas */}
+        {/* KPI Inventario */}
         <div>
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">📋 Formatos — Bajas</p>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            <KpiCard icono="📋" titulo="Total Bajas" valor={totalBajas}
-              sub={`${procesadas} procesadas`}
-              color="bg-gradient-to-r from-emerald-500 to-green-600"
-              bgIcon="bg-emerald-100" />
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">📦 Inventario por tipo</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard icono="📦" titulo="Total Inventario" valor={totalInventario}
               sub="Todos los equipos"
               color="bg-gradient-to-r from-violet-500 to-purple-600"
               bgIcon="bg-violet-100" />
-          </div>
-        </div>
-
-        {/* KPI Inventario */}
-        <div>
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">📦 Inventario por tipo</p>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <KpiCard icono="💻" titulo="Cómputo"
               valor={invComputo.length}
               sub="Equipos de cómputo"
