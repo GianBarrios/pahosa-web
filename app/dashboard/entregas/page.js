@@ -61,8 +61,15 @@ async function descargarPDF(e) {
   const wo = (pg, x, muY, w, h) =>
     pg.drawRectangle({ x, y: rY(muY, h), width: w, height: h, color: white });
 
+  // WinAnsiEncoding solo soporta U+0000-U+00FF; reemplaza el resto para evitar error
+  const winAnsi = str => String(str ?? '').trim()
+    .replace(/[–—]/g, '-')   // em/en dash → -
+    .replace(/[‘’]/g, "'")   // comillas curvas → '
+    .replace(/[“”]/g, '"')   // comillas dobles curvas → "
+    .replace(/[^\x00-\xFF]/g, '');     // cualquier otro char fuera de Latin-1 → eliminar
+
   const dt = (pg, text, x, muY, size, bold = false, color = black) => {
-    const v = text == null ? '' : String(text).trim();
+    const v = winAnsi(text);
     if (!v) return;
     pg.drawText(v, { x, y: tY(muY, size), size, font: bold ? fntB : fnt, color });
   };
