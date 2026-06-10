@@ -107,24 +107,24 @@ async function descargarPDF(e) {
   // Nombre del colaborador  (bold 11, mupdf y=213.9)
   dt(p1, s(e.nombre_colaborador), 87.9, 213.9, 11, true);
 
-  // Localidad  (8.8, mupdf y=243.2)
-  dt(p1, s(e.localidad), 254.6, 243.2, 11);
+  // Localidad  (8.8pt — igual que datos de tabla)
+  dt(p1, s(e.localidad), 254.6, 243.2, 8.8);
 
-  // Descripción del equipo — texto centrado en cada columna (y=311.5)
+  // Descripción del equipo — centrado, 8.8pt (igual que encabezados de columna del template)
   // Columnas: Marca 85.8-171.5 | Modelo 172.2-257.9 | No.Serie 258.6-344.4 | No.Activo 345.1-430.8
-  dtC(p1, s(e.marca),     85.8, 171.5, 311.5, 11);
-  dtC(p1, s(e.modelo),   172.2, 257.9, 311.5, 11);
-  dtC(p1, s(e.no_serie), 258.6, 344.4, 311.5, 11);
-  dtC(p1, s(e.no_activo),345.1, 430.8, 311.5, 11);
+  dtC(p1, s(e.marca),     85.8, 171.5, 311.5, 8.8);
+  dtC(p1, s(e.modelo),   172.2, 257.9, 311.5, 8.8);
+  dtC(p1, s(e.no_serie), 258.6, 344.4, 311.5, 8.8);
+  dtC(p1, s(e.no_activo),345.1, 430.8, 311.5, 8.8);
 
-  // Hardware — texto centrado en cada columna (y=393.9)
+  // Hardware — centrado, 8.8pt
   // Arq 85.8-139.1 | Familia 139.8-171.5 | Gen/SKU 172.2-268.7 | Frec 269.5-322.8 | Disco 323.5-376.8 | RAM 377.5-430.8
-  dtC(p1, s(e.procesador_arquitectura), 85.8,  139.1, 393.9, 11);
-  dtC(p1, s(e.procesador_familia),     139.8,  171.5, 393.9, 11);
-  dtC(p1, s(e.procesador_generacion),  172.2,  268.7, 393.9, 11);
-  dtC(p1, s(e.procesador_frecuencia),  269.5,  322.8, 393.9, 11);
-  dtC(p1, s(e.disco_duro),             323.5,  376.8, 393.9, 11);
-  dtC(p1, s(e.memoria_ram),            377.5,  430.8, 393.9, 11);
+  dtC(p1, s(e.procesador_arquitectura), 85.8,  139.1, 393.9, 8.8);
+  dtC(p1, s(e.procesador_familia),     139.8,  171.5, 393.9, 8.8);
+  dtC(p1, s(e.procesador_generacion),  172.2,  268.7, 393.9, 8.8);
+  dtC(p1, s(e.procesador_frecuencia),  269.5,  322.8, 393.9, 8.8);
+  dtC(p1, s(e.disco_duro),             323.5,  376.8, 393.9, 8.8);
+  dtC(p1, s(e.memoria_ram),            377.5,  430.8, 393.9, 8.8);
 
   // Checklist:
   //   SI checkbox images → x=312.99-327.11 (mupdf)
@@ -156,24 +156,24 @@ async function descargarPDF(e) {
     drawCheck(p1, ckX, imgMuY + 1.8, innerH, chkColor);
   }
 
-  // No. Orden de Compra (mupdf y=650.6, x=188.1)
-  dt(p1, s(e.no_orden_compra), 188.1, 650.6, 11);
+  // No. Orden de Compra (8.8pt)
+  dt(p1, s(e.no_orden_compra), 188.1, 650.6, 8.8);
 
-  // Empresa (mupdf y=650.6, x=303.2)
-  dt(p1, s(e.empresa), 303.2, 650.6, 11);
+  // Empresa (8.8pt)
+  dt(p1, s(e.empresa), 303.2, 650.6, 8.8);
 
-  // Observaciones — 3 líneas disponibles (y=676, 691.9, 707.8)
+  // Observaciones — 3 líneas disponibles (y=676, 691.9, 707.8) — 8.8pt ~58 chars/línea
   const obs = s(e.observaciones);
-  const chunk = 44; // Calibri 11 es más ancho; ~44 chars por línea
+  const chunk = 58;
   if (obs.length > chunk * 2) {
-    dt(p1, obs.slice(0, chunk),         173.5, 676.0, 11);
-    dt(p1, obs.slice(chunk, chunk * 2),  87.1, 691.9, 11);
-    dt(p1, obs.slice(chunk * 2),         87.1, 707.8, 11);
+    dt(p1, obs.slice(0, chunk),         173.5, 676.0, 8.8);
+    dt(p1, obs.slice(chunk, chunk * 2),  87.1, 691.9, 8.8);
+    dt(p1, obs.slice(chunk * 2),         87.1, 707.8, 8.8);
   } else if (obs.length > chunk) {
-    dt(p1, obs.slice(0, chunk), 173.5, 676.0, 11);
-    dt(p1, obs.slice(chunk),     87.1, 691.9, 11);
+    dt(p1, obs.slice(0, chunk), 173.5, 676.0, 8.8);
+    dt(p1, obs.slice(chunk),     87.1, 691.9, 8.8);
   } else {
-    dt(p1, obs, 173.5, 676.0, 11);
+    dt(p1, obs, 173.5, 676.0, 8.8);
   }
 
   // ════ PÁGINA 2 ════
@@ -198,7 +198,7 @@ async function descargarPDF(e) {
   }
 
   // Estado físico en que se entregó — caja interna (mupdf y=505 a 631)
-  dt(p2, s(e.estado_fisico_entrega), 93, 510, 11);
+  dt(p2, s(e.estado_fisico_entrega), 93, 510, 8.8);
 
   const pdfBytes = await pdfDoc.save();
   descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(e)}.pdf`);
