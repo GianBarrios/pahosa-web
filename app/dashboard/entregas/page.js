@@ -31,199 +31,155 @@ function nombreBase(e) {
   return `ENTREGA_${act.replace(/\s+/g,'_').toUpperCase()}`;
 }
 
-// ── PDF usando pdf-lib ────────────────────────────────────────────────────────
-async function descargarPDF(entrega) {
+// ── PDF: overlay sobre template_entrega.pdf usando pdf-lib ───────────────────
+async function descargarPDF(e) {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
 
-  const doc  = await PDFDocument.create();
-  const fnt  = await doc.embedFont(StandardFonts.Helvetica);
-  const fntB = await doc.embedFont(StandardFonts.HelveticaBold);
-  const W = 612, H = 792;
-  const ML = 40, MR = 572; // left/right margin x
+  // Cargar template desde /public
+  const resp = await fetch('/template_entrega.pdf');
+  const templateBytes = await resp.arrayBuffer();
+  const pdfDoc = await PDFDocument.load(templateBytes);
 
-  function newPage() { return { p: doc.addPage([W, H]), y: H - 30 }; }
+  const [p1, p2] = pdfDoc.getPages();
+  const H = 842; // A4 alto en puntos
 
-  function txt(p, text, x, y, size = 7, bold = false, color = rgb(0,0,0)) {
-    p.drawText(String(text ?? ''), { x, y, size, font: bold ? fntB : fnt, color });
-  }
+  const fnt  = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fntB = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const white    = rgb(1, 1, 1);
+  const black    = rgb(0, 0, 0);
+  const chkColor = rgb(0.05, 0.45, 0.05);
 
-  function rect(p, x, y, w, h, fill = null, stroke = rgb(0.55,0.55,0.55)) {
-    p.drawRectangle({ x, y, width: w, height: h,
-      ...(fill  ? { color: fill }       : {}),
-      ...(stroke ? { borderColor: stroke, borderWidth: 0.4 } : {}),
-    });
-  }
+  // PyMuPDF: (0,0) = top-left, Y crece hacia abajo
+  // pdf-lib:  (0,0) = bottom-left, Y crece hacia arriba
+  // Para rectángulos: pdf_y = H - muY_top - alto_rect
+  // Para texto (baseline): pdf_y ≈ H - muY_top - size * 0.8
+  const rY  = (muY, h)    => H - muY - h;
+  const tY  = (muY, size) => H - muY - size * 0.8;
 
-  function secBar(p, y, label) {
-    rect(p, ML, y - 2, MR - ML, 14, rgb(0.80,0.80,0.80), null);
-    txt(p, label, ML + 3, y + 1, 7.5, true);
-    return y - 18;
-  }
+  const wo = (pg, x, muY, w, h) =>
+    pg.drawRectangle({ x, y: rY(muY, h), width: w, height: h, color: white });
 
-  function fila(p, y, label, value, labelW = 160) {
-    const h = 14, valW = (MR - ML) - labelW;
-    rect(p, ML, y - h + 2, labelW, h, rgb(0.94,0.94,0.94));
-    rect(p, ML + labelW, y - h + 2, valW, h);
-    txt(p, label, ML + 3, y - 9, 7, true);
-    const maxChars = Math.floor(valW / 4.3);
-    const val = String(value ?? '');
-    txt(p, val.length > maxChars ? val.slice(0, maxChars - 1) + '…' : val, ML + labelW + 3, y - 9, 7);
-    return y - h;
-  }
+  const dt = (pg, text, x, muY, size, bold = false, color = black) => {
+    const v = text == null ? '' : String(text).trim();
+    if (!v) return;
+    pg.drawText(v, { x, y: tY(muY, size), size, font: bold ? fntB : fnt, color });
+  };
 
-  function filaDoble(p, y, pairs) {
-    const h = 14, totalW = MR - ML;
-    const colW = totalW / pairs.length;
-    pairs.forEach(([label, value], i) => {
-      const x = ML + i * colW;
-      rect(p, x, y - h + 2, colW * 0.42, h, rgb(0.94,0.94,0.94));
-      rect(p, x + colW * 0.42, y - h + 2, colW * 0.58, h);
-      txt(p, label, x + 2, y - 9, 6.5, true);
-      txt(p, String(value ?? ''), x + colW * 0.42 + 2, y - 9, 6.5);
-    });
-    return y - h;
-  }
+  // ════ PÁGINA 1 ════
 
-  // ── Página 1 ──
-  let { p, y } = newPage();
+  // Lugar y Fecha  (bold 12.6, mupdf y=186.9)
+  wo(p1, 85, 182, 345, 18);
+  dt(p1, s(e.lugar_fecha), 87.9, 186.9, 12.6, true);
 
-  // Encabezado
-  rect(p, ML, y - 28, MR - ML, 36, null);
-  txt(p, 'ENTREGA DE EQUIPO DE CÓMPUTO  —  GAFS-F-236', W/2 - 130, y - 10, 9, true);
-  txt(p, 'No. edición: 05  |  Fecha edición: 2025-07-22  |  Fecha emisión: 2017-09-28', W/2 - 110, y - 22, 6.5);
-  y -= 44;
+  // Nombre del colaborador  (bold 12.6, mupdf y=213.9)
+  wo(p1, 85, 208, 345, 18);
+  dt(p1, s(e.nombre_colaborador), 87.9, 213.9, 12.6, true);
 
-  txt(p, 'Por medio de la presente se hace entrega del equipo que a continuación se detalla:', ML, y, 7);
-  y -= 14;
+  // Localidad  (8.8, mupdf y=243.2)
+  wo(p1, 130, 238, 303, 14);
+  dt(p1, s(e.localidad), 254.6, 243.2, 8.8);
 
-  // Datos colaborador
-  y = secBar(p, y, 'Datos del colaborador');
-  y = fila(p, y, 'Lugar y Fecha', s(entrega.lugar_fecha));
-  y = fila(p, y, 'Nombre del colaborador', s(entrega.nombre_colaborador));
-  y = fila(p, y, 'Localidad', s(entrega.localidad));
-  y -= 6;
+  // Descripción del equipo (fila de datos mupdf y=311.5)
+  wo(p1, 88, 305, 345, 14);
+  dt(p1, s(e.marca),     120.1, 311.5, 8.8);
+  dt(p1, s(e.modelo),    185.4, 311.5, 8.8);
+  dt(p1, s(e.no_serie),  284.9, 311.5, 8.8);
+  dt(p1, s(e.no_activo), 372.4, 311.5, 8.8);
 
-  // Descripción del equipo
-  y = secBar(p, y, 'Descripción del equipo');
-  y = filaDoble(p, y, [['Marca', s(entrega.marca)], ['Modelo', s(entrega.modelo)]]);
-  y = filaDoble(p, y, [['No. Serie', s(entrega.no_serie)], ['No. Activo', s(entrega.no_activo)]]);
-  y -= 6;
+  // Hardware (mupdf y=393.9)
+  wo(p1, 88, 388, 345, 14);
+  dt(p1, s(e.procesador_arquitectura), 106.6, 393.9, 8.8);
+  dt(p1, s(e.procesador_familia),      141.1, 393.9, 8.8);
+  dt(p1, s(e.procesador_generacion),   211.5, 393.9, 8.8);
+  dt(p1, s(e.procesador_frecuencia),   283.9, 393.9, 8.8);
+  dt(p1, s(e.disco_duro),              343.9, 393.9, 8.8);
+  dt(p1, s(e.memoria_ram),             400.1, 393.9, 8.8);
 
-  // Hardware
-  y = secBar(p, y, 'Características del Hardware');
-  y = filaDoble(p, y, [
-    ['Arquitectura', s(entrega.procesador_arquitectura)],
-    ['Familia',      s(entrega.procesador_familia)],
-  ]);
-  y = filaDoble(p, y, [
-    ['Generación/SKU', s(entrega.procesador_generacion)],
-    ['Frecuencia',     s(entrega.procesador_frecuencia)],
-  ]);
-  y = filaDoble(p, y, [
-    ['Disco Duro', s(entrega.disco_duro) ? `${entrega.disco_duro} GB/TB` : ''],
-    ['Memoria RAM', s(entrega.memoria_ram) ? `${entrega.memoria_ram} GB` : ''],
-  ]);
-  y -= 6;
-
-  // Checklist
-  const CHECKLIST = [
-    ['dominio','Equipo agregado a Dominio'],['correo','Configuración de Correo'],
-    ['drivers','Actualización de Drivers'],['so_actualizado','Actualización de S.O.'],
-    ['usuario_admin','Usuario Admin Local'],['usuario_soporte','Usuario Soporte Local'],
-    ['software_inventario','Software de inventario'],['antivirus','Antivirus'],
-    ['cifrado','Cifrado'],['adobe_reader','Adobe Reader'],
-    ['team_viewer','Team Viewer'],['backup','Backup (DLO/OneDrive)'],
-    ['impresoras','Impresoras'],['team_mate','Team Mate'],['office','Office 365/Standard'],
+  // Checklist:
+  //   SI checkbox images → x=312.99-327.11 (mupdf)
+  //   NO checkbox images → x=401.38-415.40 (mupdf)
+  //   cada imagen mide ~14.1 × 11.6 pt
+  const checkRows = [
+    ['dominio',             452.1],
+    ['correo',              463.6],
+    ['drivers',             475.2],
+    ['so_actualizado',      486.7],
+    ['usuario_admin',       498.2],
+    ['usuario_soporte',     509.7],
+    ['software_inventario', 521.3],
+    ['antivirus',           532.8],
+    ['cifrado',             544.3],
+    ['adobe_reader',        555.8],
+    ['team_viewer',         567.3],
+    ['backup',              578.9],
+    ['impresoras',          590.4],
+    ['team_mate',           607.7],
+    ['office',              625.4],
   ];
 
-  y = secBar(p, y, 'Software instalado / Configuración');
-  const colW2 = (MR - ML) / 2;
-  CHECKLIST.forEach(([key, label], i) => {
-    const col = i % 2, row2 = Math.floor(i / 2);
-    if (i % 2 === 0 && i > 0) y -= 13;
-    const x = ML + col * colW2;
-    const val = entrega[key];
-    if (col === 0) {
-      rect(p, ML, y - 11, MR - ML, 13);
-    }
-    txt(p, label, x + 3, y - 8, 6.5);
-    txt(p, val ? '✓ SI' : 'NO', x + colW2 - 28, y - 8, 6.5, true,
-        val ? rgb(0.1,0.5,0.1) : rgb(0.5,0.5,0.5));
-  });
-  if (CHECKLIST.length % 2 !== 0) y -= 13;
-  y -= 6;
-
-  // Orden de compra
-  y = secBar(p, y, 'Orden de compra');
-  y = filaDoble(p, y, [['No. Orden de Compra', s(entrega.no_orden_compra)], ['Empresa', s(entrega.empresa)]]);
-  y = fila(p, y, 'Observaciones', s(entrega.observaciones));
-  y -= 6;
-
-  // Entrega
-  y = secBar(p, y, 'Datos de entrega');
-  y = filaDoble(p, y, [['Estado Físico', s(entrega.estado_fisico)], ['Usuario', s(entrega.nombre_tecnico)]]);
-
-  // ── Página 2 ──
-  const pg2 = newPage(); p = pg2.p; y = pg2.y;
-
-  // Encabezado pág 2
-  rect(p, ML, y - 28, MR - ML, 36, null);
-  txt(p, 'ENTREGA DE EQUIPO DE CÓMPUTO  —  GAFS-F-236  (continuación)', W/2 - 150, y - 10, 9, true);
-  y -= 44;
-
-  // Condiciones
-  const condiciones = [
-    ['Condiciones de uso', 'Se hace entrega de este equipo tal y como se describe en la presente carta. Cualquier modificación de Hardware o Software sin autorización del departamento de informática ocasionará repercusiones legales.'],
-    ['Soporte al equipo',  'Cuando el equipo sufriera algún desperfecto por uso continuo y no haya sufrido modificación por parte del usuario, notificar al Service Desk a través de ticket.'],
-    ['Garantía del equipo','El equipo goza de 3 años de garantía, verificar con el departamento de informática (Service Desk) cuando sufra algún desperfecto de fábrica.'],
-  ];
-
-  for (const [titulo, texto] of condiciones) {
-    rect(p, ML, y - 10, MR - ML, 12, rgb(0.94,0.94,0.94), null);
-    txt(p, titulo, ML + 3, y - 7, 7, true);
-    y -= 13;
-    // Wrap text
-    const words = texto.split(' ');
-    let line = '';
-    const maxW = 88;
-    for (const w of words) {
-      if ((line + ' ' + w).trim().length > maxW) {
-        rect(p, ML, y - 10, MR - ML, 12);
-        txt(p, line.trim(), ML + 3, y - 7, 6.5);
-        y -= 12; line = w;
-      } else { line = (line + ' ' + w).trim(); }
-    }
-    if (line) { rect(p, ML, y - 10, MR - ML, 12); txt(p, line.trim(), ML + 3, y - 7, 6.5); y -= 12; }
-    y -= 4;
+  for (const [key, imgMuY] of checkRows) {
+    const val = !!e[key];
+    const cbH = 11.6;
+    // Blanquear interior de ambas casillas (dejar borde intacto)
+    wo(p1, 314.0, imgMuY + 1.8, 11.5, cbH - 3.6);  // SI inner
+    wo(p1, 402.5, imgMuY + 1.8, 11.5, cbH - 3.6);  // NO inner
+    // Dibujar ✓ en la casilla correcta
+    dt(p1, '✓', val ? 315.0 : 403.5, imgMuY + 1.8, 8.5, false, chkColor);
   }
 
-  y -= 10;
-  y = fila(p, y, 'Estado físico en que se entregó', s(entrega.estado_fisico_entrega));
-  y -= 30;
+  // No. Orden de Compra (mupdf y=650.6, x=188.1)
+  wo(p1, 186, 645, 115, 13);
+  dt(p1, s(e.no_orden_compra), 188.1, 650.6, 8.8);
 
-  // Firma / nombre colaborador
-  const sigW = (MR - ML) / 2 - 10;
-  p.drawLine({ start:{x:ML, y}, end:{x:ML + sigW, y}, thickness:0.8, color:rgb(0,0,0) });
-  txt(p, s(entrega.nombre_colaborador), ML, y - 10, 7, true);
-  txt(p, 'Nombre y firma de aceptado', ML, y - 20, 6);
+  // Empresa (mupdf y=650.6, x=303.2)
+  wo(p1, 301, 645, 132, 13);
+  dt(p1, s(e.empresa), 303.2, 650.6, 8.8);
 
-  const x2 = ML + sigW + 20;
-  p.drawLine({ start:{x:x2, y}, end:{x:x2 + sigW, y}, thickness:0.8, color:rgb(0,0,0) });
-  txt(p, s(entrega.nombre_tecnico), x2, y - 10, 7, true);
-  txt(p, 'Nombre y firma del Usuario', x2, y - 20, 6);
+  // Observaciones — 3 líneas disponibles (y=676, 691.9, 707.8)
+  wo(p1, 88, 668, 345, 52);
+  const obs = s(e.observaciones);
+  const chunk = 58;
+  if (obs.length > chunk * 2) {
+    dt(p1, obs.slice(0, chunk),         173.5, 676.0, 8.8);
+    dt(p1, obs.slice(chunk, chunk * 2),  87.1, 691.9, 8.8);
+    dt(p1, obs.slice(chunk * 2),         87.1, 707.8, 8.8);
+  } else if (obs.length > chunk) {
+    dt(p1, obs.slice(0, chunk), 173.5, 676.0, 8.8);
+    dt(p1, obs.slice(chunk),     87.1, 691.9, 8.8);
+  } else {
+    dt(p1, obs, 173.5, 676.0, 8.8);
+  }
 
-  // Incrusta firma si existe
-  if (entrega.firma_tecnico?.startsWith('data:image/png;base64,')) {
+  // ════ PÁGINA 2 ════
+
+  // Estado Físico  (11pt, mupdf y=167.1, x=163.1)
+  wo(p2, 161, 162, 270, 14);
+  dt(p2, s(e.estado_fisico) || 'EQUIPO NUEVO', 163.1, 167.1, 11.0);
+
+  // Nombre colaborador en área de firma  (mupdf y=424.5, x=97.9)
+  wo(p2, 88, 418, 178, 14);
+  dt(p2, s(e.nombre_colaborador), 97.9, 424.5, 8.8, true);
+
+  // Nombre técnico en área de firma  (mupdf y=424.5, x=270.8)
+  wo(p2, 266, 418, 178, 14);
+  dt(p2, s(e.nombre_tecnico), 270.8, 424.5, 8.8, true);
+
+  // Imagen de firma del colaborador (encima de la línea, mupdf y≈395-418)
+  if (e.firma_tecnico?.startsWith('data:image/png;base64,')) {
     try {
-      const b64 = entrega.firma_tecnico.replace('data:image/png;base64,', '');
+      const b64 = e.firma_tecnico.replace('data:image/png;base64,', '');
       const imgBytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-      const img = await doc.embedPng(imgBytes);
-      p.drawImage(img, { x: ML, y: y + 2, width: sigW, height: 36 });
+      const img = await pdfDoc.embedPng(imgBytes);
+      p2.drawImage(img, { x: 90, y: rY(395, 24), width: 155, height: 24 });
     } catch {}
   }
 
-  const pdfBytes = await doc.save();
-  descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(entrega)}.pdf`);
+  // Estado físico en que se entregó — caja interna (mupdf y=505 a 631)
+  wo(p2, 87, 505, 346, 124);
+  dt(p2, s(e.estado_fisico_entrega), 93, 510, 8.8);
+
+  const pdfBytes = await pdfDoc.save();
+  descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(e)}.pdf`);
 }
 
 // ── Excel: llena template_entrega.xlsx (hoja Laptop) con JSZip ───────────────
