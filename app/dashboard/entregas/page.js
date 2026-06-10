@@ -67,6 +67,19 @@ async function descargarPDF(e) {
     pg.drawText(v, { x, y: tY(muY, size), size, font: bold ? fntB : fnt, color });
   };
 
+  // Dibuja checkmark (✓) como dos líneas — evita problemas de codificación de fuente
+  const drawCheck = (pg, xLeft, muYTop, innerH, color) => {
+    const bottom = rY(muYTop, innerH);
+    // Tramo corto: izquierda hacia abajo
+    pg.drawLine({ start: { x: xLeft + 1.5, y: bottom + innerH * 0.45 },
+                  end:   { x: xLeft + 3.5, y: bottom + innerH * 0.15 },
+                  thickness: 1.4, color });
+    // Tramo largo: desde el fondo hacia arriba-derecha
+    pg.drawLine({ start: { x: xLeft + 3.5, y: bottom + innerH * 0.15 },
+                  end:   { x: xLeft + 9.5, y: bottom + innerH * 0.85 },
+                  thickness: 1.4, color });
+  };
+
   // ════ PÁGINA 1 ════
 
   // Lugar y Fecha  (bold 12.6, mupdf y=186.9)
@@ -122,11 +135,13 @@ async function descargarPDF(e) {
   for (const [key, imgMuY] of checkRows) {
     const val = !!e[key];
     const cbH = 11.6;
+    const innerH = cbH - 3.6;
     // Blanquear interior de ambas casillas (dejar borde intacto)
-    wo(p1, 314.0, imgMuY + 1.8, 11.5, cbH - 3.6);  // SI inner
-    wo(p1, 402.5, imgMuY + 1.8, 11.5, cbH - 3.6);  // NO inner
-    // Dibujar ✓ en la casilla correcta
-    dt(p1, '✓', val ? 315.0 : 403.5, imgMuY + 1.8, 8.5, false, chkColor);
+    wo(p1, 314.0, imgMuY + 1.8, 11.5, innerH);  // SI inner
+    wo(p1, 402.5, imgMuY + 1.8, 11.5, innerH);  // NO inner
+    // Dibujar checkmark como líneas (sin usar caracteres especiales)
+    const ckX = val ? 314.0 : 402.5;
+    drawCheck(p1, ckX, imgMuY + 1.8, innerH, chkColor);
   }
 
   // No. Orden de Compra (mupdf y=650.6, x=188.1)
