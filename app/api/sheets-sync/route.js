@@ -83,7 +83,7 @@ const HEADERS_ANTENAS = [
 
 const HEADERS_ENTREGAS = [
   'N°', 'Fecha', 'Colaborador', 'Localidad', 'Lugar y Fecha Entrega',
-  'No. Envío', 'Marca', 'Modelo', 'No. Serie', 'No. Activo',
+  'Marca', 'Modelo', 'No. Serie', 'No. Activo',
   'Procesador Arq.', 'Procesador Familia', 'Generación/SKU', 'Frecuencia',
   'Disco Duro', 'RAM', 'S.O./Software',
   'Dominio', 'Correo', 'Drivers', 'S.O. Actualizado', 'Usuario Admin',
@@ -279,7 +279,6 @@ function entregaAFila(e, seqId) {
     e.nombre_colaborador      || '',
     e.localidad               || '',
     e.lugar_fecha             || '',
-    e.no_envio                || '',
     e.marca                   || '',
     e.modelo                  || '',
     e.no_serie                || '',

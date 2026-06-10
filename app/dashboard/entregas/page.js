@@ -80,12 +80,6 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
                 <p className="text-xs text-slate-500 mb-0.5">Localidad</p>
                 <p className="text-sm font-medium text-slate-700">{s(entrega.localidad) || '—'}</p>
               </div>
-              {entrega.no_envio && (
-                <div className="bg-slate-50 rounded-xl p-3">
-                  <p className="text-xs text-slate-500 mb-0.5">No. Envío</p>
-                  <p className="text-sm font-medium text-slate-700">{entrega.no_envio}</p>
-                </div>
-              )}
             </div>
           </section>
 
