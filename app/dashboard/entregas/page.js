@@ -339,6 +339,32 @@ function YesNo({ val }) {
 function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirmando, onDescargarPDF, onDescargarExcel }) {
   if (!entrega) return null;
 
+  const [firmaLocal,      setFirmaLocal]      = useState(entrega.firma_tecnico || null);
+  const [guardandoFirma,  setGuardandoFirma]  = useState(false);
+
+  const handleFirmaUpload = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const dataUrl = e.target.result;
+      setFirmaLocal(dataUrl);
+      setGuardandoFirma(true);
+      try {
+        const { error } = await supabase
+          .from('entregas')
+          .update({ firma_tecnico: dataUrl })
+          .eq('id', entrega.id);
+        if (error) throw error;
+        entrega.firma_tecnico = dataUrl; // actualizar referencia local para PDF
+      } catch (err) {
+        alert('Error guardando firma: ' + (err?.message || err));
+      }
+      setGuardandoFirma(false);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const CHECKLIST = [
     ['dominio',             'Equipo agregado a Dominio'],
     ['correo',              'Configuración de Correo'],
@@ -511,6 +537,35 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
                 </div>
               )}
             </div>
+          </section>
+
+          {/* Firma */}
+          <section>
+            <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-wider border-l-2 border-emerald-500 pl-2 mb-3">
+              Firma del Colaborador
+            </h3>
+            {firmaLocal ? (
+              <div className="bg-slate-50 rounded-xl p-3 flex flex-col items-center gap-2">
+                <img
+                  src={firmaLocal}
+                  alt="Firma"
+                  className="max-h-24 max-w-full object-contain border border-slate-200 rounded-lg bg-white p-1"
+                />
+                <label className="cursor-pointer text-xs text-emerald-600 hover:text-emerald-700 font-medium underline underline-offset-2">
+                  {guardandoFirma ? 'Guardando...' : 'Cambiar firma'}
+                  <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
+                </label>
+              </div>
+            ) : (
+              <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-emerald-400 rounded-xl p-5 transition-colors">
+                <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.338-2.32 5.75 5.75 0 011.076 11.095" />
+                </svg>
+                <p className="text-sm font-medium text-slate-500">{guardandoFirma ? 'Guardando...' : 'Subir imagen de firma'}</p>
+                <p className="text-xs text-slate-400">PNG, JPG — la firma se guardará en el registro</p>
+                <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
+              </label>
+            )}
           </section>
         </div>
 
