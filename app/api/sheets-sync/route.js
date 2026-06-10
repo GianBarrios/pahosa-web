@@ -37,10 +37,11 @@ function getSpreadsheetId() {
 
 // ── Nombres de hojas ──────────────────────────────────────────────────────────
 
-const HOJA_BAJAS   = 'Bajas';
-const HOJA_INV     = 'Inventario';
-const HOJA_AC      = 'Inventario AC';
-const HOJA_ANTENAS = 'Inventario Antenas';
+const HOJA_BAJAS    = 'Bajas';
+const HOJA_INV      = 'Inventario';
+const HOJA_AC       = 'Inventario AC';
+const HOJA_ANTENAS  = 'Inventario Antenas';
+const HOJA_ENTREGAS = 'Entregas';
 
 // ── Encabezados ───────────────────────────────────────────────────────────────
 
@@ -77,6 +78,19 @@ const HEADERS_AC = [
 
 const HEADERS_ANTENAS = [
   'N°', 'Nombre', 'Ubicación', 'Modelo', 'IP', 'Tipo',
+  'UUID',
+];
+
+const HEADERS_ENTREGAS = [
+  'N°', 'Fecha', 'Colaborador', 'Localidad', 'Lugar y Fecha Entrega',
+  'No. Envío', 'Marca', 'Modelo', 'No. Serie', 'No. Activo',
+  'Procesador Arq.', 'Procesador Familia', 'Generación/SKU', 'Frecuencia',
+  'Disco Duro', 'RAM', 'S.O./Software',
+  'Dominio', 'Correo', 'Drivers', 'S.O. Actualizado', 'Usuario Admin',
+  'Usuario Soporte', 'Inv. Software', 'Antivirus', 'Cifrado',
+  'Adobe Reader', 'Team Viewer', 'Backup', 'Impresoras', 'Team Mate', 'Office',
+  'No. OC', 'Empresa', 'Observaciones',
+  'Estado Físico', 'Estado Físico Entregado', 'Técnico',
   'UUID',
 ];
 
@@ -251,15 +265,75 @@ function acAFila(ac, seqId) {
   ];
 }
 
+// ── Conversión entrega → fila ─────────────────────────────────────────────────
+
+function bool(v) { return v ? 'SI' : 'NO'; }
+
+function entregaAFila(e, seqId) {
+  const fecha = e.created_at
+    ? new Date(e.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    : '';
+  return [
+    seqId || '',
+    fecha,
+    e.nombre_colaborador      || '',
+    e.localidad               || '',
+    e.lugar_fecha             || '',
+    e.no_envio                || '',
+    e.marca                   || '',
+    e.modelo                  || '',
+    e.no_serie                || '',
+    e.no_activo               || '',
+    e.procesador_arquitectura || '',
+    e.procesador_familia      || '',
+    e.procesador_generacion   || '',
+    e.procesador_frecuencia   || '',
+    e.disco_duro              || '',
+    e.memoria_ram             || '',
+    e.software_so             || '',
+    bool(e.dominio),
+    bool(e.correo),
+    bool(e.drivers),
+    bool(e.so_actualizado),
+    bool(e.usuario_admin),
+    bool(e.usuario_soporte),
+    bool(e.software_inventario),
+    bool(e.antivirus),
+    bool(e.cifrado),
+    bool(e.adobe_reader),
+    bool(e.team_viewer),
+    bool(e.backup),
+    bool(e.impresoras),
+    bool(e.team_mate),
+    bool(e.office),
+    e.no_orden_compra         || '',
+    e.empresa                 || '',
+    e.observaciones           || '',
+    e.estado_fisico           || '',
+    e.estado_fisico_entrega   || '',
+    e.nombre_tecnico          || '',
+    String(e.id || ''),
+  ];
+}
+
 // ── Handler principal ─────────────────────────────────────────────────────────
 
 export async function POST(req) {
   try {
-    const { registro, accion } = await req.json();
+    const body = await req.json();
+    const { registro, accion, entrega } = body;
 
-    if (!registro || !accion) {
+    if (!accion) {
       return Response.json(
-        { error: 'Faltan campos: registro y accion' },
+        { error: 'Falta campo: accion' },
+        { status: 400, headers: CORS_HEADERS }
+      );
+    }
+
+    // Para acciones de entrega, el campo se llama "entrega"; para las demás, "registro"
+    if (accion !== 'crear_entrega' && !registro) {
+      return Response.json(
+        { error: 'Falta campo: registro' },
         { status: 400, headers: CORS_HEADERS }
       );
     }
@@ -438,9 +512,24 @@ export async function POST(req) {
           requestBody: { requests: [{ deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: rowNum - 1, endIndex: rowNum } } }] },
         });
       }
+
+    // ── Entregas de Equipo ───────────────────────────────────────────────────
+
+    } else if (accion === 'crear_entrega') {
+      if (!entrega) throw new Error('Falta campo: entrega');
+      await ensureSheet(sheets, spreadsheetId, HOJA_ENTREGAS, HEADERS_ENTREGAS);
+      const total = await contarFilas(sheets, spreadsheetId, HOJA_ENTREGAS);
+      const seqId = String(total + 1).padStart(4, '0');
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: `${HOJA_ENTREGAS}!A:A`,
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: [entregaAFila(entrega, seqId)] },
+      });
     }
 
-    console.log(`[sheets-sync] ✓ accion=${accion} id=${registro.id}`);
+    const logId = registro?.id || entrega?.id || '—';
+    console.log(`[sheets-sync] ✓ accion=${accion} id=${logId}`);
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
 
   } catch (err) {
