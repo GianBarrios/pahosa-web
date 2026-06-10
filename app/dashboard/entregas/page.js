@@ -189,6 +189,7 @@ async function descargarPDF(e) {
   // Firma del colaborador — encima del nombre (sobre la línea en x=96.3-247.6, y_linea=433.5)
   // Área de imagen: mupdf y=394 a y=422  →  altura=28, ancho=151
   const firmaData = e.firma_tecnico || e.firma_colaborador || e.firma || null;
+  console.log('[PDF firma] firma_tecnico:', e.firma_tecnico ? `OK (${e.firma_tecnico.length} chars, empieza: ${e.firma_tecnico.substring(0,30)})` : 'null/vacío');
   if (firmaData && firmaData.includes('base64,')) {
     try {
       const [header, b64] = firmaData.split('base64,');
