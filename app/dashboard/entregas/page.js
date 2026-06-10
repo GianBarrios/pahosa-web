@@ -17,12 +17,10 @@ function siNo(val) {
     : 'SI&nbsp;&nbsp;&nbsp;<span style="font-weight:bold;color:#1a5e20;">✓ NO</span>';
 }
 
-// ─── Genera HTML de impresión (replica GAFS-F-236) ────────────────────────────
-function generarHtmlImpresion(e) {
-  const ahora = new Date();
-  const fechaImp = `${String(ahora.getDate()).padStart(2,'0')}/${String(ahora.getMonth()+1).padStart(2,'0')}/${ahora.getFullYear()}`;
+// ─── Descarga directa de archivo ─────────────────────────────────────────────
+/* generarHtmlImpresion eliminado — reemplazado por descargarPDF y descargarExcel */
 
-  const CHECKLIST = [
+const _CHECKLIST_WEB = [
     ['dominio',             'Equipo agregado a Dominio'],
     ['correo',              'Configuración de Correo'],
     ['drivers',             'Actualización de Drivers'],
@@ -40,172 +38,273 @@ function generarHtmlImpresion(e) {
     ['office',              'Office 365 / Office Standard'],
   ];
 
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8">
-<title>Entrega Equipo - ${s(e.no_activo)}</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:Arial,sans-serif;font-size:7.5pt;color:#000;}
-.page{padding:8mm 10mm;}
-table{width:100%;border-collapse:collapse;}
-td,th{border:1px solid #888;padding:2px 4px;vertical-align:middle;}
-.header-main{text-align:center;font-weight:bold;font-size:8.5pt;line-height:1.4;}
-.header-right{text-align:center;font-size:6.5pt;}
-.section-bar{background:#c8c8c8;font-weight:bold;padding:2px 4px;border:1px solid #888;margin:4px 0 0 0;font-size:7.5pt;}
-.label{background:#f0f0f0;font-weight:bold;width:35%;white-space:nowrap;}
-.hw-sub{font-size:6.5pt;background:#f8f8f8;font-weight:bold;text-align:center;}
-.si-no-row td{padding:1.5px 4px;font-size:7pt;}
-.check-label{width:55%;}
-.check-val{width:45%;}
-.conditions{font-size:6pt;line-height:1.5;border:1px solid #888;padding:5px;margin:5px 0;}
-.conditions-title{font-weight:bold;font-size:7pt;margin-bottom:2px;}
-.sig-name{font-weight:bold;font-size:8pt;}
-.page-break{page-break-after:always;}
-@media print{@page{margin:8mm 10mm;}}
-</style></head><body>
-
-<div class="page">
-  <table style="margin-bottom:5px;">
-    <tr>
-      <td style="width:22%;font-size:6.5pt;">Fecha emisión:<br>2017-09-28</td>
-      <td class="header-main">FORMATO<br>ENTREGA DE EQUIPO DE CÓMPUTO<br>CÓDIGO: GAFS-F-236</td>
-      <td class="header-right" style="width:28%;">SISTEMA DE GESTIÓN<br>DE SOSTENIBILIDAD<br>No. edición: 05<br>Fecha edición: 2025-07-22</td>
-    </tr>
-  </table>
-
-  <table style="margin-bottom:4px;">
-    <tr><td class="label">Lugar y Fecha</td><td colspan="3">${s(e.lugar_fecha)}</td></tr>
-    <tr><td class="label">Nombre del colaborador</td><td colspan="3">${s(e.nombre_colaborador)}</td></tr>
-    <tr><td class="label">Localidad</td><td colspan="3">${s(e.localidad)}</td></tr>
-  </table>
-
-  <p style="margin:3px 0;font-size:7pt;">Por medio de la presente se hace entrega del equipo que a continuación se detalla:</p>
-
-  <div class="section-bar">Descripción del equipo:</div>
-  <table style="margin-bottom:4px;">
-    <tr>
-      <th class="hw-sub" style="width:25%;">Marca</th>
-      <th class="hw-sub" style="width:35%;">Modelo</th>
-      <th class="hw-sub" style="width:25%;">No. Serie</th>
-      <th class="hw-sub" style="width:15%;">No. Activo</th>
-    </tr>
-    <tr>
-      <td style="text-align:center;">${s(e.marca)}</td>
-      <td style="text-align:center;">${s(e.modelo)}</td>
-      <td style="text-align:center;">${s(e.no_serie)}</td>
-      <td style="text-align:center;">${s(e.no_activo)}</td>
-    </tr>
-  </table>
-
-  <div class="section-bar">Características del Hardware:</div>
-  <table style="margin-bottom:4px;">
-    <tr>
-      <th class="hw-sub" colspan="4">Procesador</th>
-      <th class="hw-sub" style="width:16%;">Disco Duro<br>(GB, TB)</th>
-      <th class="hw-sub" style="width:14%;">Memoria RAM<br>(GB)</th>
-    </tr>
-    <tr>
-      <th class="hw-sub" style="width:12%;">Arquitectura</th>
-      <th class="hw-sub" style="width:18%;">Familia</th>
-      <th class="hw-sub" style="width:30%;">Generación, SKU y Sufijo</th>
-      <th class="hw-sub" style="width:10%;">Frecuencia</th>
-      <td></td><td></td>
-    </tr>
-    <tr>
-      <td style="text-align:center;">${s(e.procesador_arquitectura)}</td>
-      <td style="text-align:center;">${s(e.procesador_familia)}</td>
-      <td style="text-align:center;">${s(e.procesador_generacion)}</td>
-      <td style="text-align:center;">${s(e.procesador_frecuencia)}</td>
-      <td style="text-align:center;">${s(e.disco_duro)}</td>
-      <td style="text-align:center;">${s(e.memoria_ram)}</td>
-    </tr>
-  </table>
-
-  <div class="section-bar">Software Instalado:</div>
-  <table style="margin-bottom:2px;">
-    <tr><td class="label">Programas o Sistema Operativo</td><td>${s(e.software_so)}</td></tr>
-  </table>
-
-  <table class="si-no-row">
-    ${CHECKLIST.map(([key, label]) => `<tr><td class="check-label">${label}</td><td class="check-val">${siNo(e[key])}</td></tr>`).join('')}
-  </table>
-
-  <table style="margin-top:4px;margin-bottom:4px;">
-    <tr>
-      <td class="label" style="width:25%;">No. Orden de Compra</td>
-      <td style="width:25%;">${s(e.no_orden_compra)}</td>
-      <td class="label" style="width:15%;">Empresa</td>
-      <td>${s(e.empresa)}</td>
-    </tr>
-    <tr>
-      <td class="label">Observaciones</td>
-      <td colspan="3" style="min-height:28px;">${s(e.observaciones)}</td>
-    </tr>
-  </table>
-</div>
-
-<div class="page page-break" style="padding-top:8mm;">
-  <table style="margin-bottom:5px;">
-    <tr>
-      <td style="width:22%;font-size:6.5pt;">Fecha emisión:<br>2017-09-28</td>
-      <td class="header-main">FORMATO<br>ENTREGA DE EQUIPO DE CÓMPUTO<br>CÓDIGO: GAFS-F-236</td>
-      <td class="header-right" style="width:28%;">SISTEMA DE GESTIÓN<br>DE SOSTENIBILIDAD<br>No. edición: 05<br>Fecha edición: 2025-07-22</td>
-    </tr>
-  </table>
-
-  <table style="margin-bottom:5px;">
-    <tr><td class="label" style="width:25%;">Estado Físico</td><td style="font-weight:bold;">${s(e.estado_fisico)||'EQUIPO NUEVO'}</td></tr>
-  </table>
-
-  <div class="conditions"><div class="conditions-title">Condiciones de uso:</div>
-    Se hace entrega de este equipo tal y como se describe en la presente carta, cualquier modificación que se haga, tanto de Hardware como de Software, así como la instalación de programas sin la previa autorización y consentimiento del departamento de informática del Grupo HAME y esto ocasionará repercusiones legales o fallas en el uso del mismo, las reparaciones serán responsabilidad de la persona a que se le hizo entrega del equipo.
-  </div>
-  <div class="conditions"><div class="conditions-title">Soporte al equipo:</div>
-    Cuando el equipo en mención sufriera algún desperfecto de hardware o software por el uso continuo del mismo y no haya sufrido modificación o instalación alguna (Hardware, software) por parte del usuario, se debe notificar inmediatamente al departamento de informática (Service Desk) a través de ticket, para proceder a dicha reparación.
-  </div>
-  <div class="conditions"><div class="conditions-title">Garantía del equipo:</div>
-    El equipo goza de un periodo de (3 años) de garantía, el cual se debe de verificar en su momento con el departamento de informática (Service Desk) cuando el equipo sufra algún desperfecto de fábrica y que no fuera causado por mal uso por parte del usuario.
-  </div>
-
-  <table style="margin:6px 0;">
-    <tr>
-      <td class="label" style="width:38%;">Estado físico en que se entregó el equipo</td>
-      <td style="min-height:24px;">${s(e.estado_fisico_entrega)}</td>
-    </tr>
-  </table>
-
-  <table style="margin-top:32px;">
-    <tr>
-      <td style="width:50%;border:none;padding:0 8px 0 0;">
-        <div style="border-top:1px solid #000;padding-top:4px;text-align:center;">
-          ${e.firma_tecnico ? `<img src="${e.firma_tecnico}" style="height:48px;max-width:100%;object-fit:contain;" />` : '<div style="height:48px;"></div>'}
-          <div class="sig-name">${s(e.nombre_colaborador)}</div>
-          <div style="font-size:6.5pt;color:#555;">Nombre y firma de aceptado</div>
-        </div>
-      </td>
-      <td style="width:50%;border:none;padding:0 0 0 8px;">
-        <div style="border-top:1px solid #000;padding-top:4px;text-align:center;">
-          <div style="height:48px;"></div>
-          <div class="sig-name">${s(e.nombre_tecnico)}</div>
-          <div style="font-size:6.5pt;color:#555;">Nombre y firma del Usuario</div>
-        </div>
-      </td>
-    </tr>
-  </table>
-
-  <p style="margin-top:12px;font-size:6pt;color:#999;text-align:right;">
-    Impreso el ${fechaImp} · GAFS-F-236 · No. edición 05
-  </p>
-</div>
-</body></html>`;
+function descargarBlob(blob, nombre) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function imprimirEntrega(entrega) {
-  const html = generarHtmlImpresion(entrega);
-  const ventana = window.open('', '_blank', 'width=900,height=700');
-  ventana.document.write(html);
-  ventana.document.close();
-  ventana.focus();
-  setTimeout(() => ventana.print(), 500);
+function nombreBase(e) {
+  const act = s(e.no_activo) || s(e.nombre_colaborador) || 'entrega';
+  return `ENTREGA_${act.replace(/\s+/g,'_').toUpperCase()}`;
+}
+
+// ── PDF usando pdf-lib ────────────────────────────────────────────────────────
+async function descargarPDF(entrega) {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+
+  const doc  = await PDFDocument.create();
+  const fnt  = await doc.embedFont(StandardFonts.Helvetica);
+  const fntB = await doc.embedFont(StandardFonts.HelveticaBold);
+  const W = 612, H = 792;
+  const ML = 40, MR = 572; // left/right margin x
+
+  function newPage() { return { p: doc.addPage([W, H]), y: H - 30 }; }
+
+  function txt(p, text, x, y, size = 7, bold = false, color = rgb(0,0,0)) {
+    p.drawText(String(text ?? ''), { x, y, size, font: bold ? fntB : fnt, color });
+  }
+
+  function rect(p, x, y, w, h, fill = null, stroke = rgb(0.55,0.55,0.55)) {
+    p.drawRectangle({ x, y, width: w, height: h,
+      ...(fill  ? { color: fill }       : {}),
+      ...(stroke ? { borderColor: stroke, borderWidth: 0.4 } : {}),
+    });
+  }
+
+  function secBar(p, y, label) {
+    rect(p, ML, y - 2, MR - ML, 14, rgb(0.80,0.80,0.80), null);
+    txt(p, label, ML + 3, y + 1, 7.5, true);
+    return y - 18;
+  }
+
+  function fila(p, y, label, value, labelW = 160) {
+    const h = 14, valW = (MR - ML) - labelW;
+    rect(p, ML, y - h + 2, labelW, h, rgb(0.94,0.94,0.94));
+    rect(p, ML + labelW, y - h + 2, valW, h);
+    txt(p, label, ML + 3, y - 9, 7, true);
+    const maxChars = Math.floor(valW / 4.3);
+    const val = String(value ?? '');
+    txt(p, val.length > maxChars ? val.slice(0, maxChars - 1) + '…' : val, ML + labelW + 3, y - 9, 7);
+    return y - h;
+  }
+
+  function filaDoble(p, y, pairs) {
+    const h = 14, totalW = MR - ML;
+    const colW = totalW / pairs.length;
+    pairs.forEach(([label, value], i) => {
+      const x = ML + i * colW;
+      rect(p, x, y - h + 2, colW * 0.42, h, rgb(0.94,0.94,0.94));
+      rect(p, x + colW * 0.42, y - h + 2, colW * 0.58, h);
+      txt(p, label, x + 2, y - 9, 6.5, true);
+      txt(p, String(value ?? ''), x + colW * 0.42 + 2, y - 9, 6.5);
+    });
+    return y - h;
+  }
+
+  // ── Página 1 ──
+  let { p, y } = newPage();
+
+  // Encabezado
+  rect(p, ML, y - 28, MR - ML, 36, null);
+  txt(p, 'ENTREGA DE EQUIPO DE CÓMPUTO  —  GAFS-F-236', W/2 - 130, y - 10, 9, true);
+  txt(p, 'No. edición: 05  |  Fecha edición: 2025-07-22  |  Fecha emisión: 2017-09-28', W/2 - 110, y - 22, 6.5);
+  y -= 44;
+
+  txt(p, 'Por medio de la presente se hace entrega del equipo que a continuación se detalla:', ML, y, 7);
+  y -= 14;
+
+  // Datos colaborador
+  y = secBar(p, y, 'Datos del colaborador');
+  y = fila(p, y, 'Lugar y Fecha', s(entrega.lugar_fecha));
+  y = fila(p, y, 'Nombre del colaborador', s(entrega.nombre_colaborador));
+  y = fila(p, y, 'Localidad', s(entrega.localidad));
+  y -= 6;
+
+  // Descripción del equipo
+  y = secBar(p, y, 'Descripción del equipo');
+  y = filaDoble(p, y, [['Marca', s(entrega.marca)], ['Modelo', s(entrega.modelo)]]);
+  y = filaDoble(p, y, [['No. Serie', s(entrega.no_serie)], ['No. Activo', s(entrega.no_activo)]]);
+  y -= 6;
+
+  // Hardware
+  y = secBar(p, y, 'Características del Hardware');
+  y = filaDoble(p, y, [
+    ['Arquitectura', s(entrega.procesador_arquitectura)],
+    ['Familia',      s(entrega.procesador_familia)],
+  ]);
+  y = filaDoble(p, y, [
+    ['Generación/SKU', s(entrega.procesador_generacion)],
+    ['Frecuencia',     s(entrega.procesador_frecuencia)],
+  ]);
+  y = filaDoble(p, y, [
+    ['Disco Duro', s(entrega.disco_duro) ? `${entrega.disco_duro} GB/TB` : ''],
+    ['Memoria RAM', s(entrega.memoria_ram) ? `${entrega.memoria_ram} GB` : ''],
+  ]);
+  y -= 6;
+
+  // Checklist
+  const CHECKLIST = [
+    ['dominio','Equipo agregado a Dominio'],['correo','Configuración de Correo'],
+    ['drivers','Actualización de Drivers'],['so_actualizado','Actualización de S.O.'],
+    ['usuario_admin','Usuario Admin Local'],['usuario_soporte','Usuario Soporte Local'],
+    ['software_inventario','Software de inventario'],['antivirus','Antivirus'],
+    ['cifrado','Cifrado'],['adobe_reader','Adobe Reader'],
+    ['team_viewer','Team Viewer'],['backup','Backup (DLO/OneDrive)'],
+    ['impresoras','Impresoras'],['team_mate','Team Mate'],['office','Office 365/Standard'],
+  ];
+
+  y = secBar(p, y, 'Software instalado / Configuración');
+  const colW2 = (MR - ML) / 2;
+  CHECKLIST.forEach(([key, label], i) => {
+    const col = i % 2, row2 = Math.floor(i / 2);
+    if (i % 2 === 0 && i > 0) y -= 13;
+    const x = ML + col * colW2;
+    const val = entrega[key];
+    if (col === 0) {
+      rect(p, ML, y - 11, MR - ML, 13);
+    }
+    txt(p, label, x + 3, y - 8, 6.5);
+    txt(p, val ? '✓ SI' : 'NO', x + colW2 - 28, y - 8, 6.5, true,
+        val ? rgb(0.1,0.5,0.1) : rgb(0.5,0.5,0.5));
+  });
+  if (CHECKLIST.length % 2 !== 0) y -= 13;
+  y -= 6;
+
+  // Orden de compra
+  y = secBar(p, y, 'Orden de compra');
+  y = filaDoble(p, y, [['No. Orden de Compra', s(entrega.no_orden_compra)], ['Empresa', s(entrega.empresa)]]);
+  y = fila(p, y, 'Observaciones', s(entrega.observaciones));
+  y -= 6;
+
+  // Entrega
+  y = secBar(p, y, 'Datos de entrega');
+  y = filaDoble(p, y, [['Estado Físico', s(entrega.estado_fisico)], ['Usuario', s(entrega.nombre_tecnico)]]);
+
+  // ── Página 2 ──
+  const pg2 = newPage(); p = pg2.p; y = pg2.y;
+
+  // Encabezado pág 2
+  rect(p, ML, y - 28, MR - ML, 36, null);
+  txt(p, 'ENTREGA DE EQUIPO DE CÓMPUTO  —  GAFS-F-236  (continuación)', W/2 - 150, y - 10, 9, true);
+  y -= 44;
+
+  // Condiciones
+  const condiciones = [
+    ['Condiciones de uso', 'Se hace entrega de este equipo tal y como se describe en la presente carta. Cualquier modificación de Hardware o Software sin autorización del departamento de informática ocasionará repercusiones legales.'],
+    ['Soporte al equipo',  'Cuando el equipo sufriera algún desperfecto por uso continuo y no haya sufrido modificación por parte del usuario, notificar al Service Desk a través de ticket.'],
+    ['Garantía del equipo','El equipo goza de 3 años de garantía, verificar con el departamento de informática (Service Desk) cuando sufra algún desperfecto de fábrica.'],
+  ];
+
+  for (const [titulo, texto] of condiciones) {
+    rect(p, ML, y - 10, MR - ML, 12, rgb(0.94,0.94,0.94), null);
+    txt(p, titulo, ML + 3, y - 7, 7, true);
+    y -= 13;
+    // Wrap text
+    const words = texto.split(' ');
+    let line = '';
+    const maxW = 88;
+    for (const w of words) {
+      if ((line + ' ' + w).trim().length > maxW) {
+        rect(p, ML, y - 10, MR - ML, 12);
+        txt(p, line.trim(), ML + 3, y - 7, 6.5);
+        y -= 12; line = w;
+      } else { line = (line + ' ' + w).trim(); }
+    }
+    if (line) { rect(p, ML, y - 10, MR - ML, 12); txt(p, line.trim(), ML + 3, y - 7, 6.5); y -= 12; }
+    y -= 4;
+  }
+
+  y -= 10;
+  y = fila(p, y, 'Estado físico en que se entregó', s(entrega.estado_fisico_entrega));
+  y -= 30;
+
+  // Firma / nombre colaborador
+  const sigW = (MR - ML) / 2 - 10;
+  p.drawLine({ start:{x:ML, y}, end:{x:ML + sigW, y}, thickness:0.8, color:rgb(0,0,0) });
+  txt(p, s(entrega.nombre_colaborador), ML, y - 10, 7, true);
+  txt(p, 'Nombre y firma de aceptado', ML, y - 20, 6);
+
+  const x2 = ML + sigW + 20;
+  p.drawLine({ start:{x:x2, y}, end:{x:x2 + sigW, y}, thickness:0.8, color:rgb(0,0,0) });
+  txt(p, s(entrega.nombre_tecnico), x2, y - 10, 7, true);
+  txt(p, 'Nombre y firma del Usuario', x2, y - 20, 6);
+
+  // Incrusta firma si existe
+  if (entrega.firma_tecnico?.startsWith('data:image/png;base64,')) {
+    try {
+      const b64 = entrega.firma_tecnico.replace('data:image/png;base64,', '');
+      const imgBytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const img = await doc.embedPng(imgBytes);
+      p.drawImage(img, { x: ML, y: y + 2, width: sigW, height: 36 });
+    } catch {}
+  }
+
+  const pdfBytes = await doc.save();
+  descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(entrega)}.pdf`);
+}
+
+// ── Excel usando HTML table (Excel lo abre nativamente) ───────────────────────
+function descargarExcel(e) {
+  const CHECKLIST = [
+    ['dominio','Equipo agregado a Dominio'],['correo','Configuración de Correo'],
+    ['drivers','Actualización de Drivers'],['so_actualizado','Actualización de S.O.'],
+    ['usuario_admin','Usuario Admin Local'],['usuario_soporte','Usuario Soporte Local'],
+    ['software_inventario','Software de inventario'],['antivirus','Antivirus'],
+    ['cifrado','Cifrado'],['adobe_reader','Adobe Reader'],
+    ['team_viewer','Team Viewer'],['backup','Backup (DLO/OneDrive)'],
+    ['impresoras','Impresoras'],['team_mate','Team Mate'],['office','Office 365/Standard'],
+  ];
+
+  const fi = (label, value) =>
+    `<tr><td style="background:#f0f0f0;font-weight:bold;width:35%;">${label}</td><td>${value||''}</td></tr>`;
+
+  const chk = CHECKLIST.map(([key, label]) =>
+    `<tr><td>${label}</td><td style="font-weight:bold;color:${e[key]?'#1a5e20':'#888'}">${e[key]?'SI':'NO'}</td></tr>`
+  ).join('');
+
+  const html = `<html><head><meta charset="UTF-8">
+<style>
+  body{font-family:Arial;font-size:8pt;}
+  table{border-collapse:collapse;width:100%;}
+  td,th{border:1px solid #888;padding:3px 6px;}
+  .secbar{background:#c8c8c8;font-weight:bold;font-size:9pt;padding:3px 6px;border:1px solid #888;}
+  .title{text-align:center;font-weight:bold;font-size:11pt;padding:6px;}
+</style></head><body>
+<table>
+  <tr><td colspan="2" class="title">ENTREGA DE EQUIPO DE CÓMPUTO — GAFS-F-236</td></tr>
+  <tr><td colspan="2" class="secbar">Datos del colaborador</td></tr>
+  ${fi('Lugar y Fecha', s(e.lugar_fecha))}
+  ${fi('Nombre del colaborador', s(e.nombre_colaborador))}
+  ${fi('Localidad', s(e.localidad))}
+  <tr><td colspan="2" class="secbar">Descripción del equipo</td></tr>
+  ${fi('Marca', s(e.marca))}${fi('Modelo', s(e.modelo))}
+  ${fi('No. Serie', s(e.no_serie))}${fi('No. Activo', s(e.no_activo))}
+  <tr><td colspan="2" class="secbar">Hardware</td></tr>
+  ${fi('Arquitectura', s(e.procesador_arquitectura))}
+  ${fi('Familia', s(e.procesador_familia))}
+  ${fi('Generación / SKU', s(e.procesador_generacion))}
+  ${fi('Frecuencia', s(e.procesador_frecuencia))}
+  ${fi('Disco Duro', s(e.disco_duro)?`${e.disco_duro} GB/TB`:'')}
+  ${fi('Memoria RAM', s(e.memoria_ram)?`${e.memoria_ram} GB`:'')}
+  <tr><td colspan="2" class="secbar">Configuración de software</td></tr>
+  ${chk}
+  <tr><td colspan="2" class="secbar">Orden de compra</td></tr>
+  ${fi('No. Orden de Compra', s(e.no_orden_compra))}
+  ${fi('Empresa', s(e.empresa))}
+  ${fi('Observaciones', s(e.observaciones))}
+  <tr><td colspan="2" class="secbar">Datos de entrega</td></tr>
+  ${fi('Estado Físico', s(e.estado_fisico))}
+  ${fi('Estado al entregar', s(e.estado_fisico_entrega))}
+  ${fi('Usuario', s(e.nombre_tecnico))}
+</table>
+</body></html>`;
+
+  descargarBlob(
+    new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
+    `${nombreBase(e)}.xls`
+  );
 }
 
 function YesNo({ val }) {
@@ -216,7 +315,7 @@ function YesNo({ val }) {
 
 // ─── Modal de detalle ─────────────────────────────────────────────────────────
 
-function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirmando, onImprimir }) {
+function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirmando, onDescargarPDF, onDescargarExcel }) {
   if (!entrega) return null;
 
   const CHECKLIST = [
@@ -418,13 +517,22 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
           }
           <div className="flex items-center gap-2">
             <button
-              onClick={onImprimir}
+              onClick={onDescargarPDF}
+              className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+              </svg>
+              Guardar PDF
+            </button>
+            <button
+              onClick={onDescargarExcel}
               className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
               </svg>
-              Imprimir
+              Guardar Excel
             </button>
             <button onClick={onCerrar} className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-5 py-2 rounded-xl transition-colors">
               Cerrar
@@ -618,7 +726,8 @@ export default function EntregasPage() {
           onEliminar={handleEliminar}
           confirmando={confirmando}
           setConfirmando={setConfirmando}
-          onImprimir={() => imprimirEntrega(seleccion)}
+          onDescargarPDF={() => descargarPDF(seleccion)}
+          onDescargarExcel={() => descargarExcel(seleccion)}
         />
       )}
     </div>
