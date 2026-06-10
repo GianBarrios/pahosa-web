@@ -197,7 +197,7 @@ async function descargarPDF(e) {
       const img = header.includes('png')
         ? await pdfDoc.embedPng(imgBytes)
         : await pdfDoc.embedJpg(imgBytes);
-      p2.drawImage(img, { x: 96.3, y: rY(368, 90), width: 151, height: 90 });
+      p2.drawImage(img, { x: 96.3, y: rY(368, 100), width: 151, height: 100 });
     } catch (err) {
       console.warn('No se pudo insertar firma:', err?.message);
     }
