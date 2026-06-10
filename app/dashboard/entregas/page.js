@@ -55,7 +55,7 @@ async function descargarPDF(e) {
   const fnt  = await pdfDoc.embedFont(new Uint8Array(calibriBytes));
   const fntB = await pdfDoc.embedFont(new Uint8Array(calibriBBytes));
   const black    = rgb(0, 0, 0);
-  const chkColor = rgb(0.05, 0.45, 0.05);
+  const chkColor = rgb(0, 0, 0);
 
   // PyMuPDF: (0,0) = top-left, Y crece hacia abajo
   // pdf-lib:  (0,0) = bottom-left, Y crece hacia arriba
@@ -89,14 +89,13 @@ async function descargarPDF(e) {
   // Dibuja checkmark (✓) como dos líneas — evita problemas de codificación de fuente
   const drawCheck = (pg, xLeft, muYTop, innerH, color) => {
     const bottom = rY(muYTop, innerH);
-    // Tramo corto: izquierda hacia abajo
-    pg.drawLine({ start: { x: xLeft + 1.5, y: bottom + innerH * 0.45 },
-                  end:   { x: xLeft + 3.5, y: bottom + innerH * 0.15 },
-                  thickness: 1.4, color });
-    // Tramo largo: desde el fondo hacia arriba-derecha
-    pg.drawLine({ start: { x: xLeft + 3.5, y: bottom + innerH * 0.15 },
-                  end:   { x: xLeft + 9.5, y: bottom + innerH * 0.85 },
-                  thickness: 1.4, color });
+    // Checkmark más pequeño centrado en la casilla
+    pg.drawLine({ start: { x: xLeft + 2.0, y: bottom + innerH * 0.42 },
+                  end:   { x: xLeft + 3.8, y: bottom + innerH * 0.20 },
+                  thickness: 1.1, color });
+    pg.drawLine({ start: { x: xLeft + 3.8, y: bottom + innerH * 0.20 },
+                  end:   { x: xLeft + 7.5, y: bottom + innerH * 0.75 },
+                  thickness: 1.1, color });
   };
 
   // ════ PÁGINA 1 ════
