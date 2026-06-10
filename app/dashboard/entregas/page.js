@@ -50,8 +50,8 @@ async function descargarPDF(e) {
     fetch('/calibri.ttf').then(r => r.arrayBuffer()),
     fetch('/calibrib.ttf').then(r => r.arrayBuffer()),
   ]);
-  const fnt  = await pdfDoc.embedFont(calibriBytes);
-  const fntB = await pdfDoc.embedFont(calibriBBytes);
+  const fnt  = await pdfDoc.embedFont(new Uint8Array(calibriBytes));
+  const fntB = await pdfDoc.embedFont(new Uint8Array(calibriBBytes));
   const black    = rgb(0, 0, 0);
   const chkColor = rgb(0.05, 0.45, 0.05);
 
