@@ -187,14 +187,20 @@ async function descargarPDF(e) {
   // Nombre técnico en área de firma  (mupdf y=424.5, x=270.8)
   dt(p2, s(e.nombre_tecnico), 270.8, 424.5, 8.8, true);
 
-  // Imagen de firma del colaborador (encima de la línea, mupdf y≈395-418)
-  if (e.firma_tecnico?.startsWith('data:image/png;base64,')) {
+  // Firma del colaborador — encima del nombre (sobre la línea en x=96.3-247.6, y_linea=433.5)
+  // Área de imagen: mupdf y=394 a y=422  →  altura=28, ancho=151
+  const firmaData = e.firma_tecnico || e.firma_colaborador || e.firma || null;
+  if (firmaData && firmaData.includes('base64,')) {
     try {
-      const b64 = e.firma_tecnico.replace('data:image/png;base64,', '');
+      const [header, b64] = firmaData.split('base64,');
       const imgBytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-      const img = await pdfDoc.embedPng(imgBytes);
-      p2.drawImage(img, { x: 90, y: rY(395, 24), width: 155, height: 24 });
-    } catch {}
+      const img = header.includes('png')
+        ? await pdfDoc.embedPng(imgBytes)
+        : await pdfDoc.embedJpg(imgBytes);
+      p2.drawImage(img, { x: 96.3, y: rY(394, 28), width: 151, height: 28 });
+    } catch (err) {
+      console.warn('No se pudo insertar firma:', err?.message);
+    }
   }
 
   // Estado físico en que se entregó — caja interna (mupdf y=505 a 631)
