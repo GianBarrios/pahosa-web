@@ -47,19 +47,14 @@ async function descargarPDF(e) {
 
   const fnt  = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fntB = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const white    = rgb(1, 1, 1);
   const black    = rgb(0, 0, 0);
   const chkColor = rgb(0.05, 0.45, 0.05);
 
   // PyMuPDF: (0,0) = top-left, Y crece hacia abajo
   // pdf-lib:  (0,0) = bottom-left, Y crece hacia arriba
-  // Para rectángulos: pdf_y = H - muY_top - alto_rect
   // Para texto (baseline): pdf_y ≈ H - muY_top - size * 0.8
   const rY  = (muY, h)    => H - muY - h;
   const tY  = (muY, size) => H - muY - size * 0.8;
-
-  const wo = (pg, x, muY, w, h) =>
-    pg.drawRectangle({ x, y: rY(muY, h), width: w, height: h, color: white });
 
   // WinAnsiEncoding solo soporta U+0000-U+00FF; reemplaza el resto para evitar error
   const winAnsi = str => String(str ?? '').trim()
@@ -90,26 +85,21 @@ async function descargarPDF(e) {
   // ════ PÁGINA 1 ════
 
   // Lugar y Fecha  (bold 12.6, mupdf y=186.9)
-  wo(p1, 85, 182, 345, 18);
   dt(p1, s(e.lugar_fecha), 87.9, 186.9, 12.6, true);
 
   // Nombre del colaborador  (bold 12.6, mupdf y=213.9)
-  wo(p1, 85, 208, 345, 18);
   dt(p1, s(e.nombre_colaborador), 87.9, 213.9, 12.6, true);
 
   // Localidad  (8.8, mupdf y=243.2)
-  wo(p1, 130, 238, 303, 14);
   dt(p1, s(e.localidad), 254.6, 243.2, 8.8);
 
   // Descripción del equipo (fila de datos mupdf y=311.5)
-  wo(p1, 88, 305, 345, 14);
   dt(p1, s(e.marca),     120.1, 311.5, 8.8);
   dt(p1, s(e.modelo),    185.4, 311.5, 8.8);
   dt(p1, s(e.no_serie),  284.9, 311.5, 8.8);
   dt(p1, s(e.no_activo), 372.4, 311.5, 8.8);
 
   // Hardware (mupdf y=393.9)
-  wo(p1, 88, 388, 345, 14);
   dt(p1, s(e.procesador_arquitectura), 106.6, 393.9, 8.8);
   dt(p1, s(e.procesador_familia),      141.1, 393.9, 8.8);
   dt(p1, s(e.procesador_generacion),   211.5, 393.9, 8.8);
@@ -141,26 +131,19 @@ async function descargarPDF(e) {
 
   for (const [key, imgMuY] of checkRows) {
     const val = !!e[key];
-    const cbH = 11.6;
-    const innerH = cbH - 3.6;
-    // Blanquear interior de ambas casillas (dejar borde intacto)
-    wo(p1, 314.0, imgMuY + 1.8, 11.5, innerH);  // SI inner
-    wo(p1, 402.5, imgMuY + 1.8, 11.5, innerH);  // NO inner
-    // Dibujar checkmark como líneas (sin usar caracteres especiales)
+    const innerH = 8.0;
+    // Dibujar checkmark en la casilla SI o NO según corresponda
     const ckX = val ? 314.0 : 402.5;
     drawCheck(p1, ckX, imgMuY + 1.8, innerH, chkColor);
   }
 
   // No. Orden de Compra (mupdf y=650.6, x=188.1)
-  wo(p1, 186, 645, 115, 13);
   dt(p1, s(e.no_orden_compra), 188.1, 650.6, 8.8);
 
   // Empresa (mupdf y=650.6, x=303.2)
-  wo(p1, 301, 645, 132, 13);
   dt(p1, s(e.empresa), 303.2, 650.6, 8.8);
 
   // Observaciones — 3 líneas disponibles (y=676, 691.9, 707.8)
-  wo(p1, 88, 668, 345, 52);
   const obs = s(e.observaciones);
   const chunk = 58;
   if (obs.length > chunk * 2) {
@@ -177,15 +160,12 @@ async function descargarPDF(e) {
   // ════ PÁGINA 2 ════
 
   // Estado Físico  (11pt, mupdf y=167.1, x=163.1)
-  wo(p2, 161, 162, 270, 14);
   dt(p2, s(e.estado_fisico) || 'EQUIPO NUEVO', 163.1, 167.1, 11.0);
 
   // Nombre colaborador en área de firma  (mupdf y=424.5, x=97.9)
-  wo(p2, 88, 418, 178, 14);
   dt(p2, s(e.nombre_colaborador), 97.9, 424.5, 8.8, true);
 
   // Nombre técnico en área de firma  (mupdf y=424.5, x=270.8)
-  wo(p2, 266, 418, 178, 14);
   dt(p2, s(e.nombre_tecnico), 270.8, 424.5, 8.8, true);
 
   // Imagen de firma del colaborador (encima de la línea, mupdf y≈395-418)
@@ -199,7 +179,6 @@ async function descargarPDF(e) {
   }
 
   // Estado físico en que se entregó — caja interna (mupdf y=505 a 631)
-  wo(p2, 87, 505, 346, 124);
   dt(p2, s(e.estado_fisico_entrega), 93, 510, 8.8);
 
   const pdfBytes = await pdfDoc.save();
