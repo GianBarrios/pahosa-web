@@ -69,6 +69,16 @@ async function descargarPDF(e) {
     pg.drawText(v, { x, y: tY(muY, size), size, font: bold ? fntB : fnt, color });
   };
 
+  // Texto centrado horizontalmente dentro de una celda (xL=borde izq, xR=borde der)
+  const dtC = (pg, text, xL, xR, muY, size, bold = false, color = black) => {
+    const v = winAnsi(text);
+    if (!v) return;
+    const font = bold ? fntB : fnt;
+    const tw = font.widthOfTextAtSize(v, size);
+    const x = xL + (xR - xL - tw) / 2;
+    pg.drawText(v, { x: Math.max(x, xL + 1), y: tY(muY, size), size, font, color });
+  };
+
   // Dibuja checkmark (✓) como dos líneas — evita problemas de codificación de fuente
   const drawCheck = (pg, xLeft, muYTop, innerH, color) => {
     const bottom = rY(muYTop, innerH);
@@ -93,19 +103,21 @@ async function descargarPDF(e) {
   // Localidad  (8.8, mupdf y=243.2)
   dt(p1, s(e.localidad), 254.6, 243.2, 8.8);
 
-  // Descripción del equipo (fila de datos mupdf y=311.5)
-  dt(p1, s(e.marca),     120.1, 311.5, 8.8);
-  dt(p1, s(e.modelo),    185.4, 311.5, 8.8);
-  dt(p1, s(e.no_serie),  284.9, 311.5, 8.8);
-  dt(p1, s(e.no_activo), 372.4, 311.5, 8.8);
+  // Descripción del equipo — texto centrado en cada columna (y=311.5)
+  // Columnas: Marca 85.8-171.5 | Modelo 172.2-257.9 | No.Serie 258.6-344.4 | No.Activo 345.1-430.8
+  dtC(p1, s(e.marca),     85.8, 171.5, 311.5, 8.8);
+  dtC(p1, s(e.modelo),   172.2, 257.9, 311.5, 8.8);
+  dtC(p1, s(e.no_serie), 258.6, 344.4, 311.5, 8.8);
+  dtC(p1, s(e.no_activo),345.1, 430.8, 311.5, 8.8);
 
-  // Hardware (mupdf y=393.9)
-  dt(p1, s(e.procesador_arquitectura), 106.6, 393.9, 8.8);
-  dt(p1, s(e.procesador_familia),      141.1, 393.9, 8.8);
-  dt(p1, s(e.procesador_generacion),   211.5, 393.9, 8.8);
-  dt(p1, s(e.procesador_frecuencia),   283.9, 393.9, 8.8);
-  dt(p1, s(e.disco_duro),              343.9, 393.9, 8.8);
-  dt(p1, s(e.memoria_ram),             400.1, 393.9, 8.8);
+  // Hardware — texto centrado en cada columna (y=393.9)
+  // Arq 85.8-139.1 | Familia 139.8-171.5 | Gen/SKU 172.2-268.7 | Frec 269.5-322.8 | Disco 323.5-376.8 | RAM 377.5-430.8
+  dtC(p1, s(e.procesador_arquitectura), 85.8,  139.1, 393.9, 8.8);
+  dtC(p1, s(e.procesador_familia),     139.8,  171.5, 393.9, 8.8);
+  dtC(p1, s(e.procesador_generacion),  172.2,  268.7, 393.9, 8.8);
+  dtC(p1, s(e.procesador_frecuencia),  269.5,  322.8, 393.9, 8.8);
+  dtC(p1, s(e.disco_duro),             323.5,  376.8, 393.9, 8.8);
+  dtC(p1, s(e.memoria_ram),            377.5,  430.8, 393.9, 8.8);
 
   // Checklist:
   //   SI checkbox images → x=312.99-327.11 (mupdf)
