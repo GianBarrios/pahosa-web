@@ -33,12 +33,14 @@ function nombreBase(e) {
 
 // ── PDF: overlay sobre template_entrega.pdf usando pdf-lib ───────────────────
 async function descargarPDF(e) {
+  try {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
 
   // Cargar template desde /public
   const resp = await fetch('/template_entrega.pdf');
+  if (!resp.ok) throw new Error(`No se pudo cargar el template PDF (${resp.status})`);
   const templateBytes = await resp.arrayBuffer();
-  const pdfDoc = await PDFDocument.load(templateBytes);
+  const pdfDoc = await PDFDocument.load(templateBytes, { ignoreEncryption: true });
 
   const [p1, p2] = pdfDoc.getPages();
   const H = 842; // A4 alto en puntos
@@ -180,6 +182,10 @@ async function descargarPDF(e) {
 
   const pdfBytes = await pdfDoc.save();
   descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(e)}.pdf`);
+  } catch (err) {
+    console.error('Error generando PDF:', err);
+    alert('Error al generar el PDF: ' + (err?.message || err));
+  }
 }
 
 // ── Excel: llena template_entrega.xlsx (hoja Laptop) con JSZip ───────────────
