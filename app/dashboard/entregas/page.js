@@ -18,25 +18,6 @@ function siNo(val) {
 }
 
 // ─── Descarga directa de archivo ─────────────────────────────────────────────
-/* generarHtmlImpresion eliminado — reemplazado por descargarPDF y descargarExcel */
-
-const _CHECKLIST_WEB = [
-    ['dominio',             'Equipo agregado a Dominio'],
-    ['correo',              'Configuración de Correo'],
-    ['drivers',             'Actualización de Drivers'],
-    ['so_actualizado',      'Actualización de Sistema Operativo'],
-    ['usuario_admin',       'Usuario Administrador Local'],
-    ['usuario_soporte',     'Usuario Local Soporte'],
-    ['software_inventario', 'Software de inventario'],
-    ['antivirus',           'Antivirus'],
-    ['cifrado',             'Cifrado'],
-    ['adobe_reader',        'Adobe Reader'],
-    ['team_viewer',         'Team Viewer'],
-    ['backup',              'Backup (DLO / OneDrive)'],
-    ['impresoras',          'Impresoras'],
-    ['team_mate',           'Team Mate (Jefaturas, Gerencias y Subdirecciones)'],
-    ['office',              'Office 365 / Office Standard'],
-  ];
 
 function descargarBlob(blob, nombre) {
   const url = URL.createObjectURL(blob);
@@ -245,65 +226,118 @@ async function descargarPDF(entrega) {
   descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(entrega)}.pdf`);
 }
 
-// ── Excel usando HTML table (Excel lo abre nativamente) ───────────────────────
-function descargarExcel(e) {
-  const CHECKLIST = [
-    ['dominio','Equipo agregado a Dominio'],['correo','Configuración de Correo'],
-    ['drivers','Actualización de Drivers'],['so_actualizado','Actualización de S.O.'],
-    ['usuario_admin','Usuario Admin Local'],['usuario_soporte','Usuario Soporte Local'],
-    ['software_inventario','Software de inventario'],['antivirus','Antivirus'],
-    ['cifrado','Cifrado'],['adobe_reader','Adobe Reader'],
-    ['team_viewer','Team Viewer'],['backup','Backup (DLO/OneDrive)'],
-    ['impresoras','Impresoras'],['team_mate','Team Mate'],['office','Office 365/Standard'],
-  ];
+// ── Excel: llena template_entrega.xlsx (hoja Laptop) con JSZip ───────────────
+function escaparXml(str) {
+  return str.toString()
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+    .replace(/\n/g, '&#10;');
+}
 
-  const fi = (label, value) =>
-    `<tr><td style="background:#f0f0f0;font-weight:bold;width:35%;">${label}</td><td>${value||''}</td></tr>`;
+function extraerEstilo(attrs) {
+  const m = attrs.match(/s="(\d+)"/);
+  return m ? ` s="${m[1]}"` : '';
+}
 
-  const chk = CHECKLIST.map(([key, label]) =>
-    `<tr><td>${label}</td><td style="font-weight:bold;color:${e[key]?'#1a5e20':'#888'}">${e[key]?'SI':'NO'}</td></tr>`
-  ).join('');
+function setCeldaXml(xml, ref, valor) {
+  if (valor === null || valor === undefined || valor.toString().trim() === '') return xml;
+  const safe = escaparXml(valor.toString());
+  const celdaNueva = (attrs) =>
+    `<c r="${ref}"${extraerEstilo(attrs)} t="inlineStr"><is><t xml:space="preserve">${safe}</t></is></c>`;
 
-  const html = `<html><head><meta charset="UTF-8">
-<style>
-  body{font-family:Arial;font-size:8pt;}
-  table{border-collapse:collapse;width:100%;}
-  td,th{border:1px solid #888;padding:3px 6px;}
-  .secbar{background:#c8c8c8;font-weight:bold;font-size:9pt;padding:3px 6px;border:1px solid #888;}
-  .title{text-align:center;font-weight:bold;font-size:11pt;padding:6px;}
-</style></head><body>
-<table>
-  <tr><td colspan="2" class="title">ENTREGA DE EQUIPO DE CÓMPUTO — GAFS-F-236</td></tr>
-  <tr><td colspan="2" class="secbar">Datos del colaborador</td></tr>
-  ${fi('Lugar y Fecha', s(e.lugar_fecha))}
-  ${fi('Nombre del colaborador', s(e.nombre_colaborador))}
-  ${fi('Localidad', s(e.localidad))}
-  <tr><td colspan="2" class="secbar">Descripción del equipo</td></tr>
-  ${fi('Marca', s(e.marca))}${fi('Modelo', s(e.modelo))}
-  ${fi('No. Serie', s(e.no_serie))}${fi('No. Activo', s(e.no_activo))}
-  <tr><td colspan="2" class="secbar">Hardware</td></tr>
-  ${fi('Arquitectura', s(e.procesador_arquitectura))}
-  ${fi('Familia', s(e.procesador_familia))}
-  ${fi('Generación / SKU', s(e.procesador_generacion))}
-  ${fi('Frecuencia', s(e.procesador_frecuencia))}
-  ${fi('Disco Duro', s(e.disco_duro)?`${e.disco_duro} GB/TB`:'')}
-  ${fi('Memoria RAM', s(e.memoria_ram)?`${e.memoria_ram} GB`:'')}
-  <tr><td colspan="2" class="secbar">Configuración de software</td></tr>
-  ${chk}
-  <tr><td colspan="2" class="secbar">Orden de compra</td></tr>
-  ${fi('No. Orden de Compra', s(e.no_orden_compra))}
-  ${fi('Empresa', s(e.empresa))}
-  ${fi('Observaciones', s(e.observaciones))}
-  <tr><td colspan="2" class="secbar">Datos de entrega</td></tr>
-  ${fi('Estado Físico', s(e.estado_fisico))}
-  ${fi('Estado al entregar', s(e.estado_fisico_entrega))}
-  ${fi('Usuario', s(e.nombre_tecnico))}
-</table>
-</body></html>`;
+  const reSC = new RegExp(`<c r="${ref}"([^/]*)/>`);
+  if (reSC.test(xml)) return xml.replace(reSC, (_, a) => celdaNueva(a));
 
+  const reCC = new RegExp(`<c r="${ref}"([^>]*)>[\\s\\S]*?</c>`);
+  if (reCC.test(xml)) return xml.replace(reCC, (_, a) => celdaNueva(a));
+
+  const rowNum = ref.match(/\d+$/)[0];
+  const reRow = new RegExp(`(<row[^>]+r="${rowNum}"[^>]*>)([\\s\\S]*?)(</row>)`);
+  if (reRow.test(xml)) {
+    const nuevaCelda = `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${safe}</t></is></c>`;
+    return xml.replace(reRow, (_, o, c, e) => `${o}${c}${nuevaCelda}${e}`);
+  }
+
+  const nuevaFila = `<row r="${rowNum}"><c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${safe}</t></is></c></row>`;
+  return xml.replace('</sheetData>', `${nuevaFila}</sheetData>`);
+}
+
+function setSiNo(xml, ref, esSi) {
+  return setCeldaXml(xml, ref, esSi ? '✓ SI           NO' : '  SI         ✓ NO');
+}
+
+async function descargarExcel(e) {
+  const JSZip = (await import('jszip')).default;
+
+  // Cargar template desde /public
+  const resp = await fetch('/template_entrega.xlsx');
+  const arrayBuf = await resp.arrayBuffer();
+  const zip = await JSZip.loadAsync(arrayBuf);
+
+  // Localizar hoja Laptop
+  const wbXml = await zip.file('xl/workbook.xml').async('string');
+  const mSheet = wbXml.match(/<sheet[^>]+name="Laptop"[^>]+r:id="(rId\d+)"/);
+  const relsXml = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+  const mRel = relsXml.match(new RegExp(`Id="${mSheet[1]}"[^>]+Target="([^"]+)"`));
+  const hojaFile = mRel[1].startsWith('worksheets/') ? `xl/${mRel[1]}` : `xl/worksheets/${mRel[1]}`;
+  let xml = await zip.file(hojaFile).async('string');
+
+  // ── Datos generales ──
+  xml = setCeldaXml(xml, 'A10',  s(e.lugar_fecha));
+  xml = setCeldaXml(xml, 'A12',  s(e.nombre_colaborador));
+  xml = setCeldaXml(xml, 'E14',  s(e.localidad));
+
+  // ── Descripción del equipo ──
+  xml = setCeldaXml(xml, 'A21',  s(e.marca));
+  xml = setCeldaXml(xml, 'I21',  s(e.modelo));
+  xml = setCeldaXml(xml, 'Q21',  s(e.no_serie));
+  xml = setCeldaXml(xml, 'Y21',  s(e.no_activo));
+
+  // ── Hardware ──
+  xml = setCeldaXml(xml, 'A28',  s(e.procesador_arquitectura));
+  xml = setCeldaXml(xml, 'F28',  s(e.procesador_familia));
+  xml = setCeldaXml(xml, 'I28',  s(e.procesador_generacion));
+  xml = setCeldaXml(xml, 'R28',  s(e.procesador_frecuencia));
+  xml = setCeldaXml(xml, 'W28',  s(e.disco_duro));
+  xml = setCeldaXml(xml, 'AB28', s(e.memoria_ram));
+
+  // ── Software SO ──
+  xml = setCeldaXml(xml, 'I32',  s(e.software_so));
+
+  // ── Checklist SI/NO ──
+  xml = setSiNo(xml, 'Q33', e.dominio);
+  xml = setSiNo(xml, 'Q34', e.correo);
+  xml = setSiNo(xml, 'Q35', e.drivers);
+  xml = setSiNo(xml, 'Q36', e.so_actualizado);
+  xml = setSiNo(xml, 'Q37', e.usuario_admin);
+  xml = setSiNo(xml, 'Q38', e.usuario_soporte);
+  xml = setSiNo(xml, 'Q39', e.software_inventario);
+  xml = setSiNo(xml, 'Q40', e.antivirus);
+  xml = setSiNo(xml, 'Q41', e.cifrado);
+  xml = setSiNo(xml, 'Q42', e.adobe_reader);
+  xml = setSiNo(xml, 'Q43', e.team_viewer);
+  xml = setSiNo(xml, 'Q44', e.backup);
+  xml = setSiNo(xml, 'Q45', e.impresoras);
+  xml = setSiNo(xml, 'Q46', e.team_mate);
+  xml = setSiNo(xml, 'Q47', e.office);
+
+  // ── Orden de compra ──
+  xml = setCeldaXml(xml, 'I49',  s(e.no_orden_compra));
+  xml = setCeldaXml(xml, 'U49',  s(e.empresa));
+  xml = setCeldaXml(xml, 'I51',  s(e.observaciones));
+
+  // ── Parte 2: estado y firmas ──
+  xml = setCeldaXml(xml, 'H63',  s(e.estado_fisico) || 'EQUIPO NUEVO');
+  xml = setCeldaXml(xml, 'B85',  s(e.nombre_colaborador));
+  xml = setCeldaXml(xml, 'R85',  s(e.nombre_tecnico));
+  xml = setCeldaXml(xml, 'I91',  s(e.estado_fisico_entrega));
+
+  zip.file(hojaFile, xml);
+
+  const outputBuf = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
   descargarBlob(
-    new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }),
-    `${nombreBase(e)}.xls`
+    new Blob([outputBuf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    `${nombreBase(e)}.xlsx`
   );
 }
 
