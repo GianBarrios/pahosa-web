@@ -184,45 +184,6 @@ export default function DashboardPage() {
           </ResponsiveContainer>
         </div>
 
-        {/* Últimas bajas */}
-        <div className="bg-white rounded-2xl border border-slate-300 shadow overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-            <div>
-              <h2 className="font-bold text-slate-800 text-sm">Últimas bajas registradas</h2>
-              <p className="text-slate-500 text-xs mt-0.5">Los 10 registros más recientes</p>
-            </div>
-            <span className="bg-slate-200 text-slate-700 text-xs font-bold rounded-full px-3 py-1">{totalBajas} total</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="thead-dark">
-                <tr>
-                  {['Código Activo','Equipo','Técnico','Fecha','Estado'].map(h => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {ultimas.length === 0 && (
-                  <tr><td colSpan={5} className="py-12 text-center text-slate-400 text-sm">Sin registros aún</td></tr>
-                )}
-                {ultimas.map(r => (
-                  <tr key={r.id} className="table-row">
-                    <td className="px-4 py-3.5 font-mono text-xs text-slate-800 font-bold">{r.diagnostico?.codigoActivo || '—'}</td>
-                    <td className="px-4 py-3.5 text-slate-700 font-medium">{r.diagnostico?.equipo || r.diagnostico?.marcaModelo || '—'}</td>
-                    <td className="px-4 py-3.5 text-slate-600">{r.diagnostico?.nombre || '—'}</td>
-                    <td className="px-4 py-3.5 text-slate-500 text-xs whitespace-nowrap">
-                      {r.created_at ? new Date(r.created_at).toLocaleDateString('es-MX') : '—'}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <BadgeEstado estado={r.estado} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </div>
   );
