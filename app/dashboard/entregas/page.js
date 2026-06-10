@@ -35,12 +35,14 @@ function nombreBase(e) {
 async function descargarPDF(e) {
   try {
   const { PDFDocument, rgb } = await import('pdf-lib');
+  const fontkit = (await import('@pdf-lib/fontkit')).default;
 
   // Cargar template desde /public
   const resp = await fetch('/template_entrega.pdf');
   if (!resp.ok) throw new Error(`No se pudo cargar el template PDF (${resp.status})`);
   const templateBytes = await resp.arrayBuffer();
   const pdfDoc = await PDFDocument.load(templateBytes, { ignoreEncryption: true });
+  pdfDoc.registerFontkit(fontkit);
 
   const [p1, p2] = pdfDoc.getPages();
   const H = 842; // A4 alto en puntos
