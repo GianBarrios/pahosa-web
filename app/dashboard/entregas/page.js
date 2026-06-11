@@ -749,9 +749,41 @@ export default function EntregasPage() {
     setSeleccion(null);
     setConfirmando(false);
     setEditDatos({
-      nombre_colaborador:    e.nombre_colaborador    || '',
-      lugar_fecha:           e.lugar_fecha           || '',
-      localidad:             e.localidad             || '',
+      nombre_colaborador:      e.nombre_colaborador      || '',
+      lugar_fecha:             e.lugar_fecha             || '',
+      localidad:               e.localidad               || '',
+      // Equipo
+      marca:                   e.marca                   || '',
+      modelo:                  e.modelo                  || '',
+      no_serie:                e.no_serie                || '',
+      no_activo:               e.no_activo               || '',
+      // Hardware
+      procesador_arquitectura: e.procesador_arquitectura || '',
+      procesador_familia:      e.procesador_familia      || '',
+      procesador_generacion:   e.procesador_generacion   || '',
+      procesador_frecuencia:   e.procesador_frecuencia   || '',
+      disco_duro:              e.disco_duro              || '',
+      memoria_ram:             e.memoria_ram             || '',
+      software_so:             e.software_so             || '',
+      // Checklist
+      dominio:             !!e.dominio,
+      correo:              !!e.correo,
+      drivers:             !!e.drivers,
+      so_actualizado:      !!e.so_actualizado,
+      usuario_admin:       !!e.usuario_admin,
+      usuario_soporte:     !!e.usuario_soporte,
+      software_inventario: !!e.software_inventario,
+      antivirus:           !!e.antivirus,
+      cifrado:             !!e.cifrado,
+      adobe_reader:        !!e.adobe_reader,
+      team_viewer:         !!e.team_viewer,
+      backup:              !!e.backup,
+      impresoras:          !!e.impresoras,
+      team_mate:           !!e.team_mate,
+      office:              !!e.office,
+      // Entrega
+      no_orden_compra:       e.no_orden_compra       || '',
+      empresa:               e.empresa               || '',
       estado_fisico:         e.estado_fisico         || 'EQUIPO NUEVO',
       estado_fisico_entrega: e.estado_fisico_entrega || '',
       observaciones:         e.observaciones         || '',
@@ -767,9 +799,37 @@ export default function EntregasPage() {
     setErrEdit('');
     try {
       const { error } = await supabase.from('entregas').update({
-        nombre_colaborador:    editDatos.nombre_colaborador,
-        lugar_fecha:           editDatos.lugar_fecha,
-        localidad:             editDatos.localidad,
+        nombre_colaborador:      editDatos.nombre_colaborador,
+        lugar_fecha:             editDatos.lugar_fecha,
+        localidad:               editDatos.localidad,
+        marca:                   editDatos.marca,
+        modelo:                  editDatos.modelo,
+        no_serie:                editDatos.no_serie,
+        no_activo:               editDatos.no_activo,
+        procesador_arquitectura: editDatos.procesador_arquitectura,
+        procesador_familia:      editDatos.procesador_familia,
+        procesador_generacion:   editDatos.procesador_generacion,
+        procesador_frecuencia:   editDatos.procesador_frecuencia,
+        disco_duro:              editDatos.disco_duro,
+        memoria_ram:             editDatos.memoria_ram,
+        software_so:             editDatos.software_so,
+        dominio:             editDatos.dominio,
+        correo:              editDatos.correo,
+        drivers:             editDatos.drivers,
+        so_actualizado:      editDatos.so_actualizado,
+        usuario_admin:       editDatos.usuario_admin,
+        usuario_soporte:     editDatos.usuario_soporte,
+        software_inventario: editDatos.software_inventario,
+        antivirus:           editDatos.antivirus,
+        cifrado:             editDatos.cifrado,
+        adobe_reader:        editDatos.adobe_reader,
+        team_viewer:         editDatos.team_viewer,
+        backup:              editDatos.backup,
+        impresoras:          editDatos.impresoras,
+        team_mate:           editDatos.team_mate,
+        office:              editDatos.office,
+        no_orden_compra:       editDatos.no_orden_compra,
+        empresa:               editDatos.empresa,
         estado_fisico:         editDatos.estado_fisico,
         estado_fisico_entrega: editDatos.estado_fisico_entrega,
         observaciones:         editDatos.observaciones,
@@ -881,12 +941,12 @@ export default function EntregasPage() {
         />
       )}
 
-      {/* Modal edición */}
+      {/* Modal edición completo */}
       {editando && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh] modal-enter">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
                   <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -907,50 +967,152 @@ export default function EntregasPage() {
 
             {/* Formulario */}
             <form onSubmit={guardarEdicion} className="flex flex-col flex-1 overflow-hidden">
-              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-                <p className="text-xs text-slate-500 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5">
-                  💡 Edita los campos clave de esta entrega. Los datos de equipo no pueden modificarse desde aquí.
-                </p>
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
 
-                {[
-                  ['nombre_colaborador', 'Nombre del colaborador', 'text'],
-                  ['lugar_fecha',        'Lugar y fecha',          'text'],
-                  ['localidad',          'Localidad',              'text'],
-                  ['observaciones',      'Observaciones',          'textarea'],
-                ].map(([key, label, tipo]) => (
-                  <div key={key} className="mb-1">
-                    <label className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
-                    {tipo === 'textarea'
-                      ? <textarea rows={3} value={editDatos[key] || ''} onChange={e => setEditDatos(d => ({...d, [key]: e.target.value}))}
-                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
-                      : <input type="text" value={editDatos[key] || ''} onChange={e => setEditDatos(d => ({...d, [key]: e.target.value}))}
-                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
-                    }
+                {/* Colaborador */}
+                <section>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos del Colaborador</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Nombre del colaborador</label>
+                      <input type="text" value={editDatos.nombre_colaborador || ''} onChange={e => setEditDatos(d => ({...d, nombre_colaborador: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Lugar y fecha</label>
+                      <input type="text" value={editDatos.lugar_fecha || ''} onChange={e => setEditDatos(d => ({...d, lugar_fecha: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Localidad</label>
+                      <input type="text" value={editDatos.localidad || ''} onChange={e => setEditDatos(d => ({...d, localidad: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    </div>
                   </div>
-                ))}
+                </section>
 
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
-                  <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}
-                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none">
-                    {['EQUIPO NUEVO', 'EQUIPO USADO EN BUEN ESTADO', 'EQUIPO USADO EN REGULAR ESTADO'].map(op => (
-                      <option key={op}>{op}</option>
+                {/* Equipo */}
+                <section>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Descripción del Equipo</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      ['marca',     'Marca'],
+                      ['modelo',    'Modelo'],
+                      ['no_serie',  'No. Serie'],
+                      ['no_activo', 'No. Activo'],
+                    ].map(([k, lbl]) => (
+                      <div key={k}>
+                        <label className="block text-xs font-medium text-slate-600 mb-1.5">{lbl}</label>
+                        <input type="text" value={editDatos[k] || ''} onChange={e => setEditDatos(d => ({...d, [k]: e.target.value}))}
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                      </div>
                     ))}
-                  </select>
-                </div>
+                  </div>
+                </section>
 
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado en que se entregó</label>
-                  <input type="text" value={editDatos.estado_fisico_entrega || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico_entrega: e.target.value}))}
-                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
-                </div>
+                {/* Hardware */}
+                <section>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Hardware</h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {[
+                      ['procesador_arquitectura', 'Arquitectura'],
+                      ['procesador_familia',      'Familia CPU'],
+                      ['procesador_generacion',   'Generación/SKU'],
+                      ['procesador_frecuencia',   'Frecuencia'],
+                      ['disco_duro',              'Disco Duro (GB/TB)'],
+                      ['memoria_ram',             'RAM (GB)'],
+                    ].map(([k, lbl]) => (
+                      <div key={k}>
+                        <label className="block text-xs font-medium text-slate-600 mb-1.5">{lbl}</label>
+                        <input type="text" value={editDatos[k] || ''} onChange={e => setEditDatos(d => ({...d, [k]: e.target.value}))}
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                      </div>
+                    ))}
+                    <div className="col-span-2 sm:col-span-3">
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">S.O. / Software base</label>
+                      <input type="text" value={editDatos.software_so || ''} onChange={e => setEditDatos(d => ({...d, software_so: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Checklist */}
+                <section>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Configuración (SI / NO)</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {[
+                      ['dominio',             'Equipo en Dominio'],
+                      ['correo',              'Configuración de Correo'],
+                      ['drivers',             'Actualización de Drivers'],
+                      ['so_actualizado',      'S.O. Actualizado'],
+                      ['usuario_admin',       'Usuario Admin Local'],
+                      ['usuario_soporte',     'Usuario Soporte Local'],
+                      ['software_inventario', 'Software de Inventario'],
+                      ['antivirus',           'Antivirus'],
+                      ['cifrado',             'Cifrado'],
+                      ['adobe_reader',        'Adobe Reader'],
+                      ['team_viewer',         'Team Viewer'],
+                      ['backup',              'Backup (DLO/OneDrive)'],
+                      ['impresoras',          'Impresoras'],
+                      ['team_mate',           'Team Mate'],
+                      ['office',              'Office 365 / Standard'],
+                    ].map(([k, lbl]) => (
+                      <label key={k} className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 cursor-pointer hover:border-green-300 transition-colors">
+                        <span className="text-xs font-medium text-slate-700">{lbl}</span>
+                        <div className="relative shrink-0">
+                          <input type="checkbox" className="sr-only peer"
+                            checked={!!editDatos[k]}
+                            onChange={e => setEditDatos(d => ({...d, [k]: e.target.checked}))} />
+                          <div className="w-10 h-5 bg-slate-200 peer-checked:bg-[#1A6B35] rounded-full transition-colors" />
+                          <div className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5" />
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Datos de entrega */}
+                <section>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos de Entrega</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">No. Orden de Compra</label>
+                      <input type="text" value={editDatos.no_orden_compra || ''} onChange={e => setEditDatos(d => ({...d, no_orden_compra: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Empresa</label>
+                      <input type="text" value={editDatos.empresa || ''} onChange={e => setEditDatos(d => ({...d, empresa: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
+                      <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none">
+                        {['EQUIPO NUEVO', 'EQUIPO USADO EN BUEN ESTADO', 'EQUIPO USADO EN REGULAR ESTADO'].map(op => (
+                          <option key={op}>{op}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico en que se entregó</label>
+                      <textarea rows={2} value={editDatos.estado_fisico_entrega || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico_entrega: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Observaciones</label>
+                      <textarea rows={3} value={editDatos.observaciones || ''} onChange={e => setEditDatos(d => ({...d, observaciones: e.target.value}))}
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
+                    </div>
+                  </div>
+                </section>
 
                 {errEdit && (
                   <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2">{errEdit}</p>
                 )}
               </div>
 
-              <div className="flex gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+              <div className="flex gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl shrink-0">
                 <button type="button" onClick={() => setEditando(null)}
                   className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
                   Cancelar
@@ -965,7 +1127,7 @@ export default function EntregasPage() {
                       </svg>
                       Guardando...
                     </>
-                  ) : 'Guardar cambios'}
+                  ) : '💾  Guardar cambios'}
                 </button>
               </div>
             </form>
