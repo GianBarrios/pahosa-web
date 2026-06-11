@@ -139,7 +139,7 @@ export default function UsuariosPage() {
                 value={u.rol || 'tecnico'}
                 disabled={guardando === u.id || esMiPerfil}
                 onChange={e => cambiarRol(u.id, e.target.value)}
-                className="text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-violet-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-slate-700"
+                className="text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-green-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-slate-700"
               >
                 <option value="tecnico">Técnico</option>
                 <option value="supervisor">Supervisor</option>
@@ -178,14 +178,14 @@ export default function UsuariosPage() {
   return (
     <div className="space-y-0">
       {/* ── Banner ── */}
-      <div className="bg-gradient-to-r from-violet-900 to-violet-700 px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white">Usuarios</h1>
-            <p className="text-violet-200 text-sm mt-0.5">Gestión de técnicos y supervisores</p>
+            <p className="text-green-300 text-sm mt-0.5">Gestión de técnicos y supervisores</p>
           </div>
           <button onClick={() => setModal(true)}
-            className="flex items-center gap-2 bg-white hover:bg-violet-50 text-violet-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
+            className="flex items-center gap-2 bg-white hover:bg-green-50 text-green-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -203,7 +203,7 @@ export default function UsuariosPage() {
           </svg>
           <input type="text" placeholder="Buscar por nombre, empresa o rol..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-500 focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-green-500 focus:outline-none" />
         </div>
         <div className="flex gap-2 text-xs">
           <span className="bg-amber-200 text-amber-900 border border-amber-400 rounded-xl px-3 py-1.5 font-bold">{supervisores.length} supervisores</span>
@@ -213,7 +213,7 @@ export default function UsuariosPage() {
 
       {cargando ? (
         <div className="flex justify-center py-16">
-          <svg className="w-8 h-8 animate-spin text-violet-600" viewBox="0 0 24 24" fill="none">
+          <svg className="w-8 h-8 animate-spin text-green-700" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
           </svg>
@@ -257,10 +257,10 @@ export default function UsuariosPage() {
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter border border-slate-300">
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-800 rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-violet-500/20 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-violet-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
                   </svg>
                 </div>
@@ -278,13 +278,13 @@ export default function UsuariosPage() {
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Nombre completo</label>
                 <input type="text" value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)} required
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-violet-500 focus:outline-none" />
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Usuario o email</label>
                 <input type="text" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
                   placeholder="usuario o correo@dominio.com" required
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-violet-500 focus:outline-none" />
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
                 <p className="text-xs text-slate-400 mt-1">Si no incluye @, se agregará @pahosa.app automáticamente</p>
               </div>
               <div>
@@ -310,10 +310,10 @@ export default function UsuariosPage() {
                   {[['tecnico','Técnico','Registra y gestiona bajas'],['supervisor','Supervisor','Acceso completo al sistema']].map(([val, lbl, desc]) => (
                     <button type="button" key={val} onClick={() => setNuevoRol(val)}
                       className={`text-left rounded-xl p-3 border-2 transition-all ${
-                        nuevoRol === val ? 'border-violet-600 bg-violet-50' : 'border-slate-300 bg-white hover:border-slate-400'
+                        nuevoRol === val ? 'border-green-600 bg-green-50' : 'border-slate-300 bg-white hover:border-slate-400'
                       }`}>
-                      <p className={`text-sm font-bold ${nuevoRol === val ? 'text-violet-900' : 'text-slate-700'}`}>{lbl}</p>
-                      <p className={`text-xs mt-0.5 ${nuevoRol === val ? 'text-violet-600' : 'text-slate-500'}`}>{desc}</p>
+                      <p className={`text-sm font-bold ${nuevoRol === val ? 'text-green-900' : 'text-slate-700'}`}>{lbl}</p>
+                      <p className={`text-xs mt-0.5 ${nuevoRol === val ? 'text-green-700' : 'text-slate-500'}`}>{desc}</p>
                     </button>
                   ))}
                 </div>
@@ -334,7 +334,7 @@ export default function UsuariosPage() {
                   Cancelar
                 </button>
                 <button type="submit" disabled={creando}
-                  className="flex-1 bg-violet-700 hover:bg-violet-600 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                  className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
                   {creando ? (
                     <>
                       <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">

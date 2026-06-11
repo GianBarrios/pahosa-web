@@ -159,6 +159,299 @@ function FotoInput({ label, valor, onChange }) {
   );
 }
 
+/* ── Helpers de visualización ── */
+function motivoBaja(b) {
+  if (!b) return null;
+  if (b.motivoFuncionalidad) return 'Funcionalidad';
+  if (b.motivoDeterioro)     return 'Deterioro';
+  if (b.motivoVenta)         return 'Venta';
+  if (b.motivoRobo)          return 'Robo';
+  if (b.motivoCatastrofe)    return 'Catástrofe';
+  if (b.motivoMalUso)        return 'Mal uso';
+  return null;
+}
+
+/* ── Tarjeta de baja (historial) ── */
+function TarjetaBaja({ r, onClick }) {
+  const d = r.diagnostico || {}, b = r.bajas || {};
+  return (
+    <div
+      className="bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md hover:border-green-200 transition-all cursor-pointer group"
+      onClick={() => onClick(r)}
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-xl shrink-0 group-hover:bg-green-50 group-hover:border-green-200 transition-colors">
+            🖥️
+          </div>
+          <div>
+            <p className="font-semibold text-slate-800 text-sm leading-tight group-hover:text-green-700 transition-colors">
+              {d.marcaModelo || d.equipo || 'Sin equipo'}
+            </p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {new Date(r.created_at).toLocaleDateString('es-MX')}
+            </p>
+          </div>
+        </div>
+        <BadgeEstado estado={r.estado} />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Código</p>
+          <p className="text-xs font-mono font-medium text-slate-700">{d.codigoActivo || '—'}</p>
+        </div>
+        <div>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Empresa</p>
+          <p className="text-xs font-medium text-slate-700 truncate">{d.empresa || '—'}</p>
+        </div>
+        <div>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Técnico</p>
+          <p className="text-xs font-medium text-slate-700 truncate">{r.tecnico_nombre || '—'}</p>
+        </div>
+        <div>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Motivo</p>
+          <p className="text-xs font-medium text-slate-700">{motivoBaja(b) || '—'}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Modal de detalle de baja ── */
+const DOCS_BAJA = [
+  ['denunciaMP',         'Denuncia en MP'],
+  ['reclamoSeguro',      'Reclamo de seguro'],
+  ['actaNotarial',       'Acta notarial'],
+  ['facturaVenta',       'Factura por venta'],
+  ['diagnosticoTecnico', 'Diagnóstico técnico'],
+  ['fotografia',         'Fotografía'],
+];
+
+function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualizando, onAbrirPDF, onDescargarExcel, srcFoto }) {
+  if (!r) return null;
+  const d = r.diagnostico || {}, b = r.bajas || {};
+  const foto1 = srcFoto(r.fotos?.foto1);
+  const foto2 = srcFoto(r.fotos?.foto2);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onCerrar}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col modal-enter"
+        onClick={e => e.stopPropagation()}>
+
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
+              <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-white">Detalle de Baja</h2>
+              <p className="text-green-300 text-xs">{new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'long', year:'numeric' })}</p>
+            </div>
+          </div>
+          <button onClick={onCerrar} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Contenido */}
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+
+          {/* Estado + Motivo */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <BadgeEstado estado={r.estado} />
+            {motivoBaja(b) && (
+              <span className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-full px-2.5 py-1 font-medium">
+                📋 {motivoBaja(b)}
+              </span>
+            )}
+          </div>
+
+          {/* Responsable */}
+          <section>
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Responsable del activo</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2 bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Nombre</p>
+                <p className="text-sm font-semibold text-slate-800">{d.nombre || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Código</p>
+                <p className="text-sm font-mono font-medium text-slate-700">{d.codigo || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Empresa</p>
+                <p className="text-sm font-medium text-slate-700">{d.empresa || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Puesto</p>
+                <p className="text-sm font-medium text-slate-700">{d.puesto || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Área</p>
+                <p className="text-sm font-medium text-slate-700">{d.area || '—'}</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Equipo */}
+          <section>
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Descripción del equipo</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Código de activo</p>
+                <p className="text-sm font-mono font-bold text-slate-800">{d.codigoActivo || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Tipo de equipo</p>
+                <p className="text-sm font-medium text-slate-700">{d.equipo || '—'}</p>
+              </div>
+              <div className="col-span-2 bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Marca y Modelo</p>
+                <p className="text-sm font-semibold text-slate-800">{d.marcaModelo || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Procesador</p>
+                <p className="text-sm font-medium text-slate-700">{d.procesador || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">RAM</p>
+                <p className="text-sm font-medium text-slate-700">{d.memoriaRam || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Disco usado</p>
+                <p className="text-sm font-medium text-slate-700">{d.discoUsado || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Disco libre</p>
+                <p className="text-sm font-medium text-slate-700">{d.discoLibre || '—'}</p>
+              </div>
+              <div className="col-span-2 bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Sistema Operativo</p>
+                <p className="text-sm font-medium text-slate-700">{d.sistemaOperativo || '—'}</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Diagnóstico */}
+          <section>
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Diagnóstico técnico</h3>
+            <div className="space-y-2">
+              {[
+                ['Descripción de la falla', d.descripcionFalla],
+                ['Causa de la falla',        d.causaFalla],
+                ['Solución',                 d.solucion],
+                ['Observaciones',            d.observaciones],
+              ].filter(([, v]) => v).map(([lbl, val]) => (
+                <div key={lbl} className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">{lbl}</p>
+                  <p className="text-sm text-slate-700 whitespace-pre-line leading-snug">{val}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Datos de baja */}
+          <section>
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos de baja</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">N° Compañía</p>
+                <p className="text-sm font-mono font-medium text-slate-700">{b.numCompania || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Fecha de baja</p>
+                <p className="text-sm font-medium text-slate-700">{b.fechaBaja || '—'}</p>
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Procede cobro</p>
+                <p className="text-sm font-medium text-slate-700">{b.procedeSI ? 'Sí' : b.procedeNO ? 'No' : '—'}</p>
+              </div>
+              {b.procedeSI && (
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">Colaborador a cobrar</p>
+                  <p className="text-sm font-medium text-slate-700">{b.colaboradorCobrar || '—'}{b.codigoColaborador ? ` (${b.codigoColaborador})` : ''}</p>
+                </div>
+              )}
+            </div>
+            {DOCS_BAJA.some(([k]) => b[k]) && (
+              <div className="mt-3 bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-2">Documentos que acompañan</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {DOCS_BAJA.filter(([k]) => b[k]).map(([k, lbl]) => (
+                    <span key={k} className="text-[10px] bg-green-100 text-green-800 border border-green-200 rounded-full px-2 py-0.5 font-semibold">✓ {lbl}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* Fotos */}
+          {(foto1 || foto2) && (
+            <section>
+              <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Fotografías</h3>
+              <div className="grid grid-cols-2 gap-3">
+                {foto1 && (
+                  <div>
+                    <p className="text-[10px] text-slate-400 mb-1.5">Foto 1</p>
+                    <img src={foto1} alt="Foto 1" className="w-full h-36 object-cover rounded-xl border border-slate-200" />
+                  </div>
+                )}
+                {foto2 && (
+                  <div>
+                    <p className="text-[10px] text-slate-400 mb-1.5">Foto 2</p>
+                    <img src={foto2} alt="Foto 2" className="w-full h-36 object-cover rounded-xl border border-slate-200" />
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Técnico */}
+          <div className="bg-slate-50 rounded-xl p-3">
+            <p className="text-xs text-slate-500 mb-0.5">Registrado por</p>
+            <p className="text-sm font-semibold text-slate-800">{r.tecnico_nombre || '—'}</p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex flex-col sm:flex-row gap-3 items-center">
+          {esSupervisor && (
+            <select value={r.estado || 'Pendiente de firmar'} disabled={actualizando === r.id}
+              onChange={e => onCambiarEstado(r.id, e.target.value)}
+              className="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:border-green-500 focus:outline-none font-semibold text-slate-700 disabled:opacity-50">
+              {ESTADOS.filter(e => e !== 'Todos').map(e => <option key={e}>{e}</option>)}
+            </select>
+          )}
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <button onClick={() => onAbrirPDF(r)}
+              className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
+              </svg>
+              PDF
+            </button>
+            <button onClick={() => onDescargarExcel(r)}
+              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" />
+              </svg>
+              Excel
+            </button>
+            <button onClick={onCerrar} className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BajasPage() {
   const [registros,    setRegistros]    = useState([]);
   const [cargando,     setCargando]     = useState(true);
@@ -177,7 +470,7 @@ export default function BajasPage() {
 
   const [invEncontrado, setInvEncontrado] = useState(null);
   const debounceRef = useRef(null);
-  const [fotoModal, setFotoModal] = useState(null);
+  const [seleccion, setSeleccion] = useState(null);
 
   useEffect(() => {
     async function init() {
@@ -415,14 +708,14 @@ export default function BajasPage() {
   return (
     <div className="space-y-0">
       {/* ── Banner de página ── */}
-      <div className="bg-gradient-to-r from-red-900 to-red-700 px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white">Bajas</h1>
-            <p className="text-red-200 text-sm mt-0.5">Gestión de reportes de baja de activos</p>
+            <p className="text-green-300 text-sm mt-0.5">Gestión de reportes de baja de activos</p>
           </div>
           <button onClick={abrirModal}
-            className="flex items-center gap-2 bg-white hover:bg-red-50 text-red-800 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
+            className="flex items-center gap-2 bg-white hover:bg-green-50 text-green-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -465,34 +758,32 @@ export default function BajasPage() {
         );
       })()}
 
-      {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-300 rounded-2xl p-4 shadow-sm">
+      {/* ── Filtros ── */}
+      <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
           <input type="text" placeholder="Buscar por código, equipo, empresa, técnico..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-green-500 focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100" />
         </div>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-green-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
+          className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
           {ESTADOS.map(e => <option key={e}>{e}</option>)}
         </select>
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
+          <span className="text-green-700 font-bold">{filtrados.length}</span>
+          <span>registro{filtrados.length !== 1 ? 's' : ''}</span>
+        </div>
         <button onClick={cargarRegistros}
-          className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-xl px-4 py-2 font-medium">
+          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
           </svg>
           Actualizar
         </button>
       </div>
-
-      <p className="text-sm text-slate-600 font-medium">
-        <span className="bg-slate-200 text-slate-800 rounded-full px-2.5 py-1 text-xs font-bold mr-2">{filtrados.length}</span>
-        registro{filtrados.length !== 1 ? 's' : ''}
-        {filtroEstado !== 'Todos' && <span className="ml-2 text-red-700 font-semibold">· {filtroEstado}</span>}
-      </p>
 
       {/* Tabla */}
       {cargando ? (
@@ -518,85 +809,10 @@ export default function BajasPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-300 overflow-hidden shadow">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="thead-dark">
-                <tr>
-                  {['Fecha','Código','Equipo / Marca','Empresa','Técnico','No. Cía','Estado','Fotos','Descargar',
-                    ...(esSupervisor ? ['Cambiar estado'] : [])].map(h => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtrados.map(r => {
-                  const d = r.diagnostico || {}, b = r.bajas || {};
-                  return (
-                    <tr key={r.id} className="table-row">
-                      <td className="px-4 py-3.5 text-slate-500 text-xs whitespace-nowrap font-medium">
-                        {new Date(r.created_at).toLocaleDateString('es-MX')}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-900 font-bold">{d.codigoActivo || '—'}</td>
-                      <td className="px-4 py-3.5 text-slate-800 font-medium max-w-[140px] truncate">{d.equipo || d.marcaModelo || '—'}</td>
-                      <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">{d.empresa || '—'}</td>
-                      <td className="px-4 py-3.5 text-slate-700 max-w-[120px] truncate">
-                        {r.tecnico_nombre || '—'}
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-700 font-mono text-xs font-medium">{b.numCompania || '—'}</td>
-                      <td className="px-4 py-3.5"><BadgeEstado estado={r.estado} /></td>
-                      {/* Fotos */}
-                      <td className="px-4 py-3.5">
-                        {(srcFoto(r.fotos?.foto1) || srcFoto(r.fotos?.foto2)) ? (
-                          <button
-                            onClick={() => setFotoModal({ foto1: r.fotos?.foto1, foto2: r.fotos?.foto2, codigo: d.codigoActivo })}
-                            className="flex gap-1 items-center group" title="Ver fotos">
-                            {srcFoto(r.fotos?.foto1) && (
-                              <img src={srcFoto(r.fotos?.foto1)}
-                                className="w-9 h-9 object-cover rounded-lg border-2 border-white shadow-sm group-hover:scale-105 group-hover:shadow-md" />
-                            )}
-                            {srcFoto(r.fotos?.foto2) && (
-                              <img src={srcFoto(r.fotos?.foto2)}
-                                className="w-9 h-9 object-cover rounded-lg border-2 border-white shadow-sm group-hover:scale-105 group-hover:shadow-md -ml-2" />
-                            )}
-                          </button>
-                        ) : (
-                          <span className="text-slate-300 text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex gap-1.5">
-                          <button onClick={() => abrirPDF(r.diagnostico, r.bajas, r.fotos, r.bajas?.firma)} title="Ver PDF"
-                            className="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg px-2.5 py-1.5 font-semibold shadow-sm">
-                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
-                            </svg>
-                            PDF
-                          </button>
-                          <button onClick={() => descargarExcel(r.diagnostico, r.bajas, r.fotos)} title="Descargar Excel"
-                            className="flex items-center gap-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs rounded-lg px-2.5 py-1.5 font-semibold shadow-sm">
-                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" />
-                            </svg>
-                            Excel
-                          </button>
-                        </div>
-                      </td>
-                      {esSupervisor && (
-                        <td className="px-4 py-3.5">
-                          <select value={r.estado || 'Pendiente de firmar'} disabled={actualizando === r.id}
-                            onChange={e => cambiarEstado(r.id, e.target.value)}
-                            className="border border-slate-400 rounded-lg px-2 py-1.5 text-xs bg-white disabled:opacity-50 focus:outline-none focus:border-green-500 min-w-[160px] font-semibold text-slate-700">
-                            {ESTADOS.filter(e => e !== 'Todos').map(e => <option key={e}>{e}</option>)}
-                          </select>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filtrados.map(r => (
+            <TarjetaBaja key={r.id} r={r} onClick={setSeleccion} />
+          ))}
         </div>
       )}
 
@@ -605,7 +821,7 @@ export default function BajasPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh] modal-enter border border-slate-300">
             {/* Header oscuro */}
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-800 rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
                   <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -862,46 +1078,18 @@ export default function BajasPage() {
         </div>
       )}
 
-      {/* ── Modal ver fotos ── */}
-      {fotoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4"
-          onClick={() => setFotoModal(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl p-6 modal-enter"
-            onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h2 className="text-base font-bold text-slate-800">Fotografías del equipo</h2>
-                <p className="text-slate-400 text-xs mt-0.5">{fotoModal.codigo || 'Sin código'}</p>
-              </div>
-              <button onClick={() => setFotoModal(null)}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {['foto1','foto2'].map((k, i) => {
-                const src = srcFoto(fotoModal[k]);
-                return src ? (
-                  <div key={k}>
-                    <p className="text-xs font-semibold text-slate-500 mb-2">Foto {i+1}</p>
-                    <img src={src} className="w-full rounded-xl border border-slate-200 object-contain max-h-72 bg-slate-50" alt={`Foto ${i+1}`} />
-                  </div>
-                ) : (
-                  <div key={k} className="flex items-center justify-center h-44 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
-                    <div className="text-center">
-                      <svg className="w-8 h-8 text-slate-300 mx-auto mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                      </svg>
-                      <p className="text-slate-400 text-xs">Sin foto {i+1}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+      {/* ── Modal detalle de baja ── */}
+      {seleccion && (
+        <ModalDetalleBaja
+          r={seleccion}
+          onCerrar={() => setSeleccion(null)}
+          esSupervisor={esSupervisor}
+          onCambiarEstado={cambiarEstado}
+          actualizando={actualizando}
+          onAbrirPDF={r => abrirPDF(r.diagnostico, r.bajas, r.fotos, r.bajas?.firma)}
+          onDescargarExcel={r => descargarExcel(r.diagnostico, r.bajas, r.fotos)}
+          srcFoto={srcFoto}
+        />
       )}
       </div>
     </div>

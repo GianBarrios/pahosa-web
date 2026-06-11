@@ -269,7 +269,7 @@ export default function ReporteriaPage() {
   return (
     <div className="space-y-0">
       {/* ── Banner ── */}
-      <div className="bg-gradient-to-r from-green-900 to-green-700 px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">

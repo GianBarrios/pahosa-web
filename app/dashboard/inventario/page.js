@@ -131,7 +131,7 @@ function TabComputo({ perfil }) {
           {tipos.map(t => <option key={t}>{t}</option>)}
         </select>
         <button onClick={() => { setEquipo({ ...COMPUTO_VACIO, tecnico: perfil?.nombre || '' }); setErrModal(''); setModal(true); }}
-          className="flex items-center gap-2 bg-blue-700 hover:bg-blue-600 text-white text-sm rounded-xl px-4 py-2 font-bold">
+          className="flex items-center gap-2 bg-[#1A6B35] hover:bg-[#145929] text-white text-sm rounded-xl px-4 py-2 font-bold">
           ＋ Nuevo
         </button>
       </div>
@@ -173,7 +173,7 @@ function TabComputo({ perfil }) {
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh] modal-enter border border-slate-300">
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-800 rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
               <h2 className="text-base font-bold text-white">Nuevo equipo — Cómputo</h2>
               <button onClick={() => setModal(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">✕</button>
             </div>
@@ -304,9 +304,9 @@ function TabAC({ perfil }) {
       <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-300 rounded-2xl p-4 shadow-sm">
         <input type="text" placeholder="Buscar activo, empresa, marca, cultivo..." value={busqueda}
           onChange={e => setBusqueda(e.target.value)}
-          className="flex-1 pl-4 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-blue-500 focus:outline-none" />
+          className="flex-1 pl-4 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-green-500 focus:outline-none" />
         <button onClick={() => { setForm(AC_VACIO); setErrModal(''); setModal(true); }}
-          className="flex items-center gap-2 bg-blue-700 hover:bg-blue-600 text-white text-sm rounded-xl px-4 py-2 font-bold">
+          className="flex items-center gap-2 bg-[#1A6B35] hover:bg-[#145929] text-white text-sm rounded-xl px-4 py-2 font-bold">
           ＋ Nuevo
         </button>
       </div>
@@ -346,7 +346,7 @@ function TabAC({ perfil }) {
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[92vh] modal-enter border border-slate-300">
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-800 rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
               <h2 className="text-base font-bold text-white">Nuevo Aire Acondicionado</h2>
               <button onClick={() => setModal(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">✕</button>
             </div>
@@ -378,7 +378,7 @@ function TabAC({ perfil }) {
                     {CAPS.map(c => (
                       <button key={c} type="button"
                         onClick={() => set('capacidad')(c)}
-                        className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all ${form.capacidad === c ? 'bg-blue-700 text-white border-blue-700' : 'border-slate-300 text-slate-600 hover:border-blue-400'}`}>
+                        className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all ${form.capacidad === c ? 'bg-[#1A6B35] text-white border-[#1A6B35]' : 'border-slate-300 text-slate-600 hover:border-green-400'}`}>
                         {c}
                       </button>
                     ))}
@@ -393,7 +393,7 @@ function TabAC({ perfil }) {
               {errModal && <div className="mx-6 mb-3 text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">{errModal}</div>}
               <div className="flex gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
                 <button type="button" onClick={() => setModal(false)} className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">Cancelar</button>
-                <button type="submit" disabled={guardando} className="flex-1 bg-blue-700 hover:bg-blue-600 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                <button type="submit" disabled={guardando} className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
                   {guardando ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
@@ -519,7 +519,7 @@ function TabAntenas() {
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col max-h-[92vh] modal-enter border border-slate-300">
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-800 rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
               <h2 className="text-base font-bold text-white">Nueva Antena</h2>
               <button onClick={() => setModal(false)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">✕</button>
             </div>
@@ -609,10 +609,10 @@ export default function InventarioPage() {
   return (
     <div className="space-y-0">
       {/* Banner */}
-      <div className="bg-gradient-to-r from-blue-900 to-blue-700 px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Inventario</h1>
-          <p className="text-blue-200 text-sm mt-0.5">Registro de equipos de activos fijos</p>
+          <p className="text-green-300 text-sm mt-0.5">Registro de equipos de activos fijos</p>
         </div>
       </div>
 
@@ -625,7 +625,7 @@ export default function InventarioPage() {
               onClick={() => setTab(tab.key)}
               className={`px-4 py-3.5 text-sm font-semibold border-b-2 transition-all whitespace-nowrap ${
                 tabActiva === tab.key
-                  ? 'border-blue-600 text-blue-700'
+                  ? 'border-green-600 text-green-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
               }`}
             >
