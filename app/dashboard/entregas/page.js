@@ -337,7 +337,7 @@ function YesNo({ val }) {
 
 // ─── Modal de detalle ─────────────────────────────────────────────────────────
 
-function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirmando, onDescargarPDF, onDescargarExcel }) {
+function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirmando, onDescargarPDF, onDescargarExcel, onEditar }) {
   if (!entrega) return null;
 
   const [firmaLocal,      setFirmaLocal]      = useState(entrega.firma_tecnico || null);
@@ -601,6 +601,15 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
           }
           <div className="flex items-center gap-2">
             <button
+              onClick={() => onEditar(entrega)}
+              className="flex items-center gap-2 bg-[#1A6B35] hover:bg-[#145929] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+              </svg>
+              Editar
+            </button>
+            <button
               onClick={onDescargarPDF}
               className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
             >
@@ -699,11 +708,15 @@ function TarjetaEntrega({ e, onClick }) {
 // ─── Página principal ─────────────────────────────────────────────────────────
 
 export default function EntregasPage() {
-  const [entregas,    setEntregas]    = useState([]);
-  const [cargando,    setCargando]    = useState(true);
-  const [busqueda,    setBusqueda]    = useState('');
-  const [seleccion,   setSeleccion]   = useState(null);
-  const [confirmando, setConfirmando] = useState(false);
+  const [entregas,      setEntregas]      = useState([]);
+  const [cargando,      setCargando]      = useState(true);
+  const [busqueda,      setBusqueda]      = useState('');
+  const [seleccion,     setSeleccion]     = useState(null);
+  const [confirmando,   setConfirmando]   = useState(false);
+  const [editando,      setEditando]      = useState(null);   // entrega en edición
+  const [editDatos,     setEditDatos]     = useState({});     // campos editables
+  const [guardandoEdit, setGuardandoEdit] = useState(false);
+  const [errEdit,       setErrEdit]       = useState('');
 
   const cargar = async () => {
     setCargando(true);
@@ -730,6 +743,45 @@ export default function EntregasPage() {
   const cerrarModal = () => {
     setSeleccion(null);
     setConfirmando(false);
+  };
+
+  const abrirEdicion = (e) => {
+    setSeleccion(null);
+    setConfirmando(false);
+    setEditDatos({
+      nombre_colaborador:    e.nombre_colaborador    || '',
+      lugar_fecha:           e.lugar_fecha           || '',
+      localidad:             e.localidad             || '',
+      estado_fisico:         e.estado_fisico         || 'EQUIPO NUEVO',
+      estado_fisico_entrega: e.estado_fisico_entrega || '',
+      observaciones:         e.observaciones         || '',
+    });
+    setErrEdit('');
+    setEditando(e);
+  };
+
+  const guardarEdicion = async (ev) => {
+    ev.preventDefault();
+    if (!editando) return;
+    setGuardandoEdit(true);
+    setErrEdit('');
+    try {
+      const { error } = await supabase.from('entregas').update({
+        nombre_colaborador:    editDatos.nombre_colaborador,
+        lugar_fecha:           editDatos.lugar_fecha,
+        localidad:             editDatos.localidad,
+        estado_fisico:         editDatos.estado_fisico,
+        estado_fisico_entrega: editDatos.estado_fisico_entrega,
+        observaciones:         editDatos.observaciones,
+      }).eq('id', editando.id);
+      if (error) throw error;
+      setEditando(null);
+      cargar();
+    } catch (err) {
+      setErrEdit(err.message || 'Error al guardar');
+    } finally {
+      setGuardandoEdit(false);
+    }
   };
 
   const filtradas = entregas.filter(e => {
@@ -815,7 +867,7 @@ export default function EntregasPage() {
         </div>
       )}
 
-      {/* Modal */}
+      {/* Modal detalle */}
       {seleccion && (
         <ModalDetalle
           entrega={seleccion}
@@ -825,7 +877,100 @@ export default function EntregasPage() {
           setConfirmando={setConfirmando}
           onDescargarPDF={() => descargarPDF(seleccion)}
           onDescargarExcel={() => descargarExcel(seleccion)}
+          onEditar={abrirEdicion}
         />
+      )}
+
+      {/* Modal edición */}
+      {editando && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col max-h-[90vh] modal-enter">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-white">Editar entrega</h2>
+                  <p className="text-green-300 text-xs">{s(editando.no_activo) || s(editando.nombre_colaborador)}</p>
+                </div>
+              </div>
+              <button onClick={() => setEditando(null)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Formulario */}
+            <form onSubmit={guardarEdicion} className="flex flex-col flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+                <p className="text-xs text-slate-500 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5">
+                  💡 Edita los campos clave de esta entrega. Los datos de equipo no pueden modificarse desde aquí.
+                </p>
+
+                {[
+                  ['nombre_colaborador', 'Nombre del colaborador', 'text'],
+                  ['lugar_fecha',        'Lugar y fecha',          'text'],
+                  ['localidad',          'Localidad',              'text'],
+                  ['observaciones',      'Observaciones',          'textarea'],
+                ].map(([key, label, tipo]) => (
+                  <div key={key} className="mb-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
+                    {tipo === 'textarea'
+                      ? <textarea rows={3} value={editDatos[key] || ''} onChange={e => setEditDatos(d => ({...d, [key]: e.target.value}))}
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
+                      : <input type="text" value={editDatos[key] || ''} onChange={e => setEditDatos(d => ({...d, [key]: e.target.value}))}
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                    }
+                  </div>
+                ))}
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
+                  <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none">
+                    {['EQUIPO NUEVO', 'EQUIPO USADO EN BUEN ESTADO', 'EQUIPO USADO EN REGULAR ESTADO'].map(op => (
+                      <option key={op}>{op}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado en que se entregó</label>
+                  <input type="text" value={editDatos.estado_fisico_entrega || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico_entrega: e.target.value}))}
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                </div>
+
+                {errEdit && (
+                  <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2">{errEdit}</p>
+                )}
+              </div>
+
+              <div className="flex gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+                <button type="button" onClick={() => setEditando(null)}
+                  className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
+                  Cancelar
+                </button>
+                <button type="submit" disabled={guardandoEdit}
+                  className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                  {guardandoEdit ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                      </svg>
+                      Guardando...
+                    </>
+                  ) : 'Guardar cambios'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
       </div>
     </div>

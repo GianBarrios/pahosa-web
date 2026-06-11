@@ -227,7 +227,7 @@ const DOCS_BAJA = [
   ['fotografia',         'Fotografía'],
 ];
 
-function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualizando, onAbrirPDF, onDescargarExcel, srcFoto }) {
+function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualizando, onAbrirPDF, onDescargarExcel, srcFoto, onEditar }) {
   if (!r) return null;
   const d = r.diagnostico || {}, b = r.bajas || {};
   const foto1 = srcFoto(r.fotos?.foto1);
@@ -428,6 +428,13 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
             </select>
           )}
           <div className="flex items-center gap-2 sm:ml-auto">
+            <button onClick={() => onEditar(r)}
+              className="flex items-center gap-1.5 bg-[#1A6B35] hover:bg-[#145929] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+              </svg>
+              Editar
+            </button>
             <button onClick={() => onAbrirPDF(r)}
               className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -460,13 +467,15 @@ export default function BajasPage() {
   const [actualizando, setActualizando] = useState(null);
   const [perfil,       setPerfil]       = useState(null);
 
-  const [modal,    setModal]     = useState(false);
-  const [tab,      setTab]       = useState('diagnostico');
-  const [diag,     setDiag]      = useState(DIAG_VACIO);
-  const [bajas,    setBajas]     = useState(BAJAS_VACIO);
-  const [fotos,    setFotos]     = useState({ foto1: null, foto2: null });
-  const [guardando,setGuardando] = useState(false);
-  const [errModal, setErrModal]  = useState('');
+  const [modal,          setModal]          = useState(false);
+  const [tab,            setTab]            = useState('diagnostico');
+  const [diag,           setDiag]          = useState(DIAG_VACIO);
+  const [bajas,          setBajas]         = useState(BAJAS_VACIO);
+  const [fotos,          setFotos]         = useState({ foto1: null, foto2: null });
+  const [guardando,      setGuardando]     = useState(false);
+  const [errModal,       setErrModal]      = useState('');
+  const [modoEdicion,    setModoEdicion]   = useState(false);
+  const [registroEditando, setRegistroEditando] = useState(null);
 
   const [invEncontrado, setInvEncontrado] = useState(null);
   const debounceRef = useRef(null);
@@ -612,11 +621,6 @@ export default function BajasPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('No autenticado');
 
-      // Obtener nombre del técnico ANTES del insert para guardarlo en el registro
-      const { data: perfilData } = await supabase
-        .from('profiles').select('nombre').eq('id', user.id).single();
-      const tecnicoNombreGuardado = perfilData?.nombre || '';
-
       // Guardar solo referencia a Drive (driveId) — nunca el base64 completo
       function serializarFoto(f) {
         if (!f) return null;
@@ -630,6 +634,28 @@ export default function BajasPage() {
         foto2: serializarFoto(fotos.foto2),
       };
 
+      if (modoEdicion && registroEditando) {
+        // ── ACTUALIZAR registro existente ──
+        const { error } = await supabase.from('registros').update({
+          diagnostico: sanitizarObjeto(diag),
+          bajas:       sanitizarObjeto(bajas),
+          fotos:       fotosGuardadas,
+          estado:      bajas.estado || 'Pendiente de firmar',
+        }).eq('id', registroEditando.id);
+        if (error) throw error;
+
+        setModal(false); setModoEdicion(false); setRegistroEditando(null);
+        setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setTab('diagnostico');
+        await cargarRegistros();
+        return;
+      }
+
+      // ── CREAR nuevo registro ──
+      // Obtener nombre del técnico ANTES del insert para guardarlo en el registro
+      const { data: perfilData } = await supabase
+        .from('profiles').select('nombre').eq('id', user.id).single();
+      const tecnicoNombreGuardado = perfilData?.nombre || '';
+
       const { data: inserted, error } = await supabase.from('registros').insert({
         tecnico_id:    user.id,
         tecnico_nombre: tecnicoNombreGuardado,
@@ -642,7 +668,6 @@ export default function BajasPage() {
       if (error) throw error;
 
       // Sincronizar con Google Sheets (no bloquea si falla)
-      const perfil = { data: { nombre: tecnicoNombreGuardado } };
       fetch('/api/sheets-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -652,7 +677,7 @@ export default function BajasPage() {
             ...inserted,
             fotos:         fotosGuardadas,
             fechaCreacion: inserted.created_at,
-            tecnicoNombre: perfil.data?.nombre || '',
+            tecnicoNombre: tecnicoNombreGuardado,
           },
         }),
       }).catch(e => console.warn('[sheets-sync]', e));
@@ -668,8 +693,23 @@ export default function BajasPage() {
   }
 
   function abrirModal() {
+    setModoEdicion(false); setRegistroEditando(null);
     setModal(true); setTab('diagnostico'); setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO);
     setFotos({ foto1: null, foto2: null }); setErrModal(''); setInvEncontrado(null);
+  }
+
+  function abrirEdicion(r) {
+    setModoEdicion(true); setRegistroEditando(r);
+    setSeleccion(null);    // cerrar modal de detalle
+    setDiag({ ...DIAG_VACIO, ...(r.diagnostico || {}) });
+    setBajas({ ...BAJAS_VACIO, ...(r.bajas || {}) });
+    // Reconstruir fotos para que FotoInput muestre preview
+    setFotos({
+      foto1: r.fotos?.foto1 ? { ...r.fotos.foto1, preview: srcFoto(r.fotos.foto1) } : null,
+      foto2: r.fotos?.foto2 ? { ...r.fotos.foto2, preview: srcFoto(r.fotos.foto2) } : null,
+    });
+    setErrModal(''); setInvEncontrado(null);
+    setTab('diagnostico'); setModal(true);
   }
 
   function srcFoto(f) {
@@ -828,7 +868,7 @@ export default function BajasPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                   </svg>
                 </div>
-                <h2 className="text-base font-bold text-white">Nueva baja</h2>
+                <h2 className="text-base font-bold text-white">{modoEdicion ? 'Editar baja' : 'Nueva baja'}</h2>
               </div>
               <button onClick={() => setModal(false)}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
@@ -1069,7 +1109,7 @@ export default function BajasPage() {
                         </svg>
                         Guardando...
                       </>
-                    ) : 'Guardar baja'}
+                    ) : modoEdicion ? 'Guardar cambios' : 'Guardar baja'}
                   </button>
                 </>}
               </div>
@@ -1089,6 +1129,7 @@ export default function BajasPage() {
           onAbrirPDF={r => abrirPDF(r.diagnostico, r.bajas, r.fotos, r.bajas?.firma)}
           onDescargarExcel={r => descargarExcel(r.diagnostico, r.bajas, r.fotos)}
           srcFoto={srcFoto}
+          onEditar={abrirEdicion}
         />
       )}
       </div>
