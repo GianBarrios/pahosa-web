@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 
 /* ─────────────────────────────────────────────
-   CONSTANTES DE COLORES POR ESTADO
+   CONSTANTES
 ───────────────────────────────────────────── */
 const ESTADO_COLOR = {
   'Pendiente de firmar': '#f59e0b',
@@ -13,7 +13,6 @@ const ESTADO_COLOR = {
   'De baja':             '#94a3b8',
   'Procesado':           '#10b981',
 };
-
 const ESTADO_BG = {
   'Pendiente de firmar': 'bg-amber-100 text-amber-800 border-amber-200',
   'Firmado':             'bg-blue-100 text-blue-800 border-blue-200',
@@ -22,89 +21,74 @@ const ESTADO_BG = {
   'De baja':             'bg-slate-100 text-slate-700 border-slate-200',
   'Procesado':           'bg-emerald-100 text-emerald-800 border-emerald-200',
 };
-
-/* ─────────────────────────────────────────────
-   HELPER: iniciales para avatar
-───────────────────────────────────────────── */
-function iniciales(nombre) {
-  return (nombre || 'U')
-    .split(' ')
-    .slice(0, 2)
-    .map(p => p[0])
-    .join('')
-    .toUpperCase();
-}
-
-const AVATAR_COLORS = [
-  'bg-emerald-500', 'bg-teal-500', 'bg-cyan-600',
-  'bg-sky-600',     'bg-indigo-500','bg-violet-500',
-  'bg-rose-500',    'bg-amber-500',
+const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS_SEMANA = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+const BARRAS_CONFIG = [
+  { label: 'Pendiente de firmar', color: '#f59e0b' },
+  { label: 'Firmado',             color: '#3b82f6' },
+  { label: 'Entregadas a AF',     color: '#8b5cf6' },
+  { label: 'De baja',             color: '#94a3b8' },
+  { label: 'Procesado',           color: '#10b981' },
 ];
-function avatarColor(nombre) {
-  return AVATAR_COLORS[(nombre || 'U').charCodeAt(0) % AVATAR_COLORS.length];
+const AVATAR_COLORS = [
+  'bg-emerald-500','bg-teal-500','bg-cyan-600',
+  'bg-sky-600','bg-indigo-500','bg-violet-500',
+  'bg-rose-500','bg-amber-500',
+];
+
+/* ─────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────── */
+function iniciales(n) {
+  return (n||'U').split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase();
+}
+function avatarColor(n) {
+  return AVATAR_COLORS[(n||'U').charCodeAt(0) % AVATAR_COLORS.length];
+}
+
+function rangoDesde(tipo) {
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+  if (tipo === 'hoy')   return hoy;
+  if (tipo === 'semana') {
+    const d = new Date(hoy);
+    d.setDate(hoy.getDate() - ((hoy.getDay()+6)%7));
+    return d;
+  }
+  if (tipo === 'mes') return new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  if (tipo === 'anio') return new Date(hoy.getFullYear(), 0, 1);
+  return null; // 'todo'
+}
+
+function etiquetaFiltro(filtro) {
+  if (filtro.tipo === 'hoy')   return 'Hoy';
+  if (filtro.tipo === 'semana') return 'Esta semana';
+  if (filtro.tipo === 'mes')   return `${MESES_ES[new Date().getMonth()]} ${new Date().getFullYear()}`;
+  if (filtro.tipo === 'anio')  return `Año ${new Date().getFullYear()}`;
+  if (filtro.tipo === 'dia') {
+    const d = filtro.dia;
+    return `${d.getDate()} ${MESES_ES[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  return 'Todo el historial';
 }
 
 /* ─────────────────────────────────────────────
-   DONUT PROGRESS (SVG puro)
+   DONUT PROGRESS
 ───────────────────────────────────────────── */
-function DonutProgress({ percent, color = '#1A6B35' }) {
-  const r = 54;
-  const circ = 2 * Math.PI * r;
-  const offset = circ - (Math.min(percent, 100) / 100) * circ;
+function DonutProgress({ percent, color='#1A6B35' }) {
+  const r = 54, circ = 2*Math.PI*r;
+  const offset = circ - (Math.min(percent,100)/100)*circ;
   return (
-    <div className="relative w-36 h-36">
+    <div className="relative w-32 h-32">
       <svg className="w-full h-full -rotate-90" viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#e2e8f0" strokeWidth="16" />
-        <circle
-          cx="70" cy="70" r={r} fill="none"
-          stroke={color} strokeWidth="16"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-        />
+        <circle cx="70" cy="70" r={r} fill="none" stroke="#e2e8f0" strokeWidth="16"/>
+        <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="16"
+          strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"/>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-black text-slate-800">{percent}%</span>
+        <span className="text-2xl font-black text-slate-800">{percent}%</span>
         <span className="text-[10px] text-slate-500 font-medium">procesadas</span>
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   BARRA DE PROGRESO
-───────────────────────────────────────────── */
-function BarraProgreso({ label, valor, max, color }) {
-  const pct = max > 0 ? Math.round((valor / max) * 100) : 0;
-  return (
-    <div className="mb-3">
-      <div className="flex justify-between text-xs mb-1">
-        <span className="font-medium text-slate-700">{label}</span>
-        <span className="text-slate-400">{valor} ({pct}%)</span>
-      </div>
-      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div
-          className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${pct}%`, background: color }}
-        />
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   KPI CARD
-───────────────────────────────────────────── */
-function StatCard({ titulo, valor, sub, icono, bg }) {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
-      <div className={`w-12 h-12 rounded-2xl ${bg} flex items-center justify-center shrink-0`}>
-        {icono}
-      </div>
-      <div>
-        <p className="text-xs text-slate-400 font-medium">{titulo}</p>
-        <p className="text-2xl font-black text-slate-800 leading-tight">{valor}</p>
-        {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
     </div>
   );
@@ -123,102 +107,62 @@ function BadgeEstado({ estado }) {
 }
 
 /* ─────────────────────────────────────────────
-   CALENDARIO MINI (HTML/Tailwind puro)
+   KPI CARD
 ───────────────────────────────────────────── */
-function CalendarioMini({ registros }) {
-  const hoy      = new Date();
-  const anio     = hoy.getFullYear();
-  const mes      = hoy.getMonth();
-  const diaHoy   = hoy.getDate();
-
-  const DIAS_SEMANA = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
-  const MESES_ES = [
-    'Enero','Febrero','Marzo','Abril','Mayo','Junio',
-    'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre',
-  ];
-
-  // Primer día del mes (0=Dom…6=Sáb → convertir a Lu=0)
-  const primerDia = new Date(anio, mes, 1).getDay();
-  const offsetLun = (primerDia + 6) % 7; // lunes como primer día
-  const diasEnMes = new Date(anio, mes + 1, 0).getDate();
-
-  // Días del mes con registros
-  const diasConRegistros = new Set(
-    registros
-      .filter(r => {
-        const d = new Date(r.created_at);
-        return d.getFullYear() === anio && d.getMonth() === mes;
-      })
-      .map(r => new Date(r.created_at).getDate())
-  );
-
-  const celdas = [];
-  for (let i = 0; i < offsetLun; i++) celdas.push(null);
-  for (let d = 1; d <= diasEnMes; d++) celdas.push(d);
-
+function StatCard({ titulo, valor, sub, icono, bg }) {
   return (
-    <div>
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold text-slate-800">
-          {MESES_ES[mes]} {anio}
-        </h3>
-        <span className="text-xs text-slate-400 bg-slate-100 rounded-lg px-2 py-0.5 font-medium">
-          Hoy: {diaHoy}
-        </span>
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+      <div className={`w-11 h-11 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
+        {icono}
       </div>
-      <div className="grid grid-cols-7 gap-0.5 mb-1">
-        {DIAS_SEMANA.map(d => (
-          <div key={d} className="text-center text-[10px] font-bold text-slate-400 py-1">{d}</div>
-        ))}
-      </div>
-      <div className="grid grid-cols-7 gap-0.5">
-        {celdas.map((d, i) => {
-          if (!d) return <div key={`e${i}`} />;
-          const esHoy    = d === diaHoy;
-          const tieneReg = diasConRegistros.has(d);
-          return (
-            <div
-              key={d}
-              className={`
-                relative text-center text-xs py-1.5 rounded-lg font-medium transition-colors
-                ${esHoy
-                  ? 'bg-[#1A6B35] text-white shadow-sm'
-                  : tieneReg
-                    ? 'bg-green-50 text-green-700'
-                    : 'text-slate-600 hover:bg-slate-50'}
-              `}
-            >
-              {d}
-              {tieneReg && !esHoy && (
-                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-green-400" />
-              )}
-            </div>
-          );
-        })}
+      <div>
+        <p className="text-xs text-slate-400 font-medium">{titulo}</p>
+        <p className="text-2xl font-black text-slate-800 leading-tight">{valor}</p>
+        {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
     </div>
   );
 }
 
 /* ─────────────────────────────────────────────
-   CARD DE TÉCNICO
+   BARRA PROGRESO
+───────────────────────────────────────────── */
+function BarraProgreso({ label, valor, max, color }) {
+  const pct = max > 0 ? Math.round((valor/max)*100) : 0;
+  return (
+    <div className="mb-3">
+      <div className="flex justify-between text-xs mb-1">
+        <span className="font-medium text-slate-700">{label}</span>
+        <span className="text-slate-400">{valor} ({pct}%)</span>
+      </div>
+      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div className="h-full rounded-full transition-all duration-700"
+          style={{ width:`${pct}%`, background:color }} />
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   CARD TECNICO
 ───────────────────────────────────────────── */
 function TecnicoCard({ perfil, total, procesadas }) {
   const color = avatarColor(perfil.nombre);
+  const pct = total > 0 ? Math.round((procesadas/total)*100) : 0;
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3 hover:shadow-[0_4px_16px_rgba(26,107,53,0.15)] hover:border-green-200 transition-all">
       <div className="flex items-center gap-3">
-        <div className={`w-11 h-11 rounded-xl ${color} flex items-center justify-center font-bold text-white text-sm shrink-0`}>
+        <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center font-bold text-white text-sm shrink-0`}>
           {iniciales(perfil.nombre)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-slate-800 truncate">{perfil.nombre || 'Usuario'}</p>
+          <p className="text-sm font-bold text-slate-800 truncate">{perfil.nombre||'Usuario'}</p>
           <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 mt-0.5 ${
-            perfil.rol === 'supervisor'
+            perfil.rol==='supervisor'
               ? 'bg-amber-100 text-amber-800 border border-amber-200'
               : 'bg-slate-100 text-slate-600 border border-slate-200'
           }`}>
-            {perfil.rol === 'supervisor' ? 'Supervisor' : 'Técnico'}
+            {perfil.rol==='supervisor'?'Supervisor':'Técnico'}
           </span>
         </div>
       </div>
@@ -236,13 +180,10 @@ function TecnicoCard({ perfil, total, procesadas }) {
         <div>
           <div className="flex justify-between text-[10px] mb-1">
             <span className="text-slate-400">Eficiencia</span>
-            <span className="text-slate-600 font-semibold">{Math.round((procesadas / total) * 100)}%</span>
+            <span className="text-slate-600 font-semibold">{pct}%</span>
           </div>
           <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#1A6B35]"
-              style={{ width: `${Math.round((procesadas / total) * 100)}%` }}
-            />
+            <div className="h-full rounded-full bg-[#1A6B35]" style={{ width:`${pct}%` }} />
           </div>
         </div>
       )}
@@ -251,48 +192,168 @@ function TecnicoCard({ perfil, total, procesadas }) {
 }
 
 /* ─────────────────────────────────────────────
-   ÍCONOS SVG INLINE
+   CALENDARIO INTERACTIVO (filtro)
+───────────────────────────────────────────── */
+function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
+  const hoy = new Date();
+  const [calMes,  setCalMes]  = useState(hoy.getMonth());
+  const [calAnio, setCalAnio] = useState(hoy.getFullYear());
+
+  const primerDia   = new Date(calAnio, calMes, 1).getDay();
+  const offsetLun   = (primerDia + 6) % 7;
+  const diasEnMes   = new Date(calAnio, calMes+1, 0).getDate();
+
+  // Días del mes visible que tienen registros
+  const diasConReg = useMemo(() => {
+    const s = new Set();
+    todosRegistros.forEach(r => {
+      const d = new Date(r.created_at);
+      if (d.getFullYear()===calAnio && d.getMonth()===calMes) s.add(d.getDate());
+    });
+    return s;
+  }, [todosRegistros, calMes, calAnio]);
+
+  const celdas = [];
+  for (let i=0; i<offsetLun; i++) celdas.push(null);
+  for (let d=1; d<=diasEnMes; d++) celdas.push(d);
+
+  const esDiaActivo = (d) => {
+    if (filtro.tipo!=='dia') return false;
+    const fd = filtro.dia;
+    return fd.getDate()===d && fd.getMonth()===calMes && fd.getFullYear()===calAnio;
+  };
+  const esHoy = (d) => {
+    return d===hoy.getDate() && calMes===hoy.getMonth() && calAnio===hoy.getFullYear();
+  };
+
+  const mesAnterior = () => {
+    if (calMes===0) { setCalMes(11); setCalAnio(y=>y-1); }
+    else setCalMes(m=>m-1);
+  };
+  const mesSiguiente = () => {
+    if (calMes===11) { setCalMes(0); setCalAnio(y=>y+1); }
+    else setCalMes(m=>m+1);
+  };
+  const clickDia = (d) => {
+    const fecha = new Date(calAnio, calMes, d, 0, 0, 0, 0);
+    if (filtro.tipo==='dia' && esDiaActivo(d)) {
+      setFiltro({ tipo:'todo' }); // deseleccionar
+    } else {
+      setFiltro({ tipo:'dia', dia: fecha });
+    }
+  };
+
+  return (
+    <div>
+      {/* Navegación de mes */}
+      <div className="flex items-center justify-between mb-3">
+        <button onClick={mesAnterior}
+          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+          </svg>
+        </button>
+        <h3 className="text-sm font-bold text-slate-800">{MESES_ES[calMes]} {calAnio}</h3>
+        <button onClick={mesSiguiente}
+          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </button>
+      </div>
+
+      {/* Cabecera días */}
+      <div className="grid grid-cols-7 gap-0.5 mb-1">
+        {DIAS_SEMANA.map(d => (
+          <div key={d} className="text-center text-[10px] font-bold text-slate-400 py-1">{d}</div>
+        ))}
+      </div>
+
+      {/* Grilla días */}
+      <div className="grid grid-cols-7 gap-0.5">
+        {celdas.map((d, i) => {
+          if (!d) return <div key={`e${i}`}/>;
+          const activo    = esDiaActivo(d);
+          const hoyFlag   = esHoy(d);
+          const tieneReg  = diasConReg.has(d);
+          return (
+            <button
+              key={d}
+              onClick={() => clickDia(d)}
+              disabled={!tieneReg && !hoyFlag}
+              className={`
+                relative text-center text-xs py-1.5 rounded-lg font-medium transition-all
+                ${activo
+                  ? 'bg-[#1A6B35] text-white shadow-sm ring-2 ring-[#1A6B35]/30'
+                  : hoyFlag
+                    ? 'bg-[#0d2818] text-white shadow-sm'
+                    : tieneReg
+                      ? 'bg-green-50 text-green-700 hover:bg-green-100 cursor-pointer'
+                      : 'text-slate-300 cursor-default'}
+              `}
+            >
+              {d}
+              {tieneReg && !activo && !hoyFlag && (
+                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-green-400"/>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Leyenda */}
+      <div className="mt-3 flex items-center gap-3 text-[10px] text-slate-400">
+        <span className="flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-green-400 inline-block"/>
+          Con registros
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-[#0d2818] inline-block"/>
+          Hoy
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   ÍCONOS
 ───────────────────────────────────────────── */
 function IcoListCheck() {
-  return (
-    <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-    </svg>
-  );
+  return <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+  </svg>;
 }
 function IcoCheck() {
-  return (
-    <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-  );
+  return <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  </svg>;
 }
 function IcoBox() {
-  return (
-    <svg className="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-    </svg>
-  );
+  return <svg className="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+  </svg>;
 }
 function IcoClock() {
-  return (
-    <svg className="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-  );
+  return <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+  </svg>;
 }
 
 /* ─────────────────────────────────────────────
    PAGE PRINCIPAL
 ───────────────────────────────────────────── */
 export default function DashboardPage() {
-  const [registros,    setRegistros]    = useState([]);
-  const [invComputo,   setInvComputo]   = useState([]);
-  const [invAC,        setInvAC]        = useState([]);
-  const [invAntenas,   setInvAntenas]   = useState([]);
-  const [perfiles,     setPerfiles]     = useState([]);
-  const [nombreUsuario,setNombreUsuario]= useState('');
-  const [cargando,     setCargando]     = useState(true);
+  const [registros,     setRegistros]     = useState([]);
+  const [invComputo,    setInvComputo]    = useState([]);
+  const [invAC,         setInvAC]         = useState([]);
+  const [invAntenas,    setInvAntenas]    = useState([]);
+  const [perfiles,      setPerfiles]      = useState([]);
+  const [nombreUsuario, setNombreUsuario] = useState('');
+  const [cargando,      setCargando]      = useState(true);
+
+  // Filtro de fecha: tipo puede ser 'todo','hoy','semana','mes','anio','dia'
+  const [filtro, setFiltro] = useState({ tipo: 'mes' });
 
   useEffect(() => {
     async function cargar() {
@@ -311,25 +372,37 @@ export default function DashboardPage() {
         supabase.from('profiles').select('id, nombre, rol'),
         supabase.auth.getSession(),
       ]);
-
       setRegistros(regs   || []);
       setInvComputo(comp  || []);
       setInvAC(ac         || []);
       setInvAntenas(ant   || []);
       setPerfiles(profs   || []);
-
       if (session) {
         const userId = session.user.id;
-        const perfil = (profs || []).find(p => p.id === userId);
+        const perfil = (profs||[]).find(p=>p.id===userId);
         setNombreUsuario(perfil?.nombre || session.user.email?.split('@')[0] || 'Usuario');
       }
-
       setCargando(false);
     }
     cargar();
   }, []);
 
-  /* ── Loader ── */
+  /* ── Filtrar registros según periodo ── */
+  const registrosFiltrados = useMemo(() => {
+    if (filtro.tipo === 'todo') return registros;
+    if (filtro.tipo === 'dia') {
+      const d = filtro.dia;
+      const fin = new Date(d); fin.setDate(fin.getDate()+1);
+      return registros.filter(r => {
+        const t = new Date(r.created_at);
+        return t >= d && t < fin;
+      });
+    }
+    const desde = rangoDesde(filtro.tipo);
+    if (!desde) return registros;
+    return registros.filter(r => new Date(r.created_at) >= desde);
+  }, [registros, filtro]);
+
   if (cargando) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -344,65 +417,42 @@ export default function DashboardPage() {
     );
   }
 
-  /* ── Cálculos ── */
-  const totalBajas      = registros.length;
-  const procesadas      = registros.filter(r => r.estado === 'Procesado').length;
+  /* ── Cálculos sobre datos filtrados ── */
+  const totalBajas      = registrosFiltrados.length;
+  const procesadas      = registrosFiltrados.filter(r=>r.estado==='Procesado').length;
+  const pendientes      = registrosFiltrados.filter(r=>!r.estado||r.estado==='Pendiente de firmar').length;
+  const pctProcesadas   = totalBajas > 0 ? Math.round((procesadas/totalBajas)*100) : 0;
   const totalInventario = invComputo.length + invAC.length + invAntenas.length;
-  const pendientes      = registros.filter(r => !r.estado || r.estado === 'Pendiente de firmar').length;
-  const pctProcesadas   = totalBajas > 0 ? Math.round((procesadas / totalBajas) * 100) : 0;
 
-  // Conteo de estados para barras
-  const conteoEstados = registros.reduce((acc, r) => {
+  const conteoEstados = registrosFiltrados.reduce((acc, r) => {
     const e = r.estado || 'Pendiente de firmar';
-    acc[e] = (acc[e] || 0) + 1;
+    acc[e] = (acc[e]||0)+1;
     return acc;
   }, {});
 
-  // Últimas 5 bajas
-  const ultimas5 = registros.slice(0, 5);
+  const ultimas5 = registrosFiltrados.slice(0, 5);
 
-  // Últimas 3 para sidebar
-  const ultimas3 = registros.slice(0, 3);
-
-  // Semana actual
-  const ahora = new Date();
-  const inicioSemana = new Date(ahora);
-  inicioSemana.setDate(ahora.getDate() - ahora.getDay() + 1);
-  inicioSemana.setHours(0, 0, 0, 0);
-  const bajasEstaSemana = registros.filter(r => new Date(r.created_at) >= inicioSemana).length;
-
-  // Días desde la última baja
-  const ultimaBaja = registros[0];
-  let diasDesdeUltima = 0;
-  if (ultimaBaja) {
-    const diff = ahora - new Date(ultimaBaja.created_at);
-    diasDesdeUltima = Math.floor(diff / (1000 * 60 * 60 * 24));
-  }
-
-  // Solo primeros 4 perfiles para cards
-  const perfilesMostrar = perfiles.slice(0, 4);
-
-  // Fecha en español
+  const ahora   = new Date();
   const fechaHoy = ahora.toLocaleDateString('es-MX', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    weekday:'long', day:'numeric', month:'long', year:'numeric',
   });
 
-  const BARRAS_CONFIG = [
-    { label: 'Pendiente de firmar', color: '#f59e0b' },
-    { label: 'Firmado',             color: '#3b82f6' },
-    { label: 'Entregadas a AF',     color: '#8b5cf6' },
-    { label: 'De baja',             color: '#94a3b8' },
-    { label: 'Procesado',           color: '#10b981' },
+  const FILTROS_RAPIDOS = [
+    { tipo:'hoy',    label:'Hoy' },
+    { tipo:'semana', label:'Semana' },
+    { tipo:'mes',    label:'Mes' },
+    { tipo:'anio',   label:'Año' },
+    { tipo:'todo',   label:'Todo' },
   ];
 
   /* ── Render ── */
   return (
     <div className="flex h-full bg-slate-50">
 
-      {/* ════════════════════════════════════
+      {/* ══════════════════════════════════
           CONTENIDO PRINCIPAL
-      ════════════════════════════════════ */}
-      <div className="flex-1 overflow-auto p-6 space-y-6 min-w-0">
+      ══════════════════════════════════ */}
+      <div className="flex-1 overflow-auto p-6 space-y-5 min-w-0">
 
         {/* 1. BANNER BIENVENIDA */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-6 py-4 flex items-center justify-between">
@@ -412,229 +462,160 @@ export default function DashboardPage() {
               Bienvenido, <span className="text-[#1A6B35]">{nombreUsuario}</span>
             </h1>
           </div>
-          <div className="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-500">
+          <div className="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
             <svg className="w-4 h-4 text-[#1A6B35] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
             </svg>
-            <span className="capitalize text-xs font-medium">{fechaHoy}</span>
+            <span className="capitalize text-xs font-medium text-slate-500">{fechaHoy}</span>
           </div>
         </div>
 
-        {/* 2. KPI CARDS */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            titulo="Total Bajas"
-            valor={totalBajas}
-            sub="Registros totales"
-            bg="bg-blue-100"
-            icono={<IcoListCheck />}
-          />
-          <StatCard
-            titulo="Procesadas"
-            valor={procesadas}
-            sub={`${pctProcesadas}% completadas`}
-            bg="bg-green-100"
-            icono={<IcoCheck />}
-          />
-          <StatCard
-            titulo="Total Inventario"
-            valor={totalInventario}
-            sub="Equipos registrados"
-            bg="bg-amber-100"
-            icono={<IcoBox />}
-          />
-          <StatCard
-            titulo="Pendientes"
-            valor={pendientes}
-            sub="Por procesar"
-            bg="bg-red-100"
-            icono={<IcoClock />}
-          />
+        {/* 2. FILTROS RÁPIDOS */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-1.5 mr-1">
+            <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/>
+            </svg>
+            <span className="text-xs font-semibold text-slate-500">Período:</span>
+          </div>
+          {FILTROS_RAPIDOS.map(f => (
+            <button
+              key={f.tipo}
+              onClick={() => setFiltro({ tipo: f.tipo })}
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                filtro.tipo === f.tipo
+                  ? 'bg-[#1A6B35] text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+          {/* Etiqueta del filtro activo */}
+          <div className="ml-auto flex items-center gap-2">
+            {filtro.tipo !== 'todo' && (
+              <span className="flex items-center gap-1.5 text-xs font-medium text-[#1A6B35] bg-green-50 border border-green-200 rounded-xl px-3 py-1.5">
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25"/>
+                </svg>
+                {etiquetaFiltro(filtro)}
+                <button onClick={() => setFiltro({ tipo:'todo' })} className="ml-1 text-green-400 hover:text-green-700">✕</button>
+              </span>
+            )}
+            <span className="text-xs text-slate-400 font-medium">{totalBajas} registro{totalBajas!==1?'s':''}</span>
+          </div>
         </div>
 
-        {/* 3. GRID PRINCIPAL: izquierda + centro */}
+        {/* 3. KPI CARDS */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard titulo="Total Bajas" valor={totalBajas}
+            sub="En el período" bg="bg-blue-100" icono={<IcoListCheck/>}/>
+          <StatCard titulo="Procesadas" valor={procesadas}
+            sub={`${pctProcesadas}% del período`} bg="bg-green-100" icono={<IcoCheck/>}/>
+          <StatCard titulo="Inventario" valor={totalInventario}
+            sub="Equipos registrados" bg="bg-amber-100" icono={<IcoBox/>}/>
+          <StatCard titulo="Pendientes" valor={pendientes}
+            sub="Por procesar" bg="bg-red-100" icono={<IcoClock/>}/>
+        </div>
+
+        {/* 4. GRID: Donut + Actividad reciente */}
         <div className="flex flex-col lg:flex-row gap-4">
 
-          {/* ── COLUMNA IZQUIERDA ── */}
-          <div className="flex flex-col gap-4 lg:w-72 shrink-0">
-
-            {/* Donut progress */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col items-center gap-3">
-              <div className="w-full flex items-center justify-between mb-1">
-                <h3 className="text-sm font-bold text-slate-800">Progreso</h3>
-                <span className="text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5 font-medium">
-                  {procesadas}/{totalBajas}
-                </span>
-              </div>
-              <DonutProgress percent={pctProcesadas} color="#1A6B35" />
-              <div className="w-full space-y-0.5">
-                {BARRAS_CONFIG.map(b => {
-                  const val = conteoEstados[b.label] || 0;
-                  if (val === 0) return null;
-                  return (
-                    <div key={b.label} className="flex items-center gap-2 text-xs">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: b.color }} />
-                      <span className="text-slate-600 flex-1 truncate">{b.label}</span>
-                      <span className="font-bold text-slate-700">{val}</span>
-                    </div>
-                  );
-                })}
-              </div>
+          {/* Donut + leyenda */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col items-center gap-4 lg:w-64 shrink-0">
+            <div className="w-full flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-800">Progreso</h3>
+              <span className="text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+                {procesadas}/{totalBajas}
+              </span>
             </div>
-
-            {/* Actividad semanal */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <h3 className="text-sm font-bold text-slate-800 mb-1">Esta semana</h3>
-              <div className="flex items-end gap-3 mt-3">
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl font-black text-[#1A6B35]">{bajasEstaSemana}</span>
-                  <span className="text-xs text-slate-400 mt-0.5">registros</span>
-                </div>
-                <div className="flex-1 border-l border-slate-100 pl-3">
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    {diasDesdeUltima === 0
-                      ? 'Última baja registrada hoy'
-                      : `Última baja hace ${diasDesdeUltima} día${diasDesdeUltima !== 1 ? 's' : ''}`}
-                  </p>
-                  {totalBajas > 0 && (
-                    <p className="text-xs text-slate-400 mt-1">
-                      Total histórico: <span className="font-bold text-slate-600">{totalBajas}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
+            <DonutProgress percent={pctProcesadas} color="#1A6B35"/>
+            <div className="w-full space-y-1.5">
+              {BARRAS_CONFIG.map(b => {
+                const val = conteoEstados[b.label]||0;
+                if (val===0) return null;
+                return (
+                  <div key={b.label} className="flex items-center gap-2 text-xs">
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{background:b.color}}/>
+                    <span className="text-slate-600 flex-1 truncate">{b.label}</span>
+                    <span className="font-bold text-slate-700">{val}</span>
+                  </div>
+                );
+              })}
+              {totalBajas === 0 && (
+                <p className="text-xs text-slate-400 text-center py-2">Sin datos en el período</p>
+              )}
             </div>
-
           </div>
 
-          {/* ── COLUMNA CENTRAL ── */}
-          <div className="flex flex-col gap-4 flex-1 min-w-0">
-
-            {/* Actividad reciente */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex-1">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-bold text-slate-800">Actividad reciente</h3>
-                <span className="text-xs text-slate-400">Últimas 5 bajas</span>
-              </div>
-              <div className="space-y-2">
-                {ultimas5.length === 0 && (
-                  <p className="text-sm text-slate-400 text-center py-6">Sin registros aún</p>
-                )}
-                {ultimas5.map((r, i) => {
-                  const color = ESTADO_COLOR[r.estado] || '#94a3b8';
-                  const fecha = new Date(r.created_at).toLocaleDateString('es-MX', {
-                    day: '2-digit', month: 'short',
-                  });
-                  return (
-                    <div
-                      key={r.id || i}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors"
-                    >
-                      <div
-                        className="w-1 h-10 rounded-full shrink-0"
-                        style={{ background: color }}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 truncate">
-                          {r.diagnostico?.nombre || r.tecnico_nombre || 'Sin nombre'}
-                        </p>
-                        <p className="text-xs text-slate-400 truncate">
-                          {r.diagnostico?.empresa || r.diagnostico?.area || '—'}
-                        </p>
-                      </div>
-                      <div className="flex flex-col items-end gap-1 shrink-0">
-                        <BadgeEstado estado={r.estado} />
-                        <span className="text-[10px] text-slate-400">{fecha}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          {/* Actividad reciente */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-slate-800">Actividad reciente</h3>
+              <span className="text-xs text-slate-400">
+                {ultimas5.length > 0 ? `Últimas ${ultimas5.length}` : 'Sin registros'}
+              </span>
             </div>
-
-            {/* Card oscura motivacional */}
-            <div className="bg-[#0d2818] rounded-2xl p-5 text-white">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="w-6 h-6 rounded-full bg-green-500/30 flex items-center justify-center">
-                      <svg className="w-3.5 h-3.5 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
+            <div className="space-y-2">
+              {ultimas5.length === 0 ? (
+                <div className="flex flex-col items-center py-10 text-center">
+                  <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-2xl mb-3">📋</div>
+                  <p className="text-sm text-slate-500 font-medium">Sin registros en este período</p>
+                  <p className="text-xs text-slate-400 mt-1">Prueba seleccionando un rango diferente</p>
+                </div>
+              ) : ultimas5.map((r,i) => {
+                const color = ESTADO_COLOR[r.estado]||'#94a3b8';
+                const fecha = new Date(r.created_at).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'2-digit'});
+                return (
+                  <div key={r.id||i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors">
+                    <div className="w-1 h-10 rounded-full shrink-0" style={{background:color}}/>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-slate-800 truncate">
+                        {r.diagnostico?.nombre || r.tecnico_nombre || 'Sin nombre'}
+                      </p>
+                      <p className="text-xs text-slate-400 truncate">
+                        {r.diagnostico?.empresa || r.diagnostico?.area || '—'}
+                      </p>
                     </div>
-                    <span className="text-green-300 text-xs font-bold uppercase tracking-wide">Sistema Actualizado</span>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <BadgeEstado estado={r.estado}/>
+                      <span className="text-[10px] text-slate-400">{fecha}</span>
+                    </div>
                   </div>
-                  <h3 className="text-base font-bold text-white mb-1">
-                    Gestión de Activos Fijos
-                  </h3>
-                  <p className="text-green-200/70 text-xs leading-relaxed">
-                    Controla el ciclo de vida completo de los equipos: inventario, bajas y entregas en un solo lugar.
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  <div className="w-12 h-12 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center">
-                    <svg className="w-6 h-6 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-4 flex gap-2">
-                <div className="bg-white/10 rounded-xl px-3 py-1.5 text-xs font-medium text-green-200">
-                  {totalInventario} equipos
-                </div>
-                <div className="bg-white/10 rounded-xl px-3 py-1.5 text-xs font-medium text-green-200">
-                  {totalBajas} bajas
-                </div>
-                <div className="bg-[#27AE60]/80 rounded-xl px-3 py-1.5 text-xs font-bold text-white ml-auto">
-                  {pctProcesadas}% procesado
-                </div>
-              </div>
+                );
+              })}
             </div>
-
           </div>
         </div>
 
-        {/* Barras por estado */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-slate-800">Distribución por estado</h3>
-            <span className="text-xs text-slate-400">{totalBajas} registros totales</span>
+        {/* 5. DISTRIBUCIÓN POR ESTADO */}
+        {totalBajas > 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-slate-800">Distribución por estado</h3>
+              <span className="text-xs text-slate-400">{totalBajas} registros — {etiquetaFiltro(filtro)}</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+              {BARRAS_CONFIG.map(b => (
+                <BarraProgreso key={b.label} label={b.label}
+                  valor={conteoEstados[b.label]||0} max={totalBajas} color={b.color}/>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-            {BARRAS_CONFIG.map(b => (
-              <BarraProgreso
-                key={b.label}
-                label={b.label}
-                valor={conteoEstados[b.label] || 0}
-                max={totalBajas}
-                color={b.color}
-              />
-            ))}
-          </div>
-        </div>
+        )}
 
-        {/* 4. CARDS DE TÉCNICOS */}
-        {perfilesMostrar.length > 0 && (
+        {/* 6. CARDS DE TÉCNICOS */}
+        {perfiles.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-bold text-slate-800">Equipo técnico</h3>
-              <span className="text-xs text-slate-400">{perfiles.length} miembros</span>
+              <span className="text-xs text-slate-400">{perfiles.length} miembros · {etiquetaFiltro(filtro)}</span>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {perfilesMostrar.map(p => {
-                const totalP     = registros.filter(r => r.tecnico_id === p.id || r.usuario_id === p.id).length;
-                const procesadasP= registros.filter(r =>
-                  (r.tecnico_id === p.id || r.usuario_id === p.id) && r.estado === 'Procesado'
-                ).length;
-                return (
-                  <TecnicoCard
-                    key={p.id}
-                    perfil={p}
-                    total={totalP}
-                    procesadas={procesadasP}
-                  />
-                );
+              {perfiles.slice(0,4).map(p => {
+                const totalP     = registrosFiltrados.filter(r=>r.tecnico_id===p.id||r.usuario_id===p.id).length;
+                const procesadasP= registrosFiltrados.filter(r=>(r.tecnico_id===p.id||r.usuario_id===p.id)&&r.estado==='Procesado').length;
+                return <TecnicoCard key={p.id} perfil={p} total={totalP} procesadas={procesadasP}/>;
               })}
             </div>
           </div>
@@ -642,66 +623,37 @@ export default function DashboardPage() {
 
       </div>
 
-      {/* ════════════════════════════════════
-          SIDEBAR DERECHO
-      ════════════════════════════════════ */}
+      {/* ══════════════════════════════════
+          SIDEBAR DERECHO — CALENDARIO FILTRO
+      ══════════════════════════════════ */}
       <div className="w-72 shrink-0 overflow-auto p-4 space-y-4 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col">
 
-        {/* Calendario mini */}
+        {/* Calendario interactivo */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-          <CalendarioMini registros={registros} />
-        </div>
-
-        {/* Próximas actividades */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex-1">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-slate-800">Actividad reciente</h3>
-            <span className="text-xs text-slate-400">3 registros</span>
+          <div className="flex items-center gap-2 mb-3">
+            <svg className="w-4 h-4 text-[#1A6B35]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25"/>
+            </svg>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Filtrar por fecha</h3>
           </div>
-          <div className="space-y-3">
-            {ultimas3.length === 0 && (
-              <p className="text-xs text-slate-400 text-center py-4">Sin actividad</p>
-            )}
-            {ultimas3.map((r, i) => {
-              const color = ESTADO_COLOR[r.estado] || '#94a3b8';
-              const fecha = new Date(r.created_at).toLocaleDateString('es-MX', {
-                day: '2-digit', month: 'short', year: '2-digit',
-              });
-              return (
-                <div key={r.id || i} className="flex items-start gap-2.5">
-                  <div
-                    className="w-2 h-2 rounded-full mt-1.5 shrink-0"
-                    style={{ background: color }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-800 truncate">
-                      {r.diagnostico?.nombre || r.tecnico_nombre || 'Sin nombre'}
-                    </p>
-                    <p className="text-[10px] text-slate-400 truncate">
-                      {r.diagnostico?.empresa || r.diagnostico?.area || '—'}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <BadgeEstado estado={r.estado} />
-                      <span className="text-[10px] text-slate-400">{fecha}</span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <CalendarioFiltro
+            todosRegistros={registros}
+            filtro={filtro}
+            setFiltro={setFiltro}
+          />
         </div>
 
         {/* Mini resumen inventario */}
         <div className="bg-gradient-to-br from-[#0d2818] to-[#163D25] rounded-2xl p-4 text-white">
-          <h3 className="text-xs font-bold text-green-300 uppercase tracking-wide mb-3">Inventario</h3>
+          <h3 className="text-xs font-bold text-green-300 uppercase tracking-wide mb-3">Inventario total</h3>
           <div className="space-y-2">
             {[
-              { label: 'Cómputo',   val: invComputo.length,  color: 'bg-blue-400' },
-              { label: 'Aire A/C',  val: invAC.length,       color: 'bg-cyan-400' },
-              { label: 'Antenas',   val: invAntenas.length,  color: 'bg-orange-400' },
+              { label:'Cómputo',  val:invComputo.length,  color:'bg-blue-400' },
+              { label:'Aire A/C', val:invAC.length,       color:'bg-cyan-400' },
+              { label:'Antenas',  val:invAntenas.length,  color:'bg-orange-400' },
             ].map(item => (
               <div key={item.label} className="flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${item.color} shrink-0`} />
+                <span className={`w-2 h-2 rounded-full ${item.color} shrink-0`}/>
                 <span className="text-xs text-green-200 flex-1">{item.label}</span>
                 <span className="text-xs font-bold text-white">{item.val}</span>
               </div>
@@ -711,6 +663,35 @@ export default function DashboardPage() {
               <span className="text-sm font-black text-white">{totalInventario}</span>
             </div>
           </div>
+        </div>
+
+        {/* Resumen del período activo */}
+        <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex-1">
+          <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wide mb-3">Período activo</h3>
+          <div className="space-y-2">
+            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex justify-between items-center">
+              <span className="text-xs text-slate-500">Período</span>
+              <span className="text-xs font-bold text-slate-700">{etiquetaFiltro(filtro)}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex justify-between items-center">
+              <span className="text-xs text-slate-500">Bajas</span>
+              <span className="text-xs font-bold text-[#1A6B35]">{totalBajas}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex justify-between items-center">
+              <span className="text-xs text-slate-500">Procesadas</span>
+              <span className="text-xs font-bold text-emerald-600">{procesadas}</span>
+            </div>
+            <div className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex justify-between items-center">
+              <span className="text-xs text-slate-500">Pendientes</span>
+              <span className="text-xs font-bold text-amber-600">{pendientes}</span>
+            </div>
+          </div>
+          {filtro.tipo !== 'todo' && (
+            <button onClick={() => setFiltro({ tipo:'todo' })}
+              className="mt-3 w-full text-xs text-slate-400 hover:text-[#1A6B35] hover:bg-green-50 border border-slate-200 hover:border-green-200 rounded-xl py-2 transition-colors font-medium">
+              Ver todo el historial
+            </button>
+          )}
         </div>
 
       </div>
