@@ -219,6 +219,23 @@ async function descargarPDF(e) {
   // Estado físico en que se entregó — caja interna (mupdf y=505 a 631)
   dt(p2, s(e.estado_fisico_entrega), 93, 510, 8.8);
 
+  // Foto del equipo — lado derecho del mismo recuadro (x ≈ 260-430, muY 510-631)
+  const fotoKey = e.archivos?.foto_key;
+  if (fotoKey) {
+    try {
+      const fotoResp = await fetch(`/equipos/${fotoKey}.png`);
+      if (fotoResp.ok) {
+        const fotoBytes = new Uint8Array(await fotoResp.arrayBuffer());
+        const fotoImg = await pdfDoc.embedPng(fotoBytes);
+        // Centrar en columna derecha: x=260-430 (ancho=170), muY=505-631 (alto=126)
+        // Imagen 110×90 → x=260+(170-110)/2=290, muY_top=505+(126-90)/2=523
+        p2.drawImage(fotoImg, { x: 290, y: rY(523, 90), width: 110, height: 90 });
+      }
+    } catch (err) {
+      console.warn('[PDF] No se pudo insertar foto del equipo:', err?.message);
+    }
+  }
+
   const pdfBytes = await pdfDoc.save();
   descargarBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `${nombreBase(e)}.pdf`);
   } catch (err) {
