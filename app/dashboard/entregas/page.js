@@ -17,6 +17,19 @@ function siNo(val) {
     : 'SI&nbsp;&nbsp;&nbsp;<span style="font-weight:bold;color:#1a5e20;">✓ NO</span>';
 }
 
+// ─── Catálogo de fotos de equipo (mismo catálogo que la app móvil) ────────────
+
+const FOTOS_WEB = [
+  { key: 'laptop',              label: 'Laptop',              src: '/equipos/laptop.png' },
+  { key: 'desktop',             label: 'Desktop',             src: '/equipos/desktop.png' },
+  { key: 'impresora_multifunc', label: 'Imp. Multifuncional', src: '/equipos/impresora_multifuncional.png' },
+  { key: 'impresora_termica',   label: 'Imp. Térmica',        src: '/equipos/impresora_termica.png' },
+  { key: 'tablet_samsung',      label: 'Tablet Samsung',      src: '/equipos/tablet_samsung.png' },
+  { key: 'telefono_ip',         label: 'Teléfono IP',         src: '/equipos/telefono_ip.png' },
+  { key: 'amplificador',        label: 'Amplificador',        src: '/equipos/amplificador.png' },
+  { key: 'starlink',            label: 'Starlink',            src: '/equipos/starlink.png' },
+];
+
 // ─── Descarga directa de archivo ─────────────────────────────────────────────
 
 function descargarBlob(blob, nombre) {
@@ -787,6 +800,8 @@ export default function EntregasPage() {
       estado_fisico:         e.estado_fisico         || 'EQUIPO NUEVO',
       estado_fisico_entrega: e.estado_fisico_entrega || '',
       observaciones:         e.observaciones         || '',
+      // Foto del equipo
+      foto_key:              e.archivos?.foto_key    || null,
     });
     setErrEdit('');
     setEditando(e);
@@ -833,6 +848,7 @@ export default function EntregasPage() {
         estado_fisico:         editDatos.estado_fisico,
         estado_fisico_entrega: editDatos.estado_fisico_entrega,
         observaciones:         editDatos.observaciones,
+        archivos:              { foto_key: editDatos.foto_key || null },
       }).eq('id', editando.id);
       if (error) throw error;
       setEditando(null);
@@ -968,6 +984,44 @@ export default function EntregasPage() {
             {/* Formulario */}
             <form onSubmit={guardarEdicion} className="flex flex-col flex-1 overflow-hidden">
               <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+
+                {/* ── Foto del Equipo ── */}
+                <section>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Foto del Equipo</h3>
+                  <div className="grid grid-cols-4 gap-2">
+                    {FOTOS_WEB.map(f => {
+                      const seleccionada = editDatos.foto_key === f.key;
+                      return (
+                        <button
+                          key={f.key}
+                          type="button"
+                          onClick={() => setEditDatos(d => ({ ...d, foto_key: seleccionada ? null : f.key }))}
+                          className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                            seleccionada
+                              ? 'border-[#1A6B35] bg-green-50 shadow-md'
+                              : 'border-slate-200 bg-white hover:border-green-300 hover:bg-green-50/50'
+                          }`}
+                        >
+                          <div className={`w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden ${seleccionada ? 'ring-2 ring-[#1A6B35]/40' : ''}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={f.src} alt={f.label} className="w-full h-full object-contain p-1" />
+                          </div>
+                          <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#1A6B35]' : 'text-slate-500'}`}>
+                            {f.label}
+                          </span>
+                          {seleccionada && (
+                            <span className="text-[9px] font-bold text-white bg-[#1A6B35] rounded-full px-1.5 py-0.5">✓</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {editDatos.foto_key && (
+                    <p className="mt-2 text-xs text-green-700 font-medium">
+                      ✓ Seleccionado: {FOTOS_WEB.find(f => f.key === editDatos.foto_key)?.label}
+                    </p>
+                  )}
+                </section>
 
                 {/* Colaborador */}
                 <section>
