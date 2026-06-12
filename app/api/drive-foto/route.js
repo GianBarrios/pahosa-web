@@ -47,7 +47,15 @@ export async function GET(req) {
     });
 
   } catch (err) {
-    console.error('[drive-foto]', err);
-    return new Response('Error al obtener imagen', { status: 500 });
+    const msg = err?.message || String(err);
+    const esToken = msg.includes('invalid_grant') || msg.includes('Token') || msg.includes('token');
+    console.error('[drive-foto] ERROR:', msg);
+    if (esToken) {
+      console.error('[drive-foto] El refresh token de Google OAuth ha vencido. Regenerar en Vercel → Settings → Environment Variables → GOOGLE_OAUTH_REFRESH_TOKEN');
+    }
+    return new Response(
+      JSON.stringify({ error: msg, hint: esToken ? 'refresh_token_expired' : 'drive_error' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
   }
 }
