@@ -227,9 +227,10 @@ async function descargarPDF(e) {
       if (fotoResp.ok) {
         const fotoBytes = new Uint8Array(await fotoResp.arrayBuffer());
         const fotoImg = await pdfDoc.embedPng(fotoBytes);
-        // Centrar en columna derecha: x=260-430 (ancho=170), muY=505-631 (alto=126)
-        // Imagen 110×90 → x=260+(170-110)/2=290, muY_top=505+(126-90)/2=523
-        p2.drawImage(fotoImg, { x: 290, y: rY(523, 90), width: 110, height: 90 });
+        // Centrar en el recuadro completo: x≈63-432 (ancho≈369, centro≈248)
+        // muY box: 505-631 (alto=126)
+        // Imagen 130×100 → x=248-65=183, muY_top=505+(126-100)/2=518
+        p2.drawImage(fotoImg, { x: 183, y: rY(518, 100), width: 130, height: 100 });
       }
     } catch (err) {
       console.warn('[PDF] No se pudo insertar foto del equipo:', err?.message);
