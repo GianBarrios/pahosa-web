@@ -373,6 +373,28 @@ function ultimos6Meses() {
     return { key: mesKey(d), label: MESES_ES[d.getMonth()].slice(0,3) };
   });
 }
+/** Devuelve los meses a mostrar en la gráfica según el filtro activo */
+function mesesGrafica(filtro) {
+  const hoy = new Date();
+  if (filtro.tipo === 'anio') {
+    return Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(hoy.getFullYear(), i, 1);
+      return { key: mesKey(d), label: MESES_ES[i].slice(0,3) };
+    });
+  }
+  if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
+    const desde = new Date(filtro.desde + 'T00:00:00');
+    const hasta = new Date(filtro.hasta + 'T23:59:59');
+    const meses = [];
+    let cur = new Date(desde.getFullYear(), desde.getMonth(), 1);
+    while (cur <= hasta && meses.length < 24) {
+      meses.push({ key: mesKey(cur), label: MESES_ES[cur.getMonth()].slice(0,3) });
+      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    }
+    return meses.length > 0 ? meses : ultimos6Meses();
+  }
+  return ultimos6Meses();
+}
 function contarPorMes(items, meses) {
   const cnts = {};
   for (const it of (items||[])) {
@@ -433,6 +455,64 @@ function GraficaLineas({ series, meses }) {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   GRÁFICA DE BARRAS SVG
+───────────────────────────────────────────── */
+function GraficaBarras({ series, meses }) {
+  const W = 520, H = 170;
+  const PAD = { top: 14, right: 16, bottom: 28, left: 30 };
+  const pw  = W - PAD.left - PAD.right;
+  const ph  = H - PAD.top  - PAD.bottom;
+  const n   = meses.length;
+
+  const allVals = series.flatMap(s => s.data);
+  const maxVal  = Math.max(...allVals, 1);
+  const tickMax = Math.ceil(maxVal / 5) * 5 || 5;
+  const ticks   = [0,1,2,3,4].map(i => Math.round((tickMax/4)*i));
+
+  const gap     = 3;
+  const groupW  = pw / Math.max(n, 1);
+  const barW    = Math.max(4, (groupW - gap * (series.length + 1)) / series.length);
+
+  const yBot  = PAD.top + ph;
+  const barH  = (v) => (v / tickMax) * ph;
+  const barX  = (gi, si) =>
+    PAD.left + gi * groupW + (groupW - series.length * barW - gap * (series.length - 1)) / 2 + si * (barW + gap);
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ display:'block' }}>
+      {/* Grid */}
+      {ticks.map(t => (
+        <line key={t} x1={PAD.left} y1={yBot - barH(t)} x2={W-PAD.right} y2={yBot - barH(t)}
+          stroke="#f1f5f9" strokeWidth="1"/>
+      ))}
+      {/* Y labels */}
+      {ticks.filter(t=>t>0).map(t => (
+        <text key={t} x={PAD.left-4} y={yBot - barH(t) + 3.5}
+          textAnchor="end" fontSize="8.5" fill="#94a3b8">{t}</text>
+      ))}
+      {/* X labels */}
+      {meses.map((m,i) => (
+        <text key={m.key} x={PAD.left + i*groupW + groupW/2} y={H-7}
+          textAnchor="middle" fontSize="8.5" fill="#94a3b8">{m.label}</text>
+      ))}
+      {/* Bars */}
+      {meses.map((_, gi) =>
+        series.map((serie, si) => {
+          const v = serie.data[gi] || 0;
+          const h = Math.max(barH(v), v > 0 ? 2 : 0);
+          return (
+            <rect key={`${gi}-${si}`}
+              x={barX(gi, si)} y={yBot - h}
+              width={barW} height={h}
+              fill={serie.color} rx="2" opacity="0.9"/>
+          );
+        })
+      )}
     </svg>
   );
 }
@@ -541,17 +621,25 @@ export default function DashboardPage() {
 
   const ultimas5 = registrosFiltrados.slice(0, 5);
 
-  /* ── Gráfica: últimos 6 meses ── */
-  const meses6      = ultimos6Meses();
-  const mesActual   = mesKey(new Date());
+  /* ── Gráficas: meses dinámicos según filtro ── */
+  const mesesGraf       = mesesGrafica(filtro);
+  const mesActual       = mesKey(new Date());
   const bajasEsteMes    = registros.filter(r => mesKey(r.created_at) === mesActual).length;
   const entregasEsteMes = entregas.filter(e => mesKey(e.created_at) === mesActual).length;
   const invNuevo        = [...invComputo, ...invAC, ...invAntenas];
 
-  const graficaSeries = [
-    { label:'Bajas',        color:'#1A6B35', data: contarPorMes(registros,  meses6) },
-    { label:'Entregas',     color:'#3b82f6', data: contarPorMes(entregas,   meses6) },
-    { label:'Inv. nuevos',  color:'#f59e0b', data: contarPorMes(invNuevo,   meses6) },
+  // Líneas: desglose del inventario por categoría
+  const seriesLineas = [
+    { label:'Cómputo',  color:'#3b82f6', data: contarPorMes(invComputo,  mesesGraf) },
+    { label:'Aire A/C', color:'#06b6d4', data: contarPorMes(invAC,       mesesGraf) },
+    { label:'Antenas',  color:'#f59e0b', data: contarPorMes(invAntenas,  mesesGraf) },
+  ];
+
+  // Barras: inventario total, bajas y entregas por mes
+  const seriesBarras = [
+    { label:'Inventario', color:'#f59e0b', data: contarPorMes(invNuevo,  mesesGraf) },
+    { label:'Bajas',      color:'#1A6B35', data: contarPorMes(registros, mesesGraf) },
+    { label:'Entregas',   color:'#3b82f6', data: contarPorMes(entregas,  mesesGraf) },
   ];
 
   const ahora   = new Date();
@@ -690,16 +778,15 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 3. GRÁFICA DE TENDENCIAS */}
+        {/* 3. GRÁFICA DE LÍNEAS — Inventario por categoría */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-800">Tendencias — últimos 6 meses</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Actividad mensual del sistema</p>
+              <h3 className="text-sm font-bold text-slate-800">Inventario por categoría</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Equipos nuevos registrados por mes · {etiquetaFiltro(filtro)}</p>
             </div>
-            {/* Leyenda */}
-            <div className="hidden sm:flex items-center gap-4">
-              {graficaSeries.map(s => (
+            <div className="flex items-center gap-4">
+              {seriesLineas.map(s => (
                 <div key={s.label} className="flex items-center gap-1.5">
                   <span className="w-3 h-0.5 rounded-full inline-block" style={{background:s.color}}/>
                   <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
@@ -707,11 +794,45 @@ export default function DashboardPage() {
               ))}
             </div>
           </div>
+          <GraficaLineas series={seriesLineas} meses={mesesGraf}/>
+          {/* Totales fijos */}
+          <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
+            <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+              <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Cómputo</p>
+              <p className="text-2xl font-black text-blue-700">{invComputo.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">equipos totales</p>
+            </div>
+            <div className="bg-cyan-50 rounded-xl p-3 text-center border border-cyan-100">
+              <p className="text-[10px] text-cyan-600 font-semibold uppercase tracking-wide mb-1">Aire A/C</p>
+              <p className="text-2xl font-black text-cyan-700">{invAC.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">equipos totales</p>
+            </div>
+            <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
+              <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Antenas</p>
+              <p className="text-2xl font-black text-amber-700">{invAntenas.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">equipos totales</p>
+            </div>
+          </div>
+        </div>
 
-          {/* Chart */}
-          <GraficaLineas series={graficaSeries} meses={meses6}/>
-
-          {/* KPI chips debajo del chart */}
+        {/* 4. GRÁFICA DE BARRAS — Inventario · Bajas · Entregas */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">Actividad mensual</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Inventario · Bajas · Entregas · {etiquetaFiltro(filtro)}</p>
+            </div>
+            <div className="flex items-center gap-4">
+              {seriesBarras.map(s => (
+                <div key={s.label} className="flex items-center gap-1.5">
+                  <span className="w-3 h-2.5 rounded inline-block" style={{background:s.color, opacity:0.9}}/>
+                  <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <GraficaBarras series={seriesBarras} meses={mesesGraf}/>
+          {/* KPI chips */}
           <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
             <div className="bg-slate-50 rounded-xl p-3 text-center">
               <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide mb-1">Inventario total</p>
