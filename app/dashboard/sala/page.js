@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 
 /* ─── Items del checklist ─────────────────────────────────────── */
 const ITEMS = [
@@ -23,43 +23,6 @@ const ITEMS = [
 // Límites Y superiores e inferiores de cada fila (coords PyMuPDF)
 const ROW_TOP = [269.09,284.45,299.81,315.17,330.53,345.91,361.27,376.63,391.99,407.35,422.71,438.07,453.43,468.79,484.15];
 const ROW_BOT = [284.45,299.81,315.17,330.53,345.91,361.27,376.63,391.99,407.35,422.71,438.07,453.43,468.79,484.15,499.51];
-
-/* ─── Canvas de firma ─────────────────────────────────────────── */
-function FirmaCanvas({ onChange }) {
-  const canvasRef   = useRef(null);
-  const paintingRef = useRef(false);
-  const lastPosRef  = useRef({ x: 0, y: 0 });
-
-  const getPos = (e, canvas) => {
-    const rect = canvas.getBoundingClientRect();
-    const src  = e.touches ? e.touches[0] : e;
-    return { x: src.clientX - rect.left, y: src.clientY - rect.top };
-  };
-  const startDraw = (e) => { e.preventDefault(); paintingRef.current = true; lastPosRef.current = getPos(e, canvasRef.current); };
-  const draw = (e) => {
-    if (!paintingRef.current) return;
-    e.preventDefault();
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const pos = getPos(e, canvas);
-    ctx.beginPath(); ctx.moveTo(lastPosRef.current.x, lastPosRef.current.y);
-    ctx.lineTo(pos.x, pos.y); ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.stroke();
-    lastPosRef.current = pos;
-  };
-  const stopDraw = () => { if (!paintingRef.current) return; paintingRef.current = false; onChange(canvasRef.current.toDataURL('image/png')); };
-  const limpiar  = () => { canvasRef.current.getContext('2d').clearRect(0,0,canvasRef.current.width,canvasRef.current.height); onChange(null); };
-
-  return (
-    <div>
-      <div className="border border-slate-300 rounded-xl overflow-hidden bg-white select-none" style={{ touchAction:'none' }}>
-        <canvas ref={canvasRef} width={600} height={110} className="w-full block" style={{ cursor:'crosshair' }}
-          onMouseDown={startDraw} onMouseMove={draw} onMouseUp={stopDraw} onMouseLeave={stopDraw}
-          onTouchStart={startDraw} onTouchMove={draw} onTouchEnd={stopDraw} />
-      </div>
-      <button type="button" onClick={limpiar} className="mt-1.5 text-xs text-slate-400 hover:text-red-500 transition-colors">Limpiar firma</button>
-    </div>
-  );
-}
 
 function fileToBase64(file) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
@@ -114,22 +77,10 @@ async function generarPDF(datos) {
   const obs = winAnsi(datos.observaciones || '');
   [0,1,2,3].forEach(li => { const s = obs.slice(li*68,(li+1)*68); if(s) dt(s,113,668+li*13,8.0); });
 
-  // Área nombre (y=720-757)
-  p1.drawRectangle({ x:109.9, y:rY(720,37), width:409.2, height:37, borderColor:BLACK, borderWidth:0.5 });
+  // Área nombre de quien atendió
+  p1.drawRectangle({ x:109.9, y:rY(720,74), width:409.2, height:74, borderColor:BLACK, borderWidth:0.5 });
   p1.drawText(winAnsi('Persona que atendio la visita:'), { x:113, y:tY(724,7.5), size:7.5, font:fnt, color:GRAY });
-  dt(datos.nombre_atiende||'', 113, 735, 9.5, true);
-
-  // Área firma (y=759-833)
-  p1.drawRectangle({ x:109.9, y:rY(759,74), width:409.2, height:74, borderColor:BLACK, borderWidth:0.5 });
-  p1.drawText(winAnsi('Firma:'), { x:113, y:tY(763,7.5), size:7.5, font:fnt, color:GRAY });
-  if (datos.firma?.includes('base64,')) {
-    try {
-      const imgBytes = Uint8Array.from(atob(datos.firma.split('base64,')[1]), c=>c.charCodeAt(0));
-      const img = await pdfDoc.embedPng(imgBytes);
-      const scale = Math.min(390/img.width, 58/img.height);
-      p1.drawImage(img, { x:109.9+(409.2-img.width*scale)/2, y:rY(771,img.height*scale), width:img.width*scale, height:img.height*scale });
-    } catch(e) { console.warn('firma:', e?.message); }
-  }
+  dt((datos.nombre_atiende||'').toUpperCase(), 113, 745, 11, true);
 
   // Página 2: fotos
   const PW=595.28, PH=841.89, fp=pdfDoc.addPage([PW,PH]);
@@ -166,7 +117,6 @@ export default function SalaPage() {
   const [fecha,         setFecha]         = useState('');
   const [observaciones, setObservaciones] = useState('');
   const [nombreAtiende, setNombreAtiende] = useState('');
-  const [firma,         setFirma]         = useState(null);
   const [fotos,         setFotos]         = useState([null,null,null]);
   const [previews,      setPreviews]      = useState([null,null,null]);
   const [generando,     setGenerando]     = useState(false);
@@ -181,7 +131,7 @@ export default function SalaPage() {
   };
   const handleGenerar = async () => {
     setError(''); setGenerando(true);
-    try { await generarPDF({checklist,tecnico,finca,fecha,observaciones,nombre_atiende:nombreAtiende,firma,fotos}); }
+    try { await generarPDF({checklist,tecnico,finca,fecha,observaciones,nombre_atiende:nombreAtiende,fotos}); }
     catch(e) { setError(e.message||'Error al generar el PDF.'); }
     finally { setGenerando(false); }
   };
@@ -199,11 +149,11 @@ export default function SalaPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label className={LBL}>Técnico Responsable</label>
-            <input value={tecnico} onChange={e=>setTecnico(e.target.value)} className={INPUT} placeholder="Nombre del técnico" />
+            <input value={tecnico} onChange={e=>setTecnico(e.target.value.toUpperCase())} className={`${INPUT} uppercase`} placeholder="NOMBRE DEL TÉCNICO" />
           </div>
           <div>
             <label className={LBL}>Finca y Nombre de la Sala</label>
-            <input value={finca} onChange={e=>setFinca(e.target.value)} className={INPUT} placeholder="Ej: Finca Central - Sala Juntas" />
+            <input value={finca} onChange={e=>setFinca(e.target.value.toUpperCase())} className={`${INPUT} uppercase`} placeholder="EJ: FINCA CENTRAL - SALA JUNTAS" />
           </div>
           <div>
             <label className={LBL}>Fecha</label>
@@ -247,22 +197,16 @@ export default function SalaPage() {
       {/* Observaciones */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <SectionHeader>Observaciones</SectionHeader>
-        <textarea value={observaciones} onChange={e=>setObservaciones(e.target.value)}
-          rows={3} placeholder="Notas adicionales..." className={`${INPUT} mt-4 resize-none`} />
+        <textarea value={observaciones} onChange={e=>setObservaciones(e.target.value.toUpperCase())}
+          rows={3} placeholder="NOTAS ADICIONALES..." className={`${INPUT} mt-4 resize-none uppercase`} />
       </div>
 
-      {/* Persona + firma */}
+      {/* Persona que atendió */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <SectionHeader>Persona que Atendió la Visita</SectionHeader>
-        <div className="mt-4 space-y-4">
-          <div>
-            <label className={LBL}>Nombre</label>
-            <input value={nombreAtiende} onChange={e=>setNombreAtiende(e.target.value)} className={INPUT} placeholder="Nombre completo" />
-          </div>
-          <div>
-            <label className={LBL}>Firma</label>
-            <FirmaCanvas onChange={setFirma} />
-          </div>
+        <div className="mt-4">
+          <label className={LBL}>Nombre</label>
+          <input value={nombreAtiende} onChange={e=>setNombreAtiende(e.target.value.toUpperCase())} className={`${INPUT} uppercase`} placeholder="NOMBRE COMPLETO" />
         </div>
       </div>
 
