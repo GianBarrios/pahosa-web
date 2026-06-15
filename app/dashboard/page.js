@@ -360,10 +360,89 @@ function IcoClock() {
 }
 
 /* ─────────────────────────────────────────────
+   HELPERS GRÁFICA
+───────────────────────────────────────────── */
+function mesKey(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function ultimos6Meses() {
+  const hoy = new Date();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth() - (5 - i), 1);
+    return { key: mesKey(d), label: MESES_ES[d.getMonth()].slice(0,3) };
+  });
+}
+function contarPorMes(items, meses) {
+  const cnts = {};
+  for (const it of (items||[])) {
+    const k = mesKey(it.created_at);
+    cnts[k] = (cnts[k]||0) + 1;
+  }
+  return meses.map(m => cnts[m.key] || 0);
+}
+
+/* ─────────────────────────────────────────────
+   GRÁFICA DE LÍNEAS SVG
+───────────────────────────────────────────── */
+function GraficaLineas({ series, meses }) {
+  const W = 520, H = 170;
+  const PAD = { top: 14, right: 16, bottom: 28, left: 30 };
+  const pw = W - PAD.left - PAD.right;
+  const ph = H - PAD.top  - PAD.bottom;
+  const n  = meses.length;
+
+  const allVals = series.flatMap(s => s.data);
+  const maxVal  = Math.max(...allVals, 1);
+  const tickMax = Math.ceil(maxVal / 5) * 5 || 5;
+  const ticks   = [0, 1, 2, 3, 4].map(i => Math.round((tickMax / 4) * i));
+
+  const xPos = (i) => PAD.left + (n > 1 ? (i / (n-1)) * pw : pw/2);
+  const yPos = (v) => PAD.top + ph - (v / tickMax) * ph;
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ display:'block' }}>
+      {/* Grid */}
+      {ticks.map(t => (
+        <line key={t} x1={PAD.left} y1={yPos(t)} x2={W-PAD.right} y2={yPos(t)}
+          stroke="#f1f5f9" strokeWidth="1"/>
+      ))}
+      {/* Y labels */}
+      {ticks.filter(t=>t>0).map(t => (
+        <text key={t} x={PAD.left-4} y={yPos(t)+3.5}
+          textAnchor="end" fontSize="8.5" fill="#94a3b8">{t}</text>
+      ))}
+      {/* X labels */}
+      {meses.map((m,i) => (
+        <text key={m.key} x={xPos(i)} y={H-7}
+          textAnchor="middle" fontSize="8.5" fill="#94a3b8">{m.label}</text>
+      ))}
+      {/* Lines + dots */}
+      {series.map(serie => {
+        const d = serie.data.map((v,i) =>
+          `${i===0?'M':'L'} ${xPos(i).toFixed(1)} ${yPos(v).toFixed(1)}`
+        ).join(' ');
+        return (
+          <g key={serie.label}>
+            <path d={d} fill="none" stroke={serie.color}
+              strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/>
+            {serie.data.map((v,i) => (
+              <circle key={i} cx={xPos(i)} cy={yPos(v)} r="3.5"
+                fill="white" stroke={serie.color} strokeWidth="2"/>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PAGE PRINCIPAL
 ───────────────────────────────────────────── */
 export default function DashboardPage() {
   const [registros,     setRegistros]     = useState([]);
+  const [entregas,      setEntregas]      = useState([]);
   const [invComputo,    setInvComputo]    = useState([]);
   const [invAC,         setInvAC]         = useState([]);
   const [invAntenas,    setInvAntenas]    = useState([]);
@@ -378,6 +457,7 @@ export default function DashboardPage() {
     async function cargar() {
       const [
         { data: regs },
+        { data: ent },
         { data: comp },
         { data: ac },
         { data: ant },
@@ -385,6 +465,7 @@ export default function DashboardPage() {
         { data: { session } },
       ] = await Promise.all([
         supabase.from('registros').select('*').order('created_at', { ascending: false }),
+        supabase.from('entregas').select('id, created_at'),
         supabase.from('inventario').select('id, created_at'),
         supabase.from('inventario_ac').select('id, created_at'),
         supabase.from('inventario_antenas').select('id, created_at'),
@@ -392,6 +473,7 @@ export default function DashboardPage() {
         supabase.auth.getSession(),
       ]);
       setRegistros(regs   || []);
+      setEntregas(ent     || []);
       setInvComputo(comp  || []);
       setInvAC(ac         || []);
       setInvAntenas(ant   || []);
@@ -458,6 +540,19 @@ export default function DashboardPage() {
   }, {});
 
   const ultimas5 = registrosFiltrados.slice(0, 5);
+
+  /* ── Gráfica: últimos 6 meses ── */
+  const meses6      = ultimos6Meses();
+  const mesActual   = mesKey(new Date());
+  const bajasEsteMes    = registros.filter(r => mesKey(r.created_at) === mesActual).length;
+  const entregasEsteMes = entregas.filter(e => mesKey(e.created_at) === mesActual).length;
+  const invNuevo        = [...invComputo, ...invAC, ...invAntenas];
+
+  const graficaSeries = [
+    { label:'Bajas',        color:'#1A6B35', data: contarPorMes(registros,  meses6) },
+    { label:'Entregas',     color:'#3b82f6', data: contarPorMes(entregas,   meses6) },
+    { label:'Inv. nuevos',  color:'#f59e0b', data: contarPorMes(invNuevo,   meses6) },
+  ];
 
   const ahora   = new Date();
   const fechaHoy = ahora.toLocaleDateString('es-MX', {
@@ -677,21 +772,46 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 5. DISTRIBUCIÓN POR ESTADO */}
-        {totalBajas > 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-slate-800">Distribución por estado</h3>
-              <span className="text-xs text-slate-400">{totalBajas} registros — {etiquetaFiltro(filtro)}</span>
+        {/* 5. GRÁFICA DE TENDENCIAS */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">Tendencias — últimos 6 meses</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Actividad mensual del sistema</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-              {BARRAS_CONFIG.map(b => (
-                <BarraProgreso key={b.label} label={b.label}
-                  valor={conteoEstados[b.label]||0} max={totalBajas} color={b.color}/>
+            {/* Leyenda */}
+            <div className="hidden sm:flex items-center gap-4">
+              {graficaSeries.map(s => (
+                <div key={s.label} className="flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 rounded-full inline-block" style={{background:s.color}}/>
+                  <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
+                </div>
               ))}
             </div>
           </div>
-        )}
+
+          {/* Chart */}
+          <GraficaLineas series={graficaSeries} meses={meses6}/>
+
+          {/* KPI chips debajo del chart */}
+          <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
+            <div className="bg-slate-50 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide mb-1">Inventario total</p>
+              <p className="text-2xl font-black text-slate-800">{totalInventario}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">equipos registrados</p>
+            </div>
+            <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
+              <p className="text-[10px] text-[#1A6B35] font-semibold uppercase tracking-wide mb-1">Bajas este mes</p>
+              <p className="text-2xl font-black text-[#1A6B35]">{bajasEsteMes}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{MESES_ES[new Date().getMonth()]}</p>
+            </div>
+            <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+              <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Entregas este mes</p>
+              <p className="text-2xl font-black text-blue-700">{entregasEsteMes}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{MESES_ES[new Date().getMonth()]}</p>
+            </div>
+          </div>
+        </div>
 
         {/* 6. CARDS DE TÉCNICOS */}
         {perfiles.length > 0 && (
