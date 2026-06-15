@@ -690,89 +690,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 3. KPI CARDS */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard titulo="Total Bajas" valor={totalBajas}
-            sub="En el período" bg="bg-blue-100" icono={<IcoListCheck/>}/>
-          <StatCard titulo="Procesadas" valor={procesadas}
-            sub={`${pctProcesadas}% del período`} bg="bg-green-100" icono={<IcoCheck/>}/>
-          <StatCard titulo="Inventario" valor={totalInventario}
-            sub="Equipos registrados" bg="bg-amber-100" icono={<IcoBox/>}/>
-          <StatCard titulo="Pendientes" valor={pendientes}
-            sub="Por procesar" bg="bg-red-100" icono={<IcoClock/>}/>
-        </div>
-
-        {/* 4. GRID: Donut + Actividad reciente */}
-        <div className="flex flex-col lg:flex-row gap-4">
-
-          {/* Donut + leyenda */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col items-center gap-4 lg:w-64 shrink-0">
-            <div className="w-full flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-800">Progreso</h3>
-              <span className="text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
-                {procesadas}/{totalBajas}
-              </span>
-            </div>
-            <DonutProgress percent={pctProcesadas} color="#1A6B35"/>
-            <div className="w-full space-y-1.5">
-              {BARRAS_CONFIG.map(b => {
-                const val = conteoEstados[b.label]||0;
-                if (val===0) return null;
-                return (
-                  <div key={b.label} className="flex items-center gap-2 text-xs">
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{background:b.color}}/>
-                    <span className="text-slate-600 flex-1 truncate">{b.label}</span>
-                    <span className="font-bold text-slate-700">{val}</span>
-                  </div>
-                );
-              })}
-              {totalBajas === 0 && (
-                <p className="text-xs text-slate-400 text-center py-2">Sin datos en el período</p>
-              )}
-            </div>
-          </div>
-
-          {/* Actividad reciente */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-slate-800">Actividad reciente</h3>
-              <span className="text-xs text-slate-400">
-                {ultimas5.length > 0 ? `Últimas ${ultimas5.length}` : 'Sin registros'}
-              </span>
-            </div>
-            <div className="space-y-2">
-              {ultimas5.length === 0 ? (
-                <div className="flex flex-col items-center py-10 text-center">
-                  <div className="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-2xl mb-3">📋</div>
-                  <p className="text-sm text-slate-500 font-medium">Sin registros en este período</p>
-                  <p className="text-xs text-slate-400 mt-1">Prueba seleccionando un rango diferente</p>
-                </div>
-              ) : ultimas5.map((r,i) => {
-                const color = ESTADO_COLOR[r.estado]||'#94a3b8';
-                const fecha = new Date(r.created_at).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'2-digit'});
-                return (
-                  <div key={r.id||i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors">
-                    <div className="w-1 h-10 rounded-full shrink-0" style={{background:color}}/>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-slate-800 truncate">
-                        {r.diagnostico?.nombre || r.tecnico_nombre || 'Sin nombre'}
-                      </p>
-                      <p className="text-xs text-slate-400 truncate">
-                        {r.diagnostico?.empresa || r.diagnostico?.area || '—'}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1 shrink-0">
-                      <BadgeEstado estado={r.estado}/>
-                      <span className="text-[10px] text-slate-400">{fecha}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* 5. GRÁFICA DE TENDENCIAS */}
+        {/* 3. GRÁFICA DE TENDENCIAS */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -813,22 +731,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 6. CARDS DE TÉCNICOS */}
-        {perfiles.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-slate-800">Equipo técnico</h3>
-              <span className="text-xs text-slate-400">{perfiles.length} miembros · {etiquetaFiltro(filtro)}</span>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {perfiles.slice(0,4).map(p => {
-                const totalP     = registrosFiltrados.filter(r=>r.tecnico_id===p.id||r.usuario_id===p.id).length;
-                const procesadasP= registrosFiltrados.filter(r=>(r.tecnico_id===p.id||r.usuario_id===p.id)&&r.estado==='Procesado').length;
-                return <TecnicoCard key={p.id} perfil={p} total={totalP} procesadas={procesadasP}/>;
-              })}
-            </div>
-          </div>
-        )}
 
       </div>
 
