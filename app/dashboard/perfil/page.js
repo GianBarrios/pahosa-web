@@ -2,6 +2,11 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
 
+const AVATAR_COLORS = [
+  'bg-emerald-500','bg-teal-500','bg-cyan-600',
+  'bg-sky-600','bg-indigo-500','bg-violet-500',
+];
+
 export default function PerfilPage() {
   const [perfil,       setPerfil]       = useState(null);
   const [nuevaPass,    setNuevaPass]    = useState('');
@@ -27,16 +32,8 @@ export default function PerfilPage() {
     e.preventDefault();
     setError('');
     setExito(false);
-
-    if (nuevaPass.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.');
-      return;
-    }
-    if (nuevaPass !== confirmaPass) {
-      setError('Las contraseñas no coinciden.');
-      return;
-    }
-
+    if (nuevaPass.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; }
+    if (nuevaPass !== confirmaPass) { setError('Las contraseñas no coinciden.'); return; }
     setGuardando(true);
     try {
       const { error: errPass } = await supabase.auth.updateUser({ password: nuevaPass });
@@ -51,35 +48,39 @@ export default function PerfilPage() {
     }
   }
 
-  const fortaleza = nuevaPass.length >= 12 ? 'Segura' : nuevaPass.length >= 8 ? 'Aceptable' : 'Muy corta';
-  const fortalezaColor = nuevaPass.length >= 12 ? 'bg-green-500' : nuevaPass.length >= 8 ? 'bg-amber-400' : 'bg-red-400';
-
-  const iniciales = (perfil?.nombre || 'U').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
-  const colores   = ['bg-emerald-500','bg-teal-500','bg-cyan-600','bg-sky-600','bg-indigo-500','bg-violet-500'];
-  const avatarColor = colores[((perfil?.nombre || 'U').charCodeAt(0)) % colores.length];
+  const nombre       = perfil?.nombre || 'Usuario';
+  const iniciales    = nombre.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  const avatarColor  = AVATAR_COLORS[nombre.charCodeAt(0) % AVATAR_COLORS.length];
   const esSupervisor = perfil?.rol === 'supervisor';
 
+  const fortaleza = nuevaPass.length >= 12 ? 'Segura'
+    : nuevaPass.length >= 8  ? 'Aceptable'
+    : 'Muy corta';
+  const barColor = nuevaPass.length >= 12 ? 'bg-green-500'
+    : nuevaPass.length >= 8  ? 'bg-amber-400'
+    : 'bg-red-400';
+
   return (
-    <div className="p-6 max-w-lg mx-auto">
+    <div className="p-6 max-w-lg mx-auto space-y-5">
 
       {/* Encabezado */}
-      <div className="mb-6">
-        <h1 className="text-white text-xl font-bold">Mi Perfil</h1>
-        <p className="text-slate-400 text-sm mt-0.5">Información de tu cuenta y seguridad</p>
+      <div>
+        <h1 className="text-xl font-black text-slate-800">Mi Perfil</h1>
+        <p className="text-sm text-slate-400 mt-0.5">Información de tu cuenta y seguridad</p>
       </div>
 
       {/* Tarjeta de usuario */}
-      <div className="bg-white/6 border border-white/10 rounded-2xl p-5 mb-5 flex items-center gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
         <div className={`w-14 h-14 ${avatarColor} rounded-2xl flex items-center justify-center font-bold text-white text-lg shrink-0`}>
           {iniciales}
         </div>
         <div>
-          <p className="text-white font-semibold text-base">{perfil?.nombre || '—'}</p>
-          <p className="text-slate-400 text-sm">{perfil?.email || '—'}</p>
-          <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-2 py-0.5 mt-1 ${
+          <p className="text-slate-800 font-bold text-base">{nombre}</p>
+          <p className="text-slate-400 text-sm mt-0.5">{perfil?.email || '—'}</p>
+          <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 mt-1.5 border ${
             esSupervisor
-              ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30'
-              : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200'
           }`}>
             {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
           </span>
@@ -87,20 +88,25 @@ export default function PerfilPage() {
       </div>
 
       {/* Formulario cambio de contraseña */}
-      <div className="bg-white/6 border border-white/10 rounded-2xl p-5">
-        <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-          <svg className="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-          </svg>
-          Cambiar contraseña
-        </h2>
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div className="flex items-center gap-2 mb-5">
+          <div className="w-8 h-8 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center">
+            <svg className="w-4 h-4 text-[#1A6B35]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-slate-800">Cambiar contraseña</h2>
+            <p className="text-xs text-slate-400">Mínimo 8 caracteres</p>
+          </div>
+        </div>
 
         {exito && (
-          <div className="flex items-start gap-2.5 bg-green-500/15 border border-green-500/30 rounded-xl px-4 py-3 mb-4">
-            <svg className="w-4 h-4 text-green-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <div className="flex items-start gap-2.5 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
+            <svg className="w-4 h-4 text-green-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
-            <p className="text-green-300 text-sm font-medium">Contraseña actualizada correctamente.</p>
+            <p className="text-green-800 text-sm font-medium">Contraseña actualizada correctamente.</p>
           </div>
         )}
 
@@ -108,7 +114,7 @@ export default function PerfilPage() {
 
           {/* Nueva contraseña */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Nueva contraseña</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Nueva contraseña</label>
             <div className="relative">
               <input
                 type={verPass ? 'text' : 'password'}
@@ -117,10 +123,10 @@ export default function PerfilPage() {
                 placeholder="Mínimo 8 caracteres"
                 required
                 minLength={8}
-                className="w-full pr-11 pl-4 py-2.5 border border-white/15 rounded-xl text-sm text-white placeholder-slate-500 bg-white/8 focus:bg-white/12 focus:border-green-500 focus:outline-none"
+                className="w-full pr-11 pl-4 py-2.5 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-slate-50 focus:bg-white focus:border-green-500 focus:outline-none"
               />
               <button type="button" onClick={() => setVerPass(v => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-0.5">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   {verPass
                     ? <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
@@ -134,7 +140,7 @@ export default function PerfilPage() {
               <div className="mt-2 flex items-center gap-1">
                 {[1,2,3,4].map(i => (
                   <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
-                    nuevaPass.length >= i * 2 ? fortalezaColor : 'bg-white/15'
+                    nuevaPass.length >= i * 2 ? barColor : 'bg-slate-200'
                   }`} />
                 ))}
                 <span className="text-xs text-slate-400 ml-1">{fortaleza}</span>
@@ -144,23 +150,23 @@ export default function PerfilPage() {
 
           {/* Confirmar contraseña */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Confirmar contraseña</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirmar contraseña</label>
             <input
               type={verPass ? 'text' : 'password'}
               value={confirmaPass}
               onChange={e => { setConfirmaPass(e.target.value); setExito(false); }}
               placeholder="Repite la contraseña"
               required
-              className={`w-full px-4 py-2.5 border rounded-xl text-sm text-white placeholder-slate-500 bg-white/8 focus:bg-white/12 focus:outline-none ${
+              className={`w-full px-4 py-2.5 border rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-slate-50 focus:bg-white focus:outline-none ${
                 confirmaPass && nuevaPass !== confirmaPass
-                  ? 'border-red-400/60 focus:border-red-400'
+                  ? 'border-red-300 focus:border-red-400'
                   : confirmaPass && nuevaPass === confirmaPass
-                  ? 'border-green-500/60 focus:border-green-500'
-                  : 'border-white/15 focus:border-green-500'
+                  ? 'border-green-400 focus:border-green-500'
+                  : 'border-slate-300 focus:border-green-500'
               }`}
             />
             {confirmaPass && nuevaPass === confirmaPass && (
-              <p className="text-green-400 text-xs mt-1 flex items-center gap-1">
+              <p className="text-green-600 text-xs mt-1 flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
@@ -171,11 +177,11 @@ export default function PerfilPage() {
 
           {/* Error */}
           {error && (
-            <div className="flex items-start gap-2.5 bg-red-500/15 border border-red-500/30 rounded-xl px-4 py-3">
-              <svg className="w-4 h-4 text-red-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+              <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
-              <p className="text-red-300 text-sm">{error}</p>
+              <p className="text-red-700 text-sm">{error}</p>
             </div>
           )}
 
@@ -183,7 +189,7 @@ export default function PerfilPage() {
           <button
             type="submit"
             disabled={guardando || nuevaPass !== confirmaPass || nuevaPass.length < 8}
-            className="w-full bg-green-700 hover:bg-green-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-2"
+            className="w-full bg-[#1A6B35] hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
           >
             {guardando ? (
               <>
