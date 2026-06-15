@@ -72,15 +72,41 @@ function IcoEntrega({ cls }) {
   );
 }
 
-const NAV = [
-  { href: '/dashboard',               Ico: IcoDashboard,  label: 'Dashboard',    soloSupervisor: false },
-  { href: '/dashboard/bajas',         Ico: IcoBajas,      label: 'Bajas',         soloSupervisor: false },
-  { href: '/dashboard/entregas',      Ico: IcoEntrega,    label: 'Entregas',      soloSupervisor: false },
-  { href: '/dashboard/sala',          Ico: IcoSala,       label: 'Sala',          soloSupervisor: false },
-  { href: '/dashboard/limpieza',      Ico: IcoSala,       label: 'Biométricos',   soloSupervisor: false },
-  { href: '/dashboard/inventario',    Ico: IcoInventario, label: 'Inventario',    soloSupervisor: false },
-  { href: '/dashboard/reporteria',    Ico: IcoReporte,    label: 'Reportería',    soloSupervisor: true  },
-  { href: '/dashboard/usuarios',      Ico: IcoUsuarios,   label: 'Usuarios',      soloSupervisor: true  },
+const NAV_GRUPOS = [
+  {
+    grupo: null,  // sin etiqueta — principal
+    items: [
+      { href: '/dashboard', Ico: IcoDashboard, label: 'Dashboard', soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Formularios',
+    items: [
+      { href: '/dashboard/bajas',    Ico: IcoBajas,   label: 'Bajas',    soloSupervisor: false },
+      { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entregas', soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Inspecciones',
+    items: [
+      { href: '/dashboard/sala',     Ico: IcoSala, label: 'Sala de Reuniones', soloSupervisor: false },
+      { href: '/dashboard/limpieza', Ico: IcoSala, label: 'Biométricos',       soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Inventario',
+    items: [
+      { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Cómputo', soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Administración',
+    soloSupervisor: true,
+    items: [
+      { href: '/dashboard/reporteria', Ico: IcoReporte,  label: 'Reportería', soloSupervisor: true },
+      { href: '/dashboard/usuarios',   Ico: IcoUsuarios, label: 'Usuarios',   soloSupervisor: true },
+    ],
+  },
 ];
 
 function Avatar({ nombre, size = 'md' }) {
@@ -190,7 +216,6 @@ export default function DashboardLayout({ children }) {
   }
 
   const esSupervisor = perfil?.rol === 'supervisor';
-  const navItems     = NAV.filter(n => !n.soloSupervisor || esSupervisor);
 
   function NavItem({ item, onClick }) {
     const activo = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
@@ -198,53 +223,61 @@ export default function DashboardLayout({ children }) {
       <Link
         href={item.href}
         onClick={onClick}
-        className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+        className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all ${
           activo
             ? 'bg-green-600/20 text-white border border-green-500/30'
             : 'text-slate-400 hover:bg-white/8 hover:text-white border border-transparent'
         }`}
       >
-        <div className={`flex items-center justify-center w-8 h-8 rounded-lg transition-colors ${
+        <div className={`flex items-center justify-center w-7 h-7 rounded-lg transition-colors shrink-0 ${
           activo ? 'bg-green-500/25 text-green-300' : 'text-slate-400 group-hover:text-white'
         }`}>
-          <item.Ico cls="w-4.5 h-4.5 w-[18px] h-[18px]" />
+          <item.Ico cls="w-[16px] h-[16px]" />
         </div>
-        <span>{item.label}</span>
-        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-green-400" />}
+        <span className="truncate">{item.label}</span>
+        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-green-400 shrink-0" />}
       </Link>
     );
   }
 
-  const SidebarContent = ({ onClose }) => (
+  const SidebarContent = ({ onClose }) => {
+    const gruposVisibles = NAV_GRUPOS
+      .map(g => ({
+        ...g,
+        items: g.items.filter(i => !i.soloSupervisor || esSupervisor),
+      }))
+      .filter(g => g.items.length > 0 && (!g.soloSupervisor || esSupervisor));
+
+    return (
     <>
       {/* Logo */}
-      <div className="px-5 pt-6 pb-5 flex items-center justify-between">
+      <div className="px-4 pt-5 pb-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center">
-            <IcoDashboard cls="w-4.5 h-4.5 w-[18px] h-[18px] text-green-300" />
+          <div className="w-8 h-8 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center shrink-0">
+            <IcoDashboard cls="w-[16px] h-[16px] text-green-300" />
           </div>
           <div>
-            <p className="text-white font-bold text-base tracking-wide leading-none">Soporte Tecnico</p>
+            <p className="text-white font-bold text-sm tracking-wide leading-none">Soporte Tecnico</p>
             <p className="text-slate-400 text-[10px] mt-0.5 leading-none">Activos Fijos</p>
           </div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 shrink-0">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         )}
       </div>
 
-      {/* Perfil usuario */}
+      {/* Perfil usuario — compacto */}
       {perfil && (
-        <div className="mx-3 mb-4 p-3 rounded-xl bg-white/6 border border-white/10">
-          <div className="flex items-center gap-3">
-            <Avatar nombre={perfil.nombre} />
+        <div className="mx-3 mb-3 px-3 py-2.5 rounded-xl bg-white/6 border border-white/10 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <Avatar nombre={perfil.nombre} size="sm" />
             <div className="flex-1 min-w-0">
-              <p className="text-white text-sm font-semibold truncate">{perfil.nombre || 'Usuario'}</p>
-              <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-2 py-0.5 mt-0.5 ${
+              <p className="text-white text-xs font-semibold truncate leading-tight">{perfil.nombre || 'Usuario'}</p>
+              <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-1.5 py-0.5 mt-0.5 ${
                 esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
               }`}>
                 {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
@@ -254,33 +287,42 @@ export default function DashboardLayout({ children }) {
         </div>
       )}
 
-      {/* Separador */}
-      <div className="px-5 mb-2">
-        <p className="text-slate-500 text-[10px] font-semibold uppercase tracking-widest">Navegación</p>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 px-3 space-y-1">
-        {navItems.map(item => <NavItem key={item.href} item={item} onClick={onClose} />)}
+      {/* Nav agrupada — ocupa el espacio disponible con scroll si hace falta */}
+      <nav className="flex-1 overflow-y-auto px-3 pb-2">
+        {gruposVisibles.map((grupo, gi) => (
+          <div key={gi} className={gi > 0 ? 'mt-3' : ''}>
+            {grupo.grupo && (
+              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-2 mb-1">
+                {grupo.grupo}
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {grupo.items.map(item => (
+                <NavItem key={item.href} item={item} onClick={onClose} />
+              ))}
+            </div>
+          </div>
+        ))}
       </nav>
 
-      {/* Footer */}
-      <div className="px-3 pb-6 mt-4">
-        <div className="h-px bg-white/10 mb-3" />
+      {/* Footer — siempre visible al fondo */}
+      <div className="px-3 pb-4 shrink-0">
+        <div className="h-px bg-white/10 mb-2" />
         <NavItem item={{ href: '/dashboard/perfil', Ico: IcoPerfil, label: 'Mi Perfil' }} onClick={onClose} />
         <button
           onClick={cerrarSesion}
-          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all mt-1"
+          className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all mt-0.5"
         >
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center">
-            <IcoSalir cls="w-[18px] h-[18px]" />
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
+            <IcoSalir cls="w-[16px] h-[16px]" />
           </div>
           Cerrar sesión
         </button>
-        <p className="text-slate-600 text-[10px] text-center mt-4">v2.0.0 — GCTS-F-722 / F-726</p>
+        <p className="text-slate-600 text-[10px] text-center mt-3">v2.0.0 — GCTS-F-722 / F-726</p>
       </div>
     </>
-  );
+    );
+  };
 
   return (
     <div className="flex min-h-screen dash-bg">
