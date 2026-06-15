@@ -274,9 +274,9 @@ export default function DashboardLayout({ children }) {
   );
 
   return (
-    <div className="flex h-full dash-bg">
+    <div className="flex min-h-screen dash-bg">
       {/* ── Sidebar desktop ── */}
-      <aside className="hidden md:flex flex-col w-60 sidebar-bg shrink-0 h-full">
+      <aside className="hidden md:flex flex-col w-60 sidebar-bg shrink-0 sticky top-0 h-screen overflow-y-auto">
         <SidebarContent />
       </aside>
 
@@ -309,7 +309,7 @@ export default function DashboardLayout({ children }) {
       )}
 
       {/* ── Contenido principal ── */}
-      <main className="flex-1 overflow-auto md:pt-0 pt-14 min-h-full">
+      <main className="flex-1 overflow-auto md:pt-0 pt-14">
         {children}
       </main>
 
