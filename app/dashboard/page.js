@@ -592,6 +592,24 @@ export default function DashboardPage() {
     return registros.filter(r => new Date(r.created_at) >= desde);
   }, [registros, filtro]);
 
+  /* ── Filtrar entregas según el mismo periodo ── */
+  const entregasFiltradas = useMemo(() => {
+    if (filtro.tipo === 'todo') return entregas;
+    if (filtro.tipo === 'dia') {
+      const d = filtro.dia;
+      const fin = new Date(d); fin.setDate(fin.getDate()+1);
+      return entregas.filter(e => { const t = new Date(e.created_at); return t >= d && t < fin; });
+    }
+    if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
+      const desde = new Date(filtro.desde + 'T00:00:00');
+      const hasta = new Date(filtro.hasta + 'T23:59:59');
+      return entregas.filter(e => { const t = new Date(e.created_at); return t >= desde && t <= hasta; });
+    }
+    const desde = rangoDesde(filtro.tipo);
+    if (!desde) return entregas;
+    return entregas.filter(e => new Date(e.created_at) >= desde);
+  }, [entregas, filtro]);
+
   if (cargando) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -622,11 +640,8 @@ export default function DashboardPage() {
   const ultimas5 = registrosFiltrados.slice(0, 5);
 
   /* ── Gráficas: meses dinámicos según filtro ── */
-  const mesesGraf       = mesesGrafica(filtro);
-  const mesActual       = mesKey(new Date());
-  const bajasEsteMes    = registros.filter(r => mesKey(r.created_at) === mesActual).length;
-  const entregasEsteMes = entregas.filter(e => mesKey(e.created_at) === mesActual).length;
-  const invNuevo        = [...invComputo, ...invAC, ...invAntenas];
+  const mesesGraf = mesesGrafica(filtro);
+  const invNuevo  = [...invComputo, ...invAC, ...invAntenas];
 
   // Líneas: desglose del inventario por categoría
   const seriesLineas = [
@@ -798,22 +813,22 @@ export default function DashboardPage() {
             </div>
           </div>
           <GraficaLineas series={seriesLineas} meses={mesesGraf}/>
-          {/* Totales fijos */}
+          {/* Totales del período */}
           <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
             <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
               <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Cómputo</p>
-              <p className="text-2xl font-black text-blue-700">{invComputo.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">equipos totales</p>
+              <p className="text-2xl font-black text-blue-700">{seriesLineas[0].data.reduce((a,b)=>a+b,0)}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">en el período</p>
             </div>
             <div className="bg-cyan-50 rounded-xl p-3 text-center border border-cyan-100">
               <p className="text-[10px] text-cyan-600 font-semibold uppercase tracking-wide mb-1">Aire A/C</p>
-              <p className="text-2xl font-black text-cyan-700">{invAC.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">equipos totales</p>
+              <p className="text-2xl font-black text-cyan-700">{seriesLineas[1].data.reduce((a,b)=>a+b,0)}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">en el período</p>
             </div>
             <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
               <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Antenas</p>
-              <p className="text-2xl font-black text-amber-700">{invAntenas.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">equipos totales</p>
+              <p className="text-2xl font-black text-amber-700">{seriesLineas[2].data.reduce((a,b)=>a+b,0)}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">en el período</p>
             </div>
           </div>
         </div>
@@ -835,7 +850,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <GraficaBarras series={seriesBarras} meses={mesesGraf}/>
-          {/* KPI chips */}
+          {/* KPI chips dinámicos según filtro */}
           <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
             <div className="bg-slate-50 rounded-xl p-3 text-center">
               <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide mb-1">Inventario total</p>
@@ -843,14 +858,14 @@ export default function DashboardPage() {
               <p className="text-[10px] text-slate-400 mt-0.5">equipos registrados</p>
             </div>
             <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
-              <p className="text-[10px] text-[#1A6B35] font-semibold uppercase tracking-wide mb-1">Bajas este mes</p>
-              <p className="text-2xl font-black text-[#1A6B35]">{bajasEsteMes}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{MESES_ES[new Date().getMonth()]}</p>
+              <p className="text-[10px] text-[#1A6B35] font-semibold uppercase tracking-wide mb-1">Bajas</p>
+              <p className="text-2xl font-black text-[#1A6B35]">{totalBajas}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 truncate">{etiquetaFiltro(filtro)}</p>
             </div>
             <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
-              <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Entregas este mes</p>
-              <p className="text-2xl font-black text-blue-700">{entregasEsteMes}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{MESES_ES[new Date().getMonth()]}</p>
+              <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Entregas</p>
+              <p className="text-2xl font-black text-blue-700">{entregasFiltradas.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 truncate">{etiquetaFiltro(filtro)}</p>
             </div>
           </div>
         </div>
