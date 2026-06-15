@@ -85,6 +85,13 @@ function IcoIncidencias({ cls }) {
     </svg>
   );
 }
+function IcoMantenimiento({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l5.654-4.654m5.65-4.647l3.032-2.495a2.5 2.5 0 000-3.536L15.96 3.62a2.5 2.5 0 00-3.536 0l-2.496 3.032m5.65-4.647l-5.65 4.647" />
+    </svg>
+  );
+}
 
 const NAV_GRUPOS = [
   {
@@ -117,7 +124,8 @@ const NAV_GRUPOS = [
   {
     grupo: 'Incidencias',
     items: [
-      { href: '/dashboard/incidencias', Ico: IcoIncidencias, label: 'Incidencias', soloSupervisor: false },
+      { href: '/dashboard/incidencias',    Ico: IcoIncidencias,   label: 'Incidencias',    soloSupervisor: false },
+      { href: '/dashboard/mantenimientos', Ico: IcoMantenimiento, label: 'Mantenimientos', soloSupervisor: false },
     ],
   },
   {
