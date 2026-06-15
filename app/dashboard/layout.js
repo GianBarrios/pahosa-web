@@ -76,7 +76,7 @@ const NAV = [
   { href: '/dashboard',               Ico: IcoDashboard,  label: 'Dashboard',    soloSupervisor: false },
   { href: '/dashboard/bajas',         Ico: IcoBajas,      label: 'Bajas',         soloSupervisor: false },
   { href: '/dashboard/entregas',      Ico: IcoEntrega,    label: 'Entregas',      soloSupervisor: false },
-  { href: '/dashboard/sala',          Ico: IcoSala,       label: 'Sala',          soloSupervisor: false },
+  { href: '/dashboard/limpieza',      Ico: IcoSala,       label: 'Biométricos',   soloSupervisor: false },
   { href: '/dashboard/inventario',    Ico: IcoInventario, label: 'Inventario',    soloSupervisor: false },
   { href: '/dashboard/reporteria',    Ico: IcoReporte,    label: 'Reportería',    soloSupervisor: true  },
   { href: '/dashboard/usuarios',      Ico: IcoUsuarios,   label: 'Usuarios',      soloSupervisor: true  },
