@@ -43,6 +43,13 @@ function IcoSalir({ cls }) {
     </svg>
   );
 }
+function IcoPerfil({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+    </svg>
+  );
+}
 function IcoReporte({ cls }) {
   return (
     <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -251,9 +258,10 @@ export default function DashboardLayout({ children }) {
       {/* Footer */}
       <div className="px-3 pb-6 mt-4">
         <div className="h-px bg-white/10 mb-3" />
+        <NavItem item={{ href: '/dashboard/perfil', Ico: IcoPerfil, label: 'Mi Perfil' }} onClick={onClose} />
         <button
           onClick={cerrarSesion}
-          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all"
+          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all mt-1"
         >
           <div className="w-8 h-8 rounded-lg flex items-center justify-center">
             <IcoSalir cls="w-[18px] h-[18px]" />
