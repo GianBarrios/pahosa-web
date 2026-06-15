@@ -778,7 +778,10 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 3. GRÁFICA DE LÍNEAS — Inventario por categoría */}
+        {/* 3-4. GRÁFICAS LADO A LADO */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+
+        {/* Gráfica de líneas — Inventario por categoría */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -815,7 +818,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 4. GRÁFICA DE BARRAS — Inventario · Bajas · Entregas */}
+        {/* Gráfica de barras — Actividad mensual */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -852,6 +855,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        </div>{/* fin grid graficas */}
 
       </div>
 
