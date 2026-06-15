@@ -57,6 +57,13 @@ function IcoReporte({ cls }) {
     </svg>
   );
 }
+function IcoSala({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+    </svg>
+  );
+}
 function IcoEntrega({ cls }) {
   return (
     <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -69,6 +76,7 @@ const NAV = [
   { href: '/dashboard',               Ico: IcoDashboard,  label: 'Dashboard',    soloSupervisor: false },
   { href: '/dashboard/bajas',         Ico: IcoBajas,      label: 'Bajas',         soloSupervisor: false },
   { href: '/dashboard/entregas',      Ico: IcoEntrega,    label: 'Entregas',      soloSupervisor: false },
+  { href: '/dashboard/sala',          Ico: IcoSala,       label: 'Sala',          soloSupervisor: false },
   { href: '/dashboard/inventario',    Ico: IcoInventario, label: 'Inventario',    soloSupervisor: false },
   { href: '/dashboard/reporteria',    Ico: IcoReporte,    label: 'Reportería',    soloSupervisor: true  },
   { href: '/dashboard/usuarios',      Ico: IcoUsuarios,   label: 'Usuarios',      soloSupervisor: true  },
