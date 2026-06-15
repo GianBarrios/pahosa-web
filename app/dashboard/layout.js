@@ -71,6 +71,20 @@ function IcoEntrega({ cls }) {
     </svg>
   );
 }
+function IcoAC({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+    </svg>
+  );
+}
+function IcoIncidencias({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+    </svg>
+  );
+}
 
 const NAV_GRUPOS = [
   {
@@ -96,7 +110,14 @@ const NAV_GRUPOS = [
   {
     grupo: 'Inventario',
     items: [
-      { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Cómputo', soloSupervisor: false },
+      { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Cómputo',   soloSupervisor: false },
+      { href: '/dashboard/ac',         Ico: IcoAC,         label: 'Aire A/C',  soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Incidencias',
+    items: [
+      { href: '/dashboard/incidencias', Ico: IcoIncidencias, label: 'Incidencias', soloSupervisor: false },
     ],
   },
   {
