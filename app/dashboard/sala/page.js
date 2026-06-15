@@ -119,7 +119,7 @@ async function generarPDF(datos) {
     .replace(/[^\x00-\xFF]/g, '');
 
   /* 1. Cargar template */
-  const templateResp = await fetch('/template_sala.pdf');
+  const templateResp = await fetch('/template_biometrico.pdf');
   if (!templateResp.ok) throw new Error('No se pudo cargar el template');
   const pdfDoc = await PDFDocument.load(await templateResp.arrayBuffer(), { ignoreEncryption: true });
   pdfDoc.registerFontkit(fontkit);
