@@ -174,43 +174,54 @@ function motivoBaja(b) {
 /* ── Tarjeta de baja (historial) ── */
 function TarjetaBaja({ r, onClick }) {
   const d = r.diagnostico || {}, b = r.bajas || {};
+  const cfg = ESTADO_CFG[r.estado] || ESTADO_CFG['Pendiente de firmar'];
+  const fecha = new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' });
+
   return (
     <div
-      className="bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md hover:border-green-200 transition-all cursor-pointer group"
+      className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-green-200 transition-all cursor-pointer group"
       onClick={() => onClick(r)}
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-xl shrink-0 group-hover:bg-green-50 group-hover:border-green-200 transition-colors">
+      {/* Franja de color superior según estado */}
+      <div className={`h-1 w-full ${cfg.dot}`} />
+
+      <div className="p-4">
+        {/* Cabecera: ícono + nombre + badge */}
+        <div className="flex items-start gap-3 mb-3">
+          <div className="w-9 h-9 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-lg shrink-0 group-hover:bg-green-50 group-hover:border-green-200 transition-colors">
             🖥️
           </div>
-          <div>
-            <p className="font-semibold text-slate-800 text-sm leading-tight group-hover:text-green-700 transition-colors">
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-slate-800 text-sm leading-tight truncate group-hover:text-green-700 transition-colors">
               {d.marcaModelo || d.equipo || 'Sin equipo'}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {new Date(r.created_at).toLocaleDateString('es-MX')}
-            </p>
+            <p className="text-[11px] text-slate-400 mt-0.5">{fecha}</p>
           </div>
         </div>
-        <BadgeEstado estado={r.estado} />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Código</p>
-          <p className="text-xs font-mono font-medium text-slate-700">{d.codigoActivo || '—'}</p>
+
+        {/* Badge estado */}
+        <div className="mb-3">
+          <BadgeEstado estado={r.estado} />
         </div>
-        <div>
-          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Empresa</p>
-          <p className="text-xs font-medium text-slate-700 truncate">{d.empresa || '—'}</p>
-        </div>
-        <div>
-          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Técnico</p>
-          <p className="text-xs font-medium text-slate-700 truncate">{r.tecnico_nombre || '—'}</p>
-        </div>
-        <div>
-          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Motivo</p>
-          <p className="text-xs font-medium text-slate-700">{motivoBaja(b) || '—'}</p>
+
+        {/* Info en 2 columnas */}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3">
+          <div>
+            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Código</p>
+            <p className="text-xs font-mono font-semibold text-slate-700 truncate">{d.codigoActivo || '—'}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Empresa</p>
+            <p className="text-xs font-medium text-slate-700 truncate">{d.empresa || '—'}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Técnico</p>
+            <p className="text-xs font-medium text-slate-700 truncate">{r.tecnico_nombre || '—'}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Motivo</p>
+            <p className="text-xs font-medium text-slate-700 truncate">{motivoBaja(b) || '—'}</p>
+          </div>
         </div>
       </div>
     </div>
