@@ -518,17 +518,78 @@ function GraficaBarras({ series, meses }) {
 }
 
 /* ─────────────────────────────────────────────
+   GRÁFICA DE CORTES (barras horizontales por evento)
+───────────────────────────────────────────── */
+function GraficaCortes({ datos }) {
+  // datos: array de { fecha, localidad, minutos_corte_energia, minutos_corte_red }
+  // Mostrar los últimos 10 eventos
+  const eventos = datos.slice(-10);
+  if (!eventos.length) return (
+    <div className="flex items-center justify-center h-32 text-slate-400 text-sm">
+      Sin datos de cortes registrados
+    </div>
+  );
+
+  const maxMin = Math.max(...eventos.map(e => Math.max(e.minutos_corte_energia || 0, e.minutos_corte_red || 0)), 1);
+  const barMax = Math.ceil(maxMin / 30) * 30 || 60;
+
+  return (
+    <div className="space-y-3">
+      {eventos.map((ev, i) => {
+        const pctEnerg = Math.min(((ev.minutos_corte_energia || 0) / barMax) * 100, 100);
+        const pctRed   = Math.min(((ev.minutos_corte_red    || 0) / barMax) * 100, 100);
+        const fmtMin   = m => !m ? '—' : m < 60 ? `${m}m` : `${Math.floor(m/60)}h${m%60?` ${m%60}m`:''}`;
+        return (
+          <div key={ev.id || i} className="group">
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xs font-bold text-slate-700 truncate max-w-[130px]" title={ev.localidad}>
+                  {ev.localidad || '—'}
+                </span>
+                {ev.servidores_apagados && (
+                  <span className="text-[10px] font-semibold bg-blue-100 text-blue-700 rounded-full px-2 py-0.5 shrink-0">🖥 Serv.</span>
+                )}
+              </div>
+              <span className="text-[10px] text-slate-400 shrink-0 ml-2">{ev.fecha || '—'}</span>
+            </div>
+            {/* Barra energía */}
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-[10px] text-amber-600 font-semibold w-14 shrink-0 text-right">⚡ {fmtMin(ev.minutos_corte_energia)}</span>
+              <div className="flex-1 h-4 bg-amber-50 rounded-full overflow-hidden border border-amber-100">
+                <div className="h-full rounded-full bg-amber-400 transition-all duration-700"
+                  style={{ width: `${pctEnerg}%` }} />
+              </div>
+            </div>
+            {/* Barra red */}
+            {ev.servidores_apagados && (
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-blue-600 font-semibold w-14 shrink-0 text-right">🌐 {fmtMin(ev.minutos_corte_red)}</span>
+                <div className="flex-1 h-4 bg-blue-50 rounded-full overflow-hidden border border-blue-100">
+                  <div className="h-full rounded-full bg-blue-400 transition-all duration-700"
+                    style={{ width: `${pctRed}%` }} />
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PAGE PRINCIPAL
 ───────────────────────────────────────────── */
 export default function DashboardPage() {
-  const [registros,     setRegistros]     = useState([]);
-  const [entregas,      setEntregas]      = useState([]);
-  const [invComputo,    setInvComputo]    = useState([]);
-  const [invAC,         setInvAC]         = useState([]);
-  const [invAntenas,    setInvAntenas]    = useState([]);
-  const [perfiles,      setPerfiles]      = useState([]);
-  const [nombreUsuario, setNombreUsuario] = useState('');
-  const [cargando,      setCargando]      = useState(true);
+  const [registros,         setRegistros]         = useState([]);
+  const [entregas,          setEntregas]          = useState([]);
+  const [invComputo,        setInvComputo]        = useState([]);
+  const [invAC,             setInvAC]             = useState([]);
+  const [invAntenas,        setInvAntenas]        = useState([]);
+  const [perfiles,          setPerfiles]          = useState([]);
+  const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
+  const [nombreUsuario,     setNombreUsuario]     = useState('');
+  const [cargando,          setCargando]          = useState(true);
 
   // Filtro de fecha: tipo puede ser 'todo','hoy','semana','mes','anio','dia'
   const [filtro, setFiltro] = useState({ tipo: 'mes' });
@@ -542,6 +603,7 @@ export default function DashboardPage() {
         { data: ac },
         { data: ant },
         { data: profs },
+        { data: incEnerg },
         { data: { session } },
       ] = await Promise.all([
         supabase.from('registros').select('*').order('created_at', { ascending: false }),
@@ -550,14 +612,16 @@ export default function DashboardPage() {
         supabase.from('inventario_ac').select('id, created_at'),
         supabase.from('inventario_antenas').select('id, created_at'),
         supabase.from('profiles').select('id, nombre, rol'),
+        supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
         supabase.auth.getSession(),
       ]);
-      setRegistros(regs   || []);
-      setEntregas(ent     || []);
-      setInvComputo(comp  || []);
-      setInvAC(ac         || []);
-      setInvAntenas(ant   || []);
-      setPerfiles(profs   || []);
+      setRegistros(regs         || []);
+      setEntregas(ent           || []);
+      setInvComputo(comp        || []);
+      setInvAC(ac               || []);
+      setInvAntenas(ant         || []);
+      setPerfiles(profs         || []);
+      setIncidenciasEnerg(incEnerg || []);
       if (session) {
         const userId = session.user.id;
         const perfil = (profs||[]).find(p=>p.id===userId);
@@ -871,6 +935,59 @@ export default function DashboardPage() {
         </div>
 
         </div>{/* fin grid graficas */}
+
+        {/* 5. GRÁFICA CORTES DE ENERGÍA */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">⚡ Cortes de Energía y Red</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Duración de incidencias eléctricas por evento · últimos 10</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-amber-400 inline-block"/>
+                <span className="text-[11px] text-slate-500 font-medium">Energía</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-blue-400 inline-block"/>
+                <span className="text-[11px] text-slate-500 font-medium">Red (servidores)</span>
+              </div>
+            </div>
+          </div>
+
+          <GraficaCortes datos={incidenciasEnerg} />
+
+          {/* KPI row */}
+          {incidenciasEnerg.length > 0 && (
+            <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
+              <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
+                <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Total cortes</p>
+                <p className="text-2xl font-black text-amber-700">{incidenciasEnerg.length}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">incidencias</p>
+              </div>
+              <div className="bg-yellow-50 rounded-xl p-3 text-center border border-yellow-100">
+                <p className="text-[10px] text-yellow-700 font-semibold uppercase tracking-wide mb-1">Sin energía</p>
+                <p className="text-2xl font-black text-yellow-700">
+                  {(() => {
+                    const t = incidenciasEnerg.reduce((s,r) => s + (r.minutos_corte_energia||0), 0);
+                    return t < 60 ? `${t}m` : `${Math.floor(t/60)}h${t%60?` ${t%60}m`:''}`;
+                  })()}
+                </p>
+                <p className="text-[10px] text-slate-400 mt-0.5">tiempo total</p>
+              </div>
+              <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+                <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Sin red</p>
+                <p className="text-2xl font-black text-blue-700">
+                  {(() => {
+                    const t = incidenciasEnerg.reduce((s,r) => s + (r.minutos_corte_red||0), 0);
+                    return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t/60)}h${t%60?` ${t%60}m`:''}`;
+                  })()}
+                </p>
+                <p className="text-[10px] text-slate-400 mt-0.5">tiempo total</p>
+              </div>
+            </div>
+          )}
+        </div>
 
       </div>
 
