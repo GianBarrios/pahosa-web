@@ -158,6 +158,7 @@ export default function DashboardLayout({ children }) {
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [advertencia, setAdvertencia] = useState(false); // banner "30s para cerrar"
   const [segundos,    setSegundos]    = useState(30);    // cuenta regresiva
+  const [abiertos,    setAbiertos]    = useState({});    // grupos del sidebar abiertos/cerrados
   const timerPrincipal = useRef(null);
   const timerAviso     = useRef(null);
   const timerCuenta    = useRef(null);
@@ -221,6 +222,21 @@ export default function DashboardLayout({ children }) {
       eventos.forEach(e => document.removeEventListener(e, reiniciarTimer, true));
     };
   }, [cargando, reiniciarTimer]);
+
+  // Abre automáticamente el grupo que contiene la página activa
+  useEffect(() => {
+    const grupoActivo = NAV_GRUPOS.find(g =>
+      g.grupo && g.items.some(i =>
+        pathname === i.href || (i.href !== '/dashboard' && pathname.startsWith(i.href))
+      )
+    );
+    if (grupoActivo) {
+      setAbiertos(prev => ({ ...prev, [grupoActivo.grupo]: true }));
+    }
+  }, [pathname]);
+
+  const toggleGrupo = (nombre) =>
+    setAbiertos(prev => ({ ...prev, [nombre]: !prev[nombre] }));
 
   async function cerrarSesion() {
     clearTimeout(timerPrincipal.current);
@@ -319,17 +335,44 @@ export default function DashboardLayout({ children }) {
       {/* Nav agrupada — ocupa el espacio disponible con scroll si hace falta */}
       <nav className="flex-1 overflow-y-auto px-3 pb-2">
         {gruposVisibles.map((grupo, gi) => (
-          <div key={gi} className={gi > 0 ? 'mt-3' : ''}>
-            {grupo.grupo && (
-              <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-2 mb-1">
-                {grupo.grupo}
-              </p>
+          <div key={gi} className={gi > 0 ? 'mt-1.5' : ''}>
+            {grupo.grupo ? (
+              /* ── Grupo colapsable ── */
+              <>
+                <button
+                  onClick={() => toggleGrupo(grupo.grupo)}
+                  className="flex items-center w-full gap-2 px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all hover:bg-white/5 group"
+                >
+                  <span className={`flex-1 text-left transition-colors ${
+                    abiertos[grupo.grupo] ? 'text-green-400' : 'text-slate-500 group-hover:text-slate-300'
+                  }`}>
+                    {grupo.grupo}
+                  </span>
+                  <svg
+                    className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
+                      abiertos[grupo.grupo] ? 'rotate-180 text-green-400' : 'text-slate-600 group-hover:text-slate-400'
+                    }`}
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </button>
+                {abiertos[grupo.grupo] && (
+                  <div className="space-y-0.5 mt-0.5 pl-1 border-l border-white/8 ml-2">
+                    {grupo.items.map(item => (
+                      <NavItem key={item.href} item={item} onClick={onClose} />
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              /* ── Grupo sin etiqueta (Dashboard) — siempre visible ── */
+              <div className="space-y-0.5">
+                {grupo.items.map(item => (
+                  <NavItem key={item.href} item={item} onClick={onClose} />
+                ))}
+              </div>
             )}
-            <div className="space-y-0.5">
-              {grupo.items.map(item => (
-                <NavItem key={item.href} item={item} onClick={onClose} />
-              ))}
-            </div>
           </div>
         ))}
       </nav>
