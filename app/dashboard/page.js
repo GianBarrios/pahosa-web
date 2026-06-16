@@ -615,6 +615,7 @@ export default function DashboardPage() {
   const [invAntenas,        setInvAntenas]        = useState([]);
   const [perfiles,          setPerfiles]          = useState([]);
   const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
+  const [incidenciasRed,    setIncidenciasRed]    = useState([]);
   const [nombreUsuario,     setNombreUsuario]     = useState('');
   const [cargando,          setCargando]          = useState(true);
 
@@ -631,6 +632,7 @@ export default function DashboardPage() {
         { data: ant },
         { data: profs },
         { data: incEnerg },
+        { data: incRed },
         { data: { session } },
       ] = await Promise.all([
         supabase.from('registros').select('*').order('created_at', { ascending: false }),
@@ -640,6 +642,7 @@ export default function DashboardPage() {
         supabase.from('inventario_antenas').select('id, created_at'),
         supabase.from('profiles').select('id, nombre, rol'),
         supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
+        supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
         supabase.auth.getSession(),
       ]);
       setRegistros(regs         || []);
@@ -649,6 +652,7 @@ export default function DashboardPage() {
       setInvAntenas(ant         || []);
       setPerfiles(profs         || []);
       setIncidenciasEnerg(incEnerg || []);
+      setIncidenciasRed(incRed  || []);
       if (session) {
         const userId = session.user.id;
         const perfil = (profs||[]).find(p=>p.id===userId);
@@ -1011,6 +1015,94 @@ export default function DashboardPage() {
                   })()}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-0.5">tiempo total</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 6. CAÍDAS DE RED */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="text-sm font-bold text-slate-800">🌐 Caídas de Red</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Incidencias de conectividad Claro y Starlink · últimas 10</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"/>
+                <span className="text-slate-500">Abierta</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"/>
+                <span className="text-slate-500">Cerrada</span>
+              </span>
+            </div>
+          </div>
+
+          {incidenciasRed.length === 0 ? (
+            <div className="flex items-center justify-center h-24 text-slate-400 text-sm">
+              Sin caídas de red registradas
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {incidenciasRed.slice(0, 10).map((ev, i) => {
+                const abierto = ev.estado === 'abierto';
+                return (
+                  <div key={ev.id || i}
+                    className={`rounded-xl border p-3 flex items-start gap-3 ${abierto ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100'}`}>
+                    {/* Indicador de estado */}
+                    <div className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${abierto ? 'bg-red-400' : 'bg-emerald-400'}`}/>
+                    {/* Info principal */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-slate-700">
+                          {ev.numero_ticket ? `Ticket: ${ev.numero_ticket}` : 'Sin ticket'}
+                        </span>
+                        <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${
+                          ev.tipo === 'starlink'
+                            ? 'bg-indigo-100 text-indigo-700'
+                            : 'bg-sky-100 text-sky-700'
+                        }`}>
+                          {ev.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
+                        </span>
+                        <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 ${abierto ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                          {abierto ? '🔴 Abierta' : '✅ Cerrada'}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-3 text-[10px] text-slate-500 flex-wrap">
+                        <span>📅 {fmtFechaCorte(ev.fecha_inicio)}</span>
+                        {ev.hora_inicio && <span>🕐 Inicio: {fmt12h(ev.hora_inicio)}</span>}
+                        {!abierto && ev.hora_fin && (
+                          <span className="text-emerald-600 font-semibold">🕐 Cierre: {fmt12h(ev.hora_fin)}</span>
+                        )}
+                        {!abierto && ev.fecha_fin && ev.fecha_fin !== ev.fecha_inicio && (
+                          <span className="text-emerald-600">📅 {fmtFechaCorte(ev.fecha_fin)}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* KPI row */}
+          {incidenciasRed.length > 0 && (
+            <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100">
+              <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+                <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Total caídas</p>
+                <p className="text-2xl font-black text-blue-700">{incidenciasRed.length}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">incidencias</p>
+              </div>
+              <div className="bg-red-50 rounded-xl p-3 text-center border border-red-100">
+                <p className="text-[10px] text-red-600 font-semibold uppercase tracking-wide mb-1">Abiertas</p>
+                <p className="text-2xl font-black text-red-600">{incidenciasRed.filter(r => r.estado === 'abierto').length}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">sin resolver</p>
+              </div>
+              <div className="bg-emerald-50 rounded-xl p-3 text-center border border-emerald-100">
+                <p className="text-[10px] text-emerald-600 font-semibold uppercase tracking-wide mb-1">Cerradas</p>
+                <p className="text-2xl font-black text-emerald-700">{incidenciasRed.filter(r => r.estado === 'cerrado').length}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">resueltas</p>
               </div>
             </div>
           )}
