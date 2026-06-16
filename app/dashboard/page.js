@@ -47,6 +47,26 @@ function avatarColor(n) {
   return AVATAR_COLORS[(n||'U').charCodeAt(0) % AVATAR_COLORS.length];
 }
 
+/* "HH:MM" 24h  →  "08:30 AM" / "02:15 PM" */
+function fmt12h(str) {
+  if (!str) return '—';
+  const [h, m] = str.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return str;
+  const period = h >= 12 ? 'PM' : 'AM';
+  const h12    = h % 12 || 12;
+  return `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${period}`;
+}
+
+/* "YYYY-MM-DD"  →  "lun., 16 de jun. de 2026" */
+function fmtFechaCorte(str) {
+  if (!str) return '—';
+  const [y, mo, d] = str.split('-').map(Number);
+  if (isNaN(y) || isNaN(mo) || isNaN(d)) return str;
+  return new Date(y, mo - 1, d).toLocaleDateString('es-CR', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+  });
+}
+
 function rangoDesde(tipo) {
   const hoy = new Date();
   hoy.setHours(0,0,0,0);
@@ -550,7 +570,14 @@ function GraficaCortes({ datos }) {
                   <span className="text-[10px] font-semibold bg-blue-100 text-blue-700 rounded-full px-2 py-0.5 shrink-0">🖥 Serv.</span>
                 )}
               </div>
-              <span className="text-[10px] text-slate-400 shrink-0 ml-2">{ev.fecha || '—'}</span>
+              <div className="flex flex-col items-end shrink-0 ml-2 gap-0.5">
+                <span className="text-[10px] text-slate-500 font-medium">{fmtFechaCorte(ev.fecha)}</span>
+                {ev.inicio_corte && ev.fin_corte && (
+                  <span className="text-[10px] text-amber-600 font-semibold">
+                    {fmt12h(ev.inicio_corte)} → {fmt12h(ev.fin_corte)}
+                  </span>
+                )}
+              </div>
             </div>
             {/* Barra energía */}
             <div className="flex items-center gap-2 mb-1">
