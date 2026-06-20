@@ -756,33 +756,32 @@ function CaidasRedSidebar() {
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
             </div>
-          ) : redCasos.length === 0 ? (
-            <p className="text-xs text-slate-400 italic text-center py-8">Sin incidencias registradas</p>
+          ) : abiertos.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <p className="text-2xl mb-2">✅</p>
+              <p className="text-xs font-bold text-slate-500">Sin caídas activas</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">Todos los casos están cerrados</p>
+            </div>
           ) : (
-            redCasos.map(c => {
-              const ab = c.estado === 'abierto';
-              return (
-                <button key={c.id} onClick={() => setCasoSeleccion(c)}
-                  className={`w-full text-left rounded-xl border p-3 transition-all hover:shadow-sm ${
-                    ab ? 'bg-red-50 border-red-200 hover:border-red-300' : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+            abiertos.map(c => (
+              <button key={c.id} onClick={() => setCasoSeleccion(c)}
+                className="w-full text-left rounded-xl border p-3 transition-all hover:shadow-sm bg-red-50 border-red-200 hover:border-red-300">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="w-2 h-2 rounded-full shrink-0 bg-red-400"/>
+                  <span className="text-xs font-bold text-slate-700 truncate flex-1">
+                    {c.numero_ticket ? `Ticket: ${c.numero_ticket}` : 'Sin ticket'}
+                  </span>
+                  <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 shrink-0 ${
+                    c.tipo === 'starlink' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'
                   }`}>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${ab ? 'bg-red-400' : 'bg-emerald-400'}`}/>
-                    <span className="text-xs font-bold text-slate-700 truncate flex-1">
-                      {c.numero_ticket ? `Ticket: ${c.numero_ticket}` : 'Sin ticket'}
-                    </span>
-                    <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 shrink-0 ${
-                      c.tipo === 'starlink' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'
-                    }`}>
-                      {c.tipo === 'starlink' ? '🛰' : '📶'}
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-slate-400 ml-4">
-                    {c.fecha_inicio}{c.hora_inicio ? ` · ${c.hora_inicio}` : ''}
-                  </div>
-                </button>
-              );
-            })
+                    {c.tipo === 'starlink' ? '🛰' : '📶'}
+                  </span>
+                </div>
+                <div className="text-[10px] text-slate-400 ml-4">
+                  {c.fecha_inicio}{c.hora_inicio ? ` · ${c.hora_inicio}` : ''}
+                </div>
+              </button>
+            ))
           )}
         </div>
       </div>
