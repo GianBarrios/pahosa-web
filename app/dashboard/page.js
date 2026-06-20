@@ -1211,21 +1211,26 @@ export default function DashboardPage() {
           </div>
           <GraficaLineas series={seriesLineas} meses={mesesGraf}/>
           {/* Totales del período */}
-          <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
             <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
               <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Cómputo</p>
-              <p className="text-2xl font-black text-blue-700">{seriesLineas[0].data.reduce((a,b)=>a+b,0)}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">en el período</p>
+              <p className="text-2xl font-black text-blue-700">{invComputo.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
             </div>
             <div className="bg-cyan-50 rounded-xl p-3 text-center border border-cyan-100">
               <p className="text-[10px] text-cyan-600 font-semibold uppercase tracking-wide mb-1">Aire A/C</p>
-              <p className="text-2xl font-black text-cyan-700">{seriesLineas[1].data.reduce((a,b)=>a+b,0)}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">en el período</p>
+              <p className="text-2xl font-black text-cyan-700">{invAC.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
             </div>
             <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
               <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Antenas</p>
-              <p className="text-2xl font-black text-amber-700">{seriesLineas[2].data.reduce((a,b)=>a+b,0)}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">en el período</p>
+              <p className="text-2xl font-black text-amber-700">{invAntenas.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
+            </div>
+            <div className="bg-violet-50 rounded-xl p-3 text-center border border-violet-100">
+              <p className="text-[10px] text-violet-600 font-semibold uppercase tracking-wide mb-1">Impresoras</p>
+              <p className="text-2xl font-black text-violet-700">{invImpresoras.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
             </div>
           </div>
         </div>
