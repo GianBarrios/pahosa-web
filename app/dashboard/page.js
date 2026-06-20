@@ -1361,21 +1361,6 @@ export default function DashboardPage() {
       ══════════════════════════════════ */}
       <div className="w-72 shrink-0 overflow-auto p-4 space-y-4 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col">
 
-        {/* Calendario interactivo */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <svg className="w-4 h-4 text-[#1A6B35]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25"/>
-            </svg>
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Filtrar por fecha</h3>
-          </div>
-          <CalendarioFiltro
-            todosRegistros={registros}
-            filtro={filtro}
-            setFiltro={setFiltro}
-          />
-        </div>
-
         {/* Caídas de Red — casos abiertos */}
         <CaidasRedSidebar />
 
