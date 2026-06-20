@@ -724,9 +724,9 @@ function RequerimientosSidebar() {
   }, []);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+    <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100">
+      <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-base">📋</span>
@@ -739,7 +739,7 @@ function RequerimientosSidebar() {
       </div>
 
       {/* Lista */}
-      <div className="p-3 space-y-2 max-h-64 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {cargando ? (
           <div className="flex justify-center py-6">
             <svg className="w-5 h-5 animate-spin text-amber-500" viewBox="0 0 24 24" fill="none">
@@ -784,9 +784,9 @@ function CaidasRedSidebar() {
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-4 pt-4 pb-3 border-b border-slate-100">
+        <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-base">🌐</span>
@@ -1359,13 +1359,13 @@ export default function DashboardPage() {
       {/* ══════════════════════════════════
           SIDEBAR DERECHO — CALENDARIO FILTRO
       ══════════════════════════════════ */}
-      <div className="w-72 shrink-0 overflow-auto p-4 space-y-4 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col">
-
-        {/* Caídas de Red — casos abiertos */}
-        <CaidasRedSidebar />
+      <div className="w-72 shrink-0 p-4 gap-4 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col h-full overflow-hidden">
 
         {/* Requerimientos pendientes */}
         <RequerimientosSidebar />
+
+        {/* Caídas de Red — casos abiertos */}
+        <CaidasRedSidebar />
 
       </div>
     </div>
