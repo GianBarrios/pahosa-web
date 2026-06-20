@@ -5,6 +5,22 @@ import { supabase } from '../../../lib/supabase';
 /* ─────────────────────────────────────────────
    HELPERS
 ───────────────────────────────────────────── */
+// Fecha local (evita el desfase de zona horaria que da toISOString/UTC)
+function fechaHoy() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+const EQUIPO_LABELS = { laptop: 'Laptop', amplificador: 'Amplificador', ups: 'UPS', aire: 'Aire' };
+const DANO_LABELS   = { garantia: 'Garantía', equipo_quemado: 'Equipo quemado' };
+
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-CR', { day: 'numeric', month: 'short' }) +
+    '  ' + d.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
+}
+
 function fmt12h(str) {
   if (!str) return '—';
   const [h, m] = str.split(':').map(Number);
@@ -46,6 +62,11 @@ const TIPOS_INCIDENCIA = [
     key: 'red', label: 'Caída de Red', emoji: '🌐',
     desc: 'Corte de conectividad Claro o Starlink',
     color: '#1E40AF', bg: '#EFF6FF', borde: '#BFDBFE',
+  },
+  {
+    key: 'equipo', label: 'Equipo Dañado', emoji: '🔧',
+    desc: 'Laptop, amplificador, UPS, aire acondicionado',
+    color: '#6D28D9', bg: '#F5F3FF', borde: '#DDD6FE',
   },
 ];
 
@@ -182,7 +203,7 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
     if (registro) {
       setForm({ ...VACIO_ENERGIA, ...registro, servidores_apagados: !!registro.servidores_apagados });
     } else {
-      setForm({ ...VACIO_ENERGIA, fecha: new Date().toISOString().split('T')[0] });
+      setForm({ ...VACIO_ENERGIA, fecha: fechaHoy() });
     }
     setError('');
   }, [visible, registro]);
@@ -317,7 +338,7 @@ function ModalRed({ visible, onClose, onGuardado }) {
 
   useEffect(() => {
     if (!visible) return;
-    setForm({ ...VACIO_RED, fecha_inicio: new Date().toISOString().split('T')[0] });
+    setForm({ ...VACIO_RED, fecha_inicio: fechaHoy() });
     setError('');
   }, [visible]);
 
@@ -391,76 +412,392 @@ function ModalRed({ visible, onClose, onGuardado }) {
    MODAL FINALIZAR / VER CAÍDA DE RED
 ───────────────────────────────────────────── */
 function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
-  const [form, setForm]       = useState({ fecha_fin: '', hora_fin: '' });
-  const [guardando, setGuard] = useState(false);
-  const [error, setError]     = useState('');
+  const [comentarios,     setComentarios]     = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState('');
+  const [guardandoCom,    setGuardandoCom]    = useState(false);
+  const [modoFinalizar,   setModoFinalizar]   = useState(false);
+  const [formFin,         setFormFin]         = useState({ fecha_fin: '', hora_fin: '' });
+  const [guardandoFin,    setGuardandoFin]    = useState(false);
+  const [errorFin,        setErrorFin]        = useState('');
+
+  const abierto = registro?.estado === 'abierto';
+
+  async function cargarComentarios() {
+    if (!registro?.id) return;
+    const { data } = await supabase
+      .from('comentarios_red')
+      .select('*')
+      .eq('incidencia_id', registro.id)
+      .order('created_at', { ascending: true });
+    setComentarios(data || []);
+  }
 
   useEffect(() => {
     if (!visible || !registro) return;
-    setForm({ fecha_fin: registro.fecha_fin || new Date().toISOString().split('T')[0], hora_fin: registro.hora_fin || '' });
-    setError('');
+    setNuevoComentario('');
+    setModoFinalizar(false);
+    setErrorFin('');
+    setFormFin({ fecha_fin: fechaHoy(), hora_fin: '' });
+    cargarComentarios();
   }, [visible, registro]);
 
-  const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
-  const yaCerrado = registro?.estado === 'cerrado';
+  async function agregarComentario() {
+    if (!nuevoComentario.trim()) return;
+    setGuardandoCom(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await supabase.from('comentarios_red').insert({
+        incidencia_id: registro.id,
+        tecnico_id:    session?.user?.id ?? null,
+        comentario:    nuevoComentario.trim(),
+      });
+      if (error) throw error;
+      setNuevoComentario('');
+      cargarComentarios();
+    } catch (e) { alert(e.message); }
+    finally { setGuardandoCom(false); }
+  }
 
   async function finalizar() {
-    setGuard(true); setError('');
+    setGuardandoFin(true); setErrorFin('');
     try {
-      const { error: err } = await supabase
+      const { error } = await supabase
         .from('incidencias_red')
-        .update({ estado: 'cerrado', fecha_fin: form.fecha_fin || null, hora_fin: form.hora_fin || null })
+        .update({ estado: 'cerrado', fecha_fin: formFin.fecha_fin || null, hora_fin: formFin.hora_fin || null })
         .eq('id', registro.id);
-      if (err) throw err;
+      if (error) throw error;
       onGuardado();
-    } catch (e) { setError(e.message); }
-    finally { setGuard(false); }
+    } catch (e) { setErrorFin(e.message); }
+    finally { setGuardandoFin(false); }
   }
 
   if (!registro) return null;
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`🌐 ${yaCerrado ? 'Incidencia cerrada' : 'Finalizar incidencia'}`}
-      subtitulo={`Caída de Red · ${registro.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}`}
-      headerColor={yaCerrado ? '#166534' : '#1E40AF'}
+      titulo={`🌐 ${abierto ? 'Caída de Red' : 'Incidencia cerrada'}`}
+      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}`}
+      headerColor={abierto ? '#1E40AF' : '#166534'}>
+
+      {/* Info del caso */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+        {registro.numero_ticket && (
+          <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🎫 Ticket</span>
+            <span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span></div>
+        )}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Inicio</span>
+          <span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_inicio)}</span></div>
+        {registro.hora_inicio && (
+          <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🕐 Hora inicio</span>
+            <span className="text-sm font-semibold text-slate-700">{fmt12h(registro.hora_inicio)}</span></div>
+        )}
+      </div>
+
+      {/* Avances */}
+      <SectionDivider label="💬 Avances" />
+      {comentarios.length === 0
+        ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
+        : <div className="space-y-2">
+            {comentarios.map((c, i) => (
+              <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              </div>
+            ))}
+          </div>
+      }
+
+      {/* Agregar avance */}
+      {abierto && (
+        <div className="space-y-2">
+          <textarea value={nuevoComentario} onChange={e => setNuevoComentario(e.target.value)}
+            placeholder="Agregar avance o comentario..." rows={3}
+            className={inputCls + ' resize-none'}/>
+          <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
+            className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#1E40AF' }}>
+            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+          </button>
+        </div>
+      )}
+
+      {/* Cerrar caso */}
+      {abierto && (
+        <>
+          <SectionDivider label="✅ Cerrar incidencia" />
+          {!modoFinalizar
+            ? <button onClick={() => setModoFinalizar(true)}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
+                ✅ Finalizar incidencia
+              </button>
+            : <div className="space-y-3">
+                <Campo label="📅 Fecha de cierre">
+                  <input type="date" value={formFin.fecha_fin} onChange={e => setFormFin(f => ({ ...f, fecha_fin: e.target.value }))} className={inputCls}/>
+                </Campo>
+                <Campo label="🕐 Hora de cierre">
+                  <input type="time" value={formFin.hora_fin} onChange={e => setFormFin(f => ({ ...f, hora_fin: e.target.value }))} className={inputCls}/>
+                </Campo>
+                {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                </BtnPrimary>
+              </div>
+          }
+        </>
+      )}
+
+      {/* Info cierre (si ya cerrado) */}
+      {!abierto && (registro.fecha_fin || registro.hora_fin) && (
+        <>
+          <SectionDivider label="✅ Cierre de la incidencia" />
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>}
+            {registro.hora_fin  && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">🕐 Hora cierre</span><span className="text-sm font-semibold text-slate-700">{fmt12h(registro.hora_fin)}</span></div>}
+          </div>
+        </>
+      )}
+    </PanelLateral>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   MODAL EQUIPO DAÑADO — NUEVO CASO
+───────────────────────────────────────────── */
+const VACIO_EQUIPO = { fecha: '', equipo: '', tipo_dano: '', numero_activo: '', detalle_falla: '' };
+
+function ModalEquipo({ visible, onClose, onGuardado }) {
+  const [form, setForm]       = useState(VACIO_EQUIPO);
+  const [guardando, setGuard] = useState(false);
+  const [error, setError]     = useState('');
+
+  useEffect(() => {
+    if (!visible) return;
+    setForm({ ...VACIO_EQUIPO, fecha: fechaHoy() });
+    setError('');
+  }, [visible]);
+
+  const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  async function guardar() {
+    if (!form.fecha)  { setError('Selecciona la fecha.'); return; }
+    if (!form.equipo) { setError('Selecciona el equipo.'); return; }
+    setGuard(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error: err } = await supabase.from('incidencias_equipos').insert({
+        tecnico_id:    session?.user?.id ?? null,
+        fecha:         form.fecha,
+        equipo:        form.equipo,
+        tipo_dano:     form.tipo_dano     || null,
+        numero_activo: form.numero_activo || null,
+        detalle_falla: form.detalle_falla || null,
+        estado:        'abierto',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuard(false); }
+  }
+
+  const chipCls = (activo) =>
+    `px-4 py-2 rounded-xl border-2 font-bold text-sm transition-all ${
+      activo ? 'bg-violet-700 text-white border-violet-700'
+             : 'bg-violet-50 text-violet-700 border-violet-200 hover:border-violet-400'
+    }`;
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo="🔧 Equipo Dañado" subtitulo="Abrir nuevo caso"
+      headerColor="#6D28D9"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={finalizar} disabled={guardando} color={yaCerrado ? '#166534' : '#1E40AF'}>
-            {guardando ? 'Guardando...' : yaCerrado ? '✏️  Actualizar cierre' : '✅  Cerrar incidencia'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#6D28D9">
+            {guardando ? 'Guardando...' : '🔧  Abrir caso'}
           </BtnPrimary>
         </div>
       }>
 
-      {/* Resumen de apertura */}
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-        {registro.numero_ticket && (
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-400 w-24 shrink-0">🎫 Ticket</span>
-            <span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span>
-          </div>
-        )}
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Inicio</span>
-          <span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_inicio)}</span>
+      <Campo label="📅 Fecha">
+        <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
+      </Campo>
+
+      <Campo label="🖥 Equipo">
+        <div className="flex flex-wrap gap-2">
+          {['laptop','amplificador','ups','aire'].map(op => (
+            <button key={op} onClick={() => set('equipo')(op)} className={chipCls(form.equipo === op)}>
+              {EQUIPO_LABELS[op]}
+            </button>
+          ))}
         </div>
-        {registro.hora_inicio && (
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-400 w-24 shrink-0">🕐 Hora inicio</span>
-            <span className="text-sm font-semibold text-slate-700">{fmt12h(registro.hora_inicio)}</span>
-          </div>
-        )}
+      </Campo>
+
+      <Campo label="⚠️ Tipo de daño">
+        <div className="flex flex-wrap gap-2">
+          {['garantia','equipo_quemado'].map(op => (
+            <button key={op} onClick={() => set('tipo_dano')(op)} className={chipCls(form.tipo_dano === op)}>
+              {DANO_LABELS[op]}
+            </button>
+          ))}
+        </div>
+      </Campo>
+
+      <Campo label="🏷 Número de activo">
+        <input type="text" value={form.numero_activo} onChange={e => set('numero_activo')(e.target.value)}
+          placeholder="Ej: ACT-0012345" className={inputCls}/>
+      </Campo>
+
+      <Campo label="📝 Detalle de la falla">
+        <textarea value={form.detalle_falla} onChange={e => set('detalle_falla')(e.target.value)}
+          placeholder="Describe el problema con detalle..." rows={4}
+          className={inputCls + ' resize-none'}/>
+      </Campo>
+    </PanelLateral>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   MODAL EQUIPO — VER / COMENTAR / CERRAR
+───────────────────────────────────────────── */
+function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
+  const [comentarios,     setComentarios]     = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState('');
+  const [guardandoCom,    setGuardandoCom]    = useState(false);
+  const [modoFinalizar,   setModoFinalizar]   = useState(false);
+  const [formFin,         setFormFin]         = useState({ fecha_fin: '', comentario_fin: '' });
+  const [guardandoFin,    setGuardandoFin]    = useState(false);
+  const [errorFin,        setErrorFin]        = useState('');
+
+  const abierto = registro?.estado === 'abierto';
+
+  async function cargarComentarios() {
+    if (!registro?.id) return;
+    const { data } = await supabase
+      .from('comentarios_equipo')
+      .select('*')
+      .eq('incidencia_id', registro.id)
+      .order('created_at', { ascending: true });
+    setComentarios(data || []);
+  }
+
+  useEffect(() => {
+    if (!visible || !registro) return;
+    setNuevoComentario('');
+    setModoFinalizar(false);
+    setErrorFin('');
+    setFormFin({ fecha_fin: fechaHoy(), comentario_fin: '' });
+    cargarComentarios();
+  }, [visible, registro]);
+
+  async function agregarComentario() {
+    if (!nuevoComentario.trim()) return;
+    setGuardandoCom(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await supabase.from('comentarios_equipo').insert({
+        incidencia_id: registro.id,
+        tecnico_id:    session?.user?.id ?? null,
+        comentario:    nuevoComentario.trim(),
+      });
+      if (error) throw error;
+      setNuevoComentario('');
+      cargarComentarios();
+    } catch (e) { alert(e.message); }
+    finally { setGuardandoCom(false); }
+  }
+
+  async function finalizar() {
+    setGuardandoFin(true); setErrorFin('');
+    try {
+      const { error } = await supabase
+        .from('incidencias_equipos')
+        .update({ estado: 'cerrado', fecha_fin: formFin.fecha_fin || null, comentario_fin: formFin.comentario_fin || null })
+        .eq('id', registro.id);
+      if (error) throw error;
+      onGuardado();
+    } catch (e) { setErrorFin(e.message); }
+    finally { setGuardandoFin(false); }
+  }
+
+  if (!registro) return null;
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo={`🔧 ${EQUIPO_LABELS[registro.equipo] || registro.equipo}`}
+      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'}${registro.tipo_dano ? `  ·  ${DANO_LABELS[registro.tipo_dano]}` : ''}`}
+      headerColor={abierto ? '#6D28D9' : '#166534'}>
+
+      {/* Info */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.numero_activo && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-slate-700">{registro.numero_activo}</span></div>}
+        {registro.detalle_falla && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0 mt-0.5">📝 Falla</span><span className="text-sm text-slate-700">{registro.detalle_falla}</span></div>}
       </div>
 
-      <SectionDivider label="Finalización del caso" />
+      {/* Avances */}
+      <SectionDivider label="💬 Avances" />
+      {comentarios.length === 0
+        ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
+        : <div className="space-y-2">
+            {comentarios.map((c, i) => (
+              <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              </div>
+            ))}
+          </div>
+      }
 
-      <Campo label="📅 Fecha de cierre">
-        <input type="date" value={form.fecha_fin} onChange={e => set('fecha_fin')(e.target.value)} className={inputCls}/>
-      </Campo>
-      <Campo label="🕐 Hora de cierre">
-        <input type="time" value={form.hora_fin} onChange={e => set('hora_fin')(e.target.value)} className={inputCls}/>
-      </Campo>
+      {/* Agregar avance */}
+      {abierto && (
+        <div className="space-y-2">
+          <textarea value={nuevoComentario} onChange={e => setNuevoComentario(e.target.value)}
+            placeholder="Agregar avance o comentario..." rows={3}
+            className={inputCls + ' resize-none'}/>
+          <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
+            className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#6D28D9' }}>
+            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+          </button>
+        </div>
+      )}
+
+      {/* Cerrar caso */}
+      {abierto && (
+        <>
+          <SectionDivider label="✅ Cerrar caso" />
+          {!modoFinalizar
+            ? <button onClick={() => setModoFinalizar(true)}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
+                ✅ Finalizar caso
+              </button>
+            : <div className="space-y-3">
+                <Campo label="📅 Fecha de cierre">
+                  <input type="date" value={formFin.fecha_fin} onChange={e => setFormFin(f => ({ ...f, fecha_fin: e.target.value }))} className={inputCls}/>
+                </Campo>
+                <Campo label="💬 Comentario de cierre (opcional)">
+                  <textarea value={formFin.comentario_fin} onChange={e => setFormFin(f => ({ ...f, comentario_fin: e.target.value }))}
+                    placeholder="Notas sobre la resolución..." rows={3} className={inputCls + ' resize-none'}/>
+                </Campo>
+                {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                  {guardandoFin ? 'Guardando...' : '✅ Cerrar caso'}
+                </BtnPrimary>
+              </div>
+          }
+        </>
+      )}
+
+      {/* Info cierre (si ya cerrado) */}
+      {!abierto && (registro.fecha_fin || registro.comentario_fin) && (
+        <>
+          <SectionDivider label="✅ Cierre del caso" />
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-28 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>}
+            {registro.comentario_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-28 shrink-0 mt-0.5">💬 Resolución</span><span className="text-sm text-slate-700">{registro.comentario_fin}</span></div>}
+          </div>
+        </>
+      )}
     </PanelLateral>
   );
 }
@@ -547,33 +884,77 @@ function TarjetaRed({ item, onEditar }) {
   );
 }
 
+function TarjetaEquipo({ item, onEditar }) {
+  const abierto = item.estado === 'abierto';
+  return (
+    <div onClick={() => onEditar(item)}
+      className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-all cursor-pointer ${
+        abierto ? 'border-violet-200 hover:border-violet-300' : 'border-emerald-200 hover:border-emerald-300'
+      }`}>
+      <div className={`h-1 ${abierto ? 'bg-violet-500' : 'bg-emerald-400'}`}/>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2 mb-1.5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-violet-700">🔧 Equipo Dañado</p>
+            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
+              {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
+            </p>
+          </div>
+          <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
+            abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          }`}>
+            {abierto ? '🔴 Abierto' : '✅ Cerrado'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1">
+          {item.tipo_dano && (
+            <span className="font-semibold text-violet-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
+          )}
+          {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
+          {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
+          <span className="text-slate-300">·</span>
+          <span>{fmtFecha(item.fecha)}</span>
+        </div>
+        {item.detalle_falla && (
+          <p className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">{item.detalle_falla}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ─────────────────────────────────────────────
    PÁGINA PRINCIPAL
 ───────────────────────────────────────────── */
 export default function IncidenciasPage() {
-  const [lista,         setLista]         = useState([]);
-  const [cargando,      setCargando]      = useState(true);
-  const [busqueda,      setBusqueda]      = useState('');
-  const [tabActivo,     setTabActivo]     = useState('todas');
+  const [lista,           setLista]           = useState([]);
+  const [cargando,        setCargando]        = useState(true);
+  const [busqueda,        setBusqueda]        = useState('');
+  const [tabActivo,       setTabActivo]       = useState('todas');
 
-  const [modalTipo,     setModalTipo]     = useState(false);
-  const [modalEnerg,    setModalEnerg]    = useState(false);
-  const [modalRed,      setModalRed]      = useState(false);
-  const [modalFinalRed, setModalFinalRed] = useState(false);
-  const [seleccion,     setSeleccion]     = useState(null);
-  const [seleccionRed,  setSeleccionRed]  = useState(null);
+  const [modalTipo,       setModalTipo]       = useState(false);
+  const [modalEnerg,      setModalEnerg]      = useState(false);
+  const [modalRed,        setModalRed]        = useState(false);
+  const [modalFinalRed,   setModalFinalRed]   = useState(false);
+  const [modalEquipo,     setModalEquipo]     = useState(false);
+  const [modalVerEquipo,  setModalVerEquipo]  = useState(false);
+  const [seleccion,       setSeleccion]       = useState(null);
+  const [seleccionRed,    setSeleccionRed]    = useState(null);
+  const [seleccionEquipo, setSeleccionEquipo] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: energData }, { data: redData }] = await Promise.all([
+    const [{ data: energData }, { data: redData }, { data: equipoData }] = await Promise.all([
       supabase.from('incidencias_energia').select('*').order('fecha',        { ascending: false }),
-      supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
+      supabase.from('incidencias_red').select('*').order('fecha_inicio',     { ascending: false }),
+      supabase.from('incidencias_equipos').select('*').order('fecha',        { ascending: false }),
     ]);
-    const energ = (energData || []).map(r => ({ ...r, _tipo: 'energia' }));
-    const red   = (redData   || []).map(r => ({ ...r, _tipo: 'red' }));
-    const todo  = [...energ, ...red].sort((a, b) => {
-      const da = a._tipo === 'energia' ? (a.fecha || '') : (a.fecha_inicio || '');
-      const db = b._tipo === 'energia' ? (b.fecha || '') : (b.fecha_inicio || '');
+    const energ  = (energData  || []).map(r => ({ ...r, _tipo: 'energia' }));
+    const red    = (redData    || []).map(r => ({ ...r, _tipo: 'red' }));
+    const equipo = (equipoData || []).map(r => ({ ...r, _tipo: 'equipo' }));
+    const todo   = [...energ, ...red, ...equipo].sort((a, b) => {
+      const da = a._tipo === 'red' ? (a.fecha_inicio || '') : (a.fecha || '');
+      const db = b._tipo === 'red' ? (b.fecha_inicio || '') : (b.fecha || '');
       return db.localeCompare(da);
     });
     setLista(todo);
@@ -585,29 +966,36 @@ export default function IncidenciasPage() {
   /* KPIs */
   const energiaItems    = lista.filter(r => r._tipo === 'energia');
   const redItems        = lista.filter(r => r._tipo === 'red');
+  const equipoItems     = lista.filter(r => r._tipo === 'equipo');
   const totalMinEnergia = energiaItems.reduce((s, r) => s + (r.minutos_corte_energia || 0), 0);
-  const redesAbiertas   = redItems.filter(r => r.estado === 'abierto').length;
+  const casosAbiertos   = [...redItems, ...equipoItems].filter(r => r.estado === 'abierto').length;
 
   /* Filtros */
   const filtrados = lista.filter(r => {
-    const okTab = tabActivo === 'todas' ? true : tabActivo === 'energia' ? r._tipo === 'energia' : r._tipo === 'red';
+    const okTab = tabActivo === 'todas'   ? true
+                : tabActivo === 'energia' ? r._tipo === 'energia'
+                : tabActivo === 'red'     ? r._tipo === 'red'
+                : r._tipo === 'equipo';
     if (!okTab) return false;
     const q = busqueda.toLowerCase();
     if (!q) return true;
     if (r._tipo === 'energia') return [r.localidad, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'red')     return [r.numero_ticket, r.tipo, r.fecha_inicio].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'equipo')  return [r.equipo, r.numero_activo, r.detalle_falla, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     return true;
   });
 
   function onSelectTipo(tipo) {
     setModalTipo(false);
-    if (tipo === 'energia') { setSeleccion(null); setModalEnerg(true); }
-    else if (tipo === 'red') { setModalRed(true); }
+    if (tipo === 'energia')      { setSeleccion(null); setModalEnerg(true); }
+    else if (tipo === 'red')     { setModalRed(true); }
+    else if (tipo === 'equipo')  { setModalEquipo(true); }
   }
 
   function abrirEditar(item) {
-    if (item._tipo === 'red') { setSeleccionRed(item); setModalFinalRed(true); }
-    else { setSeleccion(item); setModalEnerg(true); }
+    if (item._tipo === 'red')    { setSeleccionRed(item);    setModalFinalRed(true); }
+    else if (item._tipo === 'equipo') { setSeleccionEquipo(item); setModalVerEquipo(true); }
+    else                         { setSeleccion(item);        setModalEnerg(true); }
   }
 
   return (
@@ -617,7 +1005,7 @@ export default function IncidenciasPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-black text-slate-800">Incidencias</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Energía Eléctrica · Caídas de Red</p>
+          <p className="text-xs text-slate-400 mt-0.5">Energía · Caídas de Red · Equipos Dañados</p>
         </div>
         <button onClick={() => setModalTipo(true)}
           className="flex items-center gap-2 bg-[#1e3a5f] hover:bg-[#162d4a] text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
@@ -638,13 +1026,13 @@ export default function IncidenciasPage() {
           <p className="text-xl font-black text-yellow-700">{fmtMin(totalMinEnergia)}</p>
           <p className="text-xs text-slate-500 mt-0.5">⏱ Sin energía</p>
         </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-blue-700">{redItems.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">🌐 Caídas de red</p>
+        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4">
+          <p className="text-2xl font-black text-violet-700">{equipoItems.length}</p>
+          <p className="text-xs text-slate-500 mt-0.5">🔧 Equipos dañados</p>
         </div>
         <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-red-600">{redesAbiertas}</p>
-          <p className="text-xs text-slate-500 mt-0.5">🔴 Abiertas</p>
+          <p className="text-2xl font-black text-red-600">{casosAbiertos}</p>
+          <p className="text-xs text-slate-500 mt-0.5">🔴 Casos abiertos</p>
         </div>
       </div>
 
@@ -655,6 +1043,7 @@ export default function IncidenciasPage() {
             { key: 'todas',   label: '📋 Todas' },
             { key: 'energia', label: '⚡ Energía' },
             { key: 'red',     label: '🌐 Red' },
+            { key: 'equipo',  label: '🔧 Equipos' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -668,7 +1057,7 @@ export default function IncidenciasPage() {
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
-          <input type="text" placeholder="Buscar por localidad, ticket, fecha..."
+          <input type="text" placeholder="Buscar por localidad, ticket, equipo, activo..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
             className="w-full pl-10 pr-9 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-blue-400 focus:outline-none"/>
           {busqueda && (
@@ -694,21 +1083,25 @@ export default function IncidenciasPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtrados.map(item =>
-            item._tipo === 'red'
-              ? <TarjetaRed     key={`red_${item.id}`}     item={item} onEditar={abrirEditar}/>
-              : <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
+            item._tipo === 'red'    ? <TarjetaRed     key={`red_${item.id}`}     item={item} onEditar={abrirEditar}/> :
+            item._tipo === 'equipo' ? <TarjetaEquipo  key={`equipo_${item.id}`}  item={item} onEditar={abrirEditar}/> :
+                                      <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
           )}
         </div>
       )}
 
       {/* Modales */}
-      <ModalTipoSelector visible={modalTipo}     onClose={() => setModalTipo(false)} onSelect={onSelectTipo}/>
-      <ModalEnergia      visible={modalEnerg}    onClose={() => setModalEnerg(false)}
+      <ModalTipoSelector visible={modalTipo}        onClose={() => setModalTipo(false)}       onSelect={onSelectTipo}/>
+      <ModalEnergia      visible={modalEnerg}        onClose={() => setModalEnerg(false)}
         registro={seleccion} onGuardado={() => { setModalEnerg(false); cargar(); }}/>
-      <ModalRed          visible={modalRed}      onClose={() => setModalRed(false)}
+      <ModalRed          visible={modalRed}          onClose={() => setModalRed(false)}
         onGuardado={() => { setModalRed(false); cargar(); }}/>
-      <ModalFinalizarRed visible={modalFinalRed} onClose={() => setModalFinalRed(false)}
-        registro={seleccionRed} onGuardado={() => { setModalFinalRed(false); cargar(); }}/>
+      <ModalFinalizarRed visible={modalFinalRed}     onClose={() => setModalFinalRed(false)}
+        registro={seleccionRed}    onGuardado={() => { setModalFinalRed(false); cargar(); }}/>
+      <ModalEquipo       visible={modalEquipo}       onClose={() => setModalEquipo(false)}
+        onGuardado={() => { setModalEquipo(false); cargar(); }}/>
+      <ModalVerEquipo    visible={modalVerEquipo}    onClose={() => setModalVerEquipo(false)}
+        registro={seleccionEquipo} onGuardado={() => { setModalVerEquipo(false); cargar(); }}/>
     </div>
   );
 }
