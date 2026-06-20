@@ -713,6 +713,62 @@ function PanelCasoRed({ caso, onClose }) {
   );
 }
 
+function RequerimientosSidebar() {
+  const [pendientes, setPendientes] = useState([]);
+  const [cargando,   setCargando]   = useState(true);
+
+  useEffect(() => {
+    supabase.from('requerimientos').select('*')
+      .eq('estado', 'pendiente').order('fecha', { ascending: false })
+      .then(({ data }) => { setPendientes(data || []); setCargando(false); });
+  }, []);
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      {/* Header */}
+      <div className="px-4 pt-4 pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-base">📋</span>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Requerimientos</h3>
+          </div>
+          <span className="text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-full px-2 py-0.5">
+            {pendientes.length} pendientes
+          </span>
+        </div>
+      </div>
+
+      {/* Lista */}
+      <div className="p-3 space-y-2 max-h-64 overflow-y-auto">
+        {cargando ? (
+          <div className="flex justify-center py-6">
+            <svg className="w-5 h-5 animate-spin text-amber-500" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+        ) : pendientes.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-6 text-center">
+            <p className="text-xl mb-1">✅</p>
+            <p className="text-xs font-bold text-slate-500">Sin requerimientos pendientes</p>
+          </div>
+        ) : (
+          pendientes.map(r => (
+            <div key={r.id} className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0"/>
+                <span className="text-xs font-bold text-slate-700 truncate flex-1">{r.tipo}</span>
+              </div>
+              <p className="text-[10px] text-slate-500 ml-4">{r.nombre_responsable}{r.unidad_negocio ? ` · ${r.unidad_negocio}` : ''}</p>
+              <p className="text-[10px] text-slate-400 ml-4 mt-0.5">{r.fecha}</p>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 function CaidasRedSidebar() {
   const [redCasos,       setRedCasos]       = useState([]);
   const [casoSeleccion,  setCasoSeleccion]  = useState(null);
@@ -1322,6 +1378,9 @@ export default function DashboardPage() {
 
         {/* Caídas de Red — casos abiertos */}
         <CaidasRedSidebar />
+
+        {/* Requerimientos pendientes */}
+        <RequerimientosSidebar />
 
       </div>
     </div>
