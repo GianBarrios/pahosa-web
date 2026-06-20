@@ -101,28 +101,28 @@ const NAV_GRUPOS = [
     ],
   },
   {
-    grupo: 'Formularios',
-    items: [
-      { href: '/dashboard/bajas',    Ico: IcoBajas,   label: 'Bajas',    soloSupervisor: false },
-      { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entregas', soloSupervisor: false },
-    ],
-  },
-  {
-    grupo: 'Inspecciones',
-    items: [
-      { href: '/dashboard/sala',     Ico: IcoSala, label: 'Sala de Reuniones', soloSupervisor: false },
-      { href: '/dashboard/limpieza', Ico: IcoSala, label: 'Biométricos',       soloSupervisor: false },
-    ],
-  },
-  {
     grupo: 'Inventario',
     items: [
-      { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Cómputo',   soloSupervisor: false },
-      { href: '/dashboard/ac',         Ico: IcoAC,         label: 'Aire A/C',  soloSupervisor: false },
+      { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Cómputo',            soloSupervisor: false },
+      { href: '/dashboard/ac',         Ico: IcoAC,         label: 'Aire Acondicionado', soloSupervisor: false },
     ],
   },
   {
-    grupo: 'Incidencias',
+    grupo: 'Formatos',
+    items: [
+      { href: '/dashboard/bajas',    Ico: IcoBajas,   label: 'Bajas',             soloSupervisor: false },
+      { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entrega de Equipo', soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Informes',
+    items: [
+      { href: '/dashboard/sala',     Ico: IcoSala, label: 'Sala de Reuniones',  soloSupervisor: false },
+      { href: '/dashboard/limpieza', Ico: IcoSala, label: 'Limpieza Gabinetes', soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Seguimiento',
     items: [
       { href: '/dashboard/incidencias',    Ico: IcoIncidencias,   label: 'Incidencias',    soloSupervisor: false },
       { href: '/dashboard/mantenimientos', Ico: IcoMantenimiento, label: 'Mantenimientos', soloSupervisor: false },
