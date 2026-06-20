@@ -910,6 +910,7 @@ export default function DashboardPage() {
   const [invComputo,        setInvComputo]        = useState([]);
   const [invAC,             setInvAC]             = useState([]);
   const [invAntenas,        setInvAntenas]        = useState([]);
+  const [invImpresoras,     setInvImpresoras]     = useState([]);
   const [perfiles,          setPerfiles]          = useState([]);
   const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
   const [incidenciasRed,    setIncidenciasRed]    = useState([]);
@@ -927,6 +928,7 @@ export default function DashboardPage() {
         { data: comp },
         { data: ac },
         { data: ant },
+        { data: impr },
         { data: profs },
         { data: incEnerg },
         { data: incRed },
@@ -937,6 +939,7 @@ export default function DashboardPage() {
         supabase.from('inventario').select('id, created_at'),
         supabase.from('inventario_ac').select('id, created_at'),
         supabase.from('inventario_antenas').select('id, created_at'),
+        supabase.from('impresoras').select('id, created_at'),
         supabase.from('profiles').select('id, nombre, rol'),
         supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
         supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
@@ -947,6 +950,7 @@ export default function DashboardPage() {
       setInvComputo(comp        || []);
       setInvAC(ac               || []);
       setInvAntenas(ant         || []);
+      setInvImpresoras(impr     || []);
       setPerfiles(profs         || []);
       setIncidenciasEnerg(incEnerg || []);
       setIncidenciasRed(incRed  || []);
@@ -1021,7 +1025,7 @@ export default function DashboardPage() {
   const procesadas      = registrosFiltrados.filter(r=>r.estado==='Procesado').length;
   const pendientes      = registrosFiltrados.filter(r=>!r.estado||r.estado==='Pendiente de firmar').length;
   const pctProcesadas   = totalBajas > 0 ? Math.round((procesadas/totalBajas)*100) : 0;
-  const totalInventario = invComputo.length + invAC.length + invAntenas.length;
+  const totalInventario = invComputo.length + invAC.length + invAntenas.length + invImpresoras.length;
 
   const conteoEstados = registrosFiltrados.reduce((acc, r) => {
     const e = r.estado || 'Pendiente de firmar';
@@ -1033,13 +1037,14 @@ export default function DashboardPage() {
 
   /* ── Gráficas: meses dinámicos según filtro ── */
   const mesesGraf = mesesGrafica(filtro);
-  const invNuevo  = [...invComputo, ...invAC, ...invAntenas];
+  const invNuevo  = [...invComputo, ...invAC, ...invAntenas, ...invImpresoras];
 
   // Líneas: desglose del inventario por categoría
   const seriesLineas = [
-    { label:'Cómputo',  color:'#3b82f6', data: contarPorMes(invComputo,  mesesGraf) },
-    { label:'Aire A/C', color:'#06b6d4', data: contarPorMes(invAC,       mesesGraf) },
-    { label:'Antenas',  color:'#f59e0b', data: contarPorMes(invAntenas,  mesesGraf) },
+    { label:'Cómputo',     color:'#3b82f6', data: contarPorMes(invComputo,    mesesGraf) },
+    { label:'Aire A/C',   color:'#06b6d4', data: contarPorMes(invAC,         mesesGraf) },
+    { label:'Antenas',    color:'#f59e0b', data: contarPorMes(invAntenas,    mesesGraf) },
+    { label:'Impresoras', color:'#7c3aed', data: contarPorMes(invImpresoras, mesesGraf) },
   ];
 
   // Barras: inventario total, bajas y entregas por mes
