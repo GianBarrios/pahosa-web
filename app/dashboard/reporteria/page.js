@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-import { descargarReporteExcel } from '../../../lib/generarReporteExcel';
+import { descargarReporteExcel, descargarReporteMultiHoja } from '../../../lib/generarReporteExcel';
 
 // ── Encabezados de cada reporte ───────────────────────────────────────────────
 
@@ -25,6 +25,25 @@ const HEADERS_INV = [
   'Host', 'MAC', 'IP',
   'Almacenamiento', 'RAM', 'Arquitectura', 'Familia', 'Generación/SKU', 'Frecuencia',
   'Observaciones',
+];
+
+const HEADERS_AC = [
+  'N°', 'Activo', 'Responsable', 'Empresa', 'Unidad de Negocio',
+  'Ubicación', 'Año de Servicio', 'Marca', 'Capacidad (BTU)',
+  'Refrigerante', 'Refrigerante (grs)', 'Cultivo', 'Área',
+];
+
+const HEADERS_ANTENAS = [
+  'N°', 'Nombre', 'Tipo', 'Modelo', 'IP', 'Ubicación',
+];
+
+const HEADERS_UPS = [
+  'N°', 'Activo', 'Nombre', 'Serie', 'Antigüedad', 'Estado',
+];
+
+const HEADERS_IMP = [
+  'N°', 'Activo', 'Empresa', 'Ubicación', 'Modelo', 'Serie',
+  'IP', 'Modelo Tóner', 'Estado',
 ];
 
 // ── Conversión de registros a filas ───────────────────────────────────────────
@@ -116,24 +135,76 @@ function equipoAFila(eq, seq) {
   ];
 }
 
+function acAFila(r, seq) {
+  return [
+    String(seq).padStart(4, '0'),
+    r.activo          || '',
+    r.responsable     || '',
+    r.empresa         || '',
+    r.unidad_negocio  || '',
+    r.ubicacion       || '',
+    r.anio_servicio   || '',
+    r.marca           || '',
+    r.capacidad       || '',
+    r.refrigerante    || '',
+    String(r.refrigerante_grs || ''),
+    r.cultivo         || '',
+    r.area            || '',
+  ];
+}
+
+function antenaAFila(r, seq) {
+  return [
+    String(seq).padStart(4, '0'),
+    r.nombre    || '',
+    r.tipo      || '',
+    r.modelo    || '',
+    r.ip        || '',
+    r.ubicacion || '',
+  ];
+}
+
+function upsAFila(r, seq) {
+  return [
+    String(seq).padStart(4, '0'),
+    r.activo     || '',
+    r.nombre     || '',
+    r.serie      || '',
+    r.antiguedad || '',
+    r.estado     || '',
+  ];
+}
+
+function impresoraAFila(r, seq) {
+  return [
+    String(seq).padStart(4, '0'),
+    r.activo       || '',
+    r.empresa      || '',
+    r.ubicacion    || '',
+    r.modelo       || '',
+    r.serie        || '',
+    r.ip           || '',
+    r.modelo_toner || '',
+    r.estado       || '',
+  ];
+}
+
 // ── Componente tarjeta de reporte ─────────────────────────────────────────────
 
-function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando, onDescargar, descargando }) {
+function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando, onDescargar, descargando, breakdown }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      {/* Franja superior de color */}
       <div className={`h-1.5 ${colorBand}`} />
 
       <div className="p-6">
-        {/* Título */}
         <div className="flex items-center gap-3 mb-1">
           <span className="text-2xl">{icono}</span>
           <h2 className="text-lg font-bold text-slate-900">{titulo}</h2>
         </div>
         <p className="text-sm text-slate-500 mb-5 ml-10">{descripcion}</p>
 
-        {/* Contador */}
-        <div className="flex items-center gap-3 mb-6">
+        {/* Contador principal */}
+        <div className="flex items-center gap-3 mb-3">
           {cargando ? (
             <span className="text-sm text-slate-400">Cargando registros...</span>
           ) : (
@@ -143,6 +214,21 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
             </>
           )}
         </div>
+
+        {/* Desglose por categoría (opcional) */}
+        {breakdown && !cargando && (
+          <div className="flex flex-wrap gap-2 mb-5">
+            {breakdown.map(b => (
+              <span key={b.label} className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600">
+                <span>{b.emoji}</span>
+                <span>{b.label}</span>
+                <span className="text-slate-400 font-normal">({b.n})</span>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {!breakdown && <div className="mb-6" />}
 
         {/* Botón descargar */}
         <button
@@ -176,14 +262,18 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
 
 export default function ReporteriaPage() {
   const router = useRouter();
-  const [verificando,  setVerificando]  = useState(true);
-  const [bajas,        setBajas]        = useState([]);
-  const [inventario,   setInventario]   = useState([]);
-  const [nombreMap,    setNombreMap]    = useState({});
-  const [cargandoB,    setCargandoB]    = useState(true);
-  const [cargandoI,    setCargandoI]    = useState(true);
-  const [descargandoB, setDescargandoB] = useState(false);
-  const [descargandoI, setDescargandoI] = useState(false);
+  const [verificando,    setVerificando]    = useState(true);
+  const [bajas,          setBajas]          = useState([]);
+  const [invComputo,     setInvComputo]     = useState([]);
+  const [invAC,          setInvAC]          = useState([]);
+  const [invAntenas,     setInvAntenas]     = useState([]);
+  const [invUPS,         setInvUPS]         = useState([]);
+  const [invImpresoras,  setInvImpresoras]  = useState([]);
+  const [nombreMap,      setNombreMap]      = useState({});
+  const [cargandoB,      setCargandoB]      = useState(true);
+  const [cargandoI,      setCargandoI]      = useState(true);
+  const [descargandoB,   setDescargandoB]   = useState(false);
+  const [descargandoI,   setDescargandoI]   = useState(false);
 
   // ── Verificar que el usuario sea supervisor ───────────────────────────────
   useEffect(() => {
@@ -202,22 +292,34 @@ export default function ReporteriaPage() {
   useEffect(() => {
     if (verificando) return;
 
-    // Cargar bajas, inventario y perfiles en paralelo
     Promise.all([
       supabase.from('registros').select('*').order('created_at', { ascending: true }),
       supabase.from('inventario').select('*').order('created_at', { ascending: true }),
+      supabase.from('inventario_ac').select('*').order('created_at', { ascending: true }),
+      supabase.from('inventario_antenas').select('*').order('created_at', { ascending: true }),
+      supabase.from('ups').select('*').order('created_at', { ascending: true }),
+      supabase.from('impresoras').select('*').order('created_at', { ascending: true }),
       supabase.from('profiles').select('id, nombre'),
-    ]).then(([{ data: bajasData }, { data: invData }, { data: perfiles }]) => {
+    ]).then(([
+      { data: bajasData },
+      { data: computoData },
+      { data: acData },
+      { data: antenasData },
+      { data: upsData },
+      { data: impData },
+      { data: perfiles },
+    ]) => {
       setBajas(bajasData || []);
       setCargandoB(false);
-      setInventario(invData || []);
+      setInvComputo(computoData   || []);
+      setInvAC(acData             || []);
+      setInvAntenas(antenasData   || []);
+      setInvUPS(upsData           || []);
+      setInvImpresoras(impData    || []);
       setCargandoI(false);
 
-      // Construir mapa id → nombre para resolver el técnico en el Excel
       const mapa = {};
-      for (const p of (perfiles || [])) {
-        mapa[p.id] = p.nombre;
-      }
+      for (const p of (perfiles || [])) mapa[p.id] = p.nombre;
       setNombreMap(mapa);
     });
   }, [verificando]);
@@ -238,16 +340,19 @@ export default function ReporteriaPage() {
     }
   }
 
-  // ── Descarga Inventario ───────────────────────────────────────────────────
+  // ── Descarga Inventario (multi-hoja) ─────────────────────────────────────
   async function descargarInventario() {
     setDescargandoI(true);
     try {
-      const rows = inventario.map((r, i) => equipoAFila(r, i + 1));
-      await descargarReporteExcel({
-        fileName:  'Reporte_Inventario',
-        sheetName: 'Inventario',
-        headers:   HEADERS_INV,
-        rows,
+      await descargarReporteMultiHoja({
+        fileName: 'Reporte_Inventario',
+        hojas: [
+          { sheetName: 'Cómputo',           headers: HEADERS_INV,     rows: invComputo.map((r, i)    => equipoAFila(r, i + 1)) },
+          { sheetName: 'Aire Acondicionado', headers: HEADERS_AC,      rows: invAC.map((r, i)         => acAFila(r, i + 1)) },
+          { sheetName: 'Antenas',            headers: HEADERS_ANTENAS, rows: invAntenas.map((r, i)    => antenaAFila(r, i + 1)) },
+          { sheetName: 'UPS',               headers: HEADERS_UPS,     rows: invUPS.map((r, i)        => upsAFila(r, i + 1)) },
+          { sheetName: 'Impresoras',         headers: HEADERS_IMP,     rows: invImpresoras.map((r, i) => impresoraAFila(r, i + 1)) },
+        ],
       });
     } finally {
       setDescargandoI(false);
@@ -310,13 +415,20 @@ export default function ReporteriaPage() {
 
           <TarjetaReporte
             titulo="Inventario de Equipos"
-            descripcion="Todos los equipos registrados con especificaciones técnicas, red y ubicación."
+            descripcion="5 hojas: Cómputo, Aire Acondicionado, Antenas, UPS e Impresoras."
             icono="🖥️"
             colorBand="bg-blue-600"
-            datos={inventario}
+            datos={[...invComputo, ...invAC, ...invAntenas, ...invUPS, ...invImpresoras]}
             cargando={cargandoI}
             onDescargar={descargarInventario}
             descargando={descargandoI}
+            breakdown={[
+              { label: 'Cómputo',    n: invComputo.length,    emoji: '💻' },
+              { label: 'A/C',        n: invAC.length,         emoji: '❄️' },
+              { label: 'Antenas',    n: invAntenas.length,    emoji: '📡' },
+              { label: 'UPS',        n: invUPS.length,        emoji: '🔋' },
+              { label: 'Impresoras', n: invImpresoras.length, emoji: '🖨️' },
+            ]}
           />
 
         </div>
