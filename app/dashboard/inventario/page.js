@@ -1,18 +1,137 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 
 // ── Categorías ────────────────────────────────────────────────────────────────
 const CATEGORIAS = [
-  { key: 'computo',    emoji: '💻', label: 'Cómputo',            desc: 'Laptops, desktops y servidores',          color: '#1E40AF', bg: '#EFF6FF', borde: '#BFDBFE' },
-  { key: 'ac',         emoji: '❄️', label: 'Aire Acondicionado',  desc: 'Unidades de climatización',               color: '#0E7490', bg: '#ECFEFF', borde: '#A5F3FC' },
-  { key: 'antenas',    emoji: '📡', label: 'Antenas',             desc: 'APs, repetidoras y señal',                color: '#C2410C', bg: '#FFF7ED', borde: '#FED7AA' },
-  { key: 'ups',        emoji: '🔋', label: 'UPS',                 desc: 'Sistemas de alimentación ininterrumpida', color: '#059669', bg: '#ECFDF5', borde: '#A7F3D0' },
-  { key: 'impresoras', emoji: '🖨️', label: 'Impresoras',          desc: 'Impresoras y equipos de impresión',       color: '#7C3AED', bg: '#F5F3FF', borde: '#DDD6FE' },
+  { key: 'computo',    emoji: '💻', label: 'Cómputo',            desc: 'Laptops, desktops y servidores' },
+  { key: 'ac',         emoji: '❄️', label: 'Aire Acondicionado',  desc: 'Unidades de climatización' },
+  { key: 'antenas',    emoji: '📡', label: 'Antenas',             desc: 'APs, repetidoras y señal' },
+  { key: 'ups',        emoji: '🔋', label: 'UPS',                 desc: 'Sistemas de alimentación ininterrumpida' },
+  { key: 'impresoras', emoji: '🖨️', label: 'Impresoras',          desc: 'Impresoras y equipos de impresión' },
 ];
 
-// ── Componentes comunes ───────────────────────────────────────────────────────
+// ── Filtro por columna ────────────────────────────────────────────────────────
+function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidden }) {
+  const [abierto, setAbierto] = useState(false);
+  const [pos,     setPos]     = useState({ top: 0, left: 0 });
+  const btnRef = useRef(null);
+
+  const seleccionados = filtros[campo] || [];
+  const activo        = seleccionados.length > 0;
+  const valoresUnicos = [...new Set(datos.map(r => getValor ? getValor(r) : (r[campo] || '')).filter(Boolean))].sort();
+
+  function abrir() {
+    if (btnRef.current) {
+      const rect = btnRef.current.getBoundingClientRect();
+      setPos({ top: rect.bottom + 4, left: rect.left });
+    }
+    setAbierto(v => !v);
+  }
+
+  function toggle(val) {
+    const actual = filtros[campo] || [];
+    onChange(campo, actual.includes(val) ? actual.filter(v => v !== val) : [...actual, val]);
+  }
+
+  useEffect(() => {
+    if (!abierto) return;
+    function handle(e) {
+      if (!e.target.closest('[data-col-filter]')) setAbierto(false);
+    }
+    document.addEventListener('mousedown', handle);
+    return () => document.removeEventListener('mousedown', handle);
+  }, [abierto]);
+
+  return (
+    <th className={`text-left px-4 py-3 whitespace-nowrap ${hidden || ''}`}>
+      <button ref={btnRef} onClick={abrir} data-col-filter
+        className={`flex items-center gap-1 group transition-colors ${activo ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-800'}`}>
+        <span className="text-[11px] font-bold uppercase tracking-wide">{label}</span>
+        {activo ? (
+          <span className="bg-cyan-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shrink-0">
+            {seleccionados.length}
+          </span>
+        ) : (
+          <svg className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+          </svg>
+        )}
+      </button>
+
+      {abierto && (
+        <div data-col-filter
+          style={{ position: 'fixed', top: pos.top, left: pos.left, zIndex: 9999 }}
+          className="bg-white border border-slate-200 rounded-xl shadow-2xl w-56 max-h-64 overflow-y-auto">
+          <div className="sticky top-0 bg-white border-b border-slate-100 px-3 py-2 flex items-center justify-between">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{label}</span>
+            {seleccionados.length > 0 && (
+              <button onClick={() => onChange(campo, [])} className="text-[10px] text-red-500 hover:text-red-700 font-semibold">
+                Limpiar
+              </button>
+            )}
+          </div>
+          {valoresUnicos.length === 0 ? (
+            <p className="px-3 py-3 text-xs text-slate-400 italic">Sin valores</p>
+          ) : (
+            valoresUnicos.map(val => (
+              <label key={val} data-col-filter className="flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked={seleccionados.includes(val)} onChange={() => toggle(val)}
+                  className="w-3.5 h-3.5 rounded border-slate-300 accent-cyan-600" />
+                <span className="text-xs text-slate-700 truncate max-w-[160px]">{val}</span>
+              </label>
+            ))
+          )}
+        </div>
+      )}
+    </th>
+  );
+}
+
+// th simple (sin filtro)
+function Th({ label, hidden }) {
+  return (
+    <th className={`text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide whitespace-nowrap ${hidden || ''}`}>
+      {label}
+    </th>
+  );
+}
+
+// Encabezado de tabla con soporte de filtros por columna
+// cols: [{ label, campo?, getValor?, hidden?, noFiltro? }]
+function TablaHeader({ cols, datos, filtros, onFiltroChange }) {
+  return (
+    <thead>
+      <tr className="border-b border-slate-100 bg-slate-50">
+        {cols.map(c => (
+          c.campo && !c.noFiltro ? (
+            <ColumnFilterTh key={c.label} label={c.label} campo={c.campo}
+              datos={datos} getValor={c.getValor} filtros={filtros}
+              onChange={onFiltroChange} hidden={c.hidden} />
+          ) : (
+            <Th key={c.label} label={c.label} hidden={c.hidden} />
+          )
+        ))}
+        <th className="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+      </tr>
+    </thead>
+  );
+}
+
+// Helper: aplicar filtros de columna
+function applyColFilters(items, filtros, colMap) {
+  return items.filter(item =>
+    Object.entries(filtros).every(([campo, vals]) => {
+      if (!vals.length) return true;
+      const getter = colMap?.[campo];
+      const val = getter ? getter(item) : (item[campo] || '');
+      return vals.includes(String(val));
+    })
+  );
+}
+
+// ── Componentes UI comunes ────────────────────────────────────────────────────
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
@@ -68,29 +187,10 @@ function SecLabel({ titulo }) {
   return <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-4 mb-2">{titulo}</p>;
 }
 
-// Encabezado de tabla estilo AC
-function TablaHeader({ cols }) {
-  return (
-    <thead>
-      <tr className="border-b border-slate-100 bg-slate-50">
-        {cols.map(c => (
-          <th key={c.label}
-            className={`text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide whitespace-nowrap ${c.hidden || ''}`}>
-            {c.label}
-          </th>
-        ))}
-        <th className="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
-      </tr>
-    </thead>
-  );
-}
-
-// Badge para activo (número/código)
 function BadgeActivo({ valor }) {
   return <span className="font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5 text-xs">{valor || '—'}</span>;
 }
 
-// Botones de acción por fila
 function Acciones({ onEditar, onEliminar }) {
   return (
     <div className="flex items-center gap-2">
@@ -101,7 +201,29 @@ function Acciones({ onEditar, onEliminar }) {
   );
 }
 
-// Panel modal derecho
+function FiltrosActivosBanner({ filtros, onChange }) {
+  const activos = Object.entries(filtros).filter(([, vals]) => vals.length > 0);
+  if (!activos.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2 items-center">
+      <span className="text-[11px] text-slate-400 font-semibold">Filtros activos:</span>
+      {activos.map(([campo, vals]) =>
+        vals.map(v => (
+          <span key={`${campo}-${v}`}
+            className="inline-flex items-center gap-1 bg-cyan-50 border border-cyan-200 text-cyan-700 text-[11px] font-semibold rounded-full px-2.5 py-1">
+            {v}
+            <button onClick={() => onChange(campo, vals.filter(x => x !== v))} className="hover:text-red-600 ml-0.5 font-bold">✕</button>
+          </span>
+        ))
+      )}
+      <button onClick={() => activos.forEach(([c]) => onChange(c, []))}
+        className="text-[11px] text-red-400 hover:text-red-600 font-semibold border border-red-200 rounded-full px-2.5 py-1 hover:bg-red-50">
+        Limpiar todo
+      </button>
+    </div>
+  );
+}
+
 function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
@@ -132,6 +254,26 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   );
 }
 
+// ── Barra de búsqueda común ───────────────────────────────────────────────────
+function SearchBar({ busqueda, setBusqueda, placeholder, extra }) {
+  return (
+    <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="relative flex-1">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+        </svg>
+        <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
+      </div>
+      {extra}
+      {busqueda && (
+        <button onClick={() => setBusqueda('')}
+          className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2">✕ Limpiar</button>
+      )}
+    </div>
+  );
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // ── Tab Cómputo ───────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
@@ -142,16 +284,28 @@ const COMPUTO_VACIO = {
   familia:'', generacionSKU:'', frec:'', otros:'',
 };
 
+const COLS_COMPUTO = [
+  { label: 'Activo',  noFiltro: true },
+  { label: 'Tipo',    campo: 'tipo',    hidden: 'hidden sm:table-cell' },
+  { label: 'Marca',   campo: 'marca',   hidden: 'hidden sm:table-cell' },
+  { label: 'Modelo',  campo: 'modelo',  hidden: 'hidden md:table-cell' },
+  { label: 'Serie',   noFiltro: true,   hidden: 'hidden lg:table-cell' },
+  { label: 'Host',    noFiltro: true,   hidden: 'hidden lg:table-cell' },
+  { label: 'IP',      noFiltro: true,   hidden: 'hidden xl:table-cell' },
+  { label: 'Empresa', campo: 'empresa', hidden: 'hidden xl:table-cell' },
+  { label: 'Estado',  campo: 'estado',  hidden: 'hidden md:table-cell' },
+];
+
 function TabComputo({ perfil }) {
-  const [items,      setItems]     = useState([]);
-  const [cargando,   setCargando]  = useState(true);
-  const [busqueda,   setBusqueda]  = useState('');
-  const [filtroTipo, setFiltroTipo]= useState('');
-  const [modal,      setModal]     = useState(false);
-  const [seleccion,  setSeleccion] = useState(null);
-  const [form,       setForm]      = useState(COMPUTO_VACIO);
-  const [guardando,  setGuardando] = useState(false);
-  const [err,        setErr]       = useState('');
+  const [items,     setItems]     = useState([]);
+  const [cargando,  setCargando]  = useState(true);
+  const [busqueda,  setBusqueda]  = useState('');
+  const [filtros,   setFiltros]   = useState({});
+  const [modal,     setModal]     = useState(false);
+  const [seleccion, setSeleccion] = useState(null);
+  const [form,      setForm]      = useState(COMPUTO_VACIO);
+  const [guardando, setGuardando] = useState(false);
+  const [err,       setErr]       = useState('');
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
 
   const cargar = useCallback(async () => {
@@ -161,7 +315,9 @@ function TabComputo({ perfil }) {
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
 
-  function abrirNuevo() { setSeleccion(null); setForm({ ...COMPUTO_VACIO, tecnico: perfil?.nombre || '' }); setErr(''); setModal(true); }
+  function cambiarFiltro(campo, vals) { setFiltros(f => ({ ...f, [campo]: vals })); }
+
+  function abrirNuevo()   { setSeleccion(null); setForm({ ...COMPUTO_VACIO }); setErr(''); setModal(true); }
   function abrirEditar(r) {
     setSeleccion(r);
     setForm({ activo: r.activo||'', localidad: r.localidad||'', fecha: r.fecha||'', ubicacion: r.ubicacion||'',
@@ -176,7 +332,6 @@ function TabComputo({ perfil }) {
     if (!confirm('¿Eliminar este equipo?')) return;
     await supabase.from('inventario').delete().eq('id', id); cargar();
   }
-
   async function guardar(e) {
     e.preventDefault(); setErr(''); setGuardando(true);
     try {
@@ -192,70 +347,37 @@ function TabComputo({ perfil }) {
         almacenamiento: eq.almacenamiento, ram: eq.ram, arq: eq.arq, familia: eq.familia,
         generacion_sku: eq.generacionSKU, frec: eq.frec, otros: eq.otros,
       };
-      if (seleccion) {
-        const { error } = await supabase.from('inventario').update(fila).eq('id', seleccion.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('inventario').insert(fila);
-        if (error) throw error;
-      }
+      if (seleccion) { const { error } = await supabase.from('inventario').update(fila).eq('id', seleccion.id); if (error) throw error; }
+      else           { const { error } = await supabase.from('inventario').insert(fila); if (error) throw error; }
       setModal(false); cargar();
-    } catch (e) { setErr(e.message); }
-    finally { setGuardando(false); }
+    } catch (e) { setErr(e.message); } finally { setGuardando(false); }
   }
 
-  const tipos = ['', ...Array.from(new Set(items.map(e => e.tipo).filter(Boolean)))];
-  const filtrados = items.filter(e => {
+  const filtradosBusqueda = items.filter(e => {
     const q = busqueda.toLowerCase();
-    const okQ = !q || [e.activo, e.marca, e.modelo, e.serie, e.host, e.ip, e.responsable_activo, e.empresa, e.localidad].some(v => (v||'').toLowerCase().includes(q));
-    return okQ && (!filtroTipo || e.tipo === filtroTipo);
+    return !q || [e.activo, e.marca, e.modelo, e.serie, e.host, e.ip, e.responsable_activo, e.empresa, e.localidad].some(v => (v||'').toLowerCase().includes(q));
   });
+  const filtrados = applyColFilters(filtradosBusqueda, filtros);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''} registrados</p>
+        <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo equipo
         </button>
       </div>
-
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input type="text" placeholder="Buscar activo, marca, modelo, serie, host, IP..." value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
-        </div>
-        <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[140px] text-slate-700">
-          <option value="">Todos los tipos</option>
-          {tipos.filter(Boolean).map(t => <option key={t}>{t}</option>)}
-        </select>
-        {(busqueda || filtroTipo) && (
-          <button onClick={() => { setBusqueda(''); setFiltroTipo(''); }}
-            className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2">✕ Limpiar</button>
-        )}
-      </div>
+      <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, marca, modelo, serie, host, IP..." />
+      <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <SinDatos emoji="💻" texto="Sin equipos de cómputo" sub={busqueda || filtroTipo ? 'Prueba con otros filtros' : 'Agrega el primer equipo'} />
+        <SinDatos emoji="💻" texto="Sin equipos" sub="Prueba ajustando los filtros de columna o la búsqueda" />
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <TablaHeader cols={[
-                { label: 'Activo' },
-                { label: 'Tipo',       hidden: 'hidden sm:table-cell' },
-                { label: 'Marca',      hidden: 'hidden sm:table-cell' },
-                { label: 'Modelo',     hidden: 'hidden md:table-cell' },
-                { label: 'Serie',      hidden: 'hidden lg:table-cell' },
-                { label: 'Host',       hidden: 'hidden lg:table-cell' },
-                { label: 'IP',         hidden: 'hidden xl:table-cell' },
-                { label: 'Empresa',    hidden: 'hidden xl:table-cell' },
-                { label: 'Estado',     hidden: 'hidden md:table-cell' },
-              ]} />
+              <TablaHeader cols={COLS_COMPUTO} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
@@ -338,23 +460,33 @@ function TabComputo({ perfil }) {
 // ══════════════════════════════════════════════════════════════════════════════
 // ── Tab Aire Acondicionado ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
-const AC_VACIO  = { activo:'', responsable:'', ubicacion:'', anio_servicio:'', empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'', area:'', refrigerante:'' };
-const CULTIVOS  = ['Palma','Banano','Plátano'];
-const CAPS      = ['12000','18000','24000','36000','60000'];
-const GRS_MAP   = { '12000':480,'18000':560,'24000':910,'36000':1850,'60000':2200 };
-const AREAS_AC  = ['AGRICOLA','EXTRACTORA','TALLER'];
+const AC_VACIO   = { activo:'', responsable:'', ubicacion:'', anio_servicio:'', empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'', area:'', refrigerante:'' };
+const CULTIVOS   = ['Palma','Banano','Plátano'];
+const CAPS       = ['12000','18000','24000','36000','60000'];
+const GRS_MAP    = { '12000':480,'18000':560,'24000':910,'36000':1850,'60000':2200 };
+const AREAS_AC   = ['AGRICOLA','EXTRACTORA','TALLER'];
 const EMPRESAS_AC = ['AGROSERVICIOS EL TRIUNFO S.A','INVERSIONES TROPICALES DE GUATEMALA S.A','SERVICIOS VARIOS S.A','SANTA ROSA S.A'];
 
+const COLS_AC = [
+  { label: 'Activo',     noFiltro: true },
+  { label: 'Marca',      campo: 'marca',     hidden: 'hidden sm:table-cell' },
+  { label: 'Capacidad',  campo: 'capacidad', hidden: 'hidden md:table-cell' },
+  { label: 'Empresa',    campo: 'empresa',   hidden: 'hidden lg:table-cell' },
+  { label: 'Área',       campo: 'area',      hidden: 'hidden lg:table-cell' },
+  { label: 'Cultivo',    campo: 'cultivo',   hidden: 'hidden xl:table-cell' },
+  { label: 'Ubicación',  noFiltro: true,     hidden: 'hidden xl:table-cell' },
+];
+
 function TabAC({ perfil }) {
-  const [items,      setItems]      = useState([]);
-  const [cargando,   setCargando]   = useState(true);
-  const [busqueda,   setBusqueda]   = useState('');
-  const [filtroArea, setFiltroArea] = useState('');
-  const [modal,      setModal]      = useState(false);
-  const [seleccion,  setSeleccion]  = useState(null);
-  const [form,       setForm]       = useState(AC_VACIO);
-  const [guardando,  setGuardando]  = useState(false);
-  const [err,        setErr]        = useState('');
+  const [items,     setItems]     = useState([]);
+  const [cargando,  setCargando]  = useState(true);
+  const [busqueda,  setBusqueda]  = useState('');
+  const [filtros,   setFiltros]   = useState({});
+  const [modal,     setModal]     = useState(false);
+  const [seleccion, setSeleccion] = useState(null);
+  const [form,      setForm]      = useState(AC_VACIO);
+  const [guardando, setGuardando] = useState(false);
+  const [err,       setErr]       = useState('');
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
 
   const cargar = useCallback(async () => {
@@ -364,20 +496,19 @@ function TabAC({ perfil }) {
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
 
-  function abrirNuevo()    { setSeleccion(null); setForm(AC_VACIO); setErr(''); setModal(true); }
-  function abrirEditar(r)  {
+  function cambiarFiltro(campo, vals) { setFiltros(f => ({ ...f, [campo]: vals })); }
+  function abrirNuevo()   { setSeleccion(null); setForm(AC_VACIO); setErr(''); setModal(true); }
+  function abrirEditar(r) {
     setSeleccion(r);
     setForm({ activo: r.activo||'', responsable: r.responsable||'', ubicacion: r.ubicacion||'',
       anio_servicio: r.anio_servicio||'', empresa: r.empresa||'', unidad_negocio: r.unidad_negocio||'',
-      marca: r.marca||'', capacidad: r.capacidad||'', cultivo: r.cultivo||'',
-      area: r.area||'', refrigerante: r.refrigerante||'' });
+      marca: r.marca||'', capacidad: r.capacidad||'', cultivo: r.cultivo||'', area: r.area||'', refrigerante: r.refrigerante||'' });
     setErr(''); setModal(true);
   }
   async function eliminar(id) {
     if (!confirm('¿Eliminar este equipo?')) return;
     await supabase.from('inventario_ac').delete().eq('id', id); cargar();
   }
-
   async function guardar(e) {
     e.preventDefault();
     if (!form.activo.trim()) { setErr('El campo Activo es obligatorio.'); return; }
@@ -387,74 +518,42 @@ function TabAC({ perfil }) {
       if (!session?.user) throw new Error('No autenticado');
       const grs = GRS_MAP[form.capacidad] ?? 0;
       const fila = {
-        tecnico_id: session.user.id, activo: form.activo.trim(),
-        responsable: form.responsable, ubicacion: form.ubicacion,
-        anio_servicio: form.anio_servicio || null, empresa: form.empresa || null,
-        unidad_negocio: form.unidad_negocio || null, marca: form.marca,
-        capacidad: form.capacidad, cultivo: form.cultivo, area: form.area,
-        refrigerante: form.refrigerante, refrigerante_grs: grs,
+        tecnico_id: session.user.id, activo: form.activo.trim(), responsable: form.responsable,
+        ubicacion: form.ubicacion, anio_servicio: form.anio_servicio || null, empresa: form.empresa || null,
+        unidad_negocio: form.unidad_negocio || null, marca: form.marca, capacidad: form.capacidad,
+        cultivo: form.cultivo, area: form.area, refrigerante: form.refrigerante, refrigerante_grs: grs,
       };
-      if (seleccion) {
-        const { error } = await supabase.from('inventario_ac').update(fila).eq('id', seleccion.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('inventario_ac').insert(fila);
-        if (error) throw error;
-      }
+      if (seleccion) { const { error } = await supabase.from('inventario_ac').update(fila).eq('id', seleccion.id); if (error) throw error; }
+      else           { const { error } = await supabase.from('inventario_ac').insert(fila); if (error) throw error; }
       setModal(false); cargar();
-    } catch (e) { setErr(e.message); }
-    finally { setGuardando(false); }
+    } catch (e) { setErr(e.message); } finally { setGuardando(false); }
   }
 
-  const filtrados = items.filter(r => {
+  const filtradosBusqueda = items.filter(r => {
     const q = busqueda.toLowerCase();
-    const okQ = !q || [r.activo, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio].some(v => (v||'').toLowerCase().includes(q));
-    return okQ && (!filtroArea || r.area === filtroArea);
+    return !q || [r.activo, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio].some(v => (v||'').toLowerCase().includes(q));
   });
+  const filtrados = applyColFilters(filtradosBusqueda, filtros);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''} registrados</p>
+        <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo equipo
         </button>
       </div>
-
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input type="text" placeholder="Buscar activo, marca, empresa, ubicación..." value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
-        </div>
-        <select value={filtroArea} onChange={e => setFiltroArea(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[140px] text-slate-700">
-          <option value="">Todas las áreas</option>
-          {AREAS_AC.map(a => <option key={a}>{a}</option>)}
-        </select>
-        {(busqueda || filtroArea) && (
-          <button onClick={() => { setBusqueda(''); setFiltroArea(''); }}
-            className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2">✕ Limpiar</button>
-        )}
-      </div>
+      <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, marca, empresa, cultivo..." />
+      <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <SinDatos emoji="❄️" texto="Sin equipos de A/C" sub={busqueda || filtroArea ? 'Prueba con otros filtros' : 'Agrega el primer equipo'} />
+        <SinDatos emoji="❄️" texto="Sin equipos de A/C" sub="Prueba ajustando los filtros" />
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <TablaHeader cols={[
-                { label: 'Activo' },
-                { label: 'Marca',    hidden: 'hidden sm:table-cell' },
-                { label: 'Capacidad',hidden: 'hidden md:table-cell' },
-                { label: 'Empresa',  hidden: 'hidden lg:table-cell' },
-                { label: 'Área',     hidden: 'hidden lg:table-cell' },
-                { label: 'Cultivo',  hidden: 'hidden xl:table-cell' },
-                { label: 'Ubicación',hidden: 'hidden xl:table-cell' },
-              ]} />
+              <TablaHeader cols={COLS_AC} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
@@ -480,7 +579,6 @@ function TabAC({ perfil }) {
 
       {modal && (
         <PanelModal titulo={seleccion ? 'Editar Aire Acondicionado' : 'Nuevo Aire Acondicionado'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
-          <SecLabel titulo="Identificación" />
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" upper />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} upper />
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
@@ -513,6 +611,15 @@ const ANTENA_VACIO = { nombre:'', ubicacion:'', modelo:'', ip:'', tipo:'', contr
 const TIPOS_ANTENA = ['AP','ST','REPETIDORA'];
 const TIPO_COLORS  = { AP:'bg-blue-50 text-blue-700 border-blue-200', ST:'bg-green-50 text-green-700 border-green-200', REPETIDORA:'bg-orange-50 text-orange-700 border-orange-200' };
 
+const COLS_ANTENAS = [
+  { label: 'Nombre',      noFiltro: true },
+  { label: 'Tipo',        campo: 'tipo',    hidden: 'hidden sm:table-cell' },
+  { label: 'Modelo',      campo: 'modelo',  hidden: 'hidden md:table-cell' },
+  { label: 'IP',          noFiltro: true,   hidden: 'hidden md:table-cell' },
+  { label: 'Ubicación',   campo: 'ubicacion', hidden: 'hidden lg:table-cell' },
+  { label: 'Contraseña',  noFiltro: true,   hidden: 'hidden lg:table-cell' },
+];
+
 function CeldaPassword({ valor }) {
   const [ver, setVer] = useState(false);
   if (!valor) return <span className="text-slate-400">—</span>;
@@ -532,6 +639,7 @@ function TabAntenas() {
   const [items,     setItems]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [busqueda,  setBusqueda]  = useState('');
+  const [filtros,   setFiltros]   = useState({});
   const [modal,     setModal]     = useState(false);
   const [seleccion, setSeleccion] = useState(null);
   const [form,      setForm]      = useState(ANTENA_VACIO);
@@ -546,13 +654,17 @@ function TabAntenas() {
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
 
+  function cambiarFiltro(campo, vals) { setFiltros(f => ({ ...f, [campo]: vals })); }
   function abrirNuevo()   { setSeleccion(null); setForm(ANTENA_VACIO); setErr(''); setModal(true); }
-  function abrirEditar(r) { setSeleccion(r); setForm({ nombre: r.nombre||'', ubicacion: r.ubicacion||'', modelo: r.modelo||'', ip: r.ip||'', tipo: r.tipo||'', contrasena: r.contrasena||'' }); setErr(''); setModal(true); }
+  function abrirEditar(r) {
+    setSeleccion(r);
+    setForm({ nombre: r.nombre||'', ubicacion: r.ubicacion||'', modelo: r.modelo||'', ip: r.ip||'', tipo: r.tipo||'', contrasena: r.contrasena||'' });
+    setErr(''); setModal(true);
+  }
   async function eliminar(id) {
     if (!confirm('¿Eliminar esta antena?')) return;
     await supabase.from('inventario_antenas').delete().eq('id', id); cargar();
   }
-
   async function guardar(e) {
     e.preventDefault();
     if (!form.nombre.trim()) { setErr('El nombre es obligatorio.'); return; }
@@ -561,56 +673,37 @@ function TabAntenas() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
       const fila = { tecnico_id: session.user.id, nombre: form.nombre, ubicacion: form.ubicacion, modelo: form.modelo, ip: form.ip, tipo: form.tipo, contrasena: form.contrasena };
-      if (seleccion) {
-        const { error } = await supabase.from('inventario_antenas').update(fila).eq('id', seleccion.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('inventario_antenas').insert(fila);
-        if (error) throw error;
-      }
+      if (seleccion) { const { error } = await supabase.from('inventario_antenas').update(fila).eq('id', seleccion.id); if (error) throw error; }
+      else           { const { error } = await supabase.from('inventario_antenas').insert(fila); if (error) throw error; }
       setModal(false); cargar();
-    } catch (e) { setErr(e.message); }
-    finally { setGuardando(false); }
+    } catch (e) { setErr(e.message); } finally { setGuardando(false); }
   }
 
-  const filtrados = items.filter(i => {
+  const filtradosBusqueda = items.filter(i => {
     const q = busqueda.toLowerCase();
     return !q || [i.nombre, i.ubicacion, i.modelo, i.ip, i.tipo].some(v => (v||'').toLowerCase().includes(q));
   });
+  const filtrados = applyColFilters(filtradosBusqueda, filtros);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''} registradas</p>
+        <p className="text-xs text-slate-500 font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nueva antena
         </button>
       </div>
-
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div className="relative">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input type="text" placeholder="Buscar nombre, modelo, IP, tipo..." value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
-        </div>
-      </div>
+      <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar nombre, modelo, IP..." />
+      <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <SinDatos emoji="📡" texto="Sin antenas registradas" sub={busqueda ? 'Prueba con otros términos' : 'Agrega la primera antena'} />
+        <SinDatos emoji="📡" texto="Sin antenas" sub="Prueba ajustando los filtros" />
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <TablaHeader cols={[
-                { label: 'Nombre' },
-                { label: 'Tipo',      hidden: 'hidden sm:table-cell' },
-                { label: 'Modelo',    hidden: 'hidden md:table-cell' },
-                { label: 'IP',        hidden: 'hidden md:table-cell' },
-                { label: 'Ubicación', hidden: 'hidden lg:table-cell' },
-                { label: 'Contraseña',hidden: 'hidden lg:table-cell' },
-              ]} />
+              <TablaHeader cols={COLS_ANTENAS} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
@@ -637,19 +730,17 @@ function TabAntenas() {
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
           <Campo label="Modelo" value={form.modelo} onChange={set('modelo')} upper />
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">IP <span className="text-slate-400 font-normal">(solo números y puntos)</span></label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">IP</label>
             <input type="text" value={form.ip} onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g,''))} placeholder="192.168.1.1"
               className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-800 bg-white focus:border-cyan-500 focus:outline-none" />
           </div>
           <Chips label="Tipo *" opciones={TIPOS_ANTENA} valor={form.tipo} onChange={set('tipo')} />
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Contraseña <span className="text-slate-400 font-normal">(almacenada de forma segura)</span></label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
             <div className="relative">
-              <input type={form._verPw ? 'text' : 'password'} value={form.contrasena}
-                onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo" autoComplete="off"
+              <input type={form._verPw ? 'text' : 'password'} value={form.contrasena} onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo" autoComplete="off"
                 className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono text-slate-800 bg-white focus:border-cyan-500 focus:outline-none" />
-              <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+              <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
                 {form._verPw ? '🙈' : '👁️'}
               </button>
             </div>
@@ -661,15 +752,24 @@ function TabAntenas() {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// ── Tab UPS ───────────────────────────────────────────────────────────────────
+// ── Tab UPS ───────────────────────────────────────────════════════════════════
 // ══════════════════════════════════════════════════════════════════════════════
 const UPS_VACIO   = { activo:'', nombre:'', serie:'', antiguedad:'', estado:'Activo' };
 const ESTADOS_UPS = ['Activo','En mantenimiento','Fuera de servicio','Baja'];
+const COLS_UPS    = [
+  { label: 'Activo',     noFiltro: true },
+  { label: 'Nombre',     campo: 'nombre' },
+  { label: 'Serie',      noFiltro: true,   hidden: 'hidden md:table-cell' },
+  { label: 'Antigüedad', campo: 'antiguedad', hidden: 'hidden lg:table-cell' },
+  { label: 'Estado',     campo: 'estado',  hidden: 'hidden sm:table-cell' },
+];
+const ESTADO_COLOR = { 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-slate-100 text-slate-500 border-slate-200' };
 
 function TabUPS() {
   const [items,     setItems]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [busqueda,  setBusqueda]  = useState('');
+  const [filtros,   setFiltros]   = useState({});
   const [modal,     setModal]     = useState(false);
   const [seleccion, setSeleccion] = useState(null);
   const [form,      setForm]      = useState(UPS_VACIO);
@@ -684,13 +784,13 @@ function TabUPS() {
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
 
+  function cambiarFiltro(campo, vals) { setFiltros(f => ({ ...f, [campo]: vals })); }
   function abrirNuevo()   { setSeleccion(null); setForm(UPS_VACIO); setErr(''); setModal(true); }
   function abrirEditar(r) { setSeleccion(r); setForm({ activo: r.activo||'', nombre: r.nombre||'', serie: r.serie||'', antiguedad: r.antiguedad||'', estado: r.estado||'Activo' }); setErr(''); setModal(true); }
   async function eliminar(id) {
     if (!confirm('¿Eliminar este UPS?')) return;
     await supabase.from('ups').delete().eq('id', id); cargar();
   }
-
   async function guardar(e) {
     e.preventDefault();
     if (!form.nombre.trim()) { setErr('El nombre es obligatorio.'); return; }
@@ -698,62 +798,38 @@ function TabUPS() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
-      const fila = {
-        tecnico_id: session.user.id, activo: form.activo.trim() || null,
-        nombre: form.nombre.trim().toUpperCase(), serie: form.serie.trim().toUpperCase() || null,
-        antiguedad: form.antiguedad.trim().toUpperCase() || null, estado: form.estado || 'Activo',
-      };
-      if (seleccion) {
-        const { error } = await supabase.from('ups').update(fila).eq('id', seleccion.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('ups').insert(fila);
-        if (error) throw error;
-      }
+      const fila = { tecnico_id: session.user.id, activo: form.activo.trim() || null, nombre: form.nombre.trim().toUpperCase(), serie: form.serie.trim().toUpperCase() || null, antiguedad: form.antiguedad.trim().toUpperCase() || null, estado: form.estado || 'Activo' };
+      if (seleccion) { const { error } = await supabase.from('ups').update(fila).eq('id', seleccion.id); if (error) throw error; }
+      else           { const { error } = await supabase.from('ups').insert(fila); if (error) throw error; }
       setModal(false); cargar();
-    } catch (e) { setErr(e.message); }
-    finally { setGuardando(false); }
+    } catch (e) { setErr(e.message); } finally { setGuardando(false); }
   }
 
-  const filtrados = items.filter(i => {
+  const filtradosBusqueda = items.filter(i => {
     const q = busqueda.toLowerCase();
     return !q || [i.activo, i.nombre, i.serie, i.antiguedad, i.estado].some(v => (v||'').toLowerCase().includes(q));
   });
-
-  const estadoColor = { 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-slate-100 text-slate-500 border-slate-200' };
+  const filtrados = applyColFilters(filtradosBusqueda, filtros);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} UPS registrado{filtrados.length !== 1 ? 's' : ''}</p>
+        <p className="text-xs text-slate-500 font-medium">{filtrados.length} UPS</p>
         <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo UPS
         </button>
       </div>
-
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div className="relative">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input type="text" placeholder="Buscar activo, nombre, serie..." value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
-        </div>
-      </div>
+      <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, nombre, serie..." />
+      <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <SinDatos emoji="🔋" texto="Sin UPS registrados" sub={busqueda ? 'Prueba con otros términos' : 'Agrega el primer UPS'} />
+        <SinDatos emoji="🔋" texto="Sin UPS" sub="Prueba ajustando los filtros" />
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <TablaHeader cols={[
-                { label: 'Activo' },
-                { label: 'Nombre' },
-                { label: 'Serie',      hidden: 'hidden md:table-cell' },
-                { label: 'Antigüedad', hidden: 'hidden lg:table-cell' },
-                { label: 'Estado',     hidden: 'hidden sm:table-cell' },
-              ]} />
+              <TablaHeader cols={COLS_UPS} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
@@ -762,7 +838,7 @@ function TabUPS() {
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden md:table-cell">{r.serie||'—'}</td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell">{r.antiguedad||'—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${estadoColor[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
+                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
                     </td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -791,11 +867,22 @@ function TabUPS() {
 // ══════════════════════════════════════════════════════════════════════════════
 const IMP_VACIO   = { activo:'', ubicacion:'', serie:'', modelo:'', ip:'', modelo_toner:'', empresa:'', estado:'Activo' };
 const ESTADOS_IMP = ['Activo','En mantenimiento','Fuera de servicio','Baja'];
+const COLS_IMP    = [
+  { label: 'Activo',       noFiltro: true },
+  { label: 'Empresa',      campo: 'empresa',      hidden: 'hidden sm:table-cell' },
+  { label: 'Modelo',       campo: 'modelo',       hidden: 'hidden sm:table-cell' },
+  { label: 'Serie',        noFiltro: true,        hidden: 'hidden md:table-cell' },
+  { label: 'IP',           noFiltro: true,        hidden: 'hidden md:table-cell' },
+  { label: 'Modelo Tóner', campo: 'modelo_toner', hidden: 'hidden lg:table-cell' },
+  { label: 'Ubicación',    campo: 'ubicacion',    hidden: 'hidden lg:table-cell' },
+  { label: 'Estado',       campo: 'estado',       hidden: 'hidden xl:table-cell' },
+];
 
 function TabImpresoras() {
   const [items,     setItems]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [busqueda,  setBusqueda]  = useState('');
+  const [filtros,   setFiltros]   = useState({});
   const [modal,     setModal]     = useState(false);
   const [seleccion, setSeleccion] = useState(null);
   const [form,      setForm]      = useState(IMP_VACIO);
@@ -810,13 +897,13 @@ function TabImpresoras() {
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
 
+  function cambiarFiltro(campo, vals) { setFiltros(f => ({ ...f, [campo]: vals })); }
   function abrirNuevo()   { setSeleccion(null); setForm(IMP_VACIO); setErr(''); setModal(true); }
   function abrirEditar(r) { setSeleccion(r); setForm({ activo: r.activo||'', ubicacion: r.ubicacion||'', serie: r.serie||'', modelo: r.modelo||'', ip: r.ip||'', modelo_toner: r.modelo_toner||'', empresa: r.empresa||'', estado: r.estado||'Activo' }); setErr(''); setModal(true); }
   async function eliminar(id) {
     if (!confirm('¿Eliminar esta impresora?')) return;
     await supabase.from('impresoras').delete().eq('id', id); cargar();
   }
-
   async function guardar(e) {
     e.preventDefault();
     if (!form.empresa.trim() && !form.modelo.trim()) { setErr('Ingresa al menos el modelo o la empresa.'); return; }
@@ -824,67 +911,38 @@ function TabImpresoras() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
-      const fila = {
-        tecnico_id: session.user.id, activo: form.activo.trim() || null,
-        ubicacion: form.ubicacion.trim().toUpperCase() || null, serie: form.serie.trim().toUpperCase() || null,
-        modelo: form.modelo.trim().toUpperCase() || null, ip: form.ip.trim() || null,
-        modelo_toner: form.modelo_toner.trim().toUpperCase() || null,
-        empresa: form.empresa.trim().toUpperCase() || null, estado: form.estado || 'Activo',
-      };
-      if (seleccion) {
-        const { error } = await supabase.from('impresoras').update(fila).eq('id', seleccion.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('impresoras').insert(fila);
-        if (error) throw error;
-      }
+      const fila = { tecnico_id: session.user.id, activo: form.activo.trim() || null, ubicacion: form.ubicacion.trim().toUpperCase() || null, serie: form.serie.trim().toUpperCase() || null, modelo: form.modelo.trim().toUpperCase() || null, ip: form.ip.trim() || null, modelo_toner: form.modelo_toner.trim().toUpperCase() || null, empresa: form.empresa.trim().toUpperCase() || null, estado: form.estado || 'Activo' };
+      if (seleccion) { const { error } = await supabase.from('impresoras').update(fila).eq('id', seleccion.id); if (error) throw error; }
+      else           { const { error } = await supabase.from('impresoras').insert(fila); if (error) throw error; }
       setModal(false); cargar();
-    } catch (e) { setErr(e.message); }
-    finally { setGuardando(false); }
+    } catch (e) { setErr(e.message); } finally { setGuardando(false); }
   }
 
-  const filtrados = items.filter(i => {
+  const filtradosBusqueda = items.filter(i => {
     const q = busqueda.toLowerCase();
     return !q || [i.activo, i.ubicacion, i.serie, i.modelo, i.ip, i.modelo_toner, i.empresa].some(v => (v||'').toLowerCase().includes(q));
   });
-
-  const estadoColor = { 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-slate-100 text-slate-500 border-slate-200' };
+  const filtrados = applyColFilters(filtradosBusqueda, filtros);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} impresora{filtrados.length !== 1 ? 's' : ''} registradas</p>
+        <p className="text-xs text-slate-500 font-medium">{filtrados.length} impresora{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nueva impresora
         </button>
       </div>
-
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-        <div className="relative">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-          <input type="text" placeholder="Buscar activo, modelo, empresa, IP..." value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
-        </div>
-      </div>
+      <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, modelo, empresa, IP..." />
+      <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <SinDatos emoji="🖨️" texto="Sin impresoras registradas" sub={busqueda ? 'Prueba con otros términos' : 'Agrega la primera impresora'} />
+        <SinDatos emoji="🖨️" texto="Sin impresoras" sub="Prueba ajustando los filtros" />
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <TablaHeader cols={[
-                { label: 'Activo' },
-                { label: 'Empresa',      hidden: 'hidden sm:table-cell' },
-                { label: 'Modelo',       hidden: 'hidden sm:table-cell' },
-                { label: 'Serie',        hidden: 'hidden md:table-cell' },
-                { label: 'IP',           hidden: 'hidden md:table-cell' },
-                { label: 'Modelo Tóner', hidden: 'hidden lg:table-cell' },
-                { label: 'Ubicación',    hidden: 'hidden lg:table-cell' },
-                { label: 'Estado',       hidden: 'hidden xl:table-cell' },
-              ]} />
+              <TablaHeader cols={COLS_IMP} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
@@ -898,7 +956,7 @@ function TabImpresoras() {
                     </td>
                     <td className="px-4 py-3 text-slate-500 text-xs hidden lg:table-cell">{r.ubicacion||'—'}</td>
                     <td className="px-4 py-3 hidden xl:table-cell">
-                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${estadoColor[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
+                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
                     </td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -943,13 +1001,11 @@ export default function InventarioPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Banner */}
+      {/* Banner con pestañas */}
       <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 pt-5 pb-0">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Inventario</h1>
           <p className="text-green-300 text-sm mt-0.5">Registro de equipos de activos fijos</p>
-
-          {/* Pestañas de categoría */}
           <div className="flex gap-1 mt-4 overflow-x-auto">
             {CATEGORIAS.map(cat => (
               <button key={cat.key} onClick={() => setCategoria(cat.key)}
@@ -966,7 +1022,6 @@ export default function InventarioPage() {
         </div>
       </div>
 
-      {/* Contenido de la categoría activa */}
       <div className="p-6 max-w-7xl mx-auto">
         {categoria === 'computo'    && <TabComputo    perfil={perfil} />}
         {categoria === 'ac'         && <TabAC         perfil={perfil} />}
