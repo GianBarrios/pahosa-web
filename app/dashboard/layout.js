@@ -104,14 +104,8 @@ const NAV_GRUPOS = [
   {
     grupo: null,  // sin etiqueta — principal
     items: [
-      { href: '/dashboard', Ico: IcoDashboard, label: 'Dashboard', soloSupervisor: false },
-    ],
-  },
-  {
-    grupo: 'Inventario',
-    items: [
-      { href: '/dashboard/inventario', Ico: IcoInventario, label: 'Cómputo',            soloSupervisor: false },
-      { href: '/dashboard/ac',         Ico: IcoAC,         label: 'Aire Acondicionado', soloSupervisor: false },
+      { href: '/dashboard',           Ico: IcoDashboard,  label: 'Dashboard',  soloSupervisor: false },
+      { href: '/dashboard/inventario',Ico: IcoInventario, label: 'Inventario', soloSupervisor: false },
     ],
   },
   {
