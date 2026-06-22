@@ -7,6 +7,58 @@ import { sanitizarObjeto } from '../../../lib/sanitizar';
 
 const ESTADOS      = ['Todos', 'Pendiente de firmar', 'Firmado', 'Procesado', 'Rechazado'];
 const ESTADOS_FORM = ['Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
+const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                      'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function motivoBajaTexto(b) {
+  if (!b) return '';
+  if (b.motivoFuncionalidad) return 'Funcionalidad';
+  if (b.motivoDeterioro)     return 'Deterioro';
+  if (b.motivoVenta)         return 'Venta';
+  if (b.motivoRobo)          return 'Robo';
+  if (b.motivoCatastrofe)    return 'Catástrofe natural';
+  if (b.motivoMalUso)        return 'Mal uso';
+  return '';
+}
+
+function descargarCSVMes(bajas, mesKey) {
+  const [anio, mes] = mesKey.split('-').map(Number);
+  const etiqueta = `${MESES_ES[mes - 1]}_${anio}`;
+
+  const headers = [
+    'Fecha registro', 'Código Activo', 'Nombre Responsable', 'Código Responsable',
+    'Empresa', 'Área', 'Puesto', 'Tipo Equipo', 'Marca / Modelo',
+    'Procesador', 'RAM', 'S.O.', 'Disco Usado', 'Disco Libre',
+    'Descripción Falla', 'Causa Falla', 'Solución', 'Observaciones',
+    'N° Compañía', 'Fecha Baja', 'Motivo Baja',
+    'Procede Cobro', 'Colaborador a Cobrar', 'Código Colaborador',
+    'Estado', 'Técnico',
+  ];
+
+  const filas = bajas.map(r => {
+    const d = r.diagnostico || {}, b = r.bajas || {};
+    const fecha = new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'2-digit', year:'numeric' });
+    return [
+      fecha,
+      d.codigoActivo, d.nombre, d.codigo,
+      d.empresa, d.area, d.puesto, d.equipo, d.marcaModelo,
+      d.procesador, d.memoriaRam, d.sistemaOperativo, d.discoUsado, d.discoLibre,
+      d.descripcionFalla, d.causaFalla, d.solucion, d.observaciones,
+      b.numCompania, b.fechaBaja, motivoBajaTexto(b),
+      b.procedeSI ? 'Sí' : b.procedeNO ? 'No' : '',
+      b.colaboradorCobrar, b.codigoColaborador,
+      r.estado, r.tecnico_nombre,
+    ].map(v => `"${(v ?? '').toString().replace(/"/g, '""')}"`).join(',');
+  });
+
+  const csv = '﻿' + [headers.join(','), ...filas].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `Bajas_${etiqueta}.csv`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
 
 const ESTADO_CFG = {
   'Pendiente de firmar': { bg:'bg-amber-100',   text:'text-amber-900',   dot:'bg-amber-500',   border:'border-amber-300'   },
@@ -490,7 +542,9 @@ export default function BajasPage() {
 
   const [invEncontrado, setInvEncontrado] = useState(null);
   const debounceRef = useRef(null);
-  const [seleccion, setSeleccion] = useState(null);
+  const [seleccion,    setSeleccion]    = useState(null);
+  const [mesDescarga,  setMesDescarga]  = useState('');
+  const [descargando,  setDescargando]  = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -735,6 +789,32 @@ export default function BajasPage() {
   }
 
   const esSupervisor = perfil?.rol === 'supervisor';
+
+  /* Meses con registros — formato 'YYYY-MM', ordenados de reciente a antiguo */
+  const mesesDisponibles = (() => {
+    const set = new Set();
+    registros.forEach(r => {
+      const d = new Date(r.created_at);
+      set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    });
+    return [...set].sort((a, b) => b.localeCompare(a));
+  })();
+
+  function handleDescargarMes() {
+    if (!mesDescarga) return;
+    const [anio, mes] = mesDescarga.split('-').map(Number);
+    const bajasDelMes = registros.filter(r => {
+      const d = new Date(r.created_at);
+      return d.getFullYear() === anio && d.getMonth() + 1 === mes;
+    });
+    if (!bajasDelMes.length) return;
+    setDescargando(true);
+    setTimeout(() => {
+      descargarCSVMes(bajasDelMes, mesDescarga);
+      setDescargando(false);
+    }, 50);
+  }
+
   const filtrados = registros.filter(r => {
     const d = r.diagnostico || {}, b = r.bajas || {};
     const q = busqueda.toLowerCase();
@@ -810,30 +890,84 @@ export default function BajasPage() {
       })()}
 
       {/* ── Filtros ── */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          <input type="text" placeholder="Buscar por código, equipo, empresa, técnico..."
-            value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100" />
+      <div className="flex flex-col gap-3">
+        {/* Fila 1: búsqueda + estado + conteo + actualizar */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input type="text" placeholder="Buscar por código, equipo, empresa, técnico..."
+              value={busqueda} onChange={e => setBusqueda(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100" />
+          </div>
+          <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
+            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
+            {ESTADOS.map(e => <option key={e}>{e}</option>)}
+          </select>
+          <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
+            <span className="text-green-700 font-bold">{filtrados.length}</span>
+            <span>registro{filtrados.length !== 1 ? 's' : ''}</span>
+          </div>
+          <button onClick={cargarRegistros}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            Actualizar
+          </button>
         </div>
-        <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
-          {ESTADOS.map(e => <option key={e}>{e}</option>)}
-        </select>
-        <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
-          <span className="text-green-700 font-bold">{filtrados.length}</span>
-          <span>registro{filtrados.length !== 1 ? 's' : ''}</span>
+
+        {/* Fila 2: descarga por mes */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
+          <div className="flex items-center gap-2 shrink-0">
+            <svg className="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span className="text-sm font-semibold text-emerald-800">Descargar bajas por mes</span>
+          </div>
+          <select
+            value={mesDescarga}
+            onChange={e => setMesDescarga(e.target.value)}
+            className="flex-1 border border-emerald-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-emerald-500 focus:outline-none text-slate-700 font-medium min-w-[180px]"
+          >
+            <option value="">Seleccionar mes...</option>
+            {mesesDisponibles.map(mk => {
+              const [anio, mes] = mk.split('-').map(Number);
+              const count = registros.filter(r => {
+                const d = new Date(r.created_at);
+                return d.getFullYear() === anio && d.getMonth() + 1 === mes;
+              }).length;
+              return (
+                <option key={mk} value={mk}>
+                  {MESES_ES[mes - 1]} {anio} — {count} baja{count !== 1 ? 's' : ''}
+                </option>
+              );
+            })}
+          </select>
+          <button
+            onClick={handleDescargarMes}
+            disabled={!mesDescarga || descargando}
+            className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors shrink-0"
+          >
+            {descargando ? (
+              <>
+                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+                Descargando...
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                Descargar Excel
+              </>
+            )}
+          </button>
         </div>
-        <button onClick={cargarRegistros}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          Actualizar
-        </button>
       </div>
 
       {/* Tabla */}

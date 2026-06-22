@@ -81,6 +81,31 @@ function rangoDesde(tipo) {
   return null; // 'todo'
 }
 
+/* Filtra cualquier array según el filtro activo.
+   campo: nombre del campo de fecha ('created_at', 'fecha', 'fecha_inicio', etc.) */
+function filtrarItems(items, filtro, campo = 'created_at') {
+  if (!items?.length || filtro.tipo === 'todo') return items || [];
+  function getDate(item) {
+    const v = item[campo];
+    if (!v) return null;
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(v + 'T00:00:00');
+    return new Date(v);
+  }
+  if (filtro.tipo === 'dia') {
+    const d = filtro.dia;
+    const fin = new Date(d); fin.setDate(fin.getDate() + 1);
+    return items.filter(r => { const t = getDate(r); return t && t >= d && t < fin; });
+  }
+  if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
+    const desde = new Date(filtro.desde + 'T00:00:00');
+    const hasta = new Date(filtro.hasta + 'T23:59:59');
+    return items.filter(r => { const t = getDate(r); return t && t >= desde && t <= hasta; });
+  }
+  const desde = rangoDesde(filtro.tipo);
+  if (!desde) return items;
+  return items.filter(r => { const t = getDate(r); return t && t >= desde; });
+}
+
 function fmtFiltroFecha(iso) {
   if (!iso) return '';
   const d = new Date(iso + 'T00:00:00');
@@ -764,9 +789,114 @@ function PanelCasoRed({ caso, onClose }) {
   );
 }
 
+function PanelDetalleReq({ req, onClose }) {
+  if (!req) return null;
+  const completado = req.estado === 'completado';
+  const items = req.items?.length
+    ? req.items
+    : req.tipo ? [{ tipo: req.tipo }] : [];
+  const tituloResumen = items.map(i => i.tipo).join(', ') || '—';
+
+  function Fila({ label, valor }) {
+    if (!valor) return null;
+    return (
+      <div className="flex gap-2">
+        <span className="text-[11px] font-bold text-slate-400 w-28 shrink-0">{label}</span>
+        <span className="text-xs font-semibold text-slate-700 flex-1">{valor}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex" onClick={onClose}>
+      <div className="flex-1 bg-black/40 backdrop-blur-sm" />
+      <div className="w-80 bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        {/* Header */}
+        <div className="p-4 flex items-start justify-between shrink-0"
+          style={{ background: completado ? '#166534' : '#B45309' }}>
+          <div className="flex-1 min-w-0 pr-2">
+            <p className="text-white font-black text-sm leading-tight line-clamp-2">📋 {tituloResumen}</p>
+            <p className="text-amber-200 text-[11px] mt-1">
+              {completado ? '✅ Completado' : '🕐 Pendiente'}
+            </p>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Solicitud */}
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">📋 Solicitud</p>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <Fila label="📅 Fecha" valor={req.fecha} />
+              {items.length === 1
+                ? <Fila label="📦 Equipo" valor={items[0].tipo} />
+                : <div className="flex gap-2">
+                    <span className="text-[11px] font-bold text-slate-400 w-28 shrink-0">📦 Equipos</span>
+                    <div className="flex-1">
+                      {items.map((it, i) => (
+                        <p key={i} className="text-xs font-semibold text-slate-700">{it.tipo}</p>
+                      ))}
+                    </div>
+                  </div>
+              }
+            </div>
+          </div>
+
+          {/* Responsable */}
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">👤 Responsable</p>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <Fila label="👤 Nombre"   valor={req.nombre_responsable} />
+              <Fila label="🔢 Código"   valor={req.codigo_responsable} />
+              <Fila label="🏢 Unidad"   valor={req.unidad_negocio} />
+              <Fila label="✅ Autoriza" valor={req.nombre_autoriza} />
+            </div>
+          </div>
+
+          {/* Activos fijos — solo si completado */}
+          {completado && (
+            <div>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">🏷 Activos Fijos</p>
+              <div className="space-y-2">
+                {items.map((item, idx) => {
+                  const princip = item.codigo_principal
+                    ?? (idx === 0 ? req.codigo_activo_principal : null);
+                  const secund  = item.codigo_secundario
+                    ?? (idx === 0 ? req.codigo_activo_secundario : null);
+                  if (!princip && !secund) return null;
+                  return (
+                    <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                      {items.length > 1 && (
+                        <p className="text-[10px] font-bold text-slate-500 uppercase">{item.tipo}</p>
+                      )}
+                      {princip && <Fila label="🏷 Principal"  valor={princip} />}
+                      {secund  && <Fila label="🏷 Secundario" valor={secund}  />}
+                    </div>
+                  );
+                })}
+                {req.numero_requerimiento && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    <Fila label="📝 N.º req." valor={req.numero_requerimiento} />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RequerimientosSidebar() {
-  const [pendientes, setPendientes] = useState([]);
-  const [cargando,   setCargando]   = useState(true);
+  const [pendientes,  setPendientes]  = useState([]);
+  const [cargando,    setCargando]    = useState(true);
+  const [seleccionado, setSeleccionado] = useState(null);
 
   useEffect(() => {
     supabase.from('requerimientos').select('*')
@@ -775,6 +905,7 @@ function RequerimientosSidebar() {
   }, []);
 
   return (
+    <>
     <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
@@ -805,18 +936,24 @@ function RequerimientosSidebar() {
           </div>
         ) : (
           pendientes.map(r => (
-            <div key={r.id} className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <button key={r.id} onClick={() => setSeleccionado(r)}
+              className="w-full text-left rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 hover:border-amber-300 p-3 transition-colors cursor-pointer">
               <div className="flex items-center gap-2 mb-1">
                 <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0"/>
                 <span className="text-xs font-bold text-slate-700 truncate flex-1">{r.tipo}</span>
               </div>
               <p className="text-[10px] text-slate-500 ml-4">{r.nombre_responsable}{r.unidad_negocio ? ` · ${r.unidad_negocio}` : ''}</p>
               <p className="text-[10px] text-slate-400 ml-4 mt-0.5">{r.fecha}</p>
-            </div>
+            </button>
           ))
         )}
       </div>
     </div>
+
+    {seleccionado && (
+      <PanelDetalleReq req={seleccionado} onClose={() => setSeleccionado(null)} />
+    )}
+    </>
   );
 }
 
@@ -989,22 +1126,15 @@ export default function DashboardPage() {
   }, [registros, filtro]);
 
   /* ── Filtrar entregas según el mismo periodo ── */
-  const entregasFiltradas = useMemo(() => {
-    if (filtro.tipo === 'todo') return entregas;
-    if (filtro.tipo === 'dia') {
-      const d = filtro.dia;
-      const fin = new Date(d); fin.setDate(fin.getDate()+1);
-      return entregas.filter(e => { const t = new Date(e.created_at); return t >= d && t < fin; });
-    }
-    if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
-      const desde = new Date(filtro.desde + 'T00:00:00');
-      const hasta = new Date(filtro.hasta + 'T23:59:59');
-      return entregas.filter(e => { const t = new Date(e.created_at); return t >= desde && t <= hasta; });
-    }
-    const desde = rangoDesde(filtro.tipo);
-    if (!desde) return entregas;
-    return entregas.filter(e => new Date(e.created_at) >= desde);
-  }, [entregas, filtro]);
+  const entregasFiltradas   = useMemo(() => filtrarItems(entregas,          filtro),                   [entregas,          filtro]);
+
+  /* ── Filtrar inventario, incidencias y red ── */
+  const invComputoF         = useMemo(() => filtrarItems(invComputo,        filtro),                   [invComputo,        filtro]);
+  const invACF              = useMemo(() => filtrarItems(invAC,             filtro),                   [invAC,             filtro]);
+  const invAntenasF         = useMemo(() => filtrarItems(invAntenas,        filtro),                   [invAntenas,        filtro]);
+  const invImpF             = useMemo(() => filtrarItems(invImpresoras,     filtro),                   [invImpresoras,     filtro]);
+  const incEnergF           = useMemo(() => filtrarItems(incidenciasEnerg,  filtro, 'fecha'),          [incidenciasEnerg,  filtro]);
+  const incRedF             = useMemo(() => filtrarItems(incidenciasRed,    filtro, 'fecha_inicio'),   [incidenciasRed,    filtro]);
 
   if (cargando) {
     return (
@@ -1025,7 +1155,7 @@ export default function DashboardPage() {
   const procesadas      = registrosFiltrados.filter(r=>r.estado==='Procesado').length;
   const pendientes      = registrosFiltrados.filter(r=>!r.estado||r.estado==='Pendiente de firmar').length;
   const pctProcesadas   = totalBajas > 0 ? Math.round((procesadas/totalBajas)*100) : 0;
-  const totalInventario = invComputo.length + invAC.length + invAntenas.length + invImpresoras.length;
+  const totalInventario = invComputoF.length + invACF.length + invAntenasF.length + invImpF.length;
 
   const conteoEstados = registrosFiltrados.reduce((acc, r) => {
     const e = r.estado || 'Pendiente de firmar';
@@ -1037,21 +1167,21 @@ export default function DashboardPage() {
 
   /* ── Gráficas: meses dinámicos según filtro ── */
   const mesesGraf = mesesGrafica(filtro);
-  const invNuevo  = [...invComputo, ...invAC, ...invAntenas, ...invImpresoras];
 
-  // Líneas: desglose del inventario por categoría
+  // Líneas: desglose del inventario por categoría (datos filtrados)
   const seriesLineas = [
-    { label:'Cómputo',     color:'#3b82f6', data: contarPorMes(invComputo,    mesesGraf) },
-    { label:'Aire A/C',   color:'#06b6d4', data: contarPorMes(invAC,         mesesGraf) },
-    { label:'Antenas',    color:'#f59e0b', data: contarPorMes(invAntenas,    mesesGraf) },
-    { label:'Impresoras', color:'#7c3aed', data: contarPorMes(invImpresoras, mesesGraf) },
+    { label:'Cómputo',     color:'#3b82f6', data: contarPorMes(invComputoF, mesesGraf) },
+    { label:'Aire A/C',   color:'#06b6d4', data: contarPorMes(invACF,      mesesGraf) },
+    { label:'Antenas',    color:'#f59e0b', data: contarPorMes(invAntenasF, mesesGraf) },
+    { label:'Impresoras', color:'#7c3aed', data: contarPorMes(invImpF,     mesesGraf) },
   ];
 
-  // Barras: inventario total, bajas y entregas por mes
+  // Barras: inventario total, bajas y entregas por mes (datos filtrados)
+  const invNuevoF = [...invComputoF, ...invACF, ...invAntenasF, ...invImpF];
   const seriesBarras = [
-    { label:'Inventario', color:'#f59e0b', data: contarPorMes(invNuevo,  mesesGraf) },
-    { label:'Bajas',      color:'#1A6B35', data: contarPorMes(registros, mesesGraf) },
-    { label:'Entregas',   color:'#3b82f6', data: contarPorMes(entregas,  mesesGraf) },
+    { label:'Inventario', color:'#f59e0b', data: contarPorMes(invNuevoF,           mesesGraf) },
+    { label:'Bajas',      color:'#1A6B35', data: contarPorMes(registrosFiltrados,  mesesGraf) },
+    { label:'Entregas',   color:'#3b82f6', data: contarPorMes(entregasFiltradas,   mesesGraf) },
   ];
 
   const ahora   = new Date();
@@ -1214,23 +1344,23 @@ export default function DashboardPage() {
           <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
             <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
               <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Cómputo</p>
-              <p className="text-2xl font-black text-blue-700">{invComputo.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
+              <p className="text-2xl font-black text-blue-700">{invComputoF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
             <div className="bg-cyan-50 rounded-xl p-3 text-center border border-cyan-100">
               <p className="text-[10px] text-cyan-600 font-semibold uppercase tracking-wide mb-1">Aire A/C</p>
-              <p className="text-2xl font-black text-cyan-700">{invAC.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
+              <p className="text-2xl font-black text-cyan-700">{invACF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
             <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
               <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Antenas</p>
-              <p className="text-2xl font-black text-amber-700">{invAntenas.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
+              <p className="text-2xl font-black text-amber-700">{invAntenasF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
             <div className="bg-violet-50 rounded-xl p-3 text-center border border-violet-100">
               <p className="text-[10px] text-violet-600 font-semibold uppercase tracking-wide mb-1">Impresoras</p>
-              <p className="text-2xl font-black text-violet-700">{invImpresoras.length}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">total general</p>
+              <p className="text-2xl font-black text-violet-700">{invImpF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
           </div>
         </div>
@@ -1281,21 +1411,21 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
             <div className="mb-4">
               <h3 className="text-sm font-bold text-slate-800">⚡ Cortes de Energía y Red</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Totales acumulados · todos los registros</p>
+              <p className="text-xs text-slate-400 mt-0.5">{etiquetaFiltro(filtro)} · {incEnergF.length} registros</p>
             </div>
 
             {/* KPIs resumen */}
             <div className="grid grid-cols-3 gap-2 mb-4">
               <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
                 <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Cortes</p>
-                <p className="text-2xl font-black text-amber-700">{incidenciasEnerg.length}</p>
-                <p className="text-[10px] text-slate-400 mt-0.5">total</p>
+                <p className="text-2xl font-black text-amber-700">{incEnergF.length}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
               </div>
               <div className="bg-yellow-50 rounded-xl p-3 text-center border border-yellow-100">
                 <p className="text-[10px] text-yellow-700 font-semibold uppercase tracking-wide mb-1">Sin energía</p>
                 <p className="text-xl font-black text-yellow-700">
                   {(() => {
-                    const t = incidenciasEnerg.reduce((s,r) => s + (r.minutos_corte_energia||0), 0);
+                    const t = incEnergF.reduce((s,r) => s + (r.minutos_corte_energia||0), 0);
                     return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t/60)}h${t%60?` ${t%60}m`:''}`;
                   })()}
                 </p>
@@ -1305,7 +1435,7 @@ export default function DashboardPage() {
                 <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Sin red</p>
                 <p className="text-xl font-black text-blue-700">
                   {(() => {
-                    const t = incidenciasEnerg.reduce((s,r) => s + (r.minutos_corte_red||0), 0);
+                    const t = incEnergF.reduce((s,r) => s + (r.minutos_corte_red||0), 0);
                     return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t/60)}h${t%60?` ${t%60}m`:''}`;
                   })()}
                 </p>
@@ -1315,7 +1445,7 @@ export default function DashboardPage() {
 
             {/* Gráfica vertical */}
             <div className="flex-1">
-              <GraficaVerticalCortes datos={incidenciasEnerg} />
+              <GraficaVerticalCortes datos={incEnergF} />
             </div>
           </div>
 
@@ -1324,26 +1454,26 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-800">🌐 Caídas de Red</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Incidencias de conectividad · últimas 10</p>
+                <p className="text-xs text-slate-400 mt-0.5">Incidencias de conectividad · {etiquetaFiltro(filtro)}</p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
-                  {incidenciasRed.filter(r => r.estado === 'abierto').length} abiertas
+                  {incRedF.filter(r => r.estado === 'abierto').length} abiertas
                 </span>
                 <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
-                  {incidenciasRed.filter(r => r.estado === 'cerrado').length} cerradas
+                  {incRedF.filter(r => r.estado === 'cerrado').length} cerradas
                 </span>
               </div>
             </div>
 
             {/* Lista */}
             <div className="flex-1 space-y-2 overflow-y-auto">
-              {incidenciasRed.length === 0 ? (
+              {incRedF.length === 0 ? (
                 <div className="flex items-center justify-center h-24 text-slate-400 text-sm">
-                  Sin caídas de red registradas
+                  Sin caídas de red en el período
                 </div>
               ) : (
-                incidenciasRed.slice(0, 10).map((ev, i) => {
+                incRedF.slice(0, 10).map((ev, i) => {
                   const abierto = ev.estado === 'abierto';
                   return (
                     <div key={ev.id || i}
@@ -1378,19 +1508,19 @@ export default function DashboardPage() {
             </div>
 
             {/* KPI row inferior */}
-            {incidenciasRed.length > 0 && (
+            {incRedF.length > 0 && (
               <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
                 <div className="bg-blue-50 rounded-xl p-2.5 text-center border border-blue-100">
                   <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-0.5">Total</p>
-                  <p className="text-xl font-black text-blue-700">{incidenciasRed.length}</p>
+                  <p className="text-xl font-black text-blue-700">{incRedF.length}</p>
                 </div>
                 <div className="bg-red-50 rounded-xl p-2.5 text-center border border-red-100">
                   <p className="text-[10px] text-red-600 font-semibold uppercase tracking-wide mb-0.5">Abiertas</p>
-                  <p className="text-xl font-black text-red-600">{incidenciasRed.filter(r => r.estado === 'abierto').length}</p>
+                  <p className="text-xl font-black text-red-600">{incRedF.filter(r => r.estado === 'abierto').length}</p>
                 </div>
                 <div className="bg-emerald-50 rounded-xl p-2.5 text-center border border-emerald-100">
                   <p className="text-[10px] text-emerald-600 font-semibold uppercase tracking-wide mb-0.5">Cerradas</p>
-                  <p className="text-xl font-black text-emerald-700">{incidenciasRed.filter(r => r.estado === 'cerrado').length}</p>
+                  <p className="text-xl font-black text-emerald-700">{incRedF.filter(r => r.estado === 'cerrado').length}</p>
                 </div>
               </div>
             )}
