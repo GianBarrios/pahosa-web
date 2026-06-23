@@ -3,6 +3,18 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 
+// ── Validación de duplicados ──────────────────────────────────────────────────
+async function verificarDuplicado(tabla, campo, valor, excluirId) {
+  if (!valor?.trim()) return;
+  let q = supabase.from(tabla).select('id').ilike(campo, valor.trim());
+  if (excluirId) q = q.neq('id', excluirId);
+  const { data } = await q.maybeSingle();
+  if (data) {
+    const label = campo === 'activo' ? 'activo' : 'serie';
+    throw new Error(`Ya existe un equipo con ese número de ${label}: "${valor.trim()}"`);
+  }
+}
+
 // ── Categorías ────────────────────────────────────────────────────────────────
 const CATEGORIAS = [
   { key: 'computo',    emoji: '💻', label: 'Cómputo',            desc: 'Laptops, desktops y servidores' },
@@ -337,6 +349,8 @@ function TabComputo({ perfil }) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
+      await verificarDuplicado('inventario', 'activo', form.activo, seleccion?.id);
+      await verificarDuplicado('inventario', 'serie',  form.serie,  seleccion?.id);
       const eq = sanitizarObjeto(form);
       const fila = {
         tecnico_id: session.user.id, activo: eq.activo, localidad: eq.localidad,
@@ -516,6 +530,7 @@ function TabAC({ perfil }) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
+      await verificarDuplicado('inventario_ac', 'activo', form.activo, seleccion?.id);
       const grs = GRS_MAP[form.capacidad] ?? 0;
       const fila = {
         tecnico_id: session.user.id, activo: form.activo.trim(), responsable: form.responsable,
@@ -798,6 +813,8 @@ function TabUPS() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
+      await verificarDuplicado('ups', 'activo', form.activo, seleccion?.id);
+      await verificarDuplicado('ups', 'serie',  form.serie,  seleccion?.id);
       const fila = { tecnico_id: session.user.id, activo: form.activo.trim() || null, nombre: form.nombre.trim().toUpperCase(), serie: form.serie.trim().toUpperCase() || null, antiguedad: form.antiguedad.trim().toUpperCase() || null, estado: form.estado || 'Activo' };
       if (seleccion) { const { error } = await supabase.from('ups').update(fila).eq('id', seleccion.id); if (error) throw error; }
       else           { const { error } = await supabase.from('ups').insert(fila); if (error) throw error; }
@@ -911,6 +928,8 @@ function TabImpresoras() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) throw new Error('No autenticado');
+      await verificarDuplicado('impresoras', 'activo', form.activo, seleccion?.id);
+      await verificarDuplicado('impresoras', 'serie',  form.serie,  seleccion?.id);
       const fila = { tecnico_id: session.user.id, activo: form.activo.trim() || null, ubicacion: form.ubicacion.trim().toUpperCase() || null, serie: form.serie.trim().toUpperCase() || null, modelo: form.modelo.trim().toUpperCase() || null, ip: form.ip.trim() || null, modelo_toner: form.modelo_toner.trim().toUpperCase() || null, empresa: form.empresa.trim().toUpperCase() || null, estado: form.estado || 'Activo' };
       if (seleccion) { const { error } = await supabase.from('impresoras').update(fila).eq('id', seleccion.id); if (error) throw error; }
       else           { const { error } = await supabase.from('impresoras').insert(fila); if (error) throw error; }
