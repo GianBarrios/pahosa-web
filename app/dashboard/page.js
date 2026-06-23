@@ -1039,6 +1039,81 @@ function CaidasRedSidebar() {
 }
 
 /* ─────────────────────────────────────────────
+   SIDEBAR INCIDENCIAS A/C
+───────────────────────────────────────────── */
+function IncidenciasACSidebar() {
+  const [casos,       setCasos]       = useState([]);
+  const [cargando,    setCargando]    = useState(true);
+
+  useEffect(() => {
+    supabase.from('incidencias_ac').select('*')
+      .order('fecha', { ascending: false })
+      .then(({ data }) => { setCasos(data || []); setCargando(false); });
+  }, []);
+
+  const abiertos = casos.filter(c => c.estado === 'abierto');
+  const cerrados = casos.filter(c => c.estado === 'cerrado');
+
+  return (
+    <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      {/* Header */}
+      <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-base">❄️</span>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Incidencias A/C</h3>
+          </div>
+          <div className="flex gap-2">
+            <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
+              {abiertos.length} abiertas
+            </span>
+            <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
+              {cerrados.length} cerradas
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Lista */}
+      <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        {cargando ? (
+          <div className="flex justify-center py-8">
+            <svg className="w-6 h-6 animate-spin text-cyan-500" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+        ) : abiertos.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <p className="text-2xl mb-2">✅</p>
+            <p className="text-xs font-bold text-slate-500">Sin incidencias activas</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">Todos los A/C están operativos</p>
+          </div>
+        ) : (
+          abiertos.map(c => (
+            <div key={c.id}
+              className="w-full text-left rounded-xl border p-3 bg-cyan-50 border-cyan-200">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-2 h-2 rounded-full shrink-0 bg-cyan-500"/>
+                <span className="text-xs font-bold text-slate-700 truncate flex-1">
+                  Activo: {c.codigo_activo || '—'}
+                </span>
+              </div>
+              {(c.ubicacion || c.area) && (
+                <p className="text-[10px] text-slate-500 ml-4 truncate">
+                  {[c.ubicacion, c.area].filter(Boolean).join(' · ')}
+                </p>
+              )}
+              <p className="text-[10px] text-slate-400 ml-4 mt-0.5">{c.fecha}</p>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PAGE PRINCIPAL
 ───────────────────────────────────────────── */
 export default function DashboardPage() {
@@ -1537,6 +1612,9 @@ export default function DashboardPage() {
 
         {/* Requerimientos pendientes */}
         <RequerimientosSidebar />
+
+        {/* Incidencias Aire Acondicionado */}
+        <IncidenciasACSidebar />
 
         {/* Caídas de Red — casos abiertos */}
         <CaidasRedSidebar />
