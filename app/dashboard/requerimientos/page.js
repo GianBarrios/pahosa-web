@@ -53,22 +53,22 @@ function PanelDetalle({ req, onClose }) {
   const items = req.items?.length
     ? req.items
     : req.tipo ? [{ tipo: req.tipo }] : [];
-  const tituloResumen = items.map(i => i.tipo).join(', ') || '—';
 
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
-      <div className="w-96 bg-white h-full shadow-2xl flex flex-col overflow-hidden"
+      <div className="w-[420px] bg-white h-full shadow-2xl flex flex-col overflow-hidden"
         onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="p-4 flex items-start justify-between shrink-0"
           style={{ background: completado ? '#166534' : ACCENT }}>
           <div className="flex-1 min-w-0 pr-2">
-            <p className="text-white font-black text-sm leading-snug line-clamp-2">
-              📋 {tituloResumen}
+            <p className="text-white font-black text-sm leading-snug">
+              📋 Requerimiento · {items.length} artículo{items.length !== 1 ? 's' : ''}
             </p>
             <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
               {completado ? '✅ Completado' : '🕐 Pendiente'}
+              {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
             </p>
           </div>
           <button onClick={onClose}
@@ -84,63 +84,68 @@ function PanelDetalle({ req, onClose }) {
           <div>
             <SeccionPanel titulo="📋 Solicitud" />
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <Fila label="📅 Fecha" valor={fmtFecha(req.fecha)} />
-              {items.length === 1 ? (
-                <Fila label="📦 Equipo" valor={items[0].tipo} />
-              ) : (
-                <div className="flex gap-2">
-                  <span className="text-[11px] font-bold text-slate-400 w-32 shrink-0">📦 Equipos</span>
-                  <div className="flex-1 space-y-0.5">
-                    {items.map((it, i) => (
-                      <p key={i} className="text-xs font-semibold text-slate-700">{it.tipo}</p>
-                    ))}
-                  </div>
-                </div>
+              <Fila label="📅 Fecha"      valor={fmtFecha(req.fecha)} />
+              <Fila label="✅ Autoriza"   valor={req.nombre_autoriza} />
+              {req.numero_requerimiento && (
+                <Fila label="📝 N.º req." valor={req.numero_requerimiento} />
               )}
             </div>
           </div>
 
-          {/* Responsable */}
+          {/* Artículos — uno por uno */}
           <div>
-            <SeccionPanel titulo="👤 Responsable" />
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <Fila label="👤 Nombre"    valor={req.nombre_responsable} />
-              <Fila label="🔢 Código"    valor={req.codigo_responsable} />
-              <Fila label="🏢 Unidad"    valor={req.unidad_negocio} />
-              <Fila label="✅ Autoriza"  valor={req.nombre_autoriza} />
+            <SeccionPanel titulo={`📦 Artículos (${items.length})`} />
+            <div className="space-y-3">
+              {items.map((item, idx) => {
+                const princip = item.codigo_principal
+                  ?? (idx === 0 ? req.codigo_activo_principal : null);
+                const secund  = item.codigo_secundario
+                  ?? (idx === 0 ? req.codigo_activo_secundario : null);
+                return (
+                  <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    {/* Cabecera del ítem */}
+                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100"
+                      style={{ background: '#FEF9F0' }}>
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black shrink-0"
+                        style={{ background: ACCENT }}>
+                        {idx + 1}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-black text-slate-800 truncate">
+                          {item.tipo || item.nombre || '—'}
+                        </p>
+                        {item.codigo_articulo && (
+                          <p className="text-[10px] font-bold mt-0.5" style={{ color: ACCENT }}>
+                            Código: #{item.codigo_articulo}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Responsable del ítem */}
+                    <div className="px-3 py-2 space-y-1.5">
+                      {item.nombre_responsable && (
+                        <Fila label="👤 Responsable" valor={item.nombre_responsable} />
+                      )}
+                      {item.codigo_responsable && (
+                        <Fila label="🔢 Código"      valor={item.codigo_responsable} />
+                      )}
+                      {/* Activos fijos si completado */}
+                      {completado && princip && (
+                        <Fila label="🏷 Activo princ."  valor={princip} />
+                      )}
+                      {completado && secund && (
+                        <Fila label="🏷 Activo secund." valor={secund} />
+                      )}
+                      {!item.nombre_responsable && !princip && !secund && (
+                        <p className="text-[11px] text-slate-400 italic">Sin responsable asignado</p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-
-          {/* Activos fijos — solo completado */}
-          {completado && (
-            <div>
-              <SeccionPanel titulo="🏷 Activos Fijos" />
-              <div className="space-y-2">
-                {items.map((item, idx) => {
-                  const princip = item.codigo_principal
-                    ?? (idx === 0 ? req.codigo_activo_principal : null);
-                  const secund  = item.codigo_secundario
-                    ?? (idx === 0 ? req.codigo_activo_secundario : null);
-                  if (!princip && !secund) return null;
-                  return (
-                    <div key={idx}
-                      className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-                      {items.length > 1 && (
-                        <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">{item.tipo}</p>
-                      )}
-                      {princip && <Fila label="🏷 Principal"  valor={princip} />}
-                      {secund  && <Fila label="🏷 Secundario" valor={secund}  />}
-                    </div>
-                  );
-                })}
-                {req.numero_requerimiento && (
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    <Fila label="📝 N.º requerimiento" valor={req.numero_requerimiento} />
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>
@@ -151,50 +156,70 @@ function PanelDetalle({ req, onClose }) {
 
 function TarjetaReq({ req, onClick }) {
   const completado = req.estado === 'completado';
-  const items = req.items?.length ? req.items : null;
-  const tipoDisplay = items
-    ? items.length === 1
-      ? items[0].tipo
-      : `${items[0].tipo} y ${items.length - 1} más`
-    : (req.tipo || '—');
+  const items = req.items?.length ? req.items : (req.tipo ? [{ tipo: req.tipo }] : []);
+  const responsablesUnicos = [...new Set(items.map(i => i.nombre_responsable).filter(Boolean))];
 
   return (
     <button onClick={() => onClick(req)}
-      className="w-full text-left bg-white border border-slate-200 rounded-2xl p-4 hover:border-amber-300 hover:shadow-md transition-all group">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold text-slate-400">
-              📋 {items && items.length > 1 ? `${items.length} equipos` : 'Requerimiento'}
-            </span>
+      className="w-full text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-amber-300 hover:shadow-md transition-all group">
+
+      {/* Barra de color superior */}
+      <div className="h-1" style={{ background: completado ? '#22C55E' : '#F59E0B' }} />
+
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            {/* Contador de artículos */}
+            <p className="text-[11px] font-bold mb-1.5" style={{ color: ACCENT }}>
+              📋 {items.length} artículo{items.length !== 1 ? 's' : ''}
+            </p>
+
+            {/* Lista compacta de artículos con código */}
+            <div className="space-y-1 mb-2">
+              {items.slice(0, 3).map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  {item.codigo_articulo && (
+                    <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md border shrink-0"
+                      style={{ color: ACCENT, borderColor: '#FDE68A', background: '#FEF9F0' }}>
+                      #{item.codigo_articulo}
+                    </span>
+                  )}
+                  <span className="text-sm font-bold text-slate-800 truncate group-hover:text-amber-700">
+                    {item.tipo || item.nombre || '—'}
+                  </span>
+                </div>
+              ))}
+              {items.length > 3 && (
+                <p className="text-[11px] text-slate-400 italic">
+                  +{items.length - 3} más...
+                </p>
+              )}
+            </div>
+
+            {/* Responsables */}
+            {responsablesUnicos.length > 0 && (
+              <p className="text-[11px] text-slate-500 truncate">
+                👤 {responsablesUnicos.join(' · ')}
+              </p>
+            )}
+
+            {req.numero_requerimiento && (
+              <p className="text-[11px] font-semibold mt-1" style={{ color: ACCENT }}>
+                Req: {req.numero_requerimiento}
+              </p>
+            )}
           </div>
-          <p className="text-sm font-bold text-slate-800 truncate group-hover:text-amber-700">
-            {tipoDisplay}
-          </p>
-          {items && items.length > 1 && (
-            <p className="text-[11px] text-slate-400 mt-0.5 truncate italic">
-              {items.map(i => i.tipo).join(' · ')}
-            </p>
-          )}
-          <p className="text-xs text-slate-500 mt-1">
-            {req.nombre_responsable}
-            {req.unidad_negocio ? ` · ${req.unidad_negocio}` : ''}
-          </p>
-          {req.numero_requerimiento && (
-            <p className="text-[11px] font-semibold mt-1" style={{ color: ACCENT }}>
-              Req: {req.numero_requerimiento}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col items-end gap-2 shrink-0">
-          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
-            completado
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-              : 'bg-amber-50 text-amber-700 border-amber-200'
-          }`}>
-            {completado ? '✅ Completado' : '🕐 Pendiente'}
-          </span>
-          <span className="text-[11px] text-slate-400">{fmtFecha(req.fecha)}</span>
+
+          <div className="flex flex-col items-end gap-2 shrink-0">
+            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+              completado
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
+            }`}>
+              {completado ? '✅ Completado' : '🕐 Pendiente'}
+            </span>
+            <span className="text-[11px] text-slate-400">{fmtFecha(req.fecha)}</span>
+          </div>
         </div>
       </div>
     </button>
@@ -230,9 +255,11 @@ export default function RequerimientosPage() {
     if (filtroEstado === 'Completado' && r.estado !== 'completado') return false;
     if (!busqueda.trim()) return true;
     const q = busqueda.toLowerCase();
+    const textoItems = (r.items || []).flatMap(i =>
+      [i.tipo, i.nombre, i.nombre_responsable, i.codigo_articulo, i.codigo_responsable]
+    ).filter(Boolean).join(' ');
     return [r.tipo, r.nombre_responsable, r.unidad_negocio,
-            r.numero_requerimiento, r.fecha, r.codigo_responsable,
-            r.nombre_autoriza]
+            r.numero_requerimiento, r.fecha, r.nombre_autoriza, textoItems]
       .some(v => (v || '').toLowerCase().includes(q));
   });
 
