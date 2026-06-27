@@ -683,10 +683,11 @@ function GraficaVerticalCortes({ datos }) {
 /* ─────────────────────────────────────────────
    SIDEBAR CAÍDAS DE RED
 ───────────────────────────────────────────── */
-function PanelCasoRed({ caso, onClose }) {
+function PanelCasoRed({ caso, onClose, onCerrado }) {
   const [comentarios, setComentarios] = useState([]);
   const [nuevo,       setNuevo]       = useState('');
   const [guardando,   setGuardando]   = useState(false);
+  const [cerrando,    setCerrando]    = useState(false);
 
   useEffect(() => {
     if (!caso) return;
@@ -712,6 +713,17 @@ function PanelCasoRed({ caso, onClose }) {
       setComentarios(data || []);
     } catch (e) { alert(e.message); }
     finally { setGuardando(false); }
+  }
+
+  async function cerrar() {
+    if (!confirm('¿Cerrar esta caída de red?')) return;
+    setCerrando(true);
+    try {
+      await supabase.from('incidencias_red').update({ estado: 'cerrado' }).eq('id', caso.id);
+      onCerrado?.();
+      onClose();
+    } catch (e) { alert(e.message); }
+    finally { setCerrando(false); }
   }
 
   if (!caso) return null;
@@ -770,7 +782,7 @@ function PanelCasoRed({ caso, onClose }) {
             }
           </div>
 
-          {/* Agregar avance (solo si abierto) */}
+          {/* Agregar avance + cerrar (solo si abierto) */}
           {abierto && (
             <div className="space-y-2">
               <textarea value={nuevo} onChange={e => setNuevo(e.target.value)}
@@ -781,6 +793,10 @@ function PanelCasoRed({ caso, onClose }) {
                 style={{ backgroundColor: '#1E40AF' }}>
                 {guardando ? 'Guardando...' : '➕ Agregar avance'}
               </button>
+              <button onClick={cerrar} disabled={cerrando}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
+                {cerrando ? 'Cerrando...' : '✅ Cerrar caída de red'}
+              </button>
             </div>
           )}
         </div>
@@ -789,11 +805,23 @@ function PanelCasoRed({ caso, onClose }) {
   );
 }
 
-function PanelDetalleReq({ req, onClose }) {
+function PanelDetalleReq({ req, onClose, onCerrado }) {
   if (!req) return null;
+  const [cerrando, setCerrando] = useState(false);
   const items = req.items?.length
     ? req.items
     : req.tipo ? [{ tipo: req.tipo }] : [];
+
+  async function completar() {
+    if (!confirm('¿Marcar este requerimiento como completado?')) return;
+    setCerrando(true);
+    try {
+      await supabase.from('requerimientos').update({ estado: 'completado' }).eq('id', req.id);
+      onCerrado?.();
+      onClose();
+    } catch (e) { alert(e.message); }
+    finally { setCerrando(false); }
+  }
 
   function Fila({ label, valor }) {
     if (!valor) return null;
@@ -869,6 +897,12 @@ function PanelDetalleReq({ req, onClose }) {
               </div>
             </div>
           ))}
+
+          {/* Botón completar */}
+          <button onClick={completar} disabled={cerrando}
+            className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
+            {cerrando ? 'Guardando...' : '✅ Marcar como completado'}
+          </button>
         </div>
       </div>
     </div>
@@ -876,15 +910,17 @@ function PanelDetalleReq({ req, onClose }) {
 }
 
 function RequerimientosSidebar() {
-  const [pendientes,  setPendientes]  = useState([]);
-  const [cargando,    setCargando]    = useState(true);
+  const [pendientes,   setPendientes]   = useState([]);
+  const [cargando,     setCargando]     = useState(true);
   const [seleccionado, setSeleccionado] = useState(null);
 
-  useEffect(() => {
+  function cargar() {
     supabase.from('requerimientos').select('*')
       .eq('estado', 'pendiente').order('fecha', { ascending: false })
       .then(({ data }) => { setPendientes(data || []); setCargando(false); });
-  }, []);
+  }
+
+  useEffect(() => { cargar(); }, []);
 
   return (
     <>
@@ -953,7 +989,9 @@ function RequerimientosSidebar() {
     </div>
 
     {seleccionado && (
-      <PanelDetalleReq req={seleccionado} onClose={() => setSeleccionado(null)} />
+      <PanelDetalleReq req={seleccionado}
+        onClose={() => setSeleccionado(null)}
+        onCerrado={() => { setSeleccionado(null); cargar(); }} />
     )}
     </>
   );
@@ -964,10 +1002,12 @@ function CaidasRedSidebar() {
   const [casoSeleccion,  setCasoSeleccion]  = useState(null);
   const [cargando,       setCargando]       = useState(true);
 
-  useEffect(() => {
+  function cargar() {
     supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false })
       .then(({ data }) => { setRedCasos(data || []); setCargando(false); });
-  }, []);
+  }
+
+  useEffect(() => { cargar(); }, []);
 
   const abiertos = redCasos.filter(r => r.estado === 'abierto');
   const cerrados = redCasos.filter(r => r.estado === 'cerrado');
@@ -1032,9 +1072,10 @@ function CaidasRedSidebar() {
         </div>
       </div>
 
-      {/* Panel de detalle */}
       {casoSeleccion && (
-        <PanelCasoRed caso={casoSeleccion} onClose={() => setCasoSeleccion(null)} />
+        <PanelCasoRed caso={casoSeleccion}
+          onClose={() => setCasoSeleccion(null)}
+          onCerrado={() => { setCasoSeleccion(null); cargar(); }} />
       )}
     </>
   );
@@ -1043,10 +1084,11 @@ function CaidasRedSidebar() {
 /* ─────────────────────────────────────────────
    PANEL DETALLE INCIDENCIA A/C
 ───────────────────────────────────────────── */
-function PanelCasoAC({ caso, onClose }) {
+function PanelCasoAC({ caso, onClose, onCerrado }) {
   const [comentarios, setComentarios] = useState([]);
   const [nuevo,       setNuevo]       = useState('');
   const [guardando,   setGuardando]   = useState(false);
+  const [cerrando,    setCerrando]    = useState(false);
 
   useEffect(() => {
     if (!caso) return;
@@ -1072,6 +1114,17 @@ function PanelCasoAC({ caso, onClose }) {
       setComentarios(data || []);
     } catch (e) { alert(e.message); }
     finally { setGuardando(false); }
+  }
+
+  async function cerrar() {
+    if (!confirm('¿Cerrar esta incidencia de A/C?')) return;
+    setCerrando(true);
+    try {
+      await supabase.from('incidencias_ac').update({ estado: 'cerrado' }).eq('id', caso.id);
+      onCerrado?.();
+      onClose();
+    } catch (e) { alert(e.message); }
+    finally { setCerrando(false); }
   }
 
   if (!caso) return null;
@@ -1158,7 +1211,7 @@ function PanelCasoAC({ caso, onClose }) {
             }
           </div>
 
-          {/* Agregar avance (solo si abierto) */}
+          {/* Agregar avance + cerrar (solo si abierto) */}
           {abierto && (
             <div className="space-y-2">
               <textarea value={nuevo} onChange={e => setNuevo(e.target.value)}
@@ -1168,6 +1221,10 @@ function PanelCasoAC({ caso, onClose }) {
                 className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
                 style={{ backgroundColor: '#0891B2' }}>
                 {guardando ? 'Guardando...' : '➕ Agregar avance'}
+              </button>
+              <button onClick={cerrar} disabled={cerrando}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
+                {cerrando ? 'Cerrando...' : '✅ Cerrar incidencia A/C'}
               </button>
             </div>
           )}
@@ -1185,11 +1242,13 @@ function IncidenciasACSidebar() {
   const [cargando,      setCargando]      = useState(true);
   const [casoSeleccion, setCasoSeleccion] = useState(null);
 
-  useEffect(() => {
+  function cargar() {
     supabase.from('incidencias_ac').select('*')
       .order('fecha', { ascending: false })
       .then(({ data }) => { setCasos(data || []); setCargando(false); });
-  }, []);
+  }
+
+  useEffect(() => { cargar(); }, []);
 
   const abiertos = casos.filter(c => c.estado === 'abierto');
   const cerrados = casos.filter(c => c.estado === 'cerrado');
@@ -1258,7 +1317,9 @@ function IncidenciasACSidebar() {
     </div>
 
     {casoSeleccion && (
-      <PanelCasoAC caso={casoSeleccion} onClose={() => setCasoSeleccion(null)} />
+      <PanelCasoAC caso={casoSeleccion}
+        onClose={() => setCasoSeleccion(null)}
+        onCerrado={() => { setCasoSeleccion(null); cargar(); }} />
     )}
     </>
   );

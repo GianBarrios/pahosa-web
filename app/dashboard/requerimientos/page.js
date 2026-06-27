@@ -47,12 +47,24 @@ function SeccionPanel({ titulo }) {
   );
 }
 
-function PanelDetalle({ req, onClose }) {
+function PanelDetalle({ req, onClose, onActualizado }) {
   if (!req) return null;
+  const [cerrando, setCerrando] = useState(false);
   const completado = req.estado === 'completado';
   const items = req.items?.length
     ? req.items
     : req.tipo ? [{ tipo: req.tipo }] : [];
+
+  async function completar() {
+    if (!confirm('¿Marcar este requerimiento como completado?')) return;
+    setCerrando(true);
+    try {
+      await supabase.from('requerimientos').update({ estado: 'completado' }).eq('id', req.id);
+      onActualizado?.();
+      onClose();
+    } catch (e) { alert(e.message); }
+    finally { setCerrando(false); }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
@@ -149,6 +161,14 @@ function PanelDetalle({ req, onClose }) {
               })}
             </div>
           </div>
+
+          {/* Botón completar — solo si pendiente */}
+          {!completado && (
+            <button onClick={completar} disabled={cerrando}
+              className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
+              {cerrando ? 'Guardando...' : '✅ Marcar como completado'}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -352,7 +372,9 @@ export default function RequerimientosPage() {
 
       {/* Panel de detalle */}
       {seleccionado && (
-        <PanelDetalle req={seleccionado} onClose={() => setSeleccionado(null)} />
+        <PanelDetalle req={seleccionado}
+          onClose={() => setSeleccionado(null)}
+          onActualizado={() => { setSeleccionado(null); cargar(); }} />
       )}
     </div>
   );
