@@ -321,6 +321,13 @@ function TabComputo({ perfil }) {
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
 
   const cargar = useCallback(async () => {
+    // Promover Nuevo → Activo si han pasado 30 días
+    const hace30 = new Date();
+    hace30.setDate(hace30.getDate() - 30);
+    const fechaLimite = `${hace30.getFullYear()}-${String(hace30.getMonth()+1).padStart(2,'0')}-${String(hace30.getDate()).padStart(2,'0')}`;
+    supabase.from('inventario').update({ estado: 'Activo' })
+      .eq('estado', 'Nuevo').lte('fecha', fechaLimite).then(() => {});
+
     setCargando(true);
     const { data } = await supabase.from('inventario').select('*').order('created_at', { ascending: false });
     setItems(data || []); setCargando(false);
