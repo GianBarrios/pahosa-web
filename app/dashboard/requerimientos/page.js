@@ -130,6 +130,9 @@ function PanelDetalle({ req, onClose }) {
                       {item.codigo_responsable && (
                         <Fila label="🔢 Código"      valor={item.codigo_responsable} />
                       )}
+                      {item.unidad_negocio && (
+                        <Fila label="🏢 Unidad"      valor={item.unidad_negocio} />
+                      )}
                       {/* Activos fijos si completado */}
                       {completado && princip && (
                         <Fila label="🏷 Activo princ."  valor={princip} />
