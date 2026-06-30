@@ -8,7 +8,7 @@ import { descargarReporteExcel, descargarReporteMultiHoja } from '../../../lib/g
 
 const HEADERS_BAJAS = [
   'N°', 'Fecha Creación', 'Estado', 'Técnico',
-  'N° Compañía', 'Empresa', 'Nombre Responsable', 'Código Responsable', 'Área',
+  'N° Compañía', 'Empresa', 'Nombre Responsable', 'Código Responsable', 'Puesto', 'Área',
   'Código de Activo', 'Equipo', 'Marca y Modelo', 'Procesador',
   'Memoria RAM', 'Sistema Operativo', 'Disco Usado', 'Disco Libre', 'Tarjeta Madre',
   'Fecha de Baja', 'Motivo de Baja', 'Procede Cobro',
@@ -77,6 +77,7 @@ function bajaAFila(reg, seq, nombreMap = {}) {
     d.empresa              || '',
     d.nombre               || '',
     d.codigo               || '',
+    d.puesto               || '',
     d.area                 || '',
     d.codigoActivo         || '',
     d.equipo               || '',
