@@ -5,7 +5,7 @@ import { abrirPDF } from '../../../lib/generarPdf';
 import { descargarExcel } from '../../../lib/generarExcel';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 
-const ESTADOS      = ['Todos', 'Pendiente de firmar', 'Firmado', 'Procesado', 'Rechazado'];
+const ESTADOS      = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
 const ESTADOS_FORM = ['Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                       'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
