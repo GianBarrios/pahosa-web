@@ -613,8 +613,11 @@ export default function BajasPage() {
 
   async function cambiarEstado(id, nuevoEstado) {
     setActualizando(id);
-    await supabase.from('registros').update({ estado: nuevoEstado }).eq('id', id);
-    setRegistros(prev => prev.map(r => r.id === id ? { ...r, estado: nuevoEstado } : r));
+    const { error } = await supabase.from('registros').update({ estado: nuevoEstado }).eq('id', id);
+    if (!error) {
+      setRegistros(prev => prev.map(r => r.id === id ? { ...r, estado: nuevoEstado } : r));
+      setSeleccion(prev => prev?.id === id ? { ...prev, estado: nuevoEstado } : prev);
+    }
     setActualizando(null);
 
     // Sincronizar estado con Google Sheets (no bloquea si falla)
