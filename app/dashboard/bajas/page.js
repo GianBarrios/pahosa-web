@@ -5,21 +5,10 @@ import { abrirPDF } from '../../../lib/generarPdf';
 import { descargarExcel } from '../../../lib/generarExcel';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 
-const ESTADOS      = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
-const ESTADOS_FORM = ['Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
+const ESTADOS = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Entregadas a AF', 'De baja'];
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                       'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-function motivoBajaTexto(b) {
-  if (!b) return '';
-  if (b.motivoFuncionalidad) return 'Funcionalidad';
-  if (b.motivoDeterioro)     return 'Deterioro';
-  if (b.motivoVenta)         return 'Venta';
-  if (b.motivoRobo)          return 'Robo';
-  if (b.motivoCatastrofe)    return 'Catástrofe natural';
-  if (b.motivoMalUso)        return 'Mal uso';
-  return '';
-}
 
 function descargarCSVMes(bajas, mesKey) {
   const [anio, mes] = mesKey.split('-').map(Number);
@@ -44,7 +33,7 @@ function descargarCSVMes(bajas, mesKey) {
       d.empresa, d.area, d.puesto, d.equipo, d.marcaModelo,
       d.procesador, d.memoriaRam, d.sistemaOperativo, d.discoUsado, d.discoLibre,
       d.descripcionFalla, d.causaFalla, d.solucion, d.observaciones,
-      b.numCompania, b.fechaBaja, motivoBajaTexto(b),
+      b.numCompania, b.fechaBaja, motivoBaja(b),
       b.procedeSI ? 'Sí' : b.procedeNO ? 'No' : '',
       b.colaboradorCobrar, b.codigoColaborador,
       r.estado, r.tecnico_nombre,
@@ -211,16 +200,15 @@ function FotoInput({ label, valor, onChange }) {
   );
 }
 
-/* ── Helpers de visualización ── */
 function motivoBaja(b) {
-  if (!b) return null;
+  if (!b) return '';
   if (b.motivoFuncionalidad) return 'Funcionalidad';
   if (b.motivoDeterioro)     return 'Deterioro';
   if (b.motivoVenta)         return 'Venta';
   if (b.motivoRobo)          return 'Robo';
-  if (b.motivoCatastrofe)    return 'Catástrofe';
+  if (b.motivoCatastrofe)    return 'Catástrofe natural';
   if (b.motivoMalUso)        return 'Mal uso';
-  return null;
+  return '';
 }
 
 /* ── Tarjeta de baja (historial) ── */
@@ -1173,7 +1161,7 @@ export default function BajasPage() {
 
                     <SeccionH titulo="Estado del expediente" />
                     <div className="flex flex-wrap gap-2 mb-4">
-                      {ESTADOS_FORM.map(op => (
+                      {ESTADOS.slice(1).map(op => (
                         <button type="button" key={op}
                           onClick={() => setBajas(b => ({...b, estado: b.estado === op ? '' : op}))}
                           className={`rounded-xl px-4 py-2 text-xs font-semibold border transition-all ${
