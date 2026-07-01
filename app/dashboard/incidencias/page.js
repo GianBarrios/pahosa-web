@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 
 /* ─────────────────────────────────────────────
@@ -67,6 +67,11 @@ const TIPOS_INCIDENCIA = [
     key: 'equipo', label: 'Equipo Dañado', emoji: '🔧',
     desc: 'Laptop, amplificador, UPS, aire acondicionado',
     color: '#6D28D9', bg: '#F5F3FF', borde: '#DDD6FE',
+  },
+  {
+    key: 'ac', label: 'Aire Acondicionado', emoji: '❄️',
+    desc: 'Incidencias en equipos de A/C',
+    color: '#0891B2', bg: '#ECFEFF', borde: '#A5F3FC',
   },
 ];
 
@@ -924,6 +929,290 @@ function TarjetaEquipo({ item, onEditar }) {
 }
 
 /* ─────────────────────────────────────────────
+   AIRE ACONDICIONADO
+───────────────────────────────────────────── */
+const VACIO_AC = { fecha: '', numero_ticket: '', codigo_activo: '', ubicacion: '', area: '', capacidad: '', comentarios: '' };
+
+function ModalAC({ visible, onClose, onGuardado }) {
+  const [form,       setForm]       = useState(VACIO_AC);
+  const [guardando,  setGuard]      = useState(false);
+  const [buscando,   setBuscando]   = useState(false);
+  const [error,      setError]      = useState('');
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    setForm({ ...VACIO_AC, fecha: fechaHoy() });
+    setError('');
+  }, [visible]);
+
+  const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  async function buscarActivo(codigo) {
+    if (!codigo?.trim()) { setForm(f => ({ ...f, ubicacion: '', area: '', capacidad: '' })); return; }
+    setBuscando(true);
+    try {
+      const { data } = await supabase.from('inventario_ac')
+        .select('ubicacion, area, capacidad').eq('activo', codigo.trim()).maybeSingle();
+      if (data) setForm(f => ({ ...f, ubicacion: data.ubicacion || '', area: data.area || '', capacidad: data.capacidad || '' }));
+      else      setForm(f => ({ ...f, ubicacion: '', area: '', capacidad: '' }));
+    } catch { /* ignorar */ }
+    finally { setBuscando(false); }
+  }
+
+  function onChangeCodigo(val) {
+    const codigo = val.replace(/[^0-9]/g, '');
+    setForm(f => ({ ...f, codigo_activo: codigo }));
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => buscarActivo(codigo), 600);
+  }
+
+  async function guardar() {
+    if (!form.fecha)              { setError('Selecciona la fecha.');              return; }
+    if (!form.codigo_activo.trim()) { setError('Ingresa el código de activo.'); return; }
+    setGuard(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error: err } = await supabase.from('incidencias_ac').insert({
+        tecnico_id:    session?.user?.id ?? null,
+        fecha:         form.fecha,
+        numero_ticket: form.numero_ticket.trim() || null,
+        codigo_activo: form.codigo_activo.trim(),
+        ubicacion:     form.ubicacion  || null,
+        area:          form.area       || null,
+        capacidad:     form.capacidad  || null,
+        comentarios:   form.comentarios.trim().toUpperCase() || null,
+        estado:        'abierto',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuard(false); }
+  }
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo="❄️ Aire Acondicionado" subtitulo="Nueva incidencia"
+      headerColor="#0891B2"
+      footer={
+        <div className="space-y-2">
+          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#0891B2">
+            {guardando ? 'Guardando...' : '❄️  Registrar incidencia'}
+          </BtnPrimary>
+        </div>
+      }>
+
+      <Campo label="📅 Fecha">
+        <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
+      </Campo>
+
+      <Campo label="🎫 N° de Ticket (opcional)">
+        <input type="text" value={form.numero_ticket} onChange={e => set('numero_ticket')(e.target.value)}
+          placeholder="Ej: TKT-001" className={inputCls}/>
+      </Campo>
+
+      <Campo label="🏷 Código de Activo">
+        <div className="relative">
+          <input type="text" inputMode="numeric" value={form.codigo_activo} onChange={e => onChangeCodigo(e.target.value)}
+            placeholder="Ej: 123456" className={inputCls}/>
+          {buscando && (
+            <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-cyan-600" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          )}
+        </div>
+      </Campo>
+
+      {(form.ubicacion || form.area || form.capacidad) && (
+        <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-3 space-y-1.5">
+          <p className="text-xs font-bold text-cyan-700 mb-2">❄️ Información del equipo</p>
+          {form.ubicacion && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">📍 Ubicación</span><span className="text-slate-700">{form.ubicacion}</span></div>}
+          {form.area      && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">📂 Área</span><span className="text-slate-700">{form.area}</span></div>}
+          {form.capacidad && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">🌡 Capacidad</span><span className="text-slate-700">{form.capacidad} BTU</span></div>}
+        </div>
+      )}
+
+      <Campo label="💬 Comentarios">
+        <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
+          placeholder="Describe el problema o incidencia..." rows={4}
+          className={inputCls + ' resize-none'}/>
+      </Campo>
+    </PanelLateral>
+  );
+}
+
+function ModalVerAC({ visible, onClose, registro, onGuardado }) {
+  const [comentarios,     setComentarios]     = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState('');
+  const [guardandoCom,    setGuardandoCom]    = useState(false);
+  const [modoFinalizar,   setModoFinalizar]   = useState(false);
+  const [fechaFin,        setFechaFin]        = useState('');
+  const [guardandoFin,    setGuardandoFin]    = useState(false);
+  const [errorFin,        setErrorFin]        = useState('');
+
+  const abierto = registro?.estado === 'abierto';
+
+  async function cargarComentarios() {
+    if (!registro?.id) return;
+    const { data } = await supabase.from('comentarios_ac').select('*')
+      .eq('incidencia_id', registro.id).order('created_at', { ascending: true });
+    setComentarios(data || []);
+  }
+
+  useEffect(() => {
+    if (!visible || !registro) return;
+    setNuevoComentario(''); setModoFinalizar(false); setErrorFin('');
+    setFechaFin(fechaHoy());
+    cargarComentarios();
+  }, [visible, registro]);
+
+  async function agregarComentario() {
+    if (!nuevoComentario.trim()) return;
+    setGuardandoCom(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await supabase.from('comentarios_ac').insert({
+        incidencia_id: registro.id,
+        tecnico_id:    session?.user?.id ?? null,
+        comentario:    nuevoComentario.trim().toUpperCase(),
+      });
+      if (error) throw error;
+      setNuevoComentario(''); cargarComentarios();
+    } catch (e) { alert(e.message); }
+    finally { setGuardandoCom(false); }
+  }
+
+  async function finalizar() {
+    setGuardandoFin(true); setErrorFin('');
+    try {
+      const { error } = await supabase.from('incidencias_ac')
+        .update({ estado: 'cerrado', fecha_fin: fechaFin || null }).eq('id', registro.id);
+      if (error) throw error;
+      onGuardado();
+    } catch (e) { setErrorFin(e.message); }
+    finally { setGuardandoFin(false); }
+  }
+
+  if (!registro) return null;
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo={`❄️ Aire Acondicionado`}
+      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · Activo ${registro.codigo_activo}`}
+      headerColor={abierto ? '#0891B2' : '#166534'}>
+
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+        {registro.numero_ticket && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🎫 Ticket</span><span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-slate-700">{registro.codigo_activo}</span></div>
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.ubicacion && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📍 Ubicación</span><span className="text-sm text-slate-700">{registro.ubicacion}</span></div>}
+        {registro.area      && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📂 Área</span><span className="text-sm text-slate-700">{registro.area}</span></div>}
+        {registro.capacidad && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🌡 Capacidad</span><span className="text-sm text-slate-700">{registro.capacidad} BTU</span></div>}
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+      </div>
+
+      <SectionDivider label="💬 Avances" />
+      {comentarios.length === 0
+        ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
+        : <div className="space-y-2">
+            {comentarios.map((c, i) => (
+              <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              </div>
+            ))}
+          </div>
+      }
+
+      {abierto && (
+        <div className="space-y-2">
+          <textarea value={nuevoComentario} onChange={e => setNuevoComentario(e.target.value.toUpperCase())}
+            placeholder="Agregar avance o comentario..." rows={3}
+            className={inputCls + ' resize-none'}/>
+          <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
+            className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#0891B2' }}>
+            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+          </button>
+        </div>
+      )}
+
+      {abierto && (
+        <>
+          <SectionDivider label="✅ Cerrar incidencia" />
+          {!modoFinalizar
+            ? <button onClick={() => setModoFinalizar(true)}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
+                ✅ Finalizar incidencia
+              </button>
+            : <div className="space-y-3">
+                <Campo label="📅 Fecha de cierre">
+                  <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
+                </Campo>
+                {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                </BtnPrimary>
+              </div>
+          }
+        </>
+      )}
+
+      {!abierto && registro.fecha_fin && (
+        <>
+          <SectionDivider label="✅ Cierre de la incidencia" />
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+          </div>
+        </>
+      )}
+    </PanelLateral>
+  );
+}
+
+function TarjetaAC({ item, onEditar }) {
+  const abierto = item.estado === 'abierto';
+  return (
+    <div onClick={() => onEditar(item)}
+      className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-all cursor-pointer ${
+        abierto ? 'border-cyan-200 hover:border-cyan-300' : 'border-emerald-200 hover:border-emerald-300'
+      }`}>
+      <div className={`h-1 ${abierto ? 'bg-cyan-500' : 'bg-emerald-400'}`}/>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2 mb-1.5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-cyan-700">❄️ Aire Acondicionado</p>
+            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
+              Activo: {item.codigo_activo || '—'}
+            </p>
+          </div>
+          <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
+            abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          }`}>
+            {abierto ? '🔴 Abierto' : '✅ Cerrado'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1">
+          {item.area && <span className="font-semibold text-cyan-600">{item.area}</span>}
+          {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
+          {item.ubicacion && <span>{item.ubicacion}</span>}
+          <span className="text-slate-300">·</span>
+          <span>{fmtFecha(item.fecha)}</span>
+        </div>
+        {item.numero_ticket && (
+          <p className="text-xs text-slate-400 mt-1.5">🎫 {item.numero_ticket}</p>
+        )}
+        {item.comentarios && (
+          <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{item.comentarios}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PÁGINA PRINCIPAL
 ───────────────────────────────────────────── */
 export default function IncidenciasPage() {
@@ -938,21 +1227,26 @@ export default function IncidenciasPage() {
   const [modalFinalRed,   setModalFinalRed]   = useState(false);
   const [modalEquipo,     setModalEquipo]     = useState(false);
   const [modalVerEquipo,  setModalVerEquipo]  = useState(false);
+  const [modalAC,         setModalAC]         = useState(false);
+  const [modalVerAC,      setModalVerAC]      = useState(false);
   const [seleccion,       setSeleccion]       = useState(null);
   const [seleccionRed,    setSeleccionRed]    = useState(null);
   const [seleccionEquipo, setSeleccionEquipo] = useState(null);
+  const [seleccionAC,     setSeleccionAC]     = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: energData }, { data: redData }, { data: equipoData }] = await Promise.all([
+    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }] = await Promise.all([
       supabase.from('incidencias_energia').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_red').select('*').order('fecha_inicio',     { ascending: false }),
       supabase.from('incidencias_equipos').select('*').order('fecha',        { ascending: false }),
+      supabase.from('incidencias_ac').select('*').order('fecha',             { ascending: false }),
     ]);
     const energ  = (energData  || []).map(r => ({ ...r, _tipo: 'energia' }));
     const red    = (redData    || []).map(r => ({ ...r, _tipo: 'red' }));
     const equipo = (equipoData || []).map(r => ({ ...r, _tipo: 'equipo' }));
-    const todo   = [...energ, ...red, ...equipo].sort((a, b) => {
+    const ac     = (acData     || []).map(r => ({ ...r, _tipo: 'ac' }));
+    const todo   = [...energ, ...red, ...equipo, ...ac].sort((a, b) => {
       const da = a._tipo === 'red' ? (a.fecha_inicio || '') : (a.fecha || '');
       const db = b._tipo === 'red' ? (b.fecha_inicio || '') : (b.fecha || '');
       return db.localeCompare(da);
@@ -967,35 +1261,40 @@ export default function IncidenciasPage() {
   const energiaItems    = lista.filter(r => r._tipo === 'energia');
   const redItems        = lista.filter(r => r._tipo === 'red');
   const equipoItems     = lista.filter(r => r._tipo === 'equipo');
+  const acItems         = lista.filter(r => r._tipo === 'ac');
   const totalMinEnergia = energiaItems.reduce((s, r) => s + (r.minutos_corte_energia || 0), 0);
-  const casosAbiertos   = [...redItems, ...equipoItems].filter(r => r.estado === 'abierto').length;
+  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems].filter(r => r.estado === 'abierto').length;
 
   /* Filtros */
   const filtrados = lista.filter(r => {
     const okTab = tabActivo === 'todas'   ? true
                 : tabActivo === 'energia' ? r._tipo === 'energia'
                 : tabActivo === 'red'     ? r._tipo === 'red'
-                : r._tipo === 'equipo';
+                : tabActivo === 'equipo'  ? r._tipo === 'equipo'
+                : r._tipo === 'ac';
     if (!okTab) return false;
     const q = busqueda.toLowerCase();
     if (!q) return true;
     if (r._tipo === 'energia') return [r.localidad, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'red')     return [r.numero_ticket, r.tipo, r.fecha_inicio].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'equipo')  return [r.equipo, r.numero_activo, r.detalle_falla, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'ac')      return [r.codigo_activo, r.numero_ticket, r.ubicacion, r.area, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     return true;
   });
 
   function onSelectTipo(tipo) {
     setModalTipo(false);
-    if (tipo === 'energia')      { setSeleccion(null); setModalEnerg(true); }
-    else if (tipo === 'red')     { setModalRed(true); }
-    else if (tipo === 'equipo')  { setModalEquipo(true); }
+    if (tipo === 'energia')     { setSeleccion(null); setModalEnerg(true); }
+    else if (tipo === 'red')    { setModalRed(true); }
+    else if (tipo === 'equipo') { setModalEquipo(true); }
+    else if (tipo === 'ac')     { setModalAC(true); }
   }
 
   function abrirEditar(item) {
-    if (item._tipo === 'red')    { setSeleccionRed(item);    setModalFinalRed(true); }
+    if (item._tipo === 'red')         { setSeleccionRed(item);    setModalFinalRed(true); }
     else if (item._tipo === 'equipo') { setSeleccionEquipo(item); setModalVerEquipo(true); }
-    else                         { setSeleccion(item);        setModalEnerg(true); }
+    else if (item._tipo === 'ac')     { setSeleccionAC(item);     setModalVerAC(true); }
+    else                              { setSeleccion(item);        setModalEnerg(true); }
   }
 
   return (
@@ -1044,6 +1343,7 @@ export default function IncidenciasPage() {
             { key: 'energia', label: '⚡ Energía' },
             { key: 'red',     label: '🌐 Red' },
             { key: 'equipo',  label: '🔧 Equipos' },
+            { key: 'ac',      label: '❄️ A/C' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1085,6 +1385,7 @@ export default function IncidenciasPage() {
           {filtrados.map(item =>
             item._tipo === 'red'    ? <TarjetaRed     key={`red_${item.id}`}     item={item} onEditar={abrirEditar}/> :
             item._tipo === 'equipo' ? <TarjetaEquipo  key={`equipo_${item.id}`}  item={item} onEditar={abrirEditar}/> :
+            item._tipo === 'ac'     ? <TarjetaAC      key={`ac_${item.id}`}      item={item} onEditar={abrirEditar}/> :
                                       <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
           )}
         </div>
@@ -1102,6 +1403,10 @@ export default function IncidenciasPage() {
         onGuardado={() => { setModalEquipo(false); cargar(); }}/>
       <ModalVerEquipo    visible={modalVerEquipo}    onClose={() => setModalVerEquipo(false)}
         registro={seleccionEquipo} onGuardado={() => { setModalVerEquipo(false); cargar(); }}/>
+      <ModalAC           visible={modalAC}           onClose={() => setModalAC(false)}
+        onGuardado={() => { setModalAC(false); cargar(); }}/>
+      <ModalVerAC        visible={modalVerAC}        onClose={() => setModalVerAC(false)}
+        registro={seleccionAC}     onGuardado={() => { setModalVerAC(false); cargar(); }}/>
     </div>
   );
 }
