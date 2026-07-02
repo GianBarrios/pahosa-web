@@ -46,6 +46,12 @@ const HEADERS_IMP = [
   'IP', 'Modelo Tóner', 'Estado',
 ];
 
+const HEADERS_ENERGIA = [
+  'N°', 'Fecha', 'Localidad / Finca',
+  'Inicio Corte', 'Fin Corte', 'Minutos Corte Energía',
+  'Servidores Apagados', 'Inicio Apagado', 'Fin Apagado', 'Minutos Corte Red',
+];
+
 // ── Conversión de registros a filas ───────────────────────────────────────────
 
 function bajaAFila(reg, seq, nombreMap = {}) {
@@ -190,6 +196,21 @@ function impresoraAFila(r, seq) {
   ];
 }
 
+function energiaAFila(r, seq) {
+  return [
+    String(seq).padStart(4, '0'),
+    r.fecha             || '',
+    r.localidad         || '',
+    r.inicio_corte      || '',
+    r.fin_corte         || '',
+    r.minutos_corte_energia != null ? String(r.minutos_corte_energia) : '',
+    r.servidores_apagados ? 'Sí' : 'No',
+    r.inicio_apagado    || '',
+    r.fin_apagado       || '',
+    r.minutos_corte_red != null ? String(r.minutos_corte_red) : '',
+  ];
+}
+
 // ── Componente tarjeta de reporte ─────────────────────────────────────────────
 
 function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando, onDescargar, descargando, breakdown }) {
@@ -270,11 +291,14 @@ export default function ReporteriaPage() {
   const [invAntenas,     setInvAntenas]     = useState([]);
   const [invUPS,         setInvUPS]         = useState([]);
   const [invImpresoras,  setInvImpresoras]  = useState([]);
+  const [incEnerg,       setIncEnerg]       = useState([]);
   const [nombreMap,      setNombreMap]      = useState({});
   const [cargandoB,      setCargandoB]      = useState(true);
   const [cargandoI,      setCargandoI]      = useState(true);
+  const [cargandoE,      setCargandoE]      = useState(true);
   const [descargandoB,   setDescargandoB]   = useState(false);
   const [descargandoI,   setDescargandoI]   = useState(false);
+  const [descargandoE,   setDescargandoE]   = useState(false);
 
   // ── Verificar que el usuario sea supervisor ───────────────────────────────
   useEffect(() => {
@@ -300,6 +324,7 @@ export default function ReporteriaPage() {
       supabase.from('inventario_antenas').select('*').order('created_at', { ascending: true }),
       supabase.from('ups').select('*').order('created_at', { ascending: true }),
       supabase.from('impresoras').select('*').order('created_at', { ascending: true }),
+      supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
       supabase.from('profiles').select('id, nombre'),
     ]).then(([
       { data: bajasData },
@@ -308,6 +333,7 @@ export default function ReporteriaPage() {
       { data: antenasData },
       { data: upsData },
       { data: impData },
+      { data: energData },
       { data: perfiles },
     ]) => {
       setBajas(bajasData || []);
@@ -318,6 +344,8 @@ export default function ReporteriaPage() {
       setInvUPS(upsData           || []);
       setInvImpresoras(impData    || []);
       setCargandoI(false);
+      setIncEnerg(energData       || []);
+      setCargandoE(false);
 
       const mapa = {};
       for (const p of (perfiles || [])) mapa[p.id] = p.nombre;
@@ -338,6 +366,22 @@ export default function ReporteriaPage() {
       });
     } finally {
       setDescargandoB(false);
+    }
+  }
+
+  // ── Descarga Incidencias Energía ─────────────────────────────────────────
+  async function descargarEnergia() {
+    setDescargandoE(true);
+    try {
+      const rows = incEnerg.map((r, i) => energiaAFila(r, i + 1));
+      await descargarReporteExcel({
+        fileName:  'Reporte_Incidencias_Energia',
+        sheetName: 'Energía Eléctrica',
+        headers:   HEADERS_ENERGIA,
+        rows,
+      });
+    } finally {
+      setDescargandoE(false);
     }
   }
 
@@ -412,6 +456,17 @@ export default function ReporteriaPage() {
             cargando={cargandoB}
             onDescargar={descargarBajas}
             descargando={descargandoB}
+          />
+
+          <TarjetaReporte
+            titulo="Incidencias de Energía Eléctrica"
+            descripcion="Historial de cortes eléctricos: localidad, duración, servidores afectados y tiempos de red."
+            icono="⚡"
+            colorBand="bg-amber-500"
+            datos={incEnerg}
+            cargando={cargandoE}
+            onDescargar={descargarEnergia}
+            descargando={descargandoE}
           />
 
           <TarjetaReporte
