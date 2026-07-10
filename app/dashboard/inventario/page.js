@@ -428,50 +428,39 @@ function TabComputo({ perfil }) {
         <PanelModal titulo={seleccion ? 'Editar equipo — Cómputo' : 'Nuevo equipo — Cómputo'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
           <SecLabel titulo="Identificación" />
           <Campo label="Código de Activo *" value={form.activo} onChange={set('activo')} placeholder="ej: ACT-001" upper />
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Orden C" value={form.ordenC} onChange={set('ordenC')} />
-            <Campo label="Fecha" value={form.fecha} onChange={set('fecha')} placeholder="DD/MM/AAAA" />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Estado" value={form.estado} onChange={set('estado')} placeholder="Activo..." />
-            <Campo label="Garantía" value={form.garantia} onChange={set('garantia')} />
-          </div>
-          <SecLabel titulo="Ubicación" />
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} upper />
-            <Campo label="Localidad" value={form.localidad} onChange={set('localidad')} upper />
-          </div>
+          <Campo label="Localidad" value={form.localidad} onChange={set('localidad')} upper />
+          <Campo label="Fecha" value={form.fecha} onChange={set('fecha')} placeholder="DD/MM/AAAA" />
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
           <Campo label="Responsable del activo" value={form.responsableActivo} onChange={set('responsableActivo')} upper />
+          <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} upper />
+          <Campo label="Orden C" value={form.ordenC} onChange={set('ordenC')} />
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+            <select value={form.estado} onChange={e => set('estado')(e.target.value)}
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none">
+              {['Nuevo','Activo','Reparación','Proceso de baja','Baja'].map(op => (
+                <option key={op} value={op}>{op}</option>
+              ))}
+            </select>
+          </div>
+          <Campo label="Garantía" value={form.garantia} onChange={set('garantia')} />
           <SecLabel titulo="Equipo" />
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Tipo" value={form.tipo} onChange={set('tipo')} placeholder="Laptop, Desktop..." upper />
-            <Campo label="Marca" value={form.marca} onChange={set('marca')} upper />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Modelo" value={form.modelo} onChange={set('modelo')} upper />
-            <Campo label="Serie" value={form.serie} onChange={set('serie')} upper />
-          </div>
+          <Campo label="Tipo" value={form.tipo} onChange={set('tipo')} placeholder="Laptop, Desktop..." upper />
+          <Campo label="Marca" value={form.marca} onChange={set('marca')} upper />
+          <Campo label="Modelo" value={form.modelo} onChange={set('modelo')} upper />
+          <Campo label="Serie" value={form.serie} onChange={set('serie')} upper />
           <SecLabel titulo="Red" />
           <Campo label="Host" value={form.host} onChange={set('host')} />
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="MAC" value={form.mac} onChange={set('mac')} placeholder="00:00:00:00:00:00" mono />
-            <Campo label="IP" value={form.ip} onChange={set('ip')} placeholder="192.168.1.xxx" mono />
-          </div>
+          <Campo label="MAC" value={form.mac} onChange={set('mac')} placeholder="00:00:00:00:00:00" mono />
+          <Campo label="IP" value={form.ip} onChange={set('ip')} placeholder="192.168.1.xxx" mono />
           <SecLabel titulo="Hardware" />
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Almacenamiento" value={form.almacenamiento} onChange={set('almacenamiento')} />
-            <Campo label="RAM" value={form.ram} onChange={set('ram')} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Arquitectura" value={form.arq} onChange={set('arq')} />
-            <Campo label="Familia" value={form.familia} onChange={set('familia')} />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Generación/SKU" value={form.generacionSKU} onChange={set('generacionSKU')} />
-            <Campo label="Frecuencia" value={form.frec} onChange={set('frec')} />
-          </div>
-          <Campo label="Otros" value={form.otros} onChange={set('otros')} />
+          <Campo label="Almacenamiento" value={form.almacenamiento} onChange={set('almacenamiento')} />
+          <Campo label="RAM" value={form.ram} onChange={set('ram')} />
+          <Campo label="Arquitectura" value={form.arq} onChange={set('arq')} />
+          <Campo label="Familia" value={form.familia} onChange={set('familia')} />
+          <Campo label="Generación/SKU" value={form.generacionSKU} onChange={set('generacionSKU')} />
+          <Campo label="Frecuencia" value={form.frec} onChange={set('frec')} />
+          <Campo label="Observaciones" value={form.otros} onChange={set('otros')} />
         </PanelModal>
       )}
     </div>
