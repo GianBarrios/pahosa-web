@@ -160,7 +160,7 @@ export default function LimpiezaPage() {
 
   async function cargarHistorial() {
     setCargandoHist(true);
-    const { data } = await supabase.from('informes_limpieza')
+    const { data } = await supabase.from('limpieza_biometricos')
       .select('*').order('created_at', { ascending: false }).limit(100);
     setHistorial(data || []);
     setCargandoHist(false);
@@ -182,7 +182,7 @@ export default function LimpiezaPage() {
     setGenerando(true);
     try {
       await generarPDF({ checklist, tecnico, finca, fecha, observaciones, nombre_atiende: nombreAtiende, fotos });
-      await supabase.from('informes_limpieza').insert({
+      await supabase.from('limpieza_biometricos').insert({
         tecnico, finca, fecha,
         nombre_atiende: nombreAtiende,
         observaciones,

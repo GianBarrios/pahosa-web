@@ -126,7 +126,7 @@ export default function SalaPage() {
 
   async function cargarHistorial() {
     setCargandoHist(true);
-    const { data } = await supabase.from('informes_sala')
+    const { data } = await supabase.from('sala_reuniones')
       .select('*').order('created_at', { ascending: false }).limit(100);
     setHistorial(data || []);
     setCargandoHist(false);
@@ -144,7 +144,7 @@ export default function SalaPage() {
     setError(''); setGenerando(true);
     try {
       await generarPDF({checklist,tecnico,finca,fecha,observaciones,nombre_atiende:nombreAtiende,fotos});
-      await supabase.from('informes_sala').insert({
+      await supabase.from('sala_reuniones').insert({
         tecnico, finca, fecha,
         nombre_atiende: nombreAtiende,
         observaciones,

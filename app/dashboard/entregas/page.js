@@ -1156,7 +1156,7 @@ export default function EntregasPage() {
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
                       <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}
                         className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none">
-                        {['EQUIPO NUEVO', 'EQUIPO USADO EN BUEN ESTADO', 'EQUIPO USADO EN REGULAR ESTADO'].map(op => (
+                        {['EQUIPO NUEVO', 'SEMINUEVO', 'REACONDICIONADO', 'USADO'].map(op => (
                           <option key={op}>{op}</option>
                         ))}
                       </select>
