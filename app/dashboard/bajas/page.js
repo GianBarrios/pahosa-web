@@ -124,6 +124,155 @@ function SeccionH({ titulo }) {
   );
 }
 
+/* ── Canvas de firma digital ──────────────────────────────────────────────── */
+function FirmaCanvas({ firma, onChange }) {
+  const canvasRef = useRef(null);
+  const drawing   = useRef(false);
+  const trazos    = useRef([]);
+  const trazoAct  = useRef(null);
+
+  function dibujarGuia(ctx, W, H) {
+    const guiaY = Math.round(H * 0.5);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(W * 0.06, guiaY);
+    ctx.lineTo(W * 0.94, guiaY);
+    ctx.strokeStyle = '#b0b0b0';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = '13px sans-serif';
+    ctx.fillStyle = '#b0b0b0';
+    ctx.fillText('Firme aquí ↓', W * 0.06, guiaY - 6);
+    ctx.restore();
+  }
+
+  function redibujar() {
+    const c = canvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    dibujarGuia(ctx, c.width, c.height);
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const t of trazos.current) {
+      if (t.pts.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(t.pts[0].x, t.pts[0].y);
+      for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
+      ctx.stroke();
+    }
+  }
+
+  function getPos(e) {
+    const r   = canvasRef.current.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    drawing.current = true;
+    const p = getPos(e);
+    trazoAct.current = { pts: [p] };
+    const ctx = canvasRef.current.getContext('2d');
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function move(e) {
+    e.preventDefault();
+    if (!drawing.current || !trazoAct.current) return;
+    const p = getPos(e);
+    trazoAct.current.pts.push(p);
+    const ctx = canvasRef.current.getContext('2d');
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function end(e) {
+    e.preventDefault();
+    if (trazoAct.current) { trazos.current.push(trazoAct.current); trazoAct.current = null; }
+    drawing.current = false;
+    exportar();
+  }
+
+  function exportar() {
+    const c = canvasRef.current;
+    if (!c || trazos.current.length === 0) return;
+    const off = document.createElement('canvas');
+    off.width  = c.width;
+    off.height = c.height;
+    const ctx = off.getContext('2d');
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const t of trazos.current) {
+      if (t.pts.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(t.pts[0].x, t.pts[0].y);
+      for (let i = 1; i < t.pts.length; i++) ctx.lineTo(t.pts[i].x, t.pts[i].y);
+      ctx.stroke();
+    }
+    onChange(off.toDataURL('image/png'));
+  }
+
+  function limpiar() {
+    trazos.current = [];
+    trazoAct.current = null;
+    onChange(null);
+    redibujar();
+  }
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const resize = () => {
+      c.width  = c.offsetWidth;
+      c.height = c.offsetHeight;
+      redibujar();
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-slate-500 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2.5">
+        ✍️ Firme en el recuadro con el ratón o con el dedo (pantallas táctiles).
+      </p>
+      <div className="relative border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden bg-white" style={{ height: 200 }}>
+        <canvas ref={canvasRef}
+          className="absolute inset-0 w-full h-full cursor-crosshair touch-none"
+          onMouseDown={start} onMouseMove={move} onMouseUp={end} onMouseLeave={end}
+          onTouchStart={start} onTouchMove={move} onTouchEnd={end} />
+      </div>
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={limpiar}
+          className="flex-1 py-2 border border-red-200 bg-red-50 text-red-700 rounded-xl text-sm font-bold hover:bg-red-100 transition-colors">
+          🗑 Limpiar
+        </button>
+        {firma && (
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+            ✅ Firma capturada
+          </span>
+        )}
+      </div>
+      {firma && (
+        <div className="border border-slate-200 rounded-xl overflow-hidden">
+          <p className="text-[10px] text-slate-400 px-2 pt-1.5">Vista previa</p>
+          <img src={firma} alt="Firma" className="w-full max-h-24 object-contain px-2 pb-2" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FotoInput({ label, valor, onChange }) {
   const [subiendo, setSubiendo] = useState(false);
   const [errUpload, setErrUpload] = useState('');
@@ -462,6 +611,16 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
             </section>
           )}
 
+          {/* Firma */}
+          {b.firma && (
+            <section>
+              <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Firma</h3>
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <img src={b.firma} alt="Firma" className="w-full max-h-32 object-contain p-2 bg-white" />
+              </div>
+            </section>
+          )}
+
           {/* Técnico */}
           <div className="bg-slate-50 rounded-xl p-3">
             <p className="text-xs text-slate-500 mb-0.5">Registrado por</p>
@@ -523,6 +682,7 @@ export default function BajasPage() {
   const [diag,           setDiag]          = useState(DIAG_VACIO);
   const [bajas,          setBajas]         = useState(BAJAS_VACIO);
   const [fotos,          setFotos]         = useState({ foto1: null, foto2: null });
+  const [firma,          setFirma]         = useState(null);
   const [guardando,      setGuardando]     = useState(false);
   const [errModal,       setErrModal]      = useState('');
   const [modoEdicion,    setModoEdicion]   = useState(false);
@@ -694,14 +854,14 @@ export default function BajasPage() {
         // ── ACTUALIZAR registro existente ──
         const { error } = await supabase.from('registros').update({
           diagnostico: sanitizarObjeto(diag),
-          bajas:       sanitizarObjeto(bajas),
+          bajas:       sanitizarObjeto({ ...bajas, firma }),
           fotos:       fotosGuardadas,
           estado:      bajas.estado || 'Pendiente de firmar',
         }).eq('id', registroEditando.id);
         if (error) throw error;
 
         setModal(false); setModoEdicion(false); setRegistroEditando(null);
-        setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setTab('diagnostico');
+        setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setFirma(null); setTab('diagnostico');
         await cargarRegistros();
         return;
       }
@@ -716,7 +876,7 @@ export default function BajasPage() {
         tecnico_id:    user.id,
         tecnico_nombre: tecnicoNombreGuardado,
         diagnostico:   sanitizarObjeto(diag),
-        bajas:         sanitizarObjeto(bajas),
+        bajas:         sanitizarObjeto({ ...bajas, firma }),
         fotos:         fotosGuardadas,
         archivos:      {},
         estado:        bajas.estado || 'Pendiente de firmar',
@@ -739,7 +899,7 @@ export default function BajasPage() {
       }).catch(e => console.warn('[sheets-sync]', e));
 
       setModal(false);
-      setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setTab('diagnostico');
+      setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setFirma(null); setTab('diagnostico');
       await cargarRegistros();
     } catch (err) {
       setErrModal(err.message || 'Error al guardar');
@@ -751,7 +911,7 @@ export default function BajasPage() {
   function abrirModal() {
     setModoEdicion(false); setRegistroEditando(null);
     setModal(true); setTab('diagnostico'); setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO);
-    setFotos({ foto1: null, foto2: null }); setErrModal(''); setInvEncontrado(null);
+    setFotos({ foto1: null, foto2: null }); setFirma(null); setErrModal(''); setInvEncontrado(null);
   }
 
   function abrirEdicion(r) {
@@ -764,6 +924,7 @@ export default function BajasPage() {
       foto1: r.fotos?.foto1 ? { ...r.fotos.foto1, preview: srcFoto(r.fotos.foto1) } : null,
       foto2: r.fotos?.foto2 ? { ...r.fotos.foto2, preview: srcFoto(r.fotos.foto2) } : null,
     });
+    setFirma(registroEditar?.bajas?.firma || null);
     setErrModal(''); setInvEncontrado(null);
     setTab('diagnostico'); setModal(true);
   }
@@ -825,6 +986,7 @@ export default function BajasPage() {
     { key:'diagnostico', label:'Diagnóstico', num: 1 },
     { key:'baja',        label:'Datos de baja', num: 2 },
     { key:'fotos',       label:'Fotos', num: 3 },
+    { key:'firma',       label:'Firma', num: 4 },
   ];
 
   return (
@@ -1198,6 +1360,10 @@ export default function BajasPage() {
                     </div>
                   </>
                 )}
+
+                {tab === 'firma' && (
+                  <FirmaCanvas firma={firma} onChange={setFirma} />
+                )}
               </div>
 
               {errModal && (
@@ -1232,6 +1398,16 @@ export default function BajasPage() {
                 </>}
                 {tab === 'fotos' && <>
                   <button type="button" onClick={() => setTab('baja')}
+                    className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
+                    ← Anterior
+                  </button>
+                  <button type="button" onClick={() => setTab('firma')}
+                    className="flex-1 bg-green-700 hover:bg-green-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                    Siguiente →
+                  </button>
+                </>}
+                {tab === 'firma' && <>
+                  <button type="button" onClick={() => setTab('fotos')}
                     className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
                     ← Anterior
                   </button>

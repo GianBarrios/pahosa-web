@@ -1,26 +1,33 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 
-// ── Constantes ────────────────────────────────────────────────────────────────
-const TIPOS = [
-  'Preventivo', 'Correctivo', 'Predictivo', 'Aire Acondicionado',
-  'Red / Cableado', 'UPS / Eléctrico', 'Impresora', 'Servidor', 'Otro',
+/* ── Tipos (igual que móvil) ─────────────────────────────────────────────── */
+const TIPOS_MANT = [
+  { key: 'Computadoras', emoji: '💻', color: '#1D4ED8', bg: '#EFF6FF', borde: '#BFDBFE' },
+  { key: 'Aires',        emoji: '❄️',  color: '#0891B2', bg: '#ECFEFF', borde: '#A5F3FC' },
+  { key: 'UPS',          emoji: '🔋', color: '#059669', bg: '#ECFDF5', borde: '#A7F3D0' },
+  { key: 'Ricoh',        emoji: '🖨️', color: '#7C3AED', bg: '#F5F3FF', borde: '#DDD6FE' },
+  { key: 'Canella',      emoji: '🖨️', color: '#EA580C', bg: '#FFF7ED', borde: '#FED7AA' },
+  { key: 'Xerox',        emoji: '🖨️', color: '#0369A1', bg: '#E0F2FE', borde: '#BAE6FD' },
 ];
-const ESTADOS   = ['Programado', 'En ejecución', 'Completado', 'Cancelado'];
+
+const ESTADOS    = ['Pendiente', 'En proceso', 'Completado'];
 const PRIORIDADES = ['Alta', 'Media', 'Baja'];
 
+function tipoInfo(key) {
+  return TIPOS_MANT.find(t => t.key === key) || TIPOS_MANT[0];
+}
+
 const BADGE_ESTADO = {
-  'Programado':    'bg-blue-100 text-blue-700 border-blue-200',
-  'En ejecución':  'bg-amber-100 text-amber-700 border-amber-200',
-  'Completado':    'bg-emerald-100 text-emerald-700 border-emerald-200',
-  'Cancelado':     'bg-slate-100 text-slate-500 border-slate-300',
+  'Pendiente':  'bg-amber-100 text-amber-700 border-amber-200',
+  'En proceso': 'bg-blue-100 text-blue-700 border-blue-200',
+  'Completado': 'bg-emerald-100 text-emerald-700 border-emerald-200',
 };
 const DOT_ESTADO = {
-  'Programado':   'bg-blue-400',
-  'En ejecución': 'bg-amber-400',
-  'Completado':   'bg-emerald-400',
-  'Cancelado':    'bg-slate-400',
+  'Pendiente':  'bg-amber-400',
+  'En proceso': 'bg-blue-400',
+  'Completado': 'bg-emerald-400',
 };
 const BADGE_PRIO = {
   'Alta':  'bg-red-50 text-red-600 border-red-200',
@@ -28,11 +35,16 @@ const BADGE_PRIO = {
   'Baja':  'bg-slate-100 text-slate-500 border-slate-200',
 };
 
-const VACIO = {
-  fecha: '', tipo: '', equipo: '', finca: '', descripcion: '',
-  prioridad: 'Media', estado: 'Programado',
-  tecnico_asignado: '', proxima_fecha: '', observaciones: '',
-};
+function fechaHoy() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtFecha(str) {
+  if (!str) return '—';
+  const [y, mo, d] = str.split('-').map(Number);
+  if (isNaN(y)) return str;
+  return new Date(y, mo - 1, d).toLocaleDateString('es-CR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 function Spinner() {
   return (
@@ -45,155 +57,352 @@ function Spinner() {
   );
 }
 
-function Campo({ label, value, onChange, placeholder = '', type = 'text', multiline = false }) {
-  const cls = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-white focus:border-orange-400 focus:outline-none";
+/* ── Multi-tag de equipos ────────────────────────────────────────────────── */
+function MultiEquipos({ equipos, onAdd, onRemove, color }) {
+  const [texto, setTexto] = useState('');
+  const inputRef = useRef(null);
+  function agregar() {
+    const v = texto.trim().toUpperCase();
+    if (!v) return;
+    onAdd(v);
+    setTexto('');
+    inputRef.current?.focus();
+  }
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
-      {multiline
-        ? <textarea value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-            rows={3} className={cls + ' resize-none'} />
-        : <input type={type} value={value} onChange={e => onChange(e.target.value)}
-            placeholder={placeholder} className={cls} />
-      }
-    </div>
-  );
-}
-
-function Chips({ label, opciones, valor, onChange, badge = {} }) {
-  return (
-    <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
-      <div className="flex flex-wrap gap-2">
-        {opciones.map(o => (
-          <button key={o} type="button" onClick={() => onChange(o)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-              valor === o
-                ? (badge[o] || 'bg-orange-500 text-white border-orange-600')
-                : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-orange-300'
-            }`}>
-            {o}
-          </button>
-        ))}
+      {equipos.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-2">
+          {equipos.map((e, i) => (
+            <span key={i} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border"
+              style={{ color, borderColor: color, background: color + '15' }}>
+              {e}
+              <button type="button" onClick={() => onRemove(i)}
+                className="text-sm leading-none opacity-60 hover:opacity-100 font-black">×</button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="flex gap-2">
+        <input ref={inputRef} type="text" value={texto}
+          onChange={e => setTexto(e.target.value.toUpperCase())}
+          onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), agregar())}
+          placeholder="Agregar equipo y presionar Enter..."
+          className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none"
+          style={{ focusBorderColor: color }} />
+        <button type="button" onClick={agregar}
+          className="px-3 py-2.5 rounded-xl text-sm font-bold text-white flex items-center gap-1"
+          style={{ background: color }}>
+          ＋
+        </button>
       </div>
     </div>
   );
 }
 
-// ── Modal ─────────────────────────────────────────────────────────────────────
+/* ── Multi-selector de UPS ───────────────────────────────────────────────── */
+function MultiSelectorUps({ upsSel, listaUps, onToggle, onObs }) {
+  const color = '#059669';
+  if (listaUps.length === 0) return (
+    <p className="text-sm text-slate-400 italic py-2">No hay UPS registrados en inventario</p>
+  );
+  return (
+    <div className="space-y-2">
+      {listaUps.map(u => {
+        const sel = u.id in upsSel;
+        return (
+          <div key={u.id} className={`border rounded-xl overflow-hidden transition-colors ${
+            sel ? 'border-emerald-300' : 'border-slate-200'
+          }`}>
+            <button type="button" onClick={() => onToggle(u.id)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+                sel ? 'bg-emerald-50' : 'bg-white hover:bg-slate-50'
+              }`}>
+              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
+                sel ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300 bg-white'
+              }`}>
+                {sel && <span className="text-white text-[11px] font-black">✓</span>}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={`text-sm font-bold ${sel ? 'text-emerald-700' : 'text-slate-700'}`}>🔋 {u.nombre}</p>
+                {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
+              </div>
+            </button>
+            {sel && (
+              <div className="border-t border-emerald-200 px-3 pb-2.5 pt-2 bg-emerald-50">
+                <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observación de este UPS</label>
+                <textarea value={upsSel[u.id]} onChange={e => onObs(u.id, e.target.value)}
+                  placeholder="Trabajo realizado, notas adicionales..."
+                  rows={2}
+                  className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none resize-none" />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── Modal formulario ────────────────────────────────────────────────────── */
+const VACIO_FORM = {
+  fecha: '', tipo: 'Computadoras', equipos: [], ups_sel: {},
+  tecnico_asignado: '', descripcion: '', estado: 'Pendiente',
+  observaciones: '', prioridad: 'Media', finca: '', proxima_fecha: '',
+};
+
 function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   const esNuevo = !registro?.id;
-  const [form, setForm]       = useState(VACIO);
-  const [guardando, setGuard] = useState(false);
-  const [error, setError]     = useState('');
+  const [form,     setForm]    = useState({ ...VACIO_FORM });
+  const [guardando, setG]      = useState(false);
+  const [error,    setError]   = useState('');
+  const [listaUps, setListaUps] = useState([]);
+
+  const tipo   = tipoInfo(form.tipo);
+  const esUps  = form.tipo === 'UPS';
 
   useEffect(() => {
     if (!visible) return;
     if (registro) {
-      setForm({ ...VACIO, ...registro });
+      const tipoKey = TIPOS_MANT.find(t => t.key === registro.tipo)?.key || 'Computadoras';
+      setForm({
+        ...VACIO_FORM, ...registro,
+        tipo:    tipoKey,
+        equipos: Array.isArray(registro.equipos) ? registro.equipos
+                 : registro.equipo ? [registro.equipo] : [],
+        ups_sel: registro.ups_id ? { [registro.ups_id]: registro.observaciones || '' } : {},
+      });
     } else {
-      const hoy = new Date().toISOString().split('T')[0];
-      setForm({ ...VACIO, fecha: hoy });
+      setForm({ ...VACIO_FORM, fecha: fechaHoy() });
     }
     setError('');
   }, [visible, registro]);
 
+  useEffect(() => {
+    if (visible) {
+      supabase.from('ups').select('id, nombre, serie').order('nombre')
+        .then(({ data }) => setListaUps(data || []));
+    }
+  }, [visible]);
+
   const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  function toggleUps(id) {
+    setForm(f => {
+      const sel = { ...f.ups_sel };
+      if (id in sel) delete sel[id]; else sel[id] = '';
+      return { ...f, ups_sel: sel };
+    });
+  }
 
   async function guardar(e) {
     e.preventDefault();
-    if (!form.descripcion.trim()) { setError('La descripción es obligatoria.'); return; }
-    setGuard(true); setError('');
+    const upsEntries = Object.entries(form.ups_sel);
+    if (esUps && upsEntries.length === 0) { setError('Selecciona al menos un UPS.'); return; }
+    if (!esUps && !form.descripcion.trim()) { setError('La descripción es obligatoria.'); return; }
+    setG(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error('No autenticado');
-      const fila = {
-        tecnico_id:       session.user.id,
-        fecha:            form.fecha || null,
-        tipo:             form.tipo,
-        equipo:           form.equipo,
-        finca:            form.finca,
-        descripcion:      form.descripcion,
-        prioridad:        form.prioridad,
-        estado:           form.estado,
-        tecnico_asignado: form.tecnico_asignado,
-        proxima_fecha:    form.proxima_fecha || null,
-        observaciones:    form.observaciones,
-      };
-      if (esNuevo) {
-        const { error } = await supabase.from('mantenimientos').insert(fila);
-        if (error) throw error;
+      const uid = session?.user?.id ?? null;
+      if (esUps) {
+        for (const [upsId, obs] of upsEntries) {
+          const ups = listaUps.find(u => u.id === upsId);
+          const { error: err } = await supabase.from('mantenimientos').insert({
+            tecnico_id:       uid,
+            fecha:            form.fecha            || null,
+            tipo:             'UPS',
+            ups_id:           upsId,
+            equipo:           ups?.nombre           || null,
+            descripcion:      null,
+            tecnico_asignado: form.tecnico_asignado.trim().toUpperCase() || null,
+            estado:           form.estado,
+            prioridad:        form.prioridad,
+            finca:            form.finca.trim().toUpperCase() || null,
+            observaciones:    obs.trim().toUpperCase() || null,
+          });
+          if (err) throw err;
+        }
       } else {
-        const { error } = await supabase.from('mantenimientos').update(fila).eq('id', registro.id);
-        if (error) throw error;
+        const fila = {
+          tecnico_id:       uid,
+          fecha:            form.fecha                              || null,
+          tipo:             form.tipo,
+          equipos:          form.equipos,
+          equipo:           form.equipos.join(' · ')               || null,
+          descripcion:      form.descripcion.trim().toUpperCase()  || null,
+          tecnico_asignado: form.tecnico_asignado.trim().toUpperCase() || null,
+          estado:           form.estado,
+          prioridad:        form.prioridad,
+          finca:            form.finca.trim().toUpperCase()        || null,
+          proxima_fecha:    form.proxima_fecha                     || null,
+          observaciones:    form.observaciones.trim().toUpperCase() || null,
+        };
+        if (esNuevo) {
+          const { error: err } = await supabase.from('mantenimientos').insert(fila);
+          if (err) throw err;
+        } else {
+          const { error: err } = await supabase.from('mantenimientos').update(fila).eq('id', registro.id);
+          if (err) throw err;
+        }
       }
       onGuardado();
     } catch (err) { setError(err.message); }
-    finally { setGuard(false); }
+    finally { setG(false); }
   }
 
   if (!visible) return null;
 
-  const CHIP_ESTADO = {
-    'Programado':   'bg-blue-500 text-white border-blue-600',
-    'En ejecución': 'bg-amber-500 text-white border-amber-600',
-    'Completado':   'bg-emerald-600 text-white border-emerald-700',
-    'Cancelado':    'bg-slate-400 text-white border-slate-500',
-  };
-  const CHIP_PRIO = {
-    'Alta':  'bg-red-100 text-red-700 border-red-300',
-    'Media': 'bg-amber-100 text-amber-700 border-amber-300',
-    'Baja':  'bg-slate-200 text-slate-600 border-slate-300',
-  };
+  const accentCls = `focus:outline-none border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white w-full`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#7c2d12] sticky top-0 z-10">
+        <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10"
+          style={{ background: tipo.color }}>
           <div>
-            <h2 className="text-base font-bold text-white">{esNuevo ? 'Nuevo Mantenimiento' : 'Editar Mantenimiento'}</h2>
-            <p className="text-xs text-orange-200 mt-0.5">Registro de mantenimientos técnicos</p>
+            <h2 className="text-base font-bold text-white">
+              {tipo.emoji} {esNuevo ? `Nuevo — ${tipo.key}` : `Editar — ${tipo.key}`}
+            </h2>
+            <p className="text-xs text-white/70 mt-0.5">Registro de mantenimiento técnico</p>
           </div>
-          <button onClick={onClose} className="text-orange-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
         </div>
 
-        <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
+        <form onSubmit={guardar} className="flex-1 p-6 space-y-5">
           {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
 
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Fecha de mantenimiento" value={form.fecha} onChange={set('fecha')} type="date" />
-            <Campo label="Finca / Localidad" value={form.finca} onChange={set('finca')} placeholder="Nombre de la finca" />
+          {/* Tipo */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">🏷 Tipo de mantenimiento</label>
+            <div className="grid grid-cols-3 gap-2">
+              {TIPOS_MANT.map(t => (
+                <button key={t.key} type="button" onClick={() => set('tipo')(t.key)}
+                  className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs font-bold transition-all ${
+                    form.tipo === t.key
+                      ? 'text-white border-transparent shadow-sm'
+                      : 'text-slate-600 border-slate-200 bg-slate-50 hover:border-slate-300'
+                  }`}
+                  style={form.tipo === t.key ? { background: t.color } : {}}>
+                  <span>{t.emoji}</span>
+                  <span>{t.key}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <Chips label="Tipo de mantenimiento" opciones={TIPOS} valor={form.tipo} onChange={set('tipo')} />
-
-          <div className="grid grid-cols-2 gap-3">
-            <Campo label="Equipo / Activo" value={form.equipo} onChange={set('equipo')} placeholder="Ej: AC Sala de Servidores" />
-            <Campo label="Técnico asignado" value={form.tecnico_asignado} onChange={set('tecnico_asignado')} placeholder="Nombre del técnico" />
+          {/* Fecha */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha</label>
+            <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
           </div>
 
-          <Campo label="Descripción del mantenimiento *" value={form.descripcion} onChange={set('descripcion')}
-            placeholder="Describe el trabajo realizado o a realizar..." multiline />
+          {/* Equipos / UPS */}
+          {esUps ? (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-2">
+                🔋 UPS{Object.keys(form.ups_sel).length > 0 ? ` (${Object.keys(form.ups_sel).length} seleccionados)` : ' *'}
+              </label>
+              <MultiSelectorUps upsSel={form.ups_sel} listaUps={listaUps}
+                onToggle={toggleUps}
+                onObs={(id, obs) => setForm(f => ({ ...f, ups_sel: { ...f.ups_sel, [id]: obs } }))} />
+            </div>
+          ) : (
+            <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-2">
+                  🔧 Equipos{form.equipos.length > 0 ? ` (${form.equipos.length})` : ''}
+                </label>
+                <MultiEquipos equipos={form.equipos} color={tipo.color}
+                  onAdd={e => setForm(f => ({ ...f, equipos: [...f.equipos, e] }))}
+                  onRemove={i => setForm(f => ({ ...f, equipos: f.equipos.filter((_, j) => j !== i) }))} />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">📝 Descripción del trabajo *</label>
+                <textarea value={form.descripcion} onChange={e => set('descripcion')(e.target.value.toUpperCase())}
+                  placeholder="Describe el trabajo realizado o a realizar..." rows={3}
+                  className={accentCls + ' resize-none'} />
+              </div>
+            </>
+          )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <Chips label="Prioridad" opciones={PRIORIDADES} valor={form.prioridad} onChange={set('prioridad')} badge={CHIP_PRIO} />
-            <Chips label="Estado" opciones={ESTADOS} valor={form.estado} onChange={set('estado')} badge={CHIP_ESTADO} />
+          {/* Estado */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">📊 Estado</label>
+            <div className="flex flex-wrap gap-2">
+              {ESTADOS.map(e => (
+                <button key={e} type="button" onClick={() => set('estado')(e)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                    form.estado === e ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-slate-400'
+                  }`}
+                  style={form.estado === e ? { background: tipo.color } : {}}>
+                  {e}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <Campo label="Próxima fecha programada" value={form.proxima_fecha} onChange={set('proxima_fecha')} type="date" />
+          {/* Técnico */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">👤 Técnico responsable</label>
+            <input type="text" value={form.tecnico_asignado}
+              onChange={e => set('tecnico_asignado')(e.target.value.toUpperCase())}
+              placeholder="Nombre del técnico" className={accentCls} />
+          </div>
 
-          <Campo label="Observaciones / Notas" value={form.observaciones} onChange={set('observaciones')}
-            placeholder="Repuestos utilizados, notas adicionales..." multiline />
+          {/* Finca */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
+            <input type="text" value={form.finca}
+              onChange={e => set('finca')(e.target.value.toUpperCase())}
+              placeholder="Nombre de la finca o localidad" className={accentCls} />
+          </div>
 
-          <div className="sticky bottom-0 bg-white border-t border-slate-200 pt-4 mt-4 -mx-6 px-6 pb-6">
+          {/* Prioridad */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">⚡ Prioridad</label>
+            <div className="flex gap-2">
+              {PRIORIDADES.map(p => (
+                <button key={p} type="button" onClick={() => set('prioridad')(p)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all flex-1 ${
+                    form.prioridad === p ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300'
+                  }`}
+                  style={form.prioridad === p ? {
+                    background: p === 'Alta' ? '#DC2626' : p === 'Media' ? '#D97706' : '#64748B'
+                  } : {}}>
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Observaciones (solo non-UPS) */}
+          {!esUps && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📎 Observaciones</label>
+              <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
+                placeholder="Repuestos utilizados, notas adicionales..." rows={3}
+                className={accentCls + ' resize-none'} />
+            </div>
+          )}
+
+          {/* Próxima fecha (solo non-UPS) */}
+          {!esUps && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Próxima fecha programada</label>
+              <input type="date" value={form.proxima_fecha} onChange={e => set('proxima_fecha')(e.target.value)} className={accentCls} />
+            </div>
+          )}
+
+          {/* Footer */}
+          <div className="sticky bottom-0 bg-white border-t border-slate-100 pt-4 pb-2 -mx-6 px-6 mt-2">
             <button type="submit" disabled={guardando}
-              className="w-full bg-[#7c2d12] hover:bg-[#9a3412] disabled:bg-slate-300 text-white font-bold rounded-xl py-3 text-sm transition-colors">
-              {guardando ? 'Guardando...' : esNuevo ? '🔧  Registrar mantenimiento' : '💾  Guardar cambios'}
+              className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-40"
+              style={{ background: tipo.color }}>
+              {guardando ? 'Guardando...' : esNuevo ? `${tipo.emoji} Registrar mantenimiento` : '💾 Guardar cambios'}
             </button>
           </div>
         </form>
@@ -202,67 +411,67 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-// ── Tarjeta ───────────────────────────────────────────────────────────────────
+/* ── Tarjeta ─────────────────────────────────────────────────────────────── */
 function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
-  const fecha = mant.fecha
-    ? new Date(mant.fecha + 'T00:00:00').toLocaleDateString('es-GT', { day: '2-digit', month: 'short', year: 'numeric' })
-    : '—';
-  const proximaFecha = mant.proxima_fecha
-    ? new Date(mant.proxima_fecha + 'T00:00:00').toLocaleDateString('es-GT', { day: '2-digit', month: 'short', year: 'numeric' })
-    : null;
+  const t = tipoInfo(mant.tipo);
+  const equipoTexto = Array.isArray(mant.equipos) && mant.equipos.length
+    ? mant.equipos.join(' · ')
+    : (mant.equipo || null);
 
   return (
-    <div className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow ${
-      mant.estado === 'Programado' ? 'border-blue-200' :
-      mant.estado === 'En ejecución' ? 'border-amber-200' :
-      mant.estado === 'Completado' ? 'border-emerald-200' : 'border-slate-200'
-    }`}>
-      <div className={`h-1 ${DOT_ESTADO[mant.estado] || 'bg-slate-300'}`} />
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+      <div className="h-1.5" style={{ background: t.color }} />
       <div className="p-4">
-        <div className="flex items-start gap-2 mb-2">
+        <div className="flex items-start justify-between gap-2 mb-2">
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight truncate">{mant.descripcion || '—'}</p>
-            {mant.equipo && <p className="text-xs text-slate-500 mt-0.5 truncate">🔧 {mant.equipo}</p>}
+            {/* Tipo badge */}
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
+                style={{ color: t.color, background: t.bg, borderColor: t.borde }}>
+                {t.emoji} {mant.tipo || '—'}
+              </span>
+              {mant.prioridad && (
+                <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 ${BADGE_PRIO[mant.prioridad] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                  {mant.prioridad}
+                </span>
+              )}
+            </div>
+            {mant.descripcion && (
+              <p className="font-bold text-slate-800 text-sm leading-tight line-clamp-2">{mant.descripcion}</p>
+            )}
+            {equipoTexto && !mant.descripcion && (
+              <p className="font-bold text-slate-800 text-sm leading-tight">🔧 {equipoTexto}</p>
+            )}
+            {equipoTexto && mant.descripcion && (
+              <p className="text-xs text-slate-500 mt-0.5 truncate">🔧 {equipoTexto}</p>
+            )}
           </div>
-          <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 shrink-0 ${BADGE_PRIO[mant.prioridad] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
-            {mant.prioridad || '—'}
+          <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 shrink-0 ${BADGE_ESTADO[mant.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+            {mant.estado || 'Pendiente'}
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          <span className={`text-[10px] font-semibold border rounded-full px-2 py-0.5 ${BADGE_ESTADO[mant.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
-            {mant.estado || 'Programado'}
-          </span>
-          {mant.tipo && (
-            <span className="text-[10px] font-medium bg-orange-50 text-orange-600 border border-orange-200 rounded-full px-2 py-0.5">
-              {mant.tipo}
-            </span>
-          )}
-          {mant.finca && (
-            <span className="text-[10px] font-medium bg-blue-50 text-blue-600 border border-blue-200 rounded-full px-2 py-0.5">
-              📍 {mant.finca}
-            </span>
-          )}
-        </div>
-
-        {mant.tecnico_asignado && (
-          <p className="text-xs text-slate-500 mb-2">👤 {mant.tecnico_asignado}</p>
+        {(mant.tecnico_asignado || mant.finca) && (
+          <div className="flex flex-wrap gap-x-3 text-xs text-slate-500 mb-2">
+            {mant.tecnico_asignado && <span>👤 {mant.tecnico_asignado}</span>}
+            {mant.finca && <span>📍 {mant.finca}</span>}
+          </div>
         )}
 
         {mant.observaciones && (
-          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 mb-3 line-clamp-2">
+          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 mb-2 line-clamp-2">
             {mant.observaciones}
           </p>
         )}
 
-        {proximaFecha && (
+        {mant.proxima_fecha && (
           <p className="text-[10px] text-blue-600 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1 mb-2">
-            📅 Próximo: {proximaFecha}
+            📅 Próximo: {fmtFecha(mant.proxima_fecha)}
           </p>
         )}
 
         <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 mt-1">
-          <p className="text-[10px] text-slate-400">{fecha}</p>
+          <p className="text-[10px] text-slate-400">{fmtFecha(mant.fecha)}</p>
           <div className="flex items-center gap-3">
             <button onClick={() => onEditar(mant)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
             <button onClick={() => onEliminar(mant.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
@@ -273,12 +482,13 @@ function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
   );
 }
 
-// ── Página principal ──────────────────────────────────────────────────────────
+/* ── Página principal ────────────────────────────────────────────────────── */
 export default function MantenimientosPage() {
   const [registros,    setRegistros]    = useState([]);
   const [cargando,     setCargando]     = useState(true);
   const [busqueda,     setBusqueda]     = useState('');
   const [filtroEstado, setFiltroEstado] = useState('');
+  const [filtroTipo,   setFiltroTipo]   = useState('');
   const [filtroPrio,   setFiltroPrio]   = useState('');
   const [modal,        setModal]        = useState(false);
   const [seleccion,    setSeleccion]    = useState(null);
@@ -299,26 +509,31 @@ export default function MantenimientosPage() {
   }
 
   const filtrados = registros.filter(r => {
-    const q = busqueda.toLowerCase();
-    const okQ = !q || [r.descripcion, r.equipo, r.finca, r.tipo, r.tecnico_asignado].some(v => (v || '').toLowerCase().includes(q));
+    const q  = busqueda.toLowerCase();
+    const equipoTexto = Array.isArray(r.equipos) ? r.equipos.join(' ') : (r.equipo || '');
+    const okQ = !q || [r.descripcion, equipoTexto, r.finca, r.tipo, r.tecnico_asignado, r.observaciones]
+      .some(v => (v || '').toLowerCase().includes(q));
     const okE = !filtroEstado || r.estado === filtroEstado;
+    const okT = !filtroTipo  || r.tipo  === filtroTipo;
     const okP = !filtroPrio  || r.prioridad === filtroPrio;
-    return okQ && okE && okP;
+    return okQ && okE && okT && okP;
   });
 
   const stats = {
-    programados: registros.filter(r => r.estado === 'Programado').length,
-    enEjecucion: registros.filter(r => r.estado === 'En ejecución').length,
+    pendientes:  registros.filter(r => r.estado === 'Pendiente').length,
+    enProceso:   registros.filter(r => r.estado === 'En proceso').length,
     completados: registros.filter(r => r.estado === 'Completado').length,
     altas:       registros.filter(r => r.prioridad === 'Alta').length,
   };
+
+  const hayFiltro = busqueda || filtroEstado || filtroTipo || filtroPrio;
 
   return (
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Mantenimientos</h1>
+          <h1 className="text-xl font-black text-slate-800">🔧 Mantenimientos</h1>
           <p className="text-xs text-slate-400 mt-0.5">Registro y seguimiento de mantenimientos técnicos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
@@ -332,17 +547,22 @@ export default function MantenimientosPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: 'Programados',  val: stats.programados, bg: 'bg-blue-50 border-blue-200',       txt: 'text-blue-700'    },
-          { label: 'En ejecución', val: stats.enEjecucion, bg: 'bg-amber-50 border-amber-200',     txt: 'text-amber-700'  },
-          { label: 'Completados',  val: stats.completados, bg: 'bg-emerald-50 border-emerald-200', txt: 'text-emerald-700' },
-          { label: 'Prioridad Alta', val: stats.altas,     bg: 'bg-red-50 border-red-200',         txt: 'text-red-700'    },
-        ].map(k => (
-          <div key={k.label} className={`rounded-2xl border p-4 ${k.bg}`}>
-            <p className={`text-2xl font-black ${k.txt}`}>{k.val}</p>
-            <p className="text-xs text-slate-500 mt-0.5">{k.label}</p>
-          </div>
-        ))}
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <p className="text-2xl font-black text-amber-700">{stats.pendientes}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Pendientes</p>
+        </div>
+        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+          <p className="text-2xl font-black text-blue-700">{stats.enProceso}</p>
+          <p className="text-xs text-slate-500 mt-0.5">En proceso</p>
+        </div>
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <p className="text-2xl font-black text-emerald-700">{stats.completados}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Completados</p>
+        </div>
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
+          <p className="text-2xl font-black text-red-700">{stats.altas}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Prioridad Alta</p>
+        </div>
       </div>
 
       {/* Filtros */}
@@ -351,10 +571,15 @@ export default function MantenimientosPage() {
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
-          <input type="text" placeholder="Buscar por descripción, equipo, finca, técnico..."
+          <input type="text" placeholder="Buscar por descripción, equipo, finca..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
         </div>
+        <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}
+          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-orange-400 focus:outline-none min-w-[140px] text-slate-700">
+          <option value="">Todos los tipos</option>
+          {TIPOS_MANT.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.key}</option>)}
+        </select>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
           className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-orange-400 focus:outline-none min-w-[140px] text-slate-700">
           <option value="">Todos los estados</option>
@@ -365,16 +590,16 @@ export default function MantenimientosPage() {
           <option value="">Toda prioridad</option>
           {PRIORIDADES.map(p => <option key={p}>{p}</option>)}
         </select>
-        {(busqueda || filtroEstado || filtroPrio) && (
-          <button onClick={() => { setBusqueda(''); setFiltroEstado(''); setFiltroPrio(''); }}
-            className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2 transition-colors">
+        {hayFiltro && (
+          <button onClick={() => { setBusqueda(''); setFiltroEstado(''); setFiltroTipo(''); setFiltroPrio(''); }}
+            className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2 transition-colors whitespace-nowrap">
             ✕ Limpiar
           </button>
         )}
       </div>
 
       <p className="text-xs text-slate-500 font-medium px-1">
-        {filtrados.length} mantenimiento{filtrados.length !== 1 ? 's' : ''}{(busqueda || filtroEstado || filtroPrio) ? ' encontrados' : ''}
+        {filtrados.length} mantenimiento{filtrados.length !== 1 ? 's' : ''}{hayFiltro ? ' encontrados' : ''}
       </p>
 
       {/* Lista */}
@@ -383,7 +608,7 @@ export default function MantenimientosPage() {
           <p className="text-4xl mb-3">🔧</p>
           <p className="text-slate-600 font-bold text-sm">Sin mantenimientos</p>
           <p className="text-slate-400 text-xs mt-1">
-            {busqueda || filtroEstado || filtroPrio ? 'Prueba con otros filtros' : 'Registra el primer mantenimiento técnico'}
+            {hayFiltro ? 'Prueba con otros filtros' : 'Registra el primer mantenimiento técnico'}
           </p>
         </div>
       ) : (
