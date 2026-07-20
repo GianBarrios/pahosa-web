@@ -1,14 +1,11 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 
-const ACCENT = '#B45309';
+const ACCENT       = '#B45309';
+const TONER_ACCENT = '#7C3AED';
 
-const TIPOS_REQ = [
-  'Laptop', 'Computadora de escritorio', 'Amplificador de señal',
-  'Tablet', 'Impresora', 'Meraki', 'Cámara',
-];
-
+/* ── Helpers ──────────────────────────────────────────────────────────────── */
 function fmtFecha(str) {
   if (!str) return '—';
   const [y, mo, d] = str.split('-').map(Number);
@@ -17,7 +14,12 @@ function fmtFecha(str) {
     day: 'numeric', month: 'short', year: 'numeric',
   });
 }
+function fechaHoy() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 
+/* ── UI primitivos ────────────────────────────────────────────────────────── */
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
@@ -29,8 +31,6 @@ function Spinner() {
   );
 }
 
-// ── Panel lateral de detalle ──────────────────────────────────────────────────
-
 function Fila({ label, valor }) {
   if (!valor) return null;
   return (
@@ -41,50 +41,182 @@ function Fila({ label, valor }) {
   );
 }
 
-function SeccionPanel({ titulo }) {
+function SecPanel({ titulo }) {
+  return <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2 mt-1">{titulo}</p>;
+}
+
+function Label({ children, optional }) {
   return (
-    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2 mt-1">{titulo}</p>
+    <label className="block text-xs font-semibold text-slate-600 mb-1">
+      {children}{optional && <span className="text-slate-400 font-normal ml-1">(opcional)</span>}
+    </label>
   );
 }
 
-function PanelDetalle({ req, onClose, onActualizado }) {
-  if (!req) return null;
-  const [cerrando, setCerrando] = useState(false);
-  const completado = req.estado === 'completado';
-  const items = req.items?.length
-    ? req.items
-    : req.tipo ? [{ tipo: req.tipo }] : [];
+const inputCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-amber-400 focus:outline-none';
+const inputPurpleCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-violet-400 focus:outline-none';
 
-  async function completar() {
-    if (!confirm('¿Marcar este requerimiento como completado?')) return;
-    setCerrando(true);
-    try {
-      await supabase.from('requerimientos').update({ estado: 'completado' }).eq('id', req.id);
-      onActualizado?.();
-      onClose();
-    } catch (e) { alert(e.message); }
-    finally { setCerrando(false); }
+/* ── Combobox de artículos del catálogo ───────────────────────────────────── */
+function ArticuloCombobox({ articulos, value, onChange }) {
+  const [texto, setTexto]   = useState('');
+  const [open, setOpen]     = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    setTexto(value ? `${value.codigo} — ${value.nombre}` : '');
+  }, [value]);
+
+  useEffect(() => {
+    function click(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }
+    document.addEventListener('mousedown', click);
+    return () => document.removeEventListener('mousedown', click);
+  }, []);
+
+  const filtrados = texto.length > 0 && !value
+    ? articulos.filter(a =>
+        a.nombre.toLowerCase().includes(texto.toLowerCase()) ||
+        a.codigo.toLowerCase().includes(texto.toLowerCase())
+      ).slice(0, 6)
+    : [];
+
+  return (
+    <div className="relative" ref={ref}>
+      <input className={inputCls + (value ? ' border-amber-400' : '')}
+        value={texto} placeholder="Buscar artículo por nombre o código..."
+        onChange={e => { setTexto(e.target.value); if (value) onChange(null); setOpen(true); }}
+        onFocus={() => setOpen(true)} />
+      {open && filtrados.length > 0 && (
+        <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+          {filtrados.map(a => (
+            <button key={a.id} type="button"
+              onClick={() => { onChange(a); setTexto(`${a.codigo} — ${a.nombre}`); setOpen(false); }}
+              className="w-full text-left px-3 py-2.5 text-sm hover:bg-amber-50 border-b border-slate-100 last:border-0">
+              <span className="font-bold text-amber-700 mr-2">#{a.codigo}</span>
+              <span className="text-slate-700">{a.nombre}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Combobox de impresoras ───────────────────────────────────────────────── */
+function ImpressoraCombobox({ impresoras, value, onChange }) {
+  const [texto, setTexto] = useState('');
+  const [open, setOpen]   = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    setTexto(value ? `${value.modelo || 'Sin modelo'} — Activo: ${value.activo || '—'}` : '');
+  }, [value]);
+
+  useEffect(() => {
+    function click(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }
+    document.addEventListener('mousedown', click);
+    return () => document.removeEventListener('mousedown', click);
+  }, []);
+
+  const filtrados = texto.length > 0 && !value
+    ? impresoras.filter(a =>
+        (a.modelo || '').toLowerCase().includes(texto.toLowerCase()) ||
+        String(a.activo || '').toLowerCase().includes(texto.toLowerCase())
+      ).slice(0, 6)
+    : [];
+
+  return (
+    <div className="relative" ref={ref}>
+      <input className={inputPurpleCls + (value ? ' border-violet-400' : '')}
+        value={texto} placeholder="Buscar por modelo o código de activo..."
+        onChange={e => { setTexto(e.target.value); if (value) onChange(null); setOpen(true); }}
+        onFocus={() => setOpen(true)} />
+      {open && filtrados.length > 0 && (
+        <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+          {filtrados.map(a => (
+            <button key={a.id} type="button"
+              onClick={() => { onChange(a); setTexto(`${a.modelo || 'Sin modelo'} — Activo: ${a.activo || '—'}`); setOpen(false); }}
+              className="w-full text-left px-3 py-2.5 text-sm hover:bg-violet-50 border-b border-slate-100 last:border-0">
+              <span className="font-bold text-violet-700 mr-2">#{a.activo || '—'}</span>
+              <span className="text-slate-700">{a.modelo || 'Sin modelo'}</span>
+              {a.empresa && <span className="text-slate-400 text-xs ml-2">{a.empresa}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════
+   MÓDULO EQUIPO DE COMPUTACIÓN
+══════════════════════════════════════════════════════ */
+
+/* ── Panel: nueva solicitud de equipo ────────────────────────────────────── */
+function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
+  const [fecha,          setFecha]          = useState('');
+  const [nombreAutoriza, setNombreAutoriza] = useState('');
+  const [items,          setItems]          = useState([itemVacio()]);
+  const [articulos,      setArticulos]      = useState([]);
+  const [guardando,      setGuardando]      = useState(false);
+  const [error,          setError]          = useState('');
+
+  function itemVacio() {
+    return { _id: Math.random(), articulo: null, nombre_responsable: '', codigo_responsable: '', unidad_negocio: '' };
   }
 
+  useEffect(() => {
+    if (!visible) return;
+    setFecha(fechaHoy()); setNombreAutoriza(''); setItems([itemVacio()]); setError('');
+    supabase.from('articulos').select('*').eq('estado', 'Activo').order('nombre')
+      .then(({ data }) => setArticulos(data || []));
+  }, [visible]);
+
+  async function guardar() {
+    if (!fecha) { setError('Selecciona la fecha.'); return; }
+    for (let i = 0; i < items.length; i++) {
+      if (!items[i].articulo)               { setError(`Selecciona el artículo ${i+1}.`); return; }
+      if (!items[i].nombre_responsable.trim()) { setError(`Ingresa el responsable del artículo ${i+1}.`); return; }
+    }
+    setGuardando(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const uid = session?.user?.id ?? null;
+      const itemsGuardar = items.map(it => ({
+        articulo_id:        it.articulo.id,
+        codigo_articulo:    it.articulo.codigo,
+        tipo:               it.articulo.nombre,
+        nombre_responsable: it.nombre_responsable.trim().toUpperCase(),
+        codigo_responsable: it.codigo_responsable.trim() || null,
+        unidad_negocio:     it.unidad_negocio.trim().toUpperCase() || null,
+        codigo_principal:   null,
+        codigo_secundario:  null,
+      }));
+      const { error: err } = await supabase.from('requerimientos').insert({
+        tecnico_id:         uid,
+        fecha,
+        tipo:               itemsGuardar.map(i => i.tipo).join(', '),
+        items:              itemsGuardar,
+        nombre_responsable: itemsGuardar[0].nombre_responsable,
+        nombre_autoriza:    nombreAutoriza.trim().toUpperCase() || null,
+        estado:             'pendiente',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuardando(false); }
+  }
+
+  if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
-      <div className="w-[420px] bg-white h-full shadow-2xl flex flex-col overflow-hidden"
-        onClick={e => e.stopPropagation()}>
-        {/* Header */}
-        <div className="p-4 flex items-start justify-between shrink-0"
-          style={{ background: completado ? '#166534' : ACCENT }}>
-          <div className="flex-1 min-w-0 pr-2">
-            <p className="text-white font-black text-sm leading-snug">
-              📋 Requerimiento · {items.length} artículo{items.length !== 1 ? 's' : ''}
-            </p>
-            <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
-              {completado ? '✅ Completado' : '🕐 Pendiente'}
-              {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
-            </p>
+      <div className="w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="p-4 flex items-start justify-between shrink-0" style={{ background: ACCENT }}>
+          <div>
+            <p className="text-white font-black text-sm">📋 Nueva Solicitud de Equipo</p>
+            <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Requerimiento de artículos</p>
           </div>
-          <button onClick={onClose}
-            className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -92,66 +224,185 @@ function PanelDetalle({ req, onClose, onActualizado }) {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {/* Solicitud */}
           <div>
-            <SeccionPanel titulo="📋 Solicitud" />
+            <Label>📅 Fecha de solicitud</Label>
+            <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className={inputCls} />
+          </div>
+          <div>
+            <Label optional>✅ Nombre de quien autoriza</Label>
+            <input type="text" value={nombreAutoriza} onChange={e => setNombreAutoriza(e.target.value.toUpperCase())}
+              placeholder="Nombre del autorizante" className={inputCls} />
+          </div>
+
+          <div className="border-t border-slate-100 pt-3">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-3">
+              Artículos ({items.length})
+            </p>
+            <div className="space-y-4">
+              {items.map((item, idx) => (
+                <div key={item._id} className="border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100" style={{ background: '#FEF9F0' }}>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
+                      style={{ background: ACCENT }}>{idx+1}</span>
+                    <span className="text-xs font-bold text-slate-700 flex-1">Artículo {idx+1}</span>
+                    {items.length > 1 && (
+                      <button onClick={() => setItems(prev => prev.filter(i => i._id !== item._id))}
+                        className="text-slate-400 hover:text-red-500 text-sm">✕</button>
+                    )}
+                  </div>
+                  <div className="p-3 space-y-3">
+                    <div><Label>📦 Artículo</Label>
+                      <ArticuloCombobox articulos={articulos} value={item.articulo}
+                        onChange={art => setItems(prev => prev.map(i => i._id === item._id ? { ...i, articulo: art } : i))} />
+                    </div>
+                    <div><Label>👤 Nombre del responsable</Label>
+                      <input className={inputCls} value={item.nombre_responsable}
+                        onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, nombre_responsable: e.target.value.toUpperCase() } : i))}
+                        placeholder="Nombre completo" />
+                    </div>
+                    <div><Label optional>🔢 Código del responsable</Label>
+                      <input className={inputCls} value={item.codigo_responsable}
+                        onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, codigo_responsable: e.target.value } : i))}
+                        placeholder="Código del empleado" />
+                    </div>
+                    <div><Label optional>🏢 Unidad de negocio</Label>
+                      <input className={inputCls} value={item.unidad_negocio}
+                        onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, unidad_negocio: e.target.value.toUpperCase() } : i))}
+                        placeholder="Ej: TECNOLOGÍA, CONTABILIDAD..." />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => setItems(prev => [...prev, itemVacio()])}
+              className="mt-3 w-full py-2 border-2 border-dashed border-amber-300 text-amber-700 hover:border-amber-400 hover:bg-amber-50 rounded-xl text-sm font-bold transition-colors">
+              ＋ Agregar otro artículo
+            </button>
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-slate-100 shrink-0 space-y-2">
+          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          <button onClick={guardar} disabled={guardando}
+            className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
+            style={{ background: ACCENT }}>
+            {guardando ? 'Guardando...' : '📋 Guardar requerimiento'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Panel: detalle y completar equipo (con ModalActivos inline) ──────────── */
+function PanelDetalleEquipo({ req, onClose, onActualizado }) {
+  if (!req) return null;
+  const [modoActivos, setModoActivos] = useState(false);
+  const [itemsActivos, setItemsActivos] = useState([]);
+  const [numReq,       setNumReq]       = useState('');
+  const [guardando,    setGuardando]    = useState(false);
+  const [error,        setError]        = useState('');
+
+  const completado = req.estado === 'completado';
+  const items = req.items?.length ? req.items : (req.tipo ? [{ tipo: req.tipo }] : []);
+
+  useEffect(() => {
+    setModoActivos(false); setNumReq(''); setError('');
+    setItemsActivos(items.map(i => ({
+      tipo:               i.tipo || i.nombre || 'Equipo',
+      nombre_responsable: i.nombre_responsable || '',
+      unidad_negocio:     i.unidad_negocio || '',
+      principal:          '',
+      secundario:         '',
+    })));
+  }, [req?.id]);
+
+  async function guardarActivos() {
+    setGuardando(true); setError('');
+    try {
+      const orig = req.items?.length ? req.items : [{ tipo: req.tipo || 'Equipo' }];
+      const itemsSaved = orig.map((oi, idx) => ({
+        ...oi,
+        codigo_principal:  itemsActivos[idx]?.principal.trim()  || null,
+        codigo_secundario: itemsActivos[idx]?.secundario.trim() || null,
+      }));
+      const primero = itemsSaved[0] || {};
+      const { error: err } = await supabase.from('requerimientos').update({
+        items:                    itemsSaved,
+        codigo_activo_principal:  primero.codigo_principal  || null,
+        codigo_activo_secundario: primero.codigo_secundario || null,
+        numero_requerimiento:     numReq.trim() || null,
+        estado:                   'completado',
+      }).eq('id', req.id);
+      if (err) throw err;
+      onActualizado?.();
+      onClose();
+    } catch (e) { setError(e.message); }
+    finally { setGuardando(false); }
+  }
+
+  function setItemField(idx, campo, val) {
+    setItemsActivos(arr => arr.map((item, i) => i === idx ? { ...item, [campo]: val } : item));
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex" onClick={onClose}>
+      <div className="flex-1 bg-black/40 backdrop-blur-sm" />
+      <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="p-4 flex items-start justify-between shrink-0"
+          style={{ background: completado ? '#166534' : ACCENT }}>
+          <div className="flex-1 min-w-0 pr-2">
+            <p className="text-white font-black text-sm">
+              📋 Requerimiento · {items.length} artículo{items.length !== 1 ? 's' : ''}
+            </p>
+            <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              {completado ? '✅ Completado' : '🕐 Pendiente'}
+              {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
+            </p>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Info de la solicitud */}
+          <div>
+            <SecPanel titulo="📋 Solicitud" />
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <Fila label="📅 Fecha"      valor={fmtFecha(req.fecha)} />
-              <Fila label="✅ Autoriza"   valor={req.nombre_autoriza} />
-              {req.numero_requerimiento && (
-                <Fila label="📝 N.º req." valor={req.numero_requerimiento} />
-              )}
+              <Fila label="📅 Fecha"     valor={fmtFecha(req.fecha)} />
+              <Fila label="✅ Autoriza"  valor={req.nombre_autoriza} />
+              {req.numero_requerimiento && <Fila label="📝 N.º req." valor={req.numero_requerimiento} />}
             </div>
           </div>
 
-          {/* Artículos — uno por uno */}
+          {/* Artículos */}
           <div>
-            <SeccionPanel titulo={`📦 Artículos (${items.length})`} />
+            <SecPanel titulo={`📦 Artículos (${items.length})`} />
             <div className="space-y-3">
               {items.map((item, idx) => {
-                const princip = item.codigo_principal
-                  ?? (idx === 0 ? req.codigo_activo_principal : null);
-                const secund  = item.codigo_secundario
-                  ?? (idx === 0 ? req.codigo_activo_secundario : null);
+                const princip = item.codigo_principal ?? (idx === 0 ? req.codigo_activo_principal : null);
+                const secund  = item.codigo_secundario ?? (idx === 0 ? req.codigo_activo_secundario : null);
                 return (
                   <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                    {/* Cabecera del ítem */}
-                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100"
-                      style={{ background: '#FEF9F0' }}>
+                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100" style={{ background: '#FEF9F0' }}>
                       <span className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black shrink-0"
-                        style={{ background: ACCENT }}>
-                        {idx + 1}
-                      </span>
+                        style={{ background: ACCENT }}>{idx+1}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black text-slate-800 truncate">
-                          {item.tipo || item.nombre || '—'}
-                        </p>
+                        <p className="text-xs font-black text-slate-800 truncate">{item.tipo || item.nombre || '—'}</p>
                         {item.codigo_articulo && (
-                          <p className="text-[10px] font-bold mt-0.5" style={{ color: ACCENT }}>
-                            Código: #{item.codigo_articulo}
-                          </p>
+                          <p className="text-[10px] font-bold mt-0.5" style={{ color: ACCENT }}>Código: #{item.codigo_articulo}</p>
                         )}
                       </div>
                     </div>
-
-                    {/* Responsable del ítem */}
                     <div className="px-3 py-2 space-y-1.5">
-                      {item.nombre_responsable && (
-                        <Fila label="👤 Responsable" valor={item.nombre_responsable} />
-                      )}
-                      {item.codigo_responsable && (
-                        <Fila label="🔢 Código"      valor={item.codigo_responsable} />
-                      )}
-                      {item.unidad_negocio && (
-                        <Fila label="🏢 Unidad"      valor={item.unidad_negocio} />
-                      )}
-                      {/* Activos fijos si completado */}
-                      {completado && princip && (
-                        <Fila label="🏷 Activo princ."  valor={princip} />
-                      )}
-                      {completado && secund && (
-                        <Fila label="🏷 Activo secund." valor={secund} />
-                      )}
+                      {item.nombre_responsable && <Fila label="👤 Responsable" valor={item.nombre_responsable} />}
+                      {item.codigo_responsable && <Fila label="🔢 Código"      valor={item.codigo_responsable} />}
+                      {item.unidad_negocio     && <Fila label="🏢 Unidad"      valor={item.unidad_negocio} />}
+                      {completado && princip   && <Fila label="🏷 Activo princ."  valor={princip} />}
+                      {completado && secund    && <Fila label="🏷 Activo secund." valor={secund} />}
                       {!item.nombre_responsable && !princip && !secund && (
                         <p className="text-[11px] text-slate-400 italic">Sin responsable asignado</p>
                       )}
@@ -162,12 +413,65 @@ function PanelDetalle({ req, onClose, onActualizado }) {
             </div>
           </div>
 
-          {/* Botón completar — solo si pendiente */}
+          {/* Sección ModalActivos inline — solo si pendiente */}
           {!completado && (
-            <button onClick={completar} disabled={cerrando}
-              className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
-              {cerrando ? 'Guardando...' : '✅ Marcar como completado'}
-            </button>
+            <div>
+              {!modoActivos ? (
+                <button onClick={() => setModoActivos(true)}
+                  className="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
+                  🏷 Completar requerimiento
+                </button>
+              ) : (
+                <div className="border border-emerald-200 rounded-xl overflow-hidden">
+                  <div className="bg-emerald-700 px-4 py-3">
+                    <p className="text-white font-black text-sm">🏷 Activos Fijos</p>
+                    <p className="text-emerald-200 text-[11px] mt-0.5">Asigna los códigos de activo y número de requerimiento</p>
+                  </div>
+                  <div className="p-4 space-y-4 bg-white">
+                    {itemsActivos.map((item, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide border-b border-slate-100 pb-1">
+                          Artículo {idx+1}: {item.tipo}
+                        </div>
+                        {item.nombre_responsable && (
+                          <div className="text-xs text-slate-500">👤 {item.nombre_responsable}
+                            {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}</div>
+                        )}
+                        <div>
+                          <Label optional>🏷 Código de activo fijo</Label>
+                          <input className={inputCls} value={item.principal}
+                            onChange={e => setItemField(idx, 'principal', e.target.value)}
+                            placeholder="Ej: ACT-0012345" />
+                        </div>
+                        <div>
+                          <Label optional>🏷 Código secundario</Label>
+                          <input className={inputCls} value={item.secundario}
+                            onChange={e => setItemField(idx, 'secundario', e.target.value)}
+                            placeholder="Ej: ACT-0067890" />
+                        </div>
+                      </div>
+                    ))}
+                    <div className="border-t border-slate-100 pt-3">
+                      <Label optional>📝 Número de requerimiento</Label>
+                      <input className={inputCls} value={numReq}
+                        onChange={e => setNumReq(e.target.value)}
+                        placeholder="Ej: REQ-2026-0042" />
+                    </div>
+                    {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+                    <div className="flex gap-2">
+                      <button onClick={() => setModoActivos(false)}
+                        className="flex-1 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50">
+                        Cancelar
+                      </button>
+                      <button onClick={guardarActivos} disabled={guardando}
+                        className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 transition-colors">
+                        {guardando ? 'Guardando...' : '✅ Completar'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -175,29 +479,21 @@ function PanelDetalle({ req, onClose, onActualizado }) {
   );
 }
 
-// ── Tarjeta de lista ──────────────────────────────────────────────────────────
-
+/* ── Tarjeta equipo ───────────────────────────────────────────────────────── */
 function TarjetaReq({ req, onClick }) {
   const completado = req.estado === 'completado';
   const items = req.items?.length ? req.items : (req.tipo ? [{ tipo: req.tipo }] : []);
-  const responsablesUnicos = [...new Set(items.map(i => i.nombre_responsable).filter(Boolean))];
-
+  const responsables = [...new Set(items.map(i => i.nombre_responsable).filter(Boolean))];
   return (
     <button onClick={() => onClick(req)}
       className="w-full text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-amber-300 hover:shadow-md transition-all group">
-
-      {/* Barra de color superior */}
       <div className="h-1" style={{ background: completado ? '#22C55E' : '#F59E0B' }} />
-
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            {/* Contador de artículos */}
             <p className="text-[11px] font-bold mb-1.5" style={{ color: ACCENT }}>
               📋 {items.length} artículo{items.length !== 1 ? 's' : ''}
             </p>
-
-            {/* Lista compacta de artículos con código */}
             <div className="space-y-1 mb-2">
               {items.slice(0, 3).map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2">
@@ -212,32 +508,18 @@ function TarjetaReq({ req, onClick }) {
                   </span>
                 </div>
               ))}
-              {items.length > 3 && (
-                <p className="text-[11px] text-slate-400 italic">
-                  +{items.length - 3} más...
-                </p>
-              )}
+              {items.length > 3 && <p className="text-[11px] text-slate-400 italic">+{items.length - 3} más...</p>}
             </div>
-
-            {/* Responsables */}
-            {responsablesUnicos.length > 0 && (
-              <p className="text-[11px] text-slate-500 truncate">
-                👤 {responsablesUnicos.join(' · ')}
-              </p>
+            {responsables.length > 0 && (
+              <p className="text-[11px] text-slate-500 truncate">👤 {responsables.join(' · ')}</p>
             )}
-
             {req.numero_requerimiento && (
-              <p className="text-[11px] font-semibold mt-1" style={{ color: ACCENT }}>
-                Req: {req.numero_requerimiento}
-              </p>
+              <p className="text-[11px] font-semibold mt-1" style={{ color: ACCENT }}>Req: {req.numero_requerimiento}</p>
             )}
           </div>
-
           <div className="flex flex-col items-end gap-2 shrink-0">
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
-              completado
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-amber-50 text-amber-700 border-amber-200'
+              completado ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
             }`}>
               {completado ? '✅ Completado' : '🕐 Pendiente'}
             </span>
@@ -249,132 +531,584 @@ function TarjetaReq({ req, onClick }) {
   );
 }
 
-// ── Página principal ──────────────────────────────────────────────────────────
+/* ══════════════════════════════════════════════════════
+   MÓDULO TONER DE IMPRESORA
+══════════════════════════════════════════════════════ */
 
+/* ── Panel: nueva solicitud de toner ─────────────────────────────────────── */
+function PanelNuevoToner({ visible, onClose, onGuardado }) {
+  const [fecha,      setFecha]      = useState('');
+  const [items,      setItems]      = useState([tonerVacio()]);
+  const [impresoras, setImpresoras] = useState([]);
+  const [guardando,  setGuardando]  = useState(false);
+  const [error,      setError]      = useState('');
+
+  function tonerVacio() { return { _id: Math.random(), impresora: null, cantidad: '', numero_caso: '' }; }
+
+  useEffect(() => {
+    if (!visible) return;
+    setFecha(fechaHoy()); setItems([tonerVacio()]); setError('');
+    supabase.from('impresoras').select('*').eq('estado', 'Activo').order('modelo')
+      .then(({ data }) => setImpresoras(data || []));
+  }, [visible]);
+
+  async function guardar() {
+    if (!fecha) { setError('Selecciona la fecha.'); return; }
+    for (let i = 0; i < items.length; i++) {
+      if (!items[i].impresora) { setError(`Selecciona la impresora del toner ${i+1}.`); return; }
+      if (!items[i].cantidad.trim()) { setError(`Ingresa la cantidad del toner ${i+1}.`); return; }
+    }
+    setGuardando(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const uid = session?.user?.id ?? null;
+      const itemsGuardar = items.map(it => ({
+        impresora_id:    it.impresora.id,
+        modelo:          it.impresora.modelo || null,
+        empresa:         it.impresora.empresa || null,
+        activo:          it.impresora.activo || null,
+        modelo_toner:    it.impresora.modelo_toner || null,
+        cantidad:        parseInt(it.cantidad) || 1,
+        numero_caso:     it.numero_caso.trim().toUpperCase() || null,
+        fecha_recepcion: null,
+      }));
+      const { error: err } = await supabase.from('requerimientos_toner').insert({
+        tecnico_id: uid,
+        fecha,
+        items:      itemsGuardar,
+        estado:     'pendiente de recibir',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuardando(false); }
+  }
+
+  if (!visible) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex" onClick={onClose}>
+      <div className="flex-1 bg-black/40 backdrop-blur-sm" />
+      <div className="w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="p-4 flex items-start justify-between shrink-0" style={{ background: TONER_ACCENT }}>
+          <div>
+            <p className="text-white font-black text-sm">🖨 Nueva Solicitud de Toner</p>
+            <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Toner de impresora</p>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div>
+            <Label>📅 Fecha de solicitud</Label>
+            <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className={inputPurpleCls} />
+          </div>
+
+          <div className="border-t border-slate-100 pt-3">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-3">
+              Toners ({items.length})
+            </p>
+            <div className="space-y-4">
+              {items.map((item, idx) => (
+                <div key={item._id} className="border border-violet-200 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-violet-100" style={{ background: '#FAF5FF' }}>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
+                      style={{ background: TONER_ACCENT }}>{idx+1}</span>
+                    <span className="text-xs font-bold text-violet-700 flex-1">Toner {idx+1}</span>
+                    {items.length > 1 && (
+                      <button onClick={() => setItems(prev => prev.filter(i => i._id !== item._id))}
+                        className="text-slate-400 hover:text-red-500 text-sm">✕</button>
+                    )}
+                  </div>
+                  <div className="p-3 space-y-3">
+                    <div><Label>🖨 Modelo de impresora</Label>
+                      <ImpressoraCombobox impresoras={impresoras} value={item.impresora}
+                        onChange={imp => setItems(prev => prev.map(i => i._id === item._id ? { ...i, impresora: imp } : i))} />
+                    </div>
+                    <div><Label>🔢 Cantidad solicitada</Label>
+                      <input type="number" min="1" className={inputPurpleCls} value={item.cantidad}
+                        onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, cantidad: e.target.value } : i))}
+                        placeholder="Ej: 2" />
+                    </div>
+                    <div><Label optional>🎫 Número de caso</Label>
+                      <input className={inputPurpleCls} value={item.numero_caso}
+                        onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, numero_caso: e.target.value.toUpperCase() } : i))}
+                        placeholder="Ej: CASO-2026-0042" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => setItems(prev => [...prev, tonerVacio()])}
+              className="mt-3 w-full py-2 border-2 border-dashed border-violet-300 text-violet-700 hover:border-violet-400 hover:bg-violet-50 rounded-xl text-sm font-bold transition-colors">
+              ＋ Agregar otro toner
+            </button>
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-slate-100 shrink-0 space-y-2">
+          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          <button onClick={guardar} disabled={guardando}
+            className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
+            style={{ background: TONER_ACCENT }}>
+            {guardando ? 'Guardando...' : '🖨 Guardar solicitud de toner'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Panel: detalle de toner (ver + recepción) ────────────────────────────── */
+function PanelDetalleToner({ req, onClose, onActualizado }) {
+  if (!req) return null;
+  const [modoRecibir, setModoRecibir] = useState(false);
+  const [itemsLocal,  setItemsLocal]  = useState([]);
+  const [guardando,   setGuardando]   = useState(false);
+  const [error,       setError]       = useState('');
+
+  const completado = req.estado === 'completado';
+  const items = req.items || [];
+
+  useEffect(() => {
+    setModoRecibir(false); setError('');
+    setItemsLocal(items.map(i => ({ ...i })));
+  }, [req?.id]);
+
+  async function guardarRecepcion() {
+    setGuardando(true); setError('');
+    try {
+      const todosRecibidos = itemsLocal.every(i => i.fecha_recepcion);
+      const { error: err } = await supabase.from('requerimientos_toner').update({
+        items:  itemsLocal,
+        estado: todosRecibidos ? 'completado' : 'pendiente de recibir',
+      }).eq('id', req.id);
+      if (err) throw err;
+      onActualizado?.();
+      onClose();
+    } catch (e) { setError(e.message); }
+    finally { setGuardando(false); }
+  }
+
+  const recibidos = itemsLocal.filter(i => i.fecha_recepcion).length;
+
+  return (
+    <div className="fixed inset-0 z-50 flex" onClick={onClose}>
+      <div className="flex-1 bg-black/40 backdrop-blur-sm" />
+      <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="p-4 flex items-start justify-between shrink-0"
+          style={{ background: completado ? '#166534' : TONER_ACCENT }}>
+          <div className="flex-1 min-w-0 pr-2">
+            <p className="text-white font-black text-sm">🖨 Toner de Impresora</p>
+            <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              {completado ? '✅ Completado' : '🕐 Pendiente de recibir'}
+              {' · '}{items.length} toner{items.length !== 1 ? 's' : ''}
+              {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
+            </p>
+          </div>
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div>
+            <SecPanel titulo="📋 Solicitud" />
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+              <Fila label="📅 Fecha" valor={fmtFecha(req.fecha)} />
+            </div>
+          </div>
+
+          <div>
+            <SecPanel titulo={`🖨 Toners (${items.length})`} />
+            <div className="space-y-3">
+              {items.map((item, idx) => (
+                <div key={idx} className="border border-violet-200 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-violet-100" style={{ background: '#FAF5FF' }}>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
+                      style={{ background: item.fecha_recepcion ? '#166534' : TONER_ACCENT }}>
+                      {item.fecha_recepcion ? '✓' : idx+1}
+                    </span>
+                    <span className="text-xs font-bold text-violet-800 flex-1">{item.modelo || 'Sin modelo'}</span>
+                  </div>
+                  <div className="px-3 py-2 space-y-1.5">
+                    {item.empresa      && <Fila label="🏢 Empresa"     valor={item.empresa} />}
+                    {item.modelo_toner && <Fila label="🔖 Toner"       valor={item.modelo_toner} />}
+                    <Fila label="🔢 Cantidad"   valor={String(item.cantidad || 1)} />
+                    {item.numero_caso  && <Fila label="🎫 N.º caso"    valor={item.numero_caso} />}
+                    {item.fecha_recepcion && <Fila label="📦 Recibido" valor={fmtFecha(item.fecha_recepcion)} />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Modo recepción */}
+          {!completado && (
+            <div>
+              {!modoRecibir ? (
+                <button onClick={() => setModoRecibir(true)}
+                  className="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
+                  📦 Registrar recepción de toner
+                </button>
+              ) : (
+                <div className="border border-emerald-200 rounded-xl overflow-hidden">
+                  <div className="bg-emerald-700 px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <p className="text-white font-black text-sm">📦 Recepción de Toner</p>
+                      <p className="text-emerald-200 text-[11px] mt-0.5">{recibidos}/{itemsLocal.length} recibido{recibidos !== 1 ? 's' : ''}</p>
+                    </div>
+                  </div>
+                  <div className="p-4 space-y-4 bg-white">
+                    {itemsLocal.map((item, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <div className="bg-violet-50 border border-violet-200 rounded-lg p-2.5">
+                          <p className="text-xs font-bold text-violet-800">🖨 {item.modelo || 'Sin modelo'}</p>
+                          {item.empresa      && <p className="text-[11px] text-violet-600 mt-0.5">🏢 {item.empresa}</p>}
+                          {item.modelo_toner && <p className="text-[11px] text-violet-600">🔖 {item.modelo_toner}</p>}
+                          <p className="text-[11px] text-violet-600">🔢 Cantidad: {item.cantidad}</p>
+                          {item.numero_caso  && <p className="text-[11px] text-violet-600">🎫 {item.numero_caso}</p>}
+                        </div>
+                        <div>
+                          <Label optional>📅 Fecha de recepción</Label>
+                          <input type="date"
+                            value={itemsLocal[idx]?.fecha_recepcion || ''}
+                            onChange={e => setItemsLocal(arr => arr.map((it, i) => i === idx ? { ...it, fecha_recepcion: e.target.value || null } : it))}
+                            className={inputCls} />
+                        </div>
+                      </div>
+                    ))}
+                    {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+                    <div className="flex gap-2">
+                      <button onClick={() => setModoRecibir(false)}
+                        className="flex-1 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50">
+                        Cancelar
+                      </button>
+                      <button onClick={guardarRecepcion} disabled={guardando}
+                        className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40">
+                        {guardando ? 'Guardando...' : '✅ Guardar recepción'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Tarjeta toner ────────────────────────────────────────────────────────── */
+function TarjetaToner({ req, onClick }) {
+  const completado = req.estado === 'completado';
+  const items = req.items || [];
+  const recibidos = items.filter(i => i.fecha_recepcion).length;
+  return (
+    <button onClick={() => onClick(req)}
+      className="w-full text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-violet-300 hover:shadow-md transition-all group">
+      <div className="h-1" style={{ background: completado ? '#22C55E' : TONER_ACCENT }} />
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-bold mb-1.5" style={{ color: TONER_ACCENT }}>
+              🖨 {items.length} toner{items.length !== 1 ? 's' : ''}
+            </p>
+            <div className="space-y-1 mb-2">
+              {items.slice(0, 3).map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.fecha_recepcion ? 'bg-emerald-500' : 'bg-violet-400'}`} />
+                  <span className="text-sm font-bold text-slate-800 truncate group-hover:text-violet-700">
+                    {item.modelo || 'Sin modelo'}
+                    {item.cantidad ? ` × ${item.cantidad}` : ''}
+                  </span>
+                </div>
+              ))}
+              {items.length > 3 && <p className="text-[11px] text-slate-400 italic">+{items.length - 3} más...</p>}
+            </div>
+            {!completado && items.length > 0 && (
+              <p className="text-[11px] text-slate-500">{recibidos}/{items.length} recibido{recibidos !== 1 ? 's' : ''}</p>
+            )}
+          </div>
+          <div className="flex flex-col items-end gap-2 shrink-0">
+            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
+              completado
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-violet-50 text-violet-700 border-violet-200'
+            }`}>
+              {completado ? '✅ Completado' : '🕐 Pendiente de recibir'}
+            </span>
+            <span className="text-[11px] text-slate-400">{fmtFecha(req.fecha)}</span>
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+/* ══════════════════════════════════════════════════════
+   PÁGINA PRINCIPAL
+══════════════════════════════════════════════════════ */
 export default function RequerimientosPage() {
-  const [lista,        setLista]        = useState([]);
-  const [cargando,     setCargando]     = useState(true);
-  const [busqueda,     setBusqueda]     = useState('');
-  const [filtroEstado, setFiltroEstado] = useState('Todos');
-  const [seleccionado, setSeleccionado] = useState(null);
+  const [tab, setTab] = useState('equipo');
 
-  const cargar = useCallback(async () => {
-    setCargando(true);
-    const { data } = await supabase
-      .from('requerimientos')
-      .select('*')
-      .order('fecha', { ascending: false });
-    setLista(data || []);
-    setCargando(false);
+  // Equipo
+  const [listaEquipo,      setListaEquipo]      = useState([]);
+  const [cargandoEquipo,   setCargandoEquipo]   = useState(true);
+  const [busquedaEquipo,   setBusquedaEquipo]   = useState('');
+  const [filtroEstado,     setFiltroEstado]     = useState('Todos');
+  const [selEquipo,        setSelEquipo]        = useState(null);
+  const [panelNuevoEquipo, setPanelNuevoEquipo] = useState(false);
+
+  // Toner
+  const [listaToner,      setListaToner]      = useState([]);
+  const [cargandoToner,   setCargandoToner]   = useState(true);
+  const [busquedaToner,   setBusquedaToner]   = useState('');
+  const [selToner,        setSelToner]        = useState(null);
+  const [panelNuevoToner, setPanelNuevoToner] = useState(false);
+
+  const cargarEquipo = useCallback(async () => {
+    setCargandoEquipo(true);
+    const { data } = await supabase.from('requerimientos').select('*').order('fecha', { ascending: false });
+    setListaEquipo(data || []);
+    setCargandoEquipo(false);
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  const cargarToner = useCallback(async () => {
+    setCargandoToner(true);
+    const { data } = await supabase.from('requerimientos_toner').select('*').order('fecha', { ascending: false });
+    setListaToner(data || []);
+    setCargandoToner(false);
+  }, []);
 
-  const pendientes  = lista.filter(r => r.estado === 'pendiente').length;
-  const completados = lista.filter(r => r.estado === 'completado').length;
+  useEffect(() => { cargarEquipo(); cargarToner(); }, [cargarEquipo, cargarToner]);
 
-  const filtrados = lista.filter(r => {
+  // KPIs equipo
+  const pendientesEquipo  = listaEquipo.filter(r => r.estado === 'pendiente').length;
+  const completadosEquipo = listaEquipo.filter(r => r.estado === 'completado').length;
+
+  // KPIs toner
+  const pendientesToner  = listaToner.filter(r => r.estado === 'pendiente de recibir').length;
+  const completadosToner = listaToner.filter(r => r.estado === 'completado').length;
+
+  // Filtrado equipo
+  const filtradosEquipo = listaEquipo.filter(r => {
     if (filtroEstado === 'Pendiente'  && r.estado !== 'pendiente')  return false;
     if (filtroEstado === 'Completado' && r.estado !== 'completado') return false;
-    if (!busqueda.trim()) return true;
-    const q = busqueda.toLowerCase();
+    const q = busquedaEquipo.toLowerCase();
+    if (!q) return true;
     const textoItems = (r.items || []).flatMap(i =>
       [i.tipo, i.nombre, i.nombre_responsable, i.codigo_articulo, i.codigo_responsable]
     ).filter(Boolean).join(' ');
-    return [r.tipo, r.nombre_responsable, r.unidad_negocio,
-            r.numero_requerimiento, r.fecha, r.nombre_autoriza, textoItems]
+    return [r.tipo, r.nombre_responsable, r.unidad_negocio, r.numero_requerimiento, r.fecha, r.nombre_autoriza, textoItems]
       .some(v => (v || '').toLowerCase().includes(q));
+  });
+
+  // Filtrado toner
+  const filtradosToner = listaToner.filter(r => {
+    const q = busquedaToner.toLowerCase();
+    if (!q) return true;
+    const textoItems = (r.items || []).flatMap(i =>
+      [i.modelo, i.empresa, i.modelo_toner, i.numero_caso]
+    ).filter(Boolean).join(' ');
+    return [r.fecha, textoItems].some(v => (v || '').toLowerCase().includes(q));
   });
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Header */}
+      {/* ── Header ── */}
       <div className="bg-white border-b border-slate-200 px-6 py-5">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-black text-slate-800">📋 Requerimientos</h1>
-            <p className="text-sm text-slate-500 mt-0.5">Solicitudes de equipos registradas</p>
+            <p className="text-sm text-slate-500 mt-0.5">Solicitudes de equipos y toner</p>
           </div>
-          <button onClick={cargar}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 hover:border-amber-300 text-slate-600 hover:text-amber-700 rounded-xl text-sm font-medium transition-colors">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-            </svg>
-            Actualizar
+          <div className="flex gap-2">
+            <button onClick={() => { cargarEquipo(); cargarToner(); }}
+              className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 hover:border-amber-300 text-slate-600 hover:text-amber-700 rounded-xl text-sm font-medium transition-colors">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round"
+                  d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              Actualizar
+            </button>
+            {tab === 'equipo' ? (
+              <button onClick={() => setPanelNuevoEquipo(true)}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition-colors"
+                style={{ background: ACCENT }}>
+                ＋ Nueva solicitud
+              </button>
+            ) : (
+              <button onClick={() => setPanelNuevoToner(true)}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition-colors"
+                style={{ background: TONER_ACCENT }}>
+                ＋ Nueva solicitud
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-1 mt-4 border border-slate-200 rounded-xl p-1 bg-slate-50 w-fit">
+          <button onClick={() => setTab('equipo')}
+            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              tab === 'equipo'
+                ? 'bg-white text-amber-700 shadow-sm border border-amber-200'
+                : 'text-slate-500 hover:text-slate-700'
+            }`}>
+            📋 Equipo de Computación
+            {pendientesEquipo > 0 && (
+              <span className="ml-2 bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                {pendientesEquipo}
+              </span>
+            )}
+          </button>
+          <button onClick={() => setTab('toner')}
+            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              tab === 'toner'
+                ? 'bg-white text-violet-700 shadow-sm border border-violet-200'
+                : 'text-slate-500 hover:text-slate-700'
+            }`}>
+            🖨 Toner de Impresora
+            {pendientesToner > 0 && (
+              <span className="ml-2 bg-violet-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+                {pendientesToner}
+              </span>
+            )}
           </button>
         </div>
       </div>
 
       <div className="p-6 space-y-5 max-w-5xl mx-auto">
-        {/* KPIs */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
-            <p className="text-3xl font-black text-slate-800">{lista.length}</p>
-            <p className="text-xs text-slate-500 font-semibold mt-1">Total</p>
-          </div>
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center shadow-sm">
-            <p className="text-3xl font-black text-amber-700">{pendientes}</p>
-            <p className="text-xs text-amber-600 font-semibold mt-1">Pendientes</p>
-          </div>
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center shadow-sm">
-            <p className="text-3xl font-black text-emerald-700">{completados}</p>
-            <p className="text-xs text-emerald-600 font-semibold mt-1">Completados</p>
-          </div>
-        </div>
 
-        {/* Filtros */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
-              fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-            </svg>
-            <input type="text"
-              placeholder="Buscar por tipo, responsable, unidad, número de req..."
-              value={busqueda} onChange={e => setBusqueda(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100" />
-          </div>
-          <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-amber-400 focus:outline-none min-w-[150px] text-slate-700 font-medium">
-            <option>Todos</option>
-            <option>Pendiente</option>
-            <option>Completado</option>
-          </select>
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
-            <span className="font-bold" style={{ color: ACCENT }}>{filtrados.length}</span>
-            <span>resultado{filtrados.length !== 1 ? 's' : ''}</span>
-          </div>
-        </div>
+        {/* ══ TAB EQUIPO ══ */}
+        {tab === 'equipo' && (
+          <>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-slate-800">{listaEquipo.length}</p>
+                <p className="text-xs text-slate-500 font-semibold mt-1">Total</p>
+              </div>
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-amber-700">{pendientesEquipo}</p>
+                <p className="text-xs text-amber-600 font-semibold mt-1">Pendientes</p>
+              </div>
+              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-emerald-700">{completadosEquipo}</p>
+                <p className="text-xs text-emerald-600 font-semibold mt-1">Completados</p>
+              </div>
+            </div>
 
-        {/* Lista */}
-        {cargando ? (
-          <Spinner />
-        ) : filtrados.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="text-5xl mb-4">📋</p>
-            <p className="text-lg font-bold text-slate-600">Sin requerimientos</p>
-            <p className="text-sm text-slate-400 mt-1">
-              {busqueda || filtroEstado !== 'Todos'
-                ? 'Prueba con otros filtros'
-                : 'Aún no se han registrado requerimientos'}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {filtrados.map(r => (
-              <TarjetaReq key={r.id} req={r} onClick={setSeleccionado} />
-            ))}
-          </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+                  fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round"
+                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                <input type="text" placeholder="Buscar por artículo, responsable, número de req..."
+                  value={busquedaEquipo} onChange={e => setBusquedaEquipo(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
+                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-amber-400 focus:outline-none min-w-[150px]">
+                <option>Todos</option>
+                <option>Pendiente</option>
+                <option>Completado</option>
+              </select>
+              <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
+                <span className="font-bold" style={{ color: ACCENT }}>{filtradosEquipo.length}</span>
+                <span>resultado{filtradosEquipo.length !== 1 ? 's' : ''}</span>
+              </div>
+            </div>
+
+            {cargandoEquipo ? <Spinner /> : filtradosEquipo.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <p className="text-5xl mb-4">📋</p>
+                <p className="text-lg font-bold text-slate-600">Sin requerimientos</p>
+                <p className="text-sm text-slate-400 mt-1">
+                  {busquedaEquipo || filtroEstado !== 'Todos' ? 'Prueba con otros filtros' : 'Toca "+ Nueva solicitud" para registrar'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filtradosEquipo.map(r => (
+                  <TarjetaReq key={r.id} req={r} onClick={setSelEquipo} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* ══ TAB TONER ══ */}
+        {tab === 'toner' && (
+          <>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-slate-800">{listaToner.length}</p>
+                <p className="text-xs text-slate-500 font-semibold mt-1">Total</p>
+              </div>
+              <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-violet-700">{pendientesToner}</p>
+                <p className="text-xs text-violet-600 font-semibold mt-1">Pendiente de recibir</p>
+              </div>
+              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-emerald-700">{completadosToner}</p>
+                <p className="text-xs text-emerald-600 font-semibold mt-1">Completados</p>
+              </div>
+            </div>
+
+            <div className="relative">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+                fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round"
+                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input type="text" placeholder="Buscar por modelo de impresora, número de caso..."
+                value={busquedaToner} onChange={e => setBusquedaToner(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
+            </div>
+
+            {cargandoToner ? <Spinner /> : filtradosToner.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <p className="text-5xl mb-4">🖨</p>
+                <p className="text-lg font-bold text-slate-600">Sin solicitudes de toner</p>
+                <p className="text-sm text-slate-400 mt-1">
+                  {busquedaToner ? 'Prueba con otros términos' : 'Toca "+ Nueva solicitud" para registrar'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filtradosToner.map(r => (
+                  <TarjetaToner key={r.id} req={r} onClick={setSelToner} />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Panel de detalle */}
-      {seleccionado && (
-        <PanelDetalle req={seleccionado}
-          onClose={() => setSeleccionado(null)}
-          onActualizado={() => { setSeleccionado(null); cargar(); }} />
+      {/* ── Paneles / Modales ── */}
+      <PanelNuevoEquipo visible={panelNuevoEquipo} onClose={() => setPanelNuevoEquipo(false)}
+        onGuardado={() => { setPanelNuevoEquipo(false); cargarEquipo(); }} />
+
+      <PanelNuevoToner visible={panelNuevoToner} onClose={() => setPanelNuevoToner(false)}
+        onGuardado={() => { setPanelNuevoToner(false); cargarToner(); }} />
+
+      {selEquipo && (
+        <PanelDetalleEquipo req={selEquipo} onClose={() => setSelEquipo(null)}
+          onActualizado={() => { setSelEquipo(null); cargarEquipo(); }} />
+      )}
+
+      {selToner && (
+        <PanelDetalleToner req={selToner} onClose={() => setSelToner(null)}
+          onActualizado={() => { setSelToner(null); cargarToner(); }} />
       )}
     </div>
   );
