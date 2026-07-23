@@ -369,12 +369,64 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
 
         {/* Contenido scrolleable */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
+
+          {/* ── PENDIENTE: campos de activo PRIMERO (lo primero visible) ── */}
+          {!completado && (
+            <div className="border-2 border-emerald-400 rounded-xl overflow-hidden">
+              <div className="px-4 py-3" style={{ background: '#166534' }}>
+                <p className="text-white font-black text-sm">🏷 Activos Fijos — Completar requerimiento</p>
+                <p className="text-emerald-200 text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
+              </div>
+              <div className="p-4 space-y-4 bg-white">
+                {/* Número de requerimiento arriba del todo */}
+                <div>
+                  <Label optional>📝 Número de requerimiento</Label>
+                  <input className={inputCls} value={numReq}
+                    onChange={e => setNumReq(e.target.value.toUpperCase())}
+                    placeholder="Ej: REQ-2026-0042" />
+                </div>
+                {/* Un bloque por artículo */}
+                {itemsActivos.map((item, idx) => (
+                  <div key={idx} className="space-y-2 pt-2 border-t border-slate-100">
+                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">
+                      Artículo {idx + 1}: {item.tipo}
+                    </div>
+                    {item.nombre_responsable && (
+                      <div className="text-xs text-slate-500">
+                        👤 {item.nombre_responsable}
+                        {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}
+                      </div>
+                    )}
+                    <div>
+                      <Label optional>🏷 Código de activo principal</Label>
+                      <input className={inputCls} value={item.principal}
+                        onChange={e => setItemField(idx, 'principal', e.target.value.toUpperCase())}
+                        placeholder="Ej: 00123" />
+                    </div>
+                    <div>
+                      <Label optional>🏷 Código de activo secundario</Label>
+                      <input className={inputCls} value={item.secundario}
+                        onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
+                        placeholder="Ej: 00456" />
+                    </div>
+                  </div>
+                ))}
+                {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+                <button onClick={guardarActivos} disabled={guardando}
+                  className="w-full py-3 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+                  style={{ background: '#16a34a' }}>
+                  {guardando ? 'Guardando...' : '✅ Marcar como completado'}
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Info de la solicitud */}
           <div>
             <SecPanel titulo="📋 Solicitud" />
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <Fila label="📅 Fecha"     valor={fmtFecha(req.fecha)} />
-              <Fila label="✅ Autoriza"  valor={req.nombre_autoriza} />
+              <Fila label="📅 Fecha"    valor={fmtFecha(req.fecha)} />
+              <Fila label="✅ Autoriza" valor={req.nombre_autoriza} />
               {req.numero_requerimiento && <Fila label="📝 N.º req." valor={req.numero_requerimiento} />}
             </div>
           </div>
@@ -390,7 +442,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                   <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
                     <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100" style={{ background: '#FEF9F0' }}>
                       <span className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black shrink-0"
-                        style={{ background: ACCENT }}>{idx+1}</span>
+                        style={{ background: ACCENT }}>{idx + 1}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-black text-slate-800 truncate">{item.tipo || item.nombre || '—'}</p>
                         {item.codigo_articulo && (
@@ -413,62 +465,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
               })}
             </div>
           </div>
-
-          {/* Campos de activos — visibles directamente cuando está pendiente */}
-          {!completado && (
-            <div className="border border-emerald-200 rounded-xl overflow-hidden">
-              <div className="px-4 py-3" style={{ background: '#166534' }}>
-                <p className="text-white font-black text-sm">🏷 Activos Fijos</p>
-                <p className="text-emerald-200 text-[11px] mt-0.5">Asigna los códigos de activo y número de requerimiento</p>
-              </div>
-              <div className="p-4 space-y-4 bg-white">
-                {itemsActivos.map((item, idx) => (
-                  <div key={idx} className="space-y-2">
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide border-b border-slate-100 pb-1">
-                      Artículo {idx+1}: {item.tipo}
-                    </div>
-                    {item.nombre_responsable && (
-                      <div className="text-xs text-slate-500">
-                        👤 {item.nombre_responsable}
-                        {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}
-                      </div>
-                    )}
-                    <div>
-                      <Label optional>🏷 Código de activo principal</Label>
-                      <input className={inputCls} value={item.principal}
-                        onChange={e => setItemField(idx, 'principal', e.target.value.toUpperCase())}
-                        placeholder="Ej: ACT-0012345" />
-                    </div>
-                    <div>
-                      <Label optional>🏷 Código de activo secundario</Label>
-                      <input className={inputCls} value={item.secundario}
-                        onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
-                        placeholder="Ej: ACT-0067890" />
-                    </div>
-                  </div>
-                ))}
-                <div className="border-t border-slate-100 pt-3">
-                  <Label optional>📝 Número de requerimiento</Label>
-                  <input className={inputCls} value={numReq}
-                    onChange={e => setNumReq(e.target.value.toUpperCase())}
-                    placeholder="Ej: REQ-2026-0042" />
-                </div>
-                {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-              </div>
-            </div>
-          )}
         </div>
-
-        {/* Footer fijo — botón completar */}
-        {!completado && (
-          <div className="shrink-0 border-t border-slate-200 p-4 bg-white">
-            <button onClick={guardarActivos} disabled={guardando}
-              className="w-full py-3 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
-              style={{ background: '#16a34a' }}>
-              {guardando ? 'Guardando...' : '✅ Marcar como completado'}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
