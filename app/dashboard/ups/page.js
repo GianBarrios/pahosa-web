@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { supabase } from '../../../../lib/supabase';
+import { supabase } from '../../../lib/supabase';
 
 const ACCENT  = '#059669';
 const ESTADOS = ['Activo', 'En mantenimiento', 'Fuera de servicio', 'Baja'];
