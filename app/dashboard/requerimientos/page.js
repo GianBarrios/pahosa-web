@@ -297,7 +297,6 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
 /* ── Panel: detalle y completar equipo (con ModalActivos inline) ──────────── */
 function PanelDetalleEquipo({ req, onClose, onActualizado }) {
   if (!req) return null;
-  const [modoActivos, setModoActivos] = useState(false);
   const [itemsActivos, setItemsActivos] = useState([]);
   const [numReq,       setNumReq]       = useState('');
   const [guardando,    setGuardando]    = useState(false);
@@ -307,7 +306,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
   const items = req.items?.length ? req.items : (req.tipo ? [{ tipo: req.tipo }] : []);
 
   useEffect(() => {
-    setModoActivos(false); setNumReq(''); setError('');
+    setNumReq(''); setError('');
     setItemsActivos(items.map(i => ({
       tipo:               i.tipo || i.nombre || 'Equipo',
       nombre_responsable: i.nombre_responsable || '',
@@ -349,6 +348,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+        {/* Cabecera */}
         <div className="p-4 flex items-start justify-between shrink-0"
           style={{ background: completado ? '#166534' : ACCENT }}>
           <div className="flex-1 min-w-0 pr-2">
@@ -367,6 +367,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
           </button>
         </div>
 
+        {/* Contenido scrolleable */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Info de la solicitud */}
           <div>
@@ -413,67 +414,61 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
             </div>
           </div>
 
-          {/* Sección ModalActivos inline — solo si pendiente */}
+          {/* Campos de activos — visibles directamente cuando está pendiente */}
           {!completado && (
-            <div>
-              {!modoActivos ? (
-                <button onClick={() => setModoActivos(true)}
-                  className="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
-                  🏷 Completar requerimiento
-                </button>
-              ) : (
-                <div className="border border-emerald-200 rounded-xl overflow-hidden">
-                  <div className="bg-emerald-700 px-4 py-3">
-                    <p className="text-white font-black text-sm">🏷 Activos Fijos</p>
-                    <p className="text-emerald-200 text-[11px] mt-0.5">Asigna los códigos de activo y número de requerimiento</p>
-                  </div>
-                  <div className="p-4 space-y-4 bg-white">
-                    {itemsActivos.map((item, idx) => (
-                      <div key={idx} className="space-y-2">
-                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide border-b border-slate-100 pb-1">
-                          Artículo {idx+1}: {item.tipo}
-                        </div>
-                        {item.nombre_responsable && (
-                          <div className="text-xs text-slate-500">👤 {item.nombre_responsable}
-                            {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}</div>
-                        )}
-                        <div>
-                          <Label optional>🏷 Código de activo fijo</Label>
-                          <input className={inputCls} value={item.principal}
-                            onChange={e => setItemField(idx, 'principal', e.target.value)}
-                            placeholder="Ej: ACT-0012345" />
-                        </div>
-                        <div>
-                          <Label optional>🏷 Código secundario</Label>
-                          <input className={inputCls} value={item.secundario}
-                            onChange={e => setItemField(idx, 'secundario', e.target.value)}
-                            placeholder="Ej: ACT-0067890" />
-                        </div>
+            <div className="border border-emerald-200 rounded-xl overflow-hidden">
+              <div className="px-4 py-3" style={{ background: '#166534' }}>
+                <p className="text-white font-black text-sm">🏷 Activos Fijos</p>
+                <p className="text-emerald-200 text-[11px] mt-0.5">Asigna los códigos de activo y número de requerimiento</p>
+              </div>
+              <div className="p-4 space-y-4 bg-white">
+                {itemsActivos.map((item, idx) => (
+                  <div key={idx} className="space-y-2">
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wide border-b border-slate-100 pb-1">
+                      Artículo {idx+1}: {item.tipo}
+                    </div>
+                    {item.nombre_responsable && (
+                      <div className="text-xs text-slate-500">
+                        👤 {item.nombre_responsable}
+                        {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}
                       </div>
-                    ))}
-                    <div className="border-t border-slate-100 pt-3">
-                      <Label optional>📝 Número de requerimiento</Label>
-                      <input className={inputCls} value={numReq}
-                        onChange={e => setNumReq(e.target.value)}
-                        placeholder="Ej: REQ-2026-0042" />
+                    )}
+                    <div>
+                      <Label optional>🏷 Código de activo principal</Label>
+                      <input className={inputCls} value={item.principal}
+                        onChange={e => setItemField(idx, 'principal', e.target.value.toUpperCase())}
+                        placeholder="Ej: ACT-0012345" />
                     </div>
-                    {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-                    <div className="flex gap-2">
-                      <button onClick={() => setModoActivos(false)}
-                        className="flex-1 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50">
-                        Cancelar
-                      </button>
-                      <button onClick={guardarActivos} disabled={guardando}
-                        className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 transition-colors">
-                        {guardando ? 'Guardando...' : '✅ Completar'}
-                      </button>
+                    <div>
+                      <Label optional>🏷 Código de activo secundario</Label>
+                      <input className={inputCls} value={item.secundario}
+                        onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
+                        placeholder="Ej: ACT-0067890" />
                     </div>
                   </div>
+                ))}
+                <div className="border-t border-slate-100 pt-3">
+                  <Label optional>📝 Número de requerimiento</Label>
+                  <input className={inputCls} value={numReq}
+                    onChange={e => setNumReq(e.target.value.toUpperCase())}
+                    placeholder="Ej: REQ-2026-0042" />
                 </div>
-              )}
+                {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+              </div>
             </div>
           )}
         </div>
+
+        {/* Footer fijo — botón completar */}
+        {!completado && (
+          <div className="shrink-0 border-t border-slate-200 p-4 bg-white">
+            <button onClick={guardarActivos} disabled={guardando}
+              className="w-full py-3 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+              style={{ background: '#16a34a' }}>
+              {guardando ? 'Guardando...' : '✅ Marcar como completado'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
