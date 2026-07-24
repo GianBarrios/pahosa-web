@@ -220,21 +220,29 @@ async function descargarPDF(e) {
   dt(p2, s(e.estado_fisico_entrega), 93, 510, 8.8);
 
   // Foto del equipo — lado derecho del mismo recuadro (x ≈ 260-430, muY 510-631)
-  const fotoKey = e.archivos?.foto_key;
-  if (fotoKey) {
-    try {
+  // Imagen 130×100 → x=248-65=183, muY_top=505+(126-100)/2=518
+  const fotoKey    = e.archivos?.foto_key;
+  const fotoImagen = e.archivos?.foto_imagen;
+  try {
+    if (fotoImagen && fotoImagen.includes('base64,')) {
+      // Modelo personalizado — usar base64 directamente
+      const [hdr, b64data] = fotoImagen.split('base64,');
+      const fotoBytes = Uint8Array.from(atob(b64data), c => c.charCodeAt(0));
+      const fotoImg = hdr.includes('png')
+        ? await pdfDoc.embedPng(fotoBytes)
+        : await pdfDoc.embedJpg(fotoBytes);
+      p2.drawImage(fotoImg, { x: 183, y: rY(518, 100), width: 130, height: 100 });
+    } else if (fotoKey) {
+      // Modelo predefinido — cargar desde /equipos/
       const fotoResp = await fetch(`/equipos/${fotoKey}.png`);
       if (fotoResp.ok) {
         const fotoBytes = new Uint8Array(await fotoResp.arrayBuffer());
         const fotoImg = await pdfDoc.embedPng(fotoBytes);
-        // Centrar en el recuadro completo: x≈63-432 (ancho≈369, centro≈248)
-        // muY box: 505-631 (alto=126)
-        // Imagen 130×100 → x=248-65=183, muY_top=505+(126-100)/2=518
         p2.drawImage(fotoImg, { x: 183, y: rY(518, 100), width: 130, height: 100 });
       }
-    } catch (err) {
-      console.warn('[PDF] No se pudo insertar foto del equipo:', err?.message);
     }
+  } catch (err) {
+    console.warn('[PDF] No se pudo insertar foto del equipo:', err?.message);
   }
 
   const pdfBytes = await pdfDoc.save();
@@ -740,10 +748,11 @@ export default function EntregasPage() {
   const [busqueda,      setBusqueda]      = useState('');
   const [seleccion,     setSeleccion]     = useState(null);
   const [confirmando,   setConfirmando]   = useState(false);
-  const [editando,      setEditando]      = useState(null);   // entrega en edición
-  const [editDatos,     setEditDatos]     = useState({});     // campos editables
+  const [editando,      setEditando]      = useState(null);
+  const [editDatos,     setEditDatos]     = useState({});
   const [guardandoEdit, setGuardandoEdit] = useState(false);
   const [errEdit,       setErrEdit]       = useState('');
+  const [modelosCustom, setModelosCustom] = useState([]);
 
   const cargar = async () => {
     setCargando(true);
@@ -755,7 +764,14 @@ export default function EntregasPage() {
     setCargando(false);
   };
 
-  useEffect(() => { cargar(); }, []);
+  const cargarModelos = async () => {
+    const { data } = await supabase.from('modelos_equipo')
+      .select('id, label, imagen')
+      .order('created_at', { ascending: false });
+    setModelosCustom(data || []);
+  };
+
+  useEffect(() => { cargar(); cargarModelos(); }, []);
 
   const handleEliminar = async () => {
     if (!seleccion) return;
@@ -816,6 +832,8 @@ export default function EntregasPage() {
       observaciones:         e.observaciones         || '',
       // Foto del equipo
       foto_key:              e.archivos?.foto_key    || null,
+      foto_imagen:           e.archivos?.foto_imagen || null,
+      foto_label:            e.archivos?.foto_label  || null,
     });
     setErrEdit('');
     setEditando(e);
@@ -862,7 +880,11 @@ export default function EntregasPage() {
         estado_fisico:         editDatos.estado_fisico,
         estado_fisico_entrega: editDatos.estado_fisico_entrega,
         observaciones:         editDatos.observaciones,
-        archivos:              { foto_key: editDatos.foto_key || null },
+        archivos:              {
+                               foto_key:    editDatos.foto_key    || null,
+                               foto_imagen: editDatos.foto_imagen || null,
+                               foto_label:  editDatos.foto_label  || null,
+                             },
       }).eq('id', editando.id);
       if (error) throw error;
       setEditando(null);
@@ -1001,37 +1023,76 @@ export default function EntregasPage() {
                 {/* ── Foto del Equipo ── */}
                 <section>
                   <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Foto del Equipo</h3>
-                  <div className="grid grid-cols-4 gap-2">
-                    {FOTOS_WEB.map(f => {
-                      const seleccionada = editDatos.foto_key === f.key;
-                      return (
-                        <button
-                          key={f.key}
-                          type="button"
-                          onClick={() => setEditDatos(d => ({ ...d, foto_key: seleccionada ? null : f.key }))}
-                          className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
-                            seleccionada
-                              ? 'border-[#1A6B35] bg-green-50 shadow-md'
-                              : 'border-slate-200 bg-white hover:border-green-300 hover:bg-green-50/50'
-                          }`}
-                        >
-                          <div className={`w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden ${seleccionada ? 'ring-2 ring-[#1A6B35]/40' : ''}`}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={f.src} alt={f.label} className="w-full h-full object-contain p-1" />
-                          </div>
-                          <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#1A6B35]' : 'text-slate-500'}`}>
-                            {f.label}
-                          </span>
-                          {seleccionada && (
-                            <span className="text-[9px] font-bold text-white bg-[#1A6B35] rounded-full px-1.5 py-0.5">✓</span>
-                          )}
-                        </button>
-                      );
-                    })}
+
+                  {/* Modelos personalizados */}
+                  {modelosCustom.length > 0 && (
+                    <div className="mb-3">
+                      <p className="text-[10px] font-bold text-purple-600 uppercase tracking-wider mb-2">Personalizados</p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {modelosCustom.map(m => {
+                          const sel = editDatos.foto_imagen === m.imagen;
+                          return (
+                            <button key={m.id} type="button"
+                              onClick={() => setEditDatos(d => ({
+                                ...d,
+                                foto_key:    null,
+                                foto_imagen: sel ? null : m.imagen,
+                                foto_label:  sel ? null : m.label,
+                              }))}
+                              className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                                sel ? 'border-purple-500 bg-purple-50 shadow-md' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/50'
+                              }`}>
+                              <div className="w-14 h-14 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={m.imagen} alt={m.label} className="w-full h-full object-contain p-1" />
+                              </div>
+                              <span className={`text-[10px] font-medium text-center leading-tight ${sel ? 'text-purple-700' : 'text-slate-500'}`}>
+                                {m.label}
+                              </span>
+                              {sel && <span className="text-[9px] font-bold text-white bg-purple-600 rounded-full px-1.5 py-0.5">✓</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Modelos predefinidos */}
+                  <div>
+                    {modelosCustom.length > 0 && (
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Predefinidos</p>
+                    )}
+                    <div className="grid grid-cols-4 gap-2">
+                      {FOTOS_WEB.map(f => {
+                        const seleccionada = editDatos.foto_key === f.key && !editDatos.foto_imagen;
+                        return (
+                          <button key={f.key} type="button"
+                            onClick={() => setEditDatos(d => ({
+                              ...d,
+                              foto_key:    seleccionada ? null : f.key,
+                              foto_imagen: null,
+                              foto_label:  seleccionada ? null : f.label,
+                            }))}
+                            className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                              seleccionada ? 'border-[#1A6B35] bg-green-50 shadow-md' : 'border-slate-200 bg-white hover:border-green-300 hover:bg-green-50/50'
+                            }`}>
+                            <div className="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={f.src} alt={f.label} className="w-full h-full object-contain p-1" />
+                            </div>
+                            <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#1A6B35]' : 'text-slate-500'}`}>
+                              {f.label}
+                            </span>
+                            {seleccionada && <span className="text-[9px] font-bold text-white bg-[#1A6B35] rounded-full px-1.5 py-0.5">✓</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  {editDatos.foto_key && (
+
+                  {(editDatos.foto_key || editDatos.foto_imagen) && (
                     <p className="mt-2 text-xs text-green-700 font-medium">
-                      ✓ Seleccionado: {FOTOS_WEB.find(f => f.key === editDatos.foto_key)?.label}
+                      ✓ Seleccionado: {editDatos.foto_label || FOTOS_WEB.find(f => f.key === editDatos.foto_key)?.label}
                     </p>
                   )}
                 </section>
