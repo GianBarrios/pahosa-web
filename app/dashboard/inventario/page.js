@@ -19,7 +19,6 @@ async function verificarDuplicado(tabla, campo, valor, excluirId) {
 const CATEGORIAS = [
   { key: 'computo',    emoji: '💻', label: 'Cómputo',            desc: 'Laptops, desktops y servidores' },
   { key: 'ac',         emoji: '❄️', label: 'Aire Acondicionado',  desc: 'Unidades de climatización' },
-  { key: 'antenas',    emoji: '📡', label: 'Antenas',             desc: 'APs, repetidoras y señal' },
   { key: 'ups',        emoji: '🔋', label: 'UPS',                 desc: 'Sistemas de alimentación ininterrumpida' },
   { key: 'impresoras', emoji: '🖨️', label: 'Impresoras',          desc: 'Impresoras y equipos de impresión' },
 ];
@@ -1040,7 +1039,6 @@ export default function InventarioPage() {
       <div className="p-6 max-w-7xl mx-auto">
         {categoria === 'computo'    && <TabComputo    perfil={perfil} />}
         {categoria === 'ac'         && <TabAC         perfil={perfil} />}
-        {categoria === 'antenas'    && <TabAntenas />}
         {categoria === 'ups'        && <TabUPS />}
         {categoria === 'impresoras' && <TabImpresoras />}
       </div>

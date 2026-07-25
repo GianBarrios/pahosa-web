@@ -56,7 +56,7 @@ function Chips({ label, opciones, valor, onChange }) {
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
               valor === o ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-sky-300'
             }`}
-            style={valor === o ? { background: ACCENT } : {}}>
+            style={valor === o ? { background: '#0EA5E9' } : {}}>
             {o}
           </button>
         ))}
@@ -69,11 +69,10 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-md bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
-          style={{ background: ACCENT }}>
+        <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10 bg-gradient-to-r from-[#062236] to-[#083354]">
           <div>
             <h2 className="text-base font-bold text-white">{titulo}</h2>
-            <p className="text-xs text-white/70 mt-0.5">Infraestructura de red</p>
+            <p className="text-xs text-sky-300 mt-0.5">Infraestructura de red</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -589,32 +588,30 @@ export default function InfraestructuraPage() {
   const [categoria, setCategoria] = useState('torres');
 
   return (
-    <div className="bg-slate-50 min-h-full">
-      {/* Header */}
-      <div className="border-b border-slate-200 bg-white px-6 py-4">
-        <h1 className="text-xl font-black text-slate-800">🗼 Infraestructura</h1>
-        <p className="text-xs text-slate-400 mt-0.5">Torres · Antenas · IPs en uso</p>
-      </div>
-
-      {/* Tabs de categoría */}
-      <div className="border-b border-slate-200 bg-white px-6">
-        <div className="flex gap-1 overflow-x-auto">
-          {CATEGORIAS.map(cat => (
-            <button key={cat.key} onClick={() => setCategoria(cat.key)}
-              className={`flex items-center gap-2 px-4 py-3.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
-                categoria === cat.key
-                  ? 'border-sky-500 text-sky-700'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-              }`}>
-              <span>{cat.emoji}</span>
-              <span>{cat.label}</span>
-            </button>
-          ))}
+    <div className="min-h-screen bg-slate-50">
+      {/* Banner con pestañas — mismo estilo que Inventario */}
+      <div className="bg-gradient-to-r from-[#062236] to-[#083354] px-6 pt-5 pb-0">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-xl font-bold text-white">Infraestructura</h1>
+          <p className="text-sky-300 text-sm mt-0.5">Torres · Antenas · IPs en uso</p>
+          <div className="flex gap-1 mt-4 overflow-x-auto">
+            {CATEGORIAS.map(cat => (
+              <button key={cat.key} onClick={() => setCategoria(cat.key)}
+                className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold whitespace-nowrap rounded-t-xl border-b-2 transition-all ${
+                  categoria === cat.key
+                    ? 'bg-white/10 border-sky-400 text-white'
+                    : 'border-transparent text-sky-300/60 hover:text-white hover:bg-white/5'
+                }`}>
+                <span>{cat.emoji}</span>
+                <span>{cat.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Contenido */}
-      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+      <div className="p-6 max-w-7xl mx-auto">
         {categoria === 'torres'  && <TabTorres />}
         {categoria === 'antenas' && <TabAntenas />}
         {categoria === 'ips'     && <TabIPs />}
