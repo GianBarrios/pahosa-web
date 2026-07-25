@@ -106,6 +106,13 @@ function IcoMantenimiento({ cls }) {
     </svg>
   );
 }
+function IcoInfra({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h12M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-1.5m-15-13.5v13.5m7.5-13.5v13.5M12 3v13.5m4.5 0v4.5m-9 0v-4.5" />
+    </svg>
+  );
+}
 function IcoModelos({ cls }) {
   return (
     <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -131,9 +138,8 @@ const NAV_GRUPOS = [
   {
     grupo: 'Inventarios',
     items: [
-      { href: '/dashboard/inventario',  Ico: IcoInventario, label: 'Activos Fijos', soloSupervisor: false },
-      { href: '/dashboard/impresoras',  Ico: IcoImpresora,  label: 'Impresoras',    soloSupervisor: false },
-      { href: '/dashboard/ups',         Ico: IcoUps,        label: 'UPS',           soloSupervisor: false },
+      { href: '/dashboard/inventario',     Ico: IcoInventario, label: 'Equipos',         soloSupervisor: false },
+      { href: '/dashboard/infraestructura', Ico: IcoInfra,      label: 'Infraestructura', soloSupervisor: false },
     ],
   },
   {
