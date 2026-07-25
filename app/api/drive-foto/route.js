@@ -1,8 +1,18 @@
 // GET /api/drive-foto?id=DRIVE_FILE_ID
 // Proxy autenticado: obtiene la imagen de Google Drive con OAuth del usuario
-// y la devuelve al navegador.
+// y la devuelve al navegador o a la app móvil.
 
 import { google } from 'googleapis';
+
+const CORS = {
+  'Access-Control-Allow-Origin':  '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+export async function OPTIONS() {
+  return new Response(null, { status: 204, headers: CORS });
+}
 
 function getDriveClient() {
   const clientId     = process.env.GOOGLE_OAUTH_CLIENT_ID;
@@ -43,6 +53,7 @@ export async function GET(req) {
       headers: {
         'Content-Type':  mimeType,
         'Cache-Control': 'public, max-age=86400',
+        ...CORS,
       },
     });
 
