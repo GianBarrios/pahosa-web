@@ -233,8 +233,10 @@ async function descargarPDF(e) {
         : await pdfDoc.embedJpg(fotoBytes);
       p2.drawImage(fotoImg, { x: 183, y: rY(518, 100), width: 130, height: 100 });
     } else if (fotoKey) {
-      // Modelo predefinido — cargar desde /equipos/
-      const fotoResp = await fetch(`/equipos/${fotoKey}.png`);
+      // Modelo predefinido — buscar src real en FOTOS_WEB para evitar discrepancias entre key y nombre de archivo
+      const entrada = FOTOS_WEB.find(f => f.key === fotoKey);
+      const fotoUrl = entrada ? entrada.src : `/equipos/${fotoKey}.png`;
+      const fotoResp = await fetch(fotoUrl);
       if (fotoResp.ok) {
         const fotoBytes = new Uint8Array(await fotoResp.arrayBuffer());
         const fotoImg = await pdfDoc.embedPng(fotoBytes);
