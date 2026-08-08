@@ -291,6 +291,23 @@ function TabAntenas() {
   const [err,       setErr]       = useState('');
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
 
+  function descargarExcel() {
+    const cols = ['Ubicación','Nombre','IP','Frecuencia','Coordenada','Usuario','Contraseña','Modelo','Tipo','Firmware','MAC'];
+    const filas = items.map(r => [
+      r.ubicacion || '', r.nombre || '', r.ip || '', r.frecuencia || '',
+      r.coordenada || '', r.usuario || '', r.contrasena || '',
+      r.modelo || '', r.tipo || '', r.firmware || '', r.mac || '',
+    ]);
+    const csv = [cols, ...filas].map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `antenas_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const cargar = useCallback(async () => {
     setCargando(true);
     const { data } = await supabase.from('inventario_antenas').select('*').order('created_at', { ascending: false });
@@ -358,16 +375,25 @@ function TabAntenas() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
-          style={{ background: ACCENT }}>
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-          </svg>
-          Nueva antena
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={descargarExcel} disabled={items.length === 0}
+            className="flex items-center gap-1.5 text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 hover:bg-slate-50 text-slate-600 transition-colors disabled:opacity-40">
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            Descargar Excel
+          </button>
+          <button onClick={abrirNuevo}
+            className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+            style={{ background: ACCENT }}>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Nueva antena
+          </button>
+        </div>
       </div>
 
       <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar ubicación, nombre, IP, MAC, tipo..." />
@@ -387,7 +413,10 @@ function TabAntenas() {
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Frecuencia</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Modelo</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">MAC</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Contraseña</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Firmware</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Coordenada</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Usuario</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden 2xl:table-cell">Contraseña</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
                 </tr>
               </thead>
@@ -403,7 +432,10 @@ function TabAntenas() {
                     <td className="px-4 py-3 text-xs text-sky-700 font-medium hidden md:table-cell">{r.frecuencia || '—'}</td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell">{r.modelo || '—'}</td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-500 hidden lg:table-cell">{r.mac || '—'}</td>
-                    <td className="px-4 py-3 hidden xl:table-cell"><CeldaPassword valor={r.contrasena} /></td>
+                    <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell">{r.firmware || '—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-slate-500 hidden xl:table-cell">{r.coordenada || '—'}</td>
+                    <td className="px-4 py-3 text-slate-700 text-xs hidden xl:table-cell">{r.usuario || '—'}</td>
+                    <td className="px-4 py-3 hidden 2xl:table-cell"><CeldaPassword valor={r.contrasena} /></td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
