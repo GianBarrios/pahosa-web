@@ -52,15 +52,23 @@ export default function UsuariosPage() {
 
   async function cambiarRol(id, nuevoRol) {
     setGuardando(id);
-    await supabase.from('profiles').update({ rol: nuevoRol }).eq('id', id);
-    setUsuarios(prev => prev.map(u => u.id === id ? { ...u, rol: nuevoRol } : u));
+    const res = await fetch('/api/admin-perfil', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, rol: nuevoRol }),
+    });
+    if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, rol: nuevoRol } : u));
     setGuardando(null);
   }
 
   async function toggleActivo(id, activo) {
     setGuardando(id);
-    await supabase.from('profiles').update({ activo: !activo }).eq('id', id);
-    setUsuarios(prev => prev.map(u => u.id === id ? { ...u, activo: !activo } : u));
+    const res = await fetch('/api/admin-perfil', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, activo: !activo }),
+    });
+    if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, activo: !activo } : u));
     setGuardando(null);
   }
 
@@ -69,17 +77,13 @@ export default function UsuariosPage() {
     setErrorModal('');
     setCreando(true);
     try {
-      const email = nuevoEmail.includes('@') ? nuevoEmail : `${nuevoEmail}@pahosa.app`;
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password: nuevaPass,
-        options: { data: { nombre: nuevoNombre, rol: nuevoRol } },
+      const res = await fetch('/api/crear-usuario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: nuevoEmail, password: nuevaPass, nombre: nuevoNombre, rol: nuevoRol }),
       });
-      if (error) throw error;
-      if (data.user) {
-        await new Promise(r => setTimeout(r, 1000));
-        await supabase.from('profiles').upsert({ id: data.user.id, nombre: nuevoNombre, rol: nuevoRol, activo: true, must_change_password: true });
-      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Error al crear usuario');
       setModal(false);
       setNuevoNombre(''); setNuevoRol('tecnico'); setNuevoEmail(''); setNuevaPass('');
       await cargar();
