@@ -23,13 +23,14 @@ export default function UsuariosPage() {
   const [busqueda,    setBusqueda]    = useState('');
   const [guardando,   setGuardando]   = useState(null);
   const [modal,       setModal]       = useState(false);
-  const [nuevoNombre, setNuevoNombre] = useState('');
-  const [nuevoRol,    setNuevoRol]    = useState('tecnico');
-  const [nuevoEmail,  setNuevoEmail]  = useState('');
-  const [nuevaPass,   setNuevaPass]   = useState('');
-  const [errorModal,  setErrorModal]  = useState('');
-  const [creando,     setCreando]     = useState(false);
-  const [verPass,     setVerPass]     = useState(false);
+  const [nuevoNombre,  setNuevoNombre]  = useState('');
+  const [nuevoRol,     setNuevoRol]     = useState('tecnico');
+  const [nuevoEmail,   setNuevoEmail]   = useState('');
+  const [nuevaPass,    setNuevaPass]    = useState('');
+  const [nuevoDominio, setNuevoDominio] = useState('@pahosa.com');
+  const [errorModal,   setErrorModal]   = useState('');
+  const [creando,      setCreando]      = useState(false);
+  const [verPass,      setVerPass]      = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -77,15 +78,16 @@ export default function UsuariosPage() {
     setErrorModal('');
     setCreando(true);
     try {
+      const email = nuevoEmail.includes('@') ? nuevoEmail : `${nuevoEmail}${nuevoDominio}`;
       const res = await fetch('/api/crear-usuario', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: nuevoEmail, password: nuevaPass, nombre: nuevoNombre, rol: nuevoRol }),
+        body: JSON.stringify({ email, password: nuevaPass, nombre: nuevoNombre, rol: nuevoRol, empresa: nuevoDominio === '@pahosa.com' ? 'Pahosa' : 'Alamo' }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Error al crear usuario');
       setModal(false);
-      setNuevoNombre(''); setNuevoRol('tecnico'); setNuevoEmail(''); setNuevaPass('');
+      setNuevoNombre(''); setNuevoRol('tecnico'); setNuevoEmail(''); setNuevaPass(''); setNuevoDominio('@pahosa.com');
       await cargar();
     } catch (err) {
       setErrorModal(err.message || 'Error al crear usuario');
@@ -285,11 +287,18 @@ export default function UsuariosPage() {
                   className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1.5">Usuario o email</label>
-                <input type="text" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
-                  placeholder="usuario o correo@dominio.com" required
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
-                <p className="text-xs text-slate-400 mt-1">Si no incluye @, se agregará @pahosa.app automáticamente</p>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">Usuario</label>
+                <div className="flex gap-2">
+                  <input type="text" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
+                    placeholder="nombre.apellido" required
+                    className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
+                  <select value={nuevoDominio} onChange={e => setNuevoDominio(e.target.value)}
+                    className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700 font-medium">
+                    <option value="@pahosa.com">Pahosa</option>
+                    <option value="@alamo.com">Alamo</option>
+                  </select>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">El usuario iniciará sesión con este nombre y la empresa seleccionada</p>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Contraseña</label>

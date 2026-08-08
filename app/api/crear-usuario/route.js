@@ -2,12 +2,11 @@ import { getSupabaseAdmin } from '../../../lib/supabaseAdmin';
 
 export async function POST(req) {
   try {
-    const { email: rawEmail, password, nombre, rol } = await req.json();
-    if (!rawEmail || !password || !nombre) {
+    const { email, password, nombre, rol, empresa } = await req.json();
+    if (!email || !password || !nombre) {
       return Response.json({ error: 'Faltan campos obligatorios' }, { status: 400 });
     }
 
-    const email = rawEmail.includes('@') ? rawEmail : `${rawEmail}@pahosa.app`;
     const admin = getSupabaseAdmin();
 
     const { data, error } = await admin.auth.admin.createUser({
@@ -22,6 +21,7 @@ export async function POST(req) {
       id:                    data.user.id,
       nombre:                nombre.trim().toUpperCase(),
       rol:                   rol || 'tecnico',
+      empresa:               empresa || null,
       activo:                true,
       must_change_password:  true,
     });
