@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
+import * as XLSX from 'xlsx';
 
 const ACCENT = '#0EA5E9';
 
@@ -292,20 +293,24 @@ function TabAntenas() {
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
 
   function descargarExcel() {
-    const cols = ['Ubicación','Nombre','IP','Frecuencia','Coordenada','Usuario','Contraseña','Modelo','Tipo','Firmware','MAC'];
-    const filas = items.map(r => [
-      r.ubicacion || '', r.nombre || '', r.ip || '', r.frecuencia || '',
-      r.coordenada || '', r.usuario || '', r.contrasena || '',
-      r.modelo || '', r.tipo || '', r.firmware || '', r.mac || '',
-    ]);
-    const csv = [cols, ...filas].map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `antenas_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const filas = items.map(r => ({
+      'Ubicación':  r.ubicacion  || '',
+      'Nombre':     r.nombre     || '',
+      'IP':         r.ip         || '',
+      'Frecuencia': r.frecuencia || '',
+      'Coordenada': r.coordenada || '',
+      'Usuario':    r.usuario    || '',
+      'Contraseña': r.contrasena || '',
+      'Modelo':     r.modelo     || '',
+      'Tipo':       r.tipo       || '',
+      'Firmware':   r.firmware   || '',
+      'MAC':        r.mac        || '',
+    }));
+    const ws = XLSX.utils.json_to_sheet(filas);
+    ws['!cols'] = [20,24,16,12,22,14,16,22,12,14,18].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Antenas');
+    XLSX.writeFile(wb, `antenas_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 
   const cargar = useCallback(async () => {
@@ -383,7 +388,7 @@ function TabAntenas() {
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
             </svg>
-            Descargar Excel
+            Descargar .xlsx
           </button>
           <button onClick={abrirNuevo}
             className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
