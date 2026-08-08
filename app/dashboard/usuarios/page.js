@@ -65,15 +65,20 @@ export default function UsuariosPage() {
   async function eliminarUsuario(id, nombre) {
     if (!confirm(`¿Eliminar permanentemente a "${nombre}"? Esta acción no se puede deshacer.`)) return;
     setGuardando(id);
-    const res = await fetch('/api/eliminar-usuario', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch('/api/eliminar-usuario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Error al eliminar');
       setUsuarios(prev => prev.filter(u => u.id !== id));
+    } catch (err) {
+      alert(`Error al eliminar: ${err.message}`);
+    } finally {
+      setGuardando(null);
     }
-    setGuardando(null);
   }
 
   async function toggleActivo(id, activo) {
