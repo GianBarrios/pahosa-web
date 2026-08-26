@@ -4,7 +4,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 
-const INACTIVIDAD_MS  = 5 * 60 * 1000;  // 5 minutos → cerrar sesión
+const INACTIVIDAD_MS  = 10 * 60 * 1000; // 10 minutos → cerrar sesión
 const ADVERTENCIA_MS  = 30 * 1000;       // avisar 30 s antes
 
 /* ── Íconos SVG ── */
