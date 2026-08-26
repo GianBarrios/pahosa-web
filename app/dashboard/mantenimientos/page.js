@@ -143,9 +143,64 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onObs }) {
   );
 }
 
+/* ── Multi-selector de Aires (A/C) ───────────────────────────────────────── */
+function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
+  if (listaAc.length === 0) return (
+    <p className="text-sm text-slate-400 italic py-2">No hay equipos de A/C registrados en inventario</p>
+  );
+  return (
+    <div className="space-y-2">
+      {listaAc.map(a => {
+        const sel = a.id in acSel;
+        const datos = acSel[a.id] || { gramos: '', obs: '' };
+        return (
+          <div key={a.id} className={`border rounded-xl overflow-hidden transition-colors ${
+            sel ? 'border-cyan-300' : 'border-slate-200'
+          }`}>
+            <button type="button" onClick={() => onToggle(a.id)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+                sel ? 'bg-cyan-50' : 'bg-white hover:bg-slate-50'
+              }`}>
+              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
+                sel ? 'border-cyan-500 bg-cyan-500' : 'border-slate-300 bg-white'
+              }`}>
+                {sel && <span className="text-white text-[11px] font-black">✓</span>}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={`text-sm font-bold ${sel ? 'text-cyan-700' : 'text-slate-700'}`}>❄️ {a.activo}</p>
+                <p className="text-[11px] text-slate-400">
+                  {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
+                </p>
+              </div>
+            </button>
+            {sel && (
+              <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Gramos de refrigerante agregado</label>
+                  <input type="number" min="0" value={datos.gramos}
+                    onChange={e => onCampo(a.id, 'gramos', e.target.value)}
+                    placeholder={a.refrigerante_grs ? `Sugerido: ${a.refrigerante_grs} grs` : 'Ej: 500'}
+                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Observaciones de este equipo</label>
+                  <textarea value={datos.obs} onChange={e => onCampo(a.id, 'obs', e.target.value)}
+                    placeholder="Trabajo realizado, notas adicionales..."
+                    rows={2}
+                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none resize-none" />
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ── Modal formulario ────────────────────────────────────────────────────── */
 const VACIO_FORM = {
-  fecha: '', tipo: 'Computadoras', equipos: [], ups_sel: {},
+  fecha: '', tipo: 'Computadoras', equipos: [], ups_sel: {}, ac_sel: {},
   tecnico_asignado: '', descripcion: '', estado: 'Pendiente',
   observaciones: '', prioridad: 'Media', finca: '', proxima_fecha: '',
 };
@@ -156,9 +211,11 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   const [guardando, setG]      = useState(false);
   const [error,    setError]   = useState('');
   const [listaUps, setListaUps] = useState([]);
+  const [listaAc,  setListaAc]  = useState([]);
 
   const tipo   = tipoInfo(form.tipo);
   const esUps  = form.tipo === 'UPS';
+  const esAires = form.tipo === 'Aires';
 
   useEffect(() => {
     if (!visible) return;
@@ -170,6 +227,10 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
         equipos: Array.isArray(registro.equipos) ? registro.equipos
                  : registro.equipo ? [registro.equipo] : [],
         ups_sel: registro.ups_id ? { [registro.ups_id]: registro.observaciones || '' } : {},
+        ac_sel:  registro.ac_id ? { [registro.ac_id]: {
+          gramos: registro.gramos_refrigerante ?? '',
+          obs:    registro.observaciones || '',
+        } } : {},
       });
     } else {
       setForm({ ...VACIO_FORM, fecha: fechaHoy() });
@@ -181,6 +242,8 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (visible) {
       supabase.from('ups').select('id, nombre, serie').order('nombre')
         .then(({ data }) => setListaUps(data || []));
+      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, refrigerante_grs').order('activo')
+        .then(({ data }) => setListaAc(data || []));
     }
   }, [visible]);
 
@@ -194,11 +257,30 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     });
   }
 
+  function toggleAc(id) {
+    setForm(f => {
+      const sel = { ...f.ac_sel };
+      if (id in sel) {
+        delete sel[id];
+      } else {
+        const ac = listaAc.find(a => a.id === id);
+        sel[id] = { gramos: ac?.refrigerante_grs ?? '', obs: '' };
+      }
+      return { ...f, ac_sel: sel };
+    });
+  }
+
+  function setCampoAc(id, campo, val) {
+    setForm(f => ({ ...f, ac_sel: { ...f.ac_sel, [id]: { ...f.ac_sel[id], [campo]: val } } }));
+  }
+
   async function guardar(e) {
     e.preventDefault();
     const upsEntries = Object.entries(form.ups_sel);
+    const acEntries   = Object.entries(form.ac_sel);
     if (esUps && upsEntries.length === 0) { setError('Selecciona al menos un UPS.'); return; }
-    if (!esUps && !form.descripcion.trim()) { setError('La descripción es obligatoria.'); return; }
+    if (esAires && acEntries.length === 0) { setError('Selecciona al menos un equipo de A/C.'); return; }
+    if (!esUps && !esAires && !form.descripcion.trim()) { setError('La descripción es obligatoria.'); return; }
     setG(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -218,6 +300,25 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             prioridad:        form.prioridad,
             finca:            form.finca.trim().toUpperCase() || null,
             observaciones:    obs.trim().toUpperCase() || null,
+          });
+          if (err) throw err;
+        }
+      } else if (esAires) {
+        for (const [acId, datos] of acEntries) {
+          const ac = listaAc.find(a => a.id === acId);
+          const { error: err } = await supabase.from('mantenimientos').insert({
+            tecnico_id:          uid,
+            fecha:               form.fecha            || null,
+            tipo:                'Aires',
+            ac_id:               acId,
+            equipo:              ac?.activo            || null,
+            descripcion:         null,
+            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : null,
+            tecnico_asignado:    form.tecnico_asignado.trim().toUpperCase() || null,
+            estado:              form.estado,
+            prioridad:           form.prioridad,
+            finca:               form.finca.trim().toUpperCase() || null,
+            observaciones:       (datos.obs || '').trim().toUpperCase() || null,
           });
           if (err) throw err;
         }
@@ -300,7 +401,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
           </div>
 
-          {/* Equipos / UPS */}
+          {/* Equipos / UPS / Aires */}
           {esUps ? (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-2">
@@ -309,6 +410,14 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
               <MultiSelectorUps upsSel={form.ups_sel} listaUps={listaUps}
                 onToggle={toggleUps}
                 onObs={(id, obs) => setForm(f => ({ ...f, ups_sel: { ...f.ups_sel, [id]: obs } }))} />
+            </div>
+          ) : esAires ? (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-2">
+                ❄️ Equipos de A/C{Object.keys(form.ac_sel).length > 0 ? ` (${Object.keys(form.ac_sel).length} seleccionados)` : ' *'}
+              </label>
+              <MultiSelectorAires acSel={form.ac_sel} listaAc={listaAc}
+                onToggle={toggleAc} onCampo={setCampoAc} />
             </div>
           ) : (
             <>
@@ -379,8 +488,8 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           </div>
 
-          {/* Observaciones (solo non-UPS) */}
-          {!esUps && (
+          {/* Observaciones (solo tipos genéricos; UPS y Aires usan observación por equipo) */}
+          {!esUps && !esAires && (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">📎 Observaciones</label>
               <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
@@ -389,8 +498,8 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           )}
 
-          {/* Próxima fecha (solo non-UPS) */}
-          {!esUps && (
+          {/* Próxima fecha (solo tipos genéricos) */}
+          {!esUps && !esAires && (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Próxima fecha programada</label>
               <input type="date" value={form.proxima_fecha} onChange={e => set('proxima_fecha')(e.target.value)} className={accentCls} />
@@ -456,6 +565,12 @@ function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
             {mant.tecnico_asignado && <span>👤 {mant.tecnico_asignado}</span>}
             {mant.finca && <span>📍 {mant.finca}</span>}
           </div>
+        )}
+
+        {mant.gramos_refrigerante != null && (
+          <p className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-1 mb-2 inline-block">
+            🧊 {mant.gramos_refrigerante} grs de refrigerante
+          </p>
         )}
 
         {mant.observaciones && (
