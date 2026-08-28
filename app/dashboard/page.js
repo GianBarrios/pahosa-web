@@ -9,6 +9,7 @@ const ESTADO_COLOR = {
   'Pendiente de firmar': '#f59e0b',
   'Firmado':             '#3b82f6',
   'Firmadas':            '#3b82f6',
+  'Enviado a Gerencia':  '#6366f1',
   'Entregadas a AF':     '#8b5cf6',
   'De baja':             '#94a3b8',
   'Procesado':           '#10b981',
@@ -17,6 +18,7 @@ const ESTADO_BG = {
   'Pendiente de firmar': 'bg-amber-100 text-amber-800 border-amber-200',
   'Firmado':             'bg-blue-100 text-blue-800 border-blue-200',
   'Firmadas':            'bg-blue-100 text-blue-800 border-blue-200',
+  'Enviado a Gerencia':  'bg-indigo-100 text-indigo-800 border-indigo-200',
   'Entregadas a AF':     'bg-purple-100 text-purple-800 border-purple-200',
   'De baja':             'bg-slate-100 text-slate-700 border-slate-200',
   'Procesado':           'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -27,6 +29,7 @@ const DIAS_SEMANA = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
 const BARRAS_CONFIG = [
   { label: 'Pendiente de firmar', color: '#f59e0b' },
   { label: 'Firmado',             color: '#3b82f6' },
+  { label: 'Enviado a Gerencia',  color: '#6366f1' },
   { label: 'Entregadas a AF',     color: '#8b5cf6' },
   { label: 'De baja',             color: '#94a3b8' },
   { label: 'Procesado',           color: '#10b981' },
