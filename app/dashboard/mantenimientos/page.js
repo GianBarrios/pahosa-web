@@ -156,7 +156,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
       <div className="space-y-2">
       {visibles.map(a => {
         const sel = a.id in acSel;
-        const datos = acSel[a.id] || { gramos: '', obs: '' };
+        const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
         return (
           <div key={a.id} className={`border rounded-xl overflow-hidden transition-colors ${
             sel ? 'border-cyan-300' : 'border-slate-200'
@@ -179,19 +179,29 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
             </button>
             {sel && (
               <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
+                {a.cultivo && (
+                  <p className="text-[11px] text-cyan-800">
+                    <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
+                  </p>
+                )}
                 <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Gramos de refrigerante agregado</label>
-                  <input type="number" min="0" value={datos.gramos}
-                    onChange={e => onCampo(a.id, 'gramos', e.target.value)}
-                    placeholder={a.refrigerante_grs ? `Sugerido: ${a.refrigerante_grs} grs` : 'Ej: 500'}
+                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Fecha</label>
+                  <input type="date" value={datos.fecha}
+                    onChange={e => onCampo(a.id, 'fecha', e.target.value)}
                     className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Observaciones de este equipo</label>
-                  <textarea value={datos.obs} onChange={e => onCampo(a.id, 'obs', e.target.value)}
-                    placeholder="Trabajo realizado, notas adicionales..."
-                    rows={2}
-                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none resize-none" />
+                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Costo</label>
+                  <input type="number" min="0" step="0.01" value={datos.costo}
+                    onChange={e => onCampo(a.id, 'costo', e.target.value)}
+                    placeholder="Ej: 5000"
+                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Cantidad en gramos</label>
+                  <input type="number" min="0" value={datos.gramos}
+                    onChange={e => onCampo(a.id, 'gramos', e.target.value)}
+                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
                 </div>
               </div>
             )}
@@ -233,8 +243,9 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
                  : registro.equipo ? [registro.equipo] : [],
         ups_sel: registro.ups_id ? { [registro.ups_id]: registro.observaciones || '' } : {},
         ac_sel:  registro.ac_id ? { [registro.ac_id]: {
-          gramos: registro.gramos_refrigerante ?? '',
-          obs:    registro.observaciones || '',
+          fecha:  registro.fecha || fechaHoy(),
+          costo:  registro.costo ?? '',
+          gramos: registro.gramos_refrigerante ?? 0,
         } } : {},
       });
     } else {
@@ -247,7 +258,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (visible) {
       supabase.from('ups').select('id, nombre, serie').order('nombre')
         .then(({ data }) => setListaUps(data || []));
-      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, refrigerante_grs').order('activo')
+      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, cultivo, refrigerante_grs').order('activo')
         .then(({ data }) => setListaAc(data || []));
     }
   }, [visible]);
@@ -268,8 +279,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
       if (id in sel) {
         delete sel[id];
       } else {
-        const ac = listaAc.find(a => a.id === id);
-        sel[id] = { gramos: ac?.refrigerante_grs ?? '', obs: '' };
+        sel[id] = { fecha: fechaHoy(), costo: '', gramos: 0 };
       }
       return { ...f, ac_sel: sel };
     });
@@ -310,14 +320,15 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           const ac = listaAc.find(a => a.id === acId);
           const { error: err } = await supabase.from('mantenimientos').insert({
             tecnico_id:          uid,
-            fecha:               form.fecha            || null,
+            fecha:               datos.fecha           || null,
             tipo:                'Aires',
             ac_id:               acId,
             equipo:              ac?.activo            || null,
             descripcion:         null,
-            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : null,
+            costo:               datos.costo !== '' && datos.costo != null ? Number(datos.costo) : null,
+            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : 0,
             finca:               form.finca.trim().toUpperCase() || null,
-            observaciones:       (datos.obs || '').trim().toUpperCase() || null,
+            observaciones:       null,
           });
           if (err) throw err;
         }
@@ -391,11 +402,13 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           </div>
 
-          {/* Fecha */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha</label>
-            <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
-          </div>
+          {/* Fecha (Aires la maneja por equipo, más abajo) */}
+          {!esAires && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha</label>
+              <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
+            </div>
+          )}
 
           {/* Equipos / UPS / Aires */}
           {esUps ? (
@@ -512,10 +525,19 @@ function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
           </div>
         )}
 
-        {mant.gramos_refrigerante != null && (
-          <p className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-1 mb-2 inline-block">
-            🧊 {mant.gramos_refrigerante} grs de refrigerante
-          </p>
+        {(mant.gramos_refrigerante != null || mant.costo != null) && (
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {mant.gramos_refrigerante != null && (
+              <p className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-1 inline-block">
+                🧊 {mant.gramos_refrigerante} grs de refrigerante
+              </p>
+            )}
+            {mant.costo != null && (
+              <p className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1 inline-block">
+                💰 {mant.costo}
+              </p>
+            )}
+          </div>
         )}
 
         {mant.observaciones && (
