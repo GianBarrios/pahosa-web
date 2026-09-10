@@ -35,9 +35,6 @@ function Recortador({ onExportado }) {
     if (!canvas || !img) return;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, CVS_W, CVS_H);
-    // Fondo cuadriculado para mostrar transparencia
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(0, 0, CVS_W, CVS_H);
     const w = img.naturalWidth  * sc;
     const h = img.naturalHeight * sc;
     const x = (CVS_W - w) / 2 + off.x;
@@ -101,7 +98,9 @@ function Recortador({ onExportado }) {
     // Exportar al doble del tamaño PDF (260×200) para mejor calidad
     const out = document.createElement('canvas');
     out.width = 260; out.height = 200;
-    out.getContext('2d').drawImage(canvas, 0, 0, 260, 200);
+    const outCtx = out.getContext('2d');
+    outCtx.clearRect(0, 0, 260, 200);
+    outCtx.drawImage(canvas, 0, 0, 260, 200);
     return out.toDataURL('image/png');
   }
 
@@ -129,7 +128,13 @@ function Recortador({ onExportado }) {
           Vista previa PDF — 130×100 pt
         </div>
         <canvas ref={canvasRef} width={CVS_W} height={CVS_H}
-          style={{ display: 'block', width: '100%', cursor: 'grab' }}
+          style={{
+            display: 'block', width: '100%', cursor: 'grab',
+            backgroundImage:
+              'linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)',
+            backgroundSize: '20px 20px',
+            backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+          }}
           onMouseDown={onMouseDown} onMouseMove={onMouseMove}
           onMouseUp={onMouseUp} onMouseLeave={onMouseUp}
           onWheel={onWheel} />
@@ -296,14 +301,14 @@ function TarjetaModelo({ modelo, onEliminar, predefinido }) {
     }`}>
       <div className="h-1" style={{ background: predefinido ? '#cbd5e1' : ACCENT }} />
       <div className="p-3">
-        <div className="relative mb-2 rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center"
+        <div className="relative mb-2 rounded-xl overflow-hidden bg-white flex items-center justify-center"
           style={{ aspectRatio: '13/10' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={modelo.label}
             style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 6 }}
             onLoad={() => setCargada(true)} />
           {!cargada && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
+            <div className="absolute inset-0 flex items-center justify-center bg-white">
               <svg className="w-5 h-5 animate-spin text-slate-300" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
