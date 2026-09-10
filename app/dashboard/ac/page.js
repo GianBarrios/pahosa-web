@@ -15,7 +15,7 @@ const EMPRESAS_DEFAULT = [
 ];
 
 const VACIO = {
-  activo:'', responsable:'', ubicacion:'', anio_servicio:'',
+  activo:'', numero_orden:'', responsable:'', ubicacion:'', anio_servicio:'',
   empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'',
   area:'', refrigerante:'',
 };
@@ -90,7 +90,8 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
       if (!session) throw new Error('No autenticado');
       const fila = {
         tecnico_id: session.user.id,
-        activo: form.activo.trim(), responsable: form.responsable, ubicacion: form.ubicacion,
+        activo: form.activo.trim(), numero_orden: form.numero_orden.trim() || null,
+        responsable: form.responsable, ubicacion: form.ubicacion,
         anio_servicio: form.anio_servicio || null, empresa: form.empresa || null,
         unidad_negocio: form.unidad_negocio || null, marca: form.marca, capacidad: form.capacidad,
         cultivo: form.cultivo, area: form.area, refrigerante: form.refrigerante,
@@ -131,6 +132,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
 
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Identificación</p>
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" />
+          <Campo label="Número de orden" value={form.numero_orden} onChange={set('numero_orden')} placeholder="NÚMERO DE ORDEN" />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} />
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} />
           <Campo label="Año de servicio (DD/MM/YYYY)" value={form.anio_servicio} onChange={set('anio_servicio')} placeholder="01/01/2024" />
@@ -213,7 +215,7 @@ export default function AcPage() {
 
   const filtrados = registros.filter(r => {
     const q = busqueda.toLowerCase();
-    const okQ = !q || [r.activo, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio]
+    const okQ = !q || [r.activo, r.numero_orden, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio]
       .some(v => (v || '').toLowerCase().includes(q));
     const okA = !filtroArea || r.area === filtroArea;
     return okQ && okA;
@@ -242,7 +244,7 @@ export default function AcPage() {
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
-          <input type="text" placeholder="Buscar activo, marca, empresa, ubicación..."
+          <input type="text" placeholder="Buscar activo, N° orden, marca, empresa, ubicación..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
         </div>
@@ -278,6 +280,7 @@ export default function AcPage() {
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Activo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">N° Orden</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Marca</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Capacidad</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Empresa</th>
@@ -293,6 +296,7 @@ export default function AcPage() {
                     <td className="px-4 py-3">
                       <span className="font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
                     </td>
+                    <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell">{r.numero_orden || '—'}</td>
                     <td className="px-4 py-3 text-slate-700 hidden sm:table-cell">{r.marca || '—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       {r.capacidad ? (

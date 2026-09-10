@@ -135,7 +135,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
   const visibles = listaAc.filter(a => {
     if (a.id in acSel) return true; // mantener seleccionados a la vista aunque no coincidan con la búsqueda
     if (!q) return false; // esperar a que se escriba algo antes de mostrar la lista
-    return [a.activo, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q));
+    return [a.activo, a.numero_orden, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q));
   });
 
   return (
@@ -171,7 +171,9 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
                 {sel && <span className="text-white text-[11px] font-black">✓</span>}
               </div>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold ${sel ? 'text-cyan-700' : 'text-slate-700'}`}>❄️ {a.activo}</p>
+                <p className={`text-sm font-bold ${sel ? 'text-cyan-700' : 'text-slate-700'}`}>
+                  ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
+                </p>
                 <p className="text-[11px] text-slate-400">
                   {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
                 </p>
@@ -258,7 +260,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (visible) {
       supabase.from('ups').select('id, nombre, serie').order('nombre')
         .then(({ data }) => setListaUps(data || []));
-      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, cultivo, refrigerante_grs').order('activo')
+      supabase.from('inventario_ac').select('id, activo, numero_orden, marca, capacidad, ubicacion, cultivo, refrigerante_grs').order('activo')
         .then(({ data }) => setListaAc(data || []));
     }
   }, [visible]);
