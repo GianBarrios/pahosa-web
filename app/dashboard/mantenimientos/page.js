@@ -153,7 +153,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
   const q = busqueda.trim().toLowerCase();
   const visibles = listaAc.filter(a => {
     if (a.id in acSel) return true; // mantener seleccionados a la vista aunque no coincidan con la búsqueda
-    if (!q) return true;
+    if (!q) return false; // esperar a que se escriba algo antes de mostrar la lista
     return [a.activo, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q));
   });
 
@@ -168,7 +168,9 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-400 focus:outline-none" />
       </div>
       {visibles.length === 0 ? (
-        <p className="text-sm text-slate-400 italic py-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
+        <p className="text-sm text-slate-400 italic py-2">
+          {q ? <>Ningún equipo coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar un equipo por código de activo'}
+        </p>
       ) : (
       <div className="space-y-2">
       {visibles.map(a => {
