@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 
 /* ── Tipos (igual que móvil) ─────────────────────────────────────────────── */
@@ -34,48 +34,6 @@ function Spinner() {
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
-    </div>
-  );
-}
-
-/* ── Multi-tag de equipos ────────────────────────────────────────────────── */
-function MultiEquipos({ equipos, onAdd, onRemove, color }) {
-  const [texto, setTexto] = useState('');
-  const inputRef = useRef(null);
-  function agregar() {
-    const v = texto.trim().toUpperCase();
-    if (!v) return;
-    onAdd(v);
-    setTexto('');
-    inputRef.current?.focus();
-  }
-  return (
-    <div>
-      {equipos.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-2">
-          {equipos.map((e, i) => (
-            <span key={i} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border"
-              style={{ color, borderColor: color, background: color + '15' }}>
-              {e}
-              <button type="button" onClick={() => onRemove(i)}
-                className="text-sm leading-none opacity-60 hover:opacity-100 font-black">×</button>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="flex gap-2">
-        <input ref={inputRef} type="text" value={texto}
-          onChange={e => setTexto(e.target.value.toUpperCase())}
-          onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), agregar())}
-          placeholder="Agregar equipo y presionar Enter..."
-          className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none"
-          style={{ focusBorderColor: color }} />
-        <button type="button" onClick={agregar}
-          className="px-3 py-2.5 rounded-xl text-sm font-bold text-white flex items-center gap-1"
-          style={{ background: color }}>
-          ＋
-        </button>
-      </div>
     </div>
   );
 }
@@ -332,8 +290,8 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
 
 /* ── Modal formulario ────────────────────────────────────────────────────── */
 const VACIO_FORM = {
-  fecha: '', tipo: 'Computadoras', equipos: [], ups_sel: {}, ac_sel: {}, imp_sel: {},
-  descripcion: '', observaciones: '', finca: '', proxima_fecha: '',
+  fecha: '', tipo: 'Computadoras', ups_sel: {}, ac_sel: {}, imp_sel: {},
+  cantidad: '', descripcion: '', observaciones: '', finca: '',
 };
 
 const TIPOS_IMPRESORA = ['Ricoh', 'Canella', 'Xerox'];
@@ -351,6 +309,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   const esUps  = form.tipo === 'UPS';
   const esAires = form.tipo === 'Aires';
   const esImpresora = TIPOS_IMPRESORA.includes(form.tipo);
+  const esComputadoras = form.tipo === 'Computadoras';
 
   useEffect(() => {
     if (!visible) return;
@@ -359,8 +318,6 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
       setForm({
         ...VACIO_FORM, ...registro,
         tipo:    tipoKey,
-        equipos: Array.isArray(registro.equipos) ? registro.equipos
-                 : registro.equipo ? [registro.equipo] : [],
         ups_sel: registro.ups_id ? { [registro.ups_id]: {
           fecha: registro.fecha || fechaHoy(),
           obs:   registro.observaciones || '',
@@ -466,7 +423,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (esUps && upsEntries.length === 0) { setError('Selecciona al menos un UPS.'); return; }
     if (esAires && acEntries.length === 0) { setError('Selecciona al menos un equipo de A/C.'); return; }
     if (esImpresora && impEntries.length === 0) { setError('Selecciona al menos un equipo.'); return; }
-    if (!esUps && !esAires && !esImpresora && !form.descripcion.trim()) { setError('La descripción es obligatoria.'); return; }
+    if (esComputadoras && !String(form.cantidad).trim()) { setError('Ingresa la cantidad de mantenimientos.'); return; }
     setG(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -522,11 +479,8 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           tecnico_id:       uid,
           fecha:            form.fecha                              || null,
           tipo:             form.tipo,
-          equipos:          form.equipos,
-          equipo:           form.equipos.join(' · ')               || null,
-          descripcion:      form.descripcion.trim().toUpperCase()  || null,
-          finca:            form.finca.trim().toUpperCase()        || null,
-          proxima_fecha:    form.proxima_fecha                     || null,
+          cantidad:         form.cantidad !== '' && form.cantidad != null ? Number(form.cantidad) : null,
+          descripcion:      null,
           observaciones:    form.observaciones.trim().toUpperCase() || null,
         };
         if (esNuevo) {
@@ -621,47 +575,31 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
                 onToggle={toggleImp} onCampo={setCampoImp} />
             </div>
           ) : (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">
-                  🔧 Equipos{form.equipos.length > 0 ? ` (${form.equipos.length})` : ''}
-                </label>
-                <MultiEquipos equipos={form.equipos} color={tipo.color}
-                  onAdd={e => setForm(f => ({ ...f, equipos: [...f.equipos, e] }))}
-                  onRemove={i => setForm(f => ({ ...f, equipos: f.equipos.filter((_, j) => j !== i) }))} />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">📝 Descripción del trabajo *</label>
-                <textarea value={form.descripcion} onChange={e => set('descripcion')(e.target.value.toUpperCase())}
-                  placeholder="Describe el trabajo realizado o a realizar..." rows={3}
-                  className={accentCls + ' resize-none'} />
-              </div>
-            </>
-          )}
-
-          {/* Finca */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
-            <input type="text" value={form.finca}
-              onChange={e => set('finca')(e.target.value.toUpperCase())}
-              placeholder="Nombre de la finca o localidad" className={accentCls} />
-          </div>
-
-          {/* Observaciones (solo tipos genéricos; UPS, Aires e impresoras usan observación por equipo) */}
-          {!esUps && !esAires && !esImpresora && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📎 Observaciones</label>
-              <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
-                placeholder="Repuestos utilizados, notas adicionales..." rows={3}
-                className={accentCls + ' resize-none'} />
+              <label className="block text-xs font-semibold text-slate-600 mb-1">🔢 Cantidad de mantenimientos *</label>
+              <input type="number" min="0" value={form.cantidad}
+                onChange={e => set('cantidad')(e.target.value)}
+                placeholder="Ej: 5" className={accentCls} />
             </div>
           )}
 
-          {/* Próxima fecha (solo tipos genéricos) */}
-          {!esUps && !esAires && !esImpresora && (
+          {/* Finca (Computadoras no la usa) */}
+          {!esComputadoras && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Próxima fecha programada</label>
-              <input type="date" value={form.proxima_fecha} onChange={e => set('proxima_fecha')(e.target.value)} className={accentCls} />
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
+              <input type="text" value={form.finca}
+                onChange={e => set('finca')(e.target.value.toUpperCase())}
+                placeholder="Nombre de la finca o localidad" className={accentCls} />
+            </div>
+          )}
+
+          {/* Observaciones (Computadoras la usa como campo único; UPS, Aires e impresoras usan observación por equipo) */}
+          {esComputadoras && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📎 Observaciones</label>
+              <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
+                placeholder="Notas adicionales..." rows={3}
+                className={accentCls + ' resize-none'} />
             </div>
           )}
 
@@ -746,6 +684,11 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, onEditar, onEl
                 {r.costo != null && (
                   <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
                     💰 {r.costo}
+                  </span>
+                )}
+                {r.cantidad != null && (
+                  <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2 py-0.5">
+                    🔢 {r.cantidad} mantenimiento{r.cantidad !== 1 ? 's' : ''}
                   </span>
                 )}
                 {r.finca && (
