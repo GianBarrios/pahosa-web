@@ -504,7 +504,7 @@ function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
   // Ricoh / Canella / Xerox → inventario de impresoras filtrado por marca (empresa)
   return listaImpresoras
     .filter(p => (p.empresa || '').toUpperCase().includes(tipoKey.toUpperCase()))
-    .map(p => ({ id: p.id, label: p.modelo || p.activo || 'SIN NOMBRE', impresora: p }));
+    .map(p => ({ id: p.id, label: p.ubicacion || p.modelo || p.activo || 'SIN UBICACIÓN', impresora: p }));
 }
 
 /* Registros que caen en una fila+mes+año dados */
@@ -597,7 +597,7 @@ export default function MantenimientosPage() {
       supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
       supabase.from('inventario_ac').select('id, activo').order('activo'),
       supabase.from('ups').select('id, nombre').order('nombre'),
-      supabase.from('impresoras').select('id, activo, empresa, modelo').order('modelo'),
+      supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
     ]);
     setRegistros(mants || []);
     setListaAc(acs || []);
@@ -692,7 +692,10 @@ export default function MantenimientosPage() {
               <thead>
                 <tr className="bg-slate-100">
                   <th className="sticky left-0 z-10 bg-slate-100 text-left px-3 py-2.5 font-bold text-slate-500 uppercase tracking-wide border-r border-slate-200 min-w-[160px]">
-                    {tipoActivo === 'Aires' ? 'N° de activo' : tipoActivo === 'Computadoras' ? 'Equipo' : 'Nombre'}
+                    {tipoActivo === 'Aires' ? 'N° de activo'
+                      : tipoActivo === 'Computadoras' ? 'Equipo'
+                      : tipoActivo === 'UPS' ? 'Nombre'
+                      : 'Ubicación'}
                   </th>
                   {MESES.map(m => (
                     <th key={m} className="px-2 py-2.5 font-bold text-slate-500 uppercase tracking-wide text-center border-l border-slate-200 min-w-[44px]">{m}</th>
