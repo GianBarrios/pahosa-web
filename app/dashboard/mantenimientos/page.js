@@ -258,6 +258,11 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
                     <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
                   </p>
                 )}
+                {a.ubicacion && (
+                  <p className="text-[11px] text-cyan-800">
+                    <span className="font-bold">📍 Finca/Localidad:</span> {a.ubicacion}
+                  </p>
+                )}
                 <div>
                   <label className="block text-[10px] font-bold text-cyan-700 mb-1">Fecha</label>
                   <input type="date" value={datos.fecha}
@@ -469,7 +474,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             descripcion:         null,
             costo:               datos.costo !== '' && datos.costo != null ? Number(datos.costo) : null,
             gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : 0,
-            finca:               form.finca.trim().toUpperCase() || null,
+            finca:               ac?.ubicacion || null,
             observaciones:       null,
           });
           if (err) throw err;
@@ -583,8 +588,8 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           )}
 
-          {/* Finca (Computadoras no la usa) */}
-          {!esComputadoras && (
+          {/* Finca (Computadoras no la usa; Aires la toma automáticamente del inventario por equipo) */}
+          {!esComputadoras && !esAires && (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
               <input type="text" value={form.finca}
