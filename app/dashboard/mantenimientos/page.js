@@ -489,77 +489,88 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-/* ── Tarjeta ─────────────────────────────────────────────────────────────── */
-function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
-  const t = tipoInfo(mant.tipo);
-  const equipoTexto = Array.isArray(mant.equipos) && mant.equipos.length
-    ? mant.equipos.join(' · ')
-    : (mant.equipo || null);
+/* ── Meses ───────────────────────────────────────────────────────────────── */
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
+function equipoTextoDe(r) {
+  return Array.isArray(r.equipos) && r.equipos.length ? r.equipos.join(' · ') : (r.equipo || '');
+}
+
+/* Filas del calendario según el tipo seleccionado */
+function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
+  if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS' }];
+  if (tipoKey === 'Aires')        return listaAc.map(a => ({ id: a.id, label: a.activo || 'SIN CÓDIGO', ac: a }));
+  if (tipoKey === 'UPS')          return listaUps.map(u => ({ id: u.id, label: u.nombre || 'SIN NOMBRE' }));
+  // Ricoh / Canella / Xerox → inventario de impresoras filtrado por marca (empresa)
+  return listaImpresoras
+    .filter(p => (p.empresa || '').toUpperCase().includes(tipoKey.toUpperCase()))
+    .map(p => ({ id: p.id, label: p.modelo || p.activo || 'SIN NOMBRE', impresora: p }));
+}
+
+/* Registros que caen en una fila+mes+año dados */
+function registrosDeCelda(tipoKey, fila, mes, anio, registros) {
+  return registros.filter(r => {
+    if (r.tipo !== tipoKey || !r.fecha) return false;
+    const [y, m] = r.fecha.split('-').map(Number);
+    if (y !== anio || (m - 1) !== mes) return false;
+    if (tipoKey === 'Computadoras') return true;
+    if (tipoKey === 'Aires') return r.ac_id === fila.id;
+    if (tipoKey === 'UPS')   return r.ups_id === fila.id;
+    // Ricoh / Canella / Xerox: coincidencia de texto contra activo/modelo de la impresora
+    const claves = [fila.impresora?.activo, fila.impresora?.modelo].filter(Boolean).map(v => v.toUpperCase());
+    if (claves.length === 0) return false;
+    const tags = Array.isArray(r.equipos) && r.equipos.length ? r.equipos : (r.equipo ? [r.equipo] : []);
+    return tags.some(tag => {
+      const t = (tag || '').toUpperCase();
+      return claves.some(k => t === k || t.includes(k) || k.includes(t));
+    });
+  });
+}
+
+/* ── Modal de detalle de una celda ──────────────────────────────────────── */
+function ModalDetalleCelda({ visible, onClose, titulo, registros, onEditar, onEliminar }) {
+  if (!visible) return null;
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      <div className="h-1.5" style={{ background: t.color }} />
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="flex-1 min-w-0">
-            {/* Tipo badge */}
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
-                style={{ color: t.color, background: t.bg, borderColor: t.borde }}>
-                {t.emoji} {mant.tipo || '—'}
-              </span>
-            </div>
-            {mant.descripcion && (
-              <p className="font-bold text-slate-800 text-sm leading-tight line-clamp-2">{mant.descripcion}</p>
-            )}
-            {equipoTexto && !mant.descripcion && (
-              <p className="font-bold text-slate-800 text-sm leading-tight">🔧 {equipoTexto}</p>
-            )}
-            {equipoTexto && mant.descripcion && (
-              <p className="text-xs text-slate-500 mt-0.5 truncate">🔧 {equipoTexto}</p>
-            )}
-          </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+          <h3 className="text-sm font-bold text-slate-800">{titulo}</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
-
-        {mant.finca && (
-          <div className="flex flex-wrap gap-x-3 text-xs text-slate-500 mb-2">
-            <span>📍 {mant.finca}</span>
-          </div>
-        )}
-
-        {(mant.gramos_refrigerante != null || mant.costo != null) && (
-          <div className="flex flex-wrap gap-1.5 mb-2">
-            {mant.gramos_refrigerante != null && (
-              <p className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-1 inline-block">
-                🧊 {mant.gramos_refrigerante} grs de refrigerante
-              </p>
-            )}
-            {mant.costo != null && (
-              <p className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1 inline-block">
-                💰 {mant.costo}
-              </p>
-            )}
-          </div>
-        )}
-
-        {mant.observaciones && (
-          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 mb-2 line-clamp-2">
-            {mant.observaciones}
-          </p>
-        )}
-
-        {mant.proxima_fecha && (
-          <p className="text-[10px] text-blue-600 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1 mb-2">
-            📅 Próximo: {fmtFecha(mant.proxima_fecha)}
-          </p>
-        )}
-
-        <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 mt-1">
-          <p className="text-[10px] text-slate-400">{fmtFecha(mant.fecha)}</p>
-          <div className="flex items-center gap-3">
-            <button onClick={() => onEditar(mant)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-            <button onClick={() => onEliminar(mant.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
-          </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+          {registros.map(r => (
+            <div key={r.id} className="border border-slate-200 rounded-xl p-3">
+              <p className="text-[10px] text-slate-400 font-semibold mb-1">{fmtFecha(r.fecha)}</p>
+              {r.descripcion && <p className="text-sm text-slate-700 mb-1">{r.descripcion}</p>}
+              {equipoTextoDe(r) && <p className="text-xs text-slate-500 mb-1">🔧 {equipoTextoDe(r)}</p>}
+              <div className="flex flex-wrap gap-1.5 mb-1.5">
+                {r.gramos_refrigerante != null && (
+                  <span className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5">
+                    🧊 {r.gramos_refrigerante} grs
+                  </span>
+                )}
+                {r.costo != null && (
+                  <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
+                    💰 {r.costo}
+                  </span>
+                )}
+                {r.finca && (
+                  <span className="text-[10px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+                    📍 {r.finca}
+                  </span>
+                )}
+              </div>
+              {r.observaciones && <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-2 py-1.5 mb-1.5">{r.observaciones}</p>}
+              <div className="flex items-center gap-3 pt-1">
+                <button onClick={() => onEditar(r)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
+                <button onClick={() => onEliminar(r.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -568,17 +579,30 @@ function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
 
 /* ── Página principal ────────────────────────────────────────────────────── */
 export default function MantenimientosPage() {
-  const [registros,    setRegistros]    = useState([]);
-  const [cargando,     setCargando]     = useState(true);
-  const [busqueda,     setBusqueda]     = useState('');
-  const [filtroTipo,   setFiltroTipo]   = useState('');
-  const [modal,        setModal]        = useState(false);
-  const [seleccion,    setSeleccion]    = useState(null);
+  const [registros,       setRegistros]       = useState([]);
+  const [listaAc,         setListaAc]         = useState([]);
+  const [listaUps,        setListaUps]        = useState([]);
+  const [listaImpresoras, setListaImpresoras] = useState([]);
+  const [cargando,        setCargando]        = useState(true);
+  const [tipoActivo,      setTipoActivo]      = useState('Computadoras');
+  const [anio,            setAnio]            = useState(new Date().getFullYear());
+  const [busqueda,        setBusqueda]        = useState('');
+  const [modal,           setModal]           = useState(false);
+  const [seleccion,       setSeleccion]       = useState(null);
+  const [celda,           setCelda]           = useState(null); // { titulo, registros }
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const { data } = await supabase.from('mantenimientos').select('*').order('created_at', { ascending: false });
-    setRegistros(data || []);
+    const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }] = await Promise.all([
+      supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
+      supabase.from('inventario_ac').select('id, activo').order('activo'),
+      supabase.from('ups').select('id, nombre').order('nombre'),
+      supabase.from('impresoras').select('id, activo, empresa, modelo').order('modelo'),
+    ]);
+    setRegistros(mants || []);
+    setListaAc(acs || []);
+    setListaUps(upss || []);
+    setListaImpresoras(imps || []);
     setCargando(false);
   }, []);
 
@@ -587,27 +611,28 @@ export default function MantenimientosPage() {
   async function eliminar(id) {
     if (!confirm('¿Eliminar este mantenimiento?')) return;
     await supabase.from('mantenimientos').delete().eq('id', id);
+    setCelda(null);
     cargar();
   }
 
-  const filtrados = registros.filter(r => {
-    const q  = busqueda.toLowerCase();
-    const equipoTexto = Array.isArray(r.equipos) ? r.equipos.join(' ') : (r.equipo || '');
-    const okQ = !q || [r.descripcion, equipoTexto, r.finca, r.tipo, r.observaciones]
-      .some(v => (v || '').toLowerCase().includes(q));
-    const okT = !filtroTipo || r.tipo === filtroTipo;
-    return okQ && okT;
-  });
+  const tipo = tipoInfo(tipoActivo);
+  const q = busqueda.trim().toLowerCase();
+  const filas = filasParaTipo(tipoActivo, { listaAc, listaUps, listaImpresoras })
+    .filter(f => !q || f.label.toLowerCase().includes(q));
 
-  const hayFiltro = busqueda || filtroTipo;
+  function abrirCelda(fila, mesIdx) {
+    const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
+    if (regs.length === 0) return;
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: regs });
+  }
 
   return (
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h1 className="text-xl font-black text-slate-800">🔧 Mantenimientos</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Registro y seguimiento de mantenimientos técnicos</p>
+          <p className="text-xs text-slate-400 mt-0.5">Calendario anual de mantenimientos técnicos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
           className="flex items-center gap-2 bg-[#7c2d12] hover:bg-[#9a3412] text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
@@ -618,54 +643,99 @@ export default function MantenimientosPage() {
         </button>
       </div>
 
-      {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      {/* Selector de tipo */}
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        {TIPOS_MANT.map(t => (
+          <button key={t.key} onClick={() => setTipoActivo(t.key)}
+            className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border text-xs font-bold transition-all ${
+              tipoActivo === t.key ? 'text-white border-transparent shadow-sm' : 'text-slate-600 border-slate-200 bg-white hover:border-slate-300'
+            }`}
+            style={tipoActivo === t.key ? { background: t.color } : {}}>
+            <span>{t.emoji}</span>
+            <span>{t.key}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Año + búsqueda */}
+      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+        <div className="flex items-center gap-2 shrink-0">
+          <button onClick={() => setAnio(a => a - 1)}
+            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">‹</button>
+          <span className="text-sm font-bold text-slate-700 w-14 text-center">{anio}</span>
+          <button onClick={() => setAnio(a => a + 1)}
+            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">›</button>
+        </div>
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
-          <input type="text" placeholder="Buscar por descripción, equipo, finca..."
+          <input type="text" placeholder={`Buscar en ${tipo.key}...`}
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
         </div>
-        <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-orange-400 focus:outline-none min-w-[140px] text-slate-700">
-          <option value="">Todos los tipos</option>
-          {TIPOS_MANT.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.key}</option>)}
-        </select>
-        {hayFiltro && (
-          <button onClick={() => { setBusqueda(''); setFiltroTipo(''); }}
-            className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2 transition-colors whitespace-nowrap">
-            ✕ Limpiar
-          </button>
-        )}
       </div>
 
-      <p className="text-xs text-slate-500 font-medium px-1">
-        {filtrados.length} mantenimiento{filtrados.length !== 1 ? 's' : ''}{hayFiltro ? ' encontrados' : ''}
-      </p>
-
-      {/* Lista */}
-      {cargando ? <Spinner /> : filtrados.length === 0 ? (
+      {/* Calendario */}
+      {cargando ? <Spinner /> : filas.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">🔧</p>
-          <p className="text-slate-600 font-bold text-sm">Sin mantenimientos</p>
+          <p className="text-4xl mb-3">{tipo.emoji}</p>
+          <p className="text-slate-600 font-bold text-sm">Sin equipos para {tipo.key}</p>
           <p className="text-slate-400 text-xs mt-1">
-            {hayFiltro ? 'Prueba con otros filtros' : 'Registra el primer mantenimiento técnico'}
+            {q ? 'Prueba con otra búsqueda' : 'Registra equipos en el inventario correspondiente'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtrados.map(mant => (
-            <TarjetaMantenimiento key={mant.id} mant={mant}
-              onEditar={m => { setSeleccion(m); setModal(true); }}
-              onEliminar={eliminar} />
-          ))}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-100">
+                  <th className="sticky left-0 z-10 bg-slate-100 text-left px-3 py-2.5 font-bold text-slate-500 uppercase tracking-wide border-r border-slate-200 min-w-[160px]">
+                    {tipoActivo === 'Aires' ? 'N° de activo' : tipoActivo === 'Computadoras' ? 'Equipo' : 'Nombre'}
+                  </th>
+                  {MESES.map(m => (
+                    <th key={m} className="px-2 py-2.5 font-bold text-slate-500 uppercase tracking-wide text-center border-l border-slate-200 min-w-[44px]">{m}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filas.map((fila, i) => (
+                  <tr key={fila.id} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
+                    <td className="sticky left-0 z-10 px-3 py-2 font-semibold text-slate-700 border-r border-slate-200 truncate max-w-[200px]"
+                      style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                      {fila.label}
+                    </td>
+                    {MESES.map((_, mesIdx) => {
+                      const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
+                      const marcado = regs.length > 0;
+                      return (
+                        <td key={mesIdx} className="p-0.5 border-l border-slate-100 text-center">
+                          <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
+                            title={marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : ''}
+                            className={`w-full h-8 rounded-md flex items-center justify-center transition-colors ${
+                              marcado ? 'bg-blue-500 hover:bg-blue-600 cursor-pointer' : 'bg-transparent cursor-default'
+                            }`}>
+                            {marcado && <span className="text-white text-[11px]">🔧</span>}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       <ModalMantenimiento visible={modal} onClose={() => setModal(false)}
         registro={seleccion} onGuardado={() => { setModal(false); cargar(); }} />
+
+      <ModalDetalleCelda visible={!!celda} onClose={() => setCelda(null)}
+        titulo={celda?.titulo || ''} registros={celda?.registros || []}
+        onEditar={r => { setCelda(null); setSeleccion(r); setModal(true); }}
+        onEliminar={eliminar} />
     </div>
   );
 }
