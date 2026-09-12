@@ -45,9 +45,9 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
     <p className="text-sm text-slate-400 italic py-2">No hay UPS registrados en inventario</p>
   );
 
-  // Orden estable: los seleccionados se muestran en el orden en que se agregaron,
+  // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
   // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
-  const seleccionados = Object.keys(upsSel).map(id => listaUps.find(u => u.id === id)).filter(Boolean);
+  const seleccionados = Object.keys(upsSel).map(id => listaUps.find(u => u.id === id)).filter(Boolean).reverse();
 
   const q = busqueda.trim().toLowerCase();
   const resultados = q
@@ -56,8 +56,38 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
 
   return (
     <div>
+      <div className="relative mb-2">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
+        </svg>
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Buscar por nombre o serie..."
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-emerald-400 focus:outline-none" />
+      </div>
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2 mb-2">Ningún UPS coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
+            {resultados.map(u => (
+              <button key={u.id} type="button" onClick={() => { onToggle(u.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">🔋 {u.nombre}</p>
+                  {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
+                </div>
+                <span className="text-emerald-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
+          </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un UPS por nombre o serie</p>
+      )}
+
       {seleccionados.length > 0 && (
-        <div className="space-y-2 mb-3 max-h-[420px] overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
           {seleccionados.map(u => {
             const datos = upsSel[u.id] || { fecha: '', obs: '' };
             return (
@@ -90,36 +120,6 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
           })}
         </div>
       )}
-
-      <div className="relative mb-2">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
-        </svg>
-        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre o serie..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-emerald-400 focus:outline-none" />
-      </div>
-      {q && (
-        resultados.length === 0 ? (
-          <p className="text-sm text-slate-400 italic py-2">Ningún UPS coincide con &quot;{busqueda}&quot;</p>
-        ) : (
-          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-            {resultados.map(u => (
-              <button key={u.id} type="button" onClick={() => { onToggle(u.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 transition-colors">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-700">🔋 {u.nombre}</p>
-                  {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
-                </div>
-                <span className="text-emerald-600 text-lg font-black shrink-0">＋</span>
-              </button>
-            ))}
-          </div>
-        )
-      )}
-      {!q && seleccionados.length === 0 && (
-        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un UPS por nombre o serie</p>
-      )}
     </div>
   );
 }
@@ -133,9 +133,9 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
     <p className="text-sm text-slate-400 italic py-2">No hay impresoras {tipoKey} registradas en inventario</p>
   );
 
-  // Orden estable: los seleccionados se muestran en el orden en que se agregaron,
+  // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
   // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
-  const seleccionados = Object.keys(impSel).map(id => equipos.find(p => p.id === id)).filter(Boolean);
+  const seleccionados = Object.keys(impSel).map(id => equipos.find(p => p.id === id)).filter(Boolean).reverse();
 
   const q = busqueda.trim().toLowerCase();
   const resultados = q
@@ -144,8 +144,40 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
 
   return (
     <div>
+      <div className="relative mb-2">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
+        </svg>
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Buscar por modelo, activo o ubicación..."
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
+      </div>
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2 mb-2">Ninguna impresora coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
+            {resultados.map(p => (
+              <button key={p.id} type="button" onClick={() => { onToggle(p.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-violet-50 hover:border-violet-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                  <p className="text-[11px] text-slate-400">
+                    {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
+                  </p>
+                </div>
+                <span className="text-violet-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
+          </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar una impresora</p>
+      )}
+
       {seleccionados.length > 0 && (
-        <div className="space-y-2 mb-3 max-h-[420px] overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
           {seleccionados.map(p => {
             const datos = impSel[p.id] || { fecha: '', obs: '' };
             return (
@@ -180,38 +212,6 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           })}
         </div>
       )}
-
-      <div className="relative mb-2">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
-        </svg>
-        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          placeholder="Buscar por modelo, activo o ubicación..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
-      </div>
-      {q && (
-        resultados.length === 0 ? (
-          <p className="text-sm text-slate-400 italic py-2">Ninguna impresora coincide con &quot;{busqueda}&quot;</p>
-        ) : (
-          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-            {resultados.map(p => (
-              <button key={p.id} type="button" onClick={() => { onToggle(p.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-violet-50 hover:border-violet-300 transition-colors">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
-                  <p className="text-[11px] text-slate-400">
-                    {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
-                  </p>
-                </div>
-                <span className="text-violet-600 text-lg font-black shrink-0">＋</span>
-              </button>
-            ))}
-          </div>
-        )
-      )}
-      {!q && seleccionados.length === 0 && (
-        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar una impresora</p>
-      )}
     </div>
   );
 }
@@ -223,9 +223,9 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
     <p className="text-sm text-slate-400 italic py-2">No hay equipos de A/C registrados en inventario</p>
   );
 
-  // Orden estable: los seleccionados se muestran en el orden en que se agregaron,
+  // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
   // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
-  const seleccionados = Object.keys(acSel).map(id => listaAc.find(a => a.id === id)).filter(Boolean);
+  const seleccionados = Object.keys(acSel).map(id => listaAc.find(a => a.id === id)).filter(Boolean).reverse();
 
   const q = busqueda.trim().toLowerCase();
   const resultados = q
@@ -234,8 +234,42 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
 
   return (
     <div>
+      <div className="relative mb-2">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
+        </svg>
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Buscar por código de activo..."
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-400 focus:outline-none" />
+      </div>
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2 mb-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
+            {resultados.map(a => (
+              <button key={a.id} type="button" onClick={() => { onToggle(a.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-cyan-50 hover:border-cyan-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">
+                    ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
+                  </p>
+                </div>
+                <span className="text-cyan-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
+          </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un equipo por código de activo</p>
+      )}
+
       {seleccionados.length > 0 && (
-        <div className="space-y-2 mb-3 max-h-[420px] overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
           {seleccionados.map(a => {
             const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
             return (
@@ -287,40 +321,6 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
             );
           })}
         </div>
-      )}
-
-      <div className="relative mb-2">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
-        </svg>
-        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          placeholder="Buscar por código de activo..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-400 focus:outline-none" />
-      </div>
-      {q && (
-        resultados.length === 0 ? (
-          <p className="text-sm text-slate-400 italic py-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
-        ) : (
-          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-            {resultados.map(a => (
-              <button key={a.id} type="button" onClick={() => { onToggle(a.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-cyan-50 hover:border-cyan-300 transition-colors">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-700">
-                    ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
-                  </p>
-                  <p className="text-[11px] text-slate-400">
-                    {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
-                  </p>
-                </div>
-                <span className="text-cyan-600 text-lg font-black shrink-0">＋</span>
-              </button>
-            ))}
-          </div>
-        )
-      )}
-      {!q && seleccionados.length === 0 && (
-        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un equipo por código de activo</p>
       )}
     </div>
   );
