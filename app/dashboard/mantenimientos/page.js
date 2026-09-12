@@ -45,15 +45,52 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
     <p className="text-sm text-slate-400 italic py-2">No hay UPS registrados en inventario</p>
   );
 
+  // Orden estable: los seleccionados se muestran en el orden en que se agregaron,
+  // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
+  const seleccionados = Object.keys(upsSel).map(id => listaUps.find(u => u.id === id)).filter(Boolean);
+
   const q = busqueda.trim().toLowerCase();
-  const visibles = listaUps.filter(u => {
-    if (u.id in upsSel) return true; // mantener seleccionados a la vista aunque no coincidan con la búsqueda
-    if (!q) return false; // esperar a que se escriba algo antes de mostrar la lista
-    return [u.nombre, u.serie].some(v => (v || '').toLowerCase().includes(q));
-  });
+  const resultados = q
+    ? listaUps.filter(u => !(u.id in upsSel) && [u.nombre, u.serie].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
 
   return (
     <div>
+      {seleccionados.length > 0 && (
+        <div className="space-y-2 mb-3 max-h-[420px] overflow-y-auto pr-1">
+          {seleccionados.map(u => {
+            const datos = upsSel[u.id] || { fecha: '', obs: '' };
+            return (
+              <div key={u.id} className="border border-emerald-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-emerald-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-emerald-700">🔋 {u.nombre}</p>
+                    {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
+                  </div>
+                  <button type="button" onClick={() => onToggle(u.id)}
+                    className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
+                </div>
+                <div className="border-t border-emerald-200 px-3 pb-2.5 pt-2 bg-emerald-50 space-y-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-emerald-700 mb-1">Fecha</label>
+                    <input type="date" value={datos.fecha}
+                      onChange={e => onCampo(u.id, 'fecha', e.target.value)}
+                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observaciones de este UPS</label>
+                    <textarea value={datos.obs} onChange={e => onCampo(u.id, 'obs', e.target.value)}
+                      placeholder="Trabajo realizado, notas adicionales..."
+                      rows={2}
+                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none resize-none" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div className="relative mb-2">
         <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
@@ -62,54 +99,26 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
           placeholder="Buscar por nombre o serie..."
           className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-emerald-400 focus:outline-none" />
       </div>
-      {visibles.length === 0 ? (
-        <p className="text-sm text-slate-400 italic py-2">
-          {q ? <>Ningún UPS coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar un UPS por nombre o serie'}
-        </p>
-      ) : (
-      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-      {visibles.map(u => {
-        const sel = u.id in upsSel;
-        const datos = upsSel[u.id] || { fecha: '', obs: '' };
-        return (
-          <div key={u.id} className={`border rounded-xl overflow-hidden transition-colors ${
-            sel ? 'border-emerald-300' : 'border-slate-200'
-          }`}>
-            <button type="button" onClick={() => { onToggle(u.id); if (!sel) setBusqueda(''); }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                sel ? 'bg-emerald-50' : 'bg-white hover:bg-slate-50'
-              }`}>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
-                sel ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300 bg-white'
-              }`}>
-                {sel && <span className="text-white text-[11px] font-black">✓</span>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold ${sel ? 'text-emerald-700' : 'text-slate-700'}`}>🔋 {u.nombre}</p>
-                {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
-              </div>
-            </button>
-            {sel && (
-              <div className="border-t border-emerald-200 px-3 pb-2.5 pt-2 bg-emerald-50 space-y-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-emerald-700 mb-1">Fecha</label>
-                  <input type="date" value={datos.fecha}
-                    onChange={e => onCampo(u.id, 'fecha', e.target.value)}
-                    className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none" />
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2">Ningún UPS coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+            {resultados.map(u => (
+              <button key={u.id} type="button" onClick={() => { onToggle(u.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">🔋 {u.nombre}</p>
+                  {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observaciones de este UPS</label>
-                  <textarea value={datos.obs} onChange={e => onCampo(u.id, 'obs', e.target.value)}
-                    placeholder="Trabajo realizado, notas adicionales..."
-                    rows={2}
-                    className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none resize-none" />
-                </div>
-              </div>
-            )}
+                <span className="text-emerald-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
           </div>
-        );
-      })}
-      </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un UPS por nombre o serie</p>
       )}
     </div>
   );
@@ -124,15 +133,54 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
     <p className="text-sm text-slate-400 italic py-2">No hay impresoras {tipoKey} registradas en inventario</p>
   );
 
+  // Orden estable: los seleccionados se muestran en el orden en que se agregaron,
+  // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
+  const seleccionados = Object.keys(impSel).map(id => equipos.find(p => p.id === id)).filter(Boolean);
+
   const q = busqueda.trim().toLowerCase();
-  const visibles = equipos.filter(p => {
-    if (p.id in impSel) return true; // mantener seleccionados a la vista aunque no coincidan con la búsqueda
-    if (!q) return false; // esperar a que se escriba algo antes de mostrar la lista
-    return [p.modelo, p.activo, p.ubicacion].some(v => (v || '').toString().toLowerCase().includes(q));
-  });
+  const resultados = q
+    ? equipos.filter(p => !(p.id in impSel) && [p.modelo, p.activo, p.ubicacion].some(v => (v || '').toString().toLowerCase().includes(q)))
+    : [];
 
   return (
     <div>
+      {seleccionados.length > 0 && (
+        <div className="space-y-2 mb-3 max-h-[420px] overflow-y-auto pr-1">
+          {seleccionados.map(p => {
+            const datos = impSel[p.id] || { fecha: '', obs: '' };
+            return (
+              <div key={p.id} className="border border-violet-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-violet-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-violet-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                    <p className="text-[11px] text-slate-400">
+                      {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => onToggle(p.id)}
+                    className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
+                </div>
+                <div className="border-t border-violet-200 px-3 pb-2.5 pt-2 bg-violet-50 space-y-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-violet-700 mb-1">Fecha</label>
+                    <input type="date" value={datos.fecha}
+                      onChange={e => onCampo(p.id, 'fecha', e.target.value)}
+                      className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-violet-700 mb-1">Observaciones de este equipo</label>
+                    <textarea value={datos.obs} onChange={e => onCampo(p.id, 'obs', e.target.value)}
+                      placeholder="Trabajo realizado, notas adicionales..."
+                      rows={2}
+                      className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none resize-none" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div className="relative mb-2">
         <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
@@ -141,56 +189,28 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           placeholder="Buscar por modelo, activo o ubicación..."
           className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
       </div>
-      {visibles.length === 0 ? (
-        <p className="text-sm text-slate-400 italic py-2">
-          {q ? <>Ninguna impresora coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar una impresora'}
-        </p>
-      ) : (
-      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-      {visibles.map(p => {
-        const sel = p.id in impSel;
-        const datos = impSel[p.id] || { fecha: '', obs: '' };
-        return (
-          <div key={p.id} className={`border rounded-xl overflow-hidden transition-colors ${
-            sel ? 'border-violet-300' : 'border-slate-200'
-          }`}>
-            <button type="button" onClick={() => { onToggle(p.id); if (!sel) setBusqueda(''); }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                sel ? 'bg-violet-50' : 'bg-white hover:bg-slate-50'
-              }`}>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
-                sel ? 'border-violet-500 bg-violet-500' : 'border-slate-300 bg-white'
-              }`}>
-                {sel && <span className="text-white text-[11px] font-black">✓</span>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold ${sel ? 'text-violet-700' : 'text-slate-700'}`}>🖨️ {p.modelo || 'SIN MODELO'}</p>
-                <p className="text-[11px] text-slate-400">
-                  {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
-                </p>
-              </div>
-            </button>
-            {sel && (
-              <div className="border-t border-violet-200 px-3 pb-2.5 pt-2 bg-violet-50 space-y-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-violet-700 mb-1">Fecha</label>
-                  <input type="date" value={datos.fecha}
-                    onChange={e => onCampo(p.id, 'fecha', e.target.value)}
-                    className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none" />
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2">Ninguna impresora coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+            {resultados.map(p => (
+              <button key={p.id} type="button" onClick={() => { onToggle(p.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-violet-50 hover:border-violet-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                  <p className="text-[11px] text-slate-400">
+                    {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
+                  </p>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-violet-700 mb-1">Observaciones de este equipo</label>
-                  <textarea value={datos.obs} onChange={e => onCampo(p.id, 'obs', e.target.value)}
-                    placeholder="Trabajo realizado, notas adicionales..."
-                    rows={2}
-                    className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none resize-none" />
-                </div>
-              </div>
-            )}
+                <span className="text-violet-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
           </div>
-        );
-      })}
-      </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar una impresora</p>
       )}
     </div>
   );
@@ -203,15 +223,72 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
     <p className="text-sm text-slate-400 italic py-2">No hay equipos de A/C registrados en inventario</p>
   );
 
+  // Orden estable: los seleccionados se muestran en el orden en que se agregaron,
+  // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
+  const seleccionados = Object.keys(acSel).map(id => listaAc.find(a => a.id === id)).filter(Boolean);
+
   const q = busqueda.trim().toLowerCase();
-  const visibles = listaAc.filter(a => {
-    if (a.id in acSel) return true; // mantener seleccionados a la vista aunque no coincidan con la búsqueda
-    if (!q) return false; // esperar a que se escriba algo antes de mostrar la lista
-    return [a.activo, a.numero_orden, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q));
-  });
+  const resultados = q
+    ? listaAc.filter(a => !(a.id in acSel) && [a.activo, a.numero_orden, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
 
   return (
     <div>
+      {seleccionados.length > 0 && (
+        <div className="space-y-2 mb-3 max-h-[420px] overflow-y-auto pr-1">
+          {seleccionados.map(a => {
+            const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
+            return (
+              <div key={a.id} className="border border-cyan-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-cyan-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-cyan-700">
+                      ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => onToggle(a.id)}
+                    className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
+                </div>
+                <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
+                  {a.cultivo && (
+                    <p className="text-[11px] text-cyan-800">
+                      <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
+                    </p>
+                  )}
+                  {a.ubicacion && (
+                    <p className="text-[11px] text-cyan-800">
+                      <span className="font-bold">📍 Finca/Localidad:</span> {a.ubicacion}
+                    </p>
+                  )}
+                  <div>
+                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Fecha</label>
+                    <input type="date" value={datos.fecha}
+                      onChange={e => onCampo(a.id, 'fecha', e.target.value)}
+                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Costo</label>
+                    <input type="number" min="0" step="0.01" value={datos.costo}
+                      onChange={e => onCampo(a.id, 'costo', e.target.value)}
+                      placeholder="Ej: 5000"
+                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Cantidad en gramos</label>
+                    <input type="number" min="0" value={datos.gramos}
+                      onChange={e => onCampo(a.id, 'gramos', e.target.value)}
+                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div className="relative mb-2">
         <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
@@ -220,74 +297,30 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           placeholder="Buscar por código de activo..."
           className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-400 focus:outline-none" />
       </div>
-      {visibles.length === 0 ? (
-        <p className="text-sm text-slate-400 italic py-2">
-          {q ? <>Ningún equipo coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar un equipo por código de activo'}
-        </p>
-      ) : (
-      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-      {visibles.map(a => {
-        const sel = a.id in acSel;
-        const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
-        return (
-          <div key={a.id} className={`border rounded-xl overflow-hidden transition-colors ${
-            sel ? 'border-cyan-300' : 'border-slate-200'
-          }`}>
-            <button type="button" onClick={() => { onToggle(a.id); if (!sel) setBusqueda(''); }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                sel ? 'bg-cyan-50' : 'bg-white hover:bg-slate-50'
-              }`}>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
-                sel ? 'border-cyan-500 bg-cyan-500' : 'border-slate-300 bg-white'
-              }`}>
-                {sel && <span className="text-white text-[11px] font-black">✓</span>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold ${sel ? 'text-cyan-700' : 'text-slate-700'}`}>
-                  ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
-                </p>
-              </div>
-            </button>
-            {sel && (
-              <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
-                {a.cultivo && (
-                  <p className="text-[11px] text-cyan-800">
-                    <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+            {resultados.map(a => (
+              <button key={a.id} type="button" onClick={() => { onToggle(a.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-cyan-50 hover:border-cyan-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">
+                    ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
                   </p>
-                )}
-                {a.ubicacion && (
-                  <p className="text-[11px] text-cyan-800">
-                    <span className="font-bold">📍 Finca/Localidad:</span> {a.ubicacion}
+                  <p className="text-[11px] text-slate-400">
+                    {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
                   </p>
-                )}
-                <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Fecha</label>
-                  <input type="date" value={datos.fecha}
-                    onChange={e => onCampo(a.id, 'fecha', e.target.value)}
-                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Costo</label>
-                  <input type="number" min="0" step="0.01" value={datos.costo}
-                    onChange={e => onCampo(a.id, 'costo', e.target.value)}
-                    placeholder="Ej: 5000"
-                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Cantidad en gramos</label>
-                  <input type="number" min="0" value={datos.gramos}
-                    onChange={e => onCampo(a.id, 'gramos', e.target.value)}
-                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
-                </div>
-              </div>
-            )}
+                <span className="text-cyan-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
           </div>
-        );
-      })}
-      </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un equipo por código de activo</p>
       )}
     </div>
   );
