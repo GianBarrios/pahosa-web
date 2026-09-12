@@ -67,7 +67,7 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
           {q ? <>Ningún UPS coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar un UPS por nombre o serie'}
         </p>
       ) : (
-      <div className="space-y-2">
+      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
       {visibles.map(u => {
         const sel = u.id in upsSel;
         const datos = upsSel[u.id] || { fecha: '', obs: '' };
@@ -75,7 +75,7 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
           <div key={u.id} className={`border rounded-xl overflow-hidden transition-colors ${
             sel ? 'border-emerald-300' : 'border-slate-200'
           }`}>
-            <button type="button" onClick={() => onToggle(u.id)}
+            <button type="button" onClick={() => { onToggle(u.id); if (!sel) setBusqueda(''); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
                 sel ? 'bg-emerald-50' : 'bg-white hover:bg-slate-50'
               }`}>
@@ -146,7 +146,7 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           {q ? <>Ninguna impresora coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar una impresora'}
         </p>
       ) : (
-      <div className="space-y-2">
+      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
       {visibles.map(p => {
         const sel = p.id in impSel;
         const datos = impSel[p.id] || { fecha: '', obs: '' };
@@ -154,7 +154,7 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           <div key={p.id} className={`border rounded-xl overflow-hidden transition-colors ${
             sel ? 'border-violet-300' : 'border-slate-200'
           }`}>
-            <button type="button" onClick={() => onToggle(p.id)}
+            <button type="button" onClick={() => { onToggle(p.id); if (!sel) setBusqueda(''); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
                 sel ? 'bg-violet-50' : 'bg-white hover:bg-slate-50'
               }`}>
@@ -225,7 +225,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           {q ? <>Ningún equipo coincide con &quot;{busqueda}&quot;</> : 'Escribe para buscar un equipo por código de activo'}
         </p>
       ) : (
-      <div className="space-y-2">
+      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
       {visibles.map(a => {
         const sel = a.id in acSel;
         const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
@@ -233,7 +233,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           <div key={a.id} className={`border rounded-xl overflow-hidden transition-colors ${
             sel ? 'border-cyan-300' : 'border-slate-200'
           }`}>
-            <button type="button" onClick={() => onToggle(a.id)}
+            <button type="button" onClick={() => { onToggle(a.id); if (!sel) setBusqueda(''); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
                 sel ? 'bg-cyan-50' : 'bg-white hover:bg-slate-50'
               }`}>
