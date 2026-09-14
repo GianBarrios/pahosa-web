@@ -469,7 +469,7 @@ function TabComputo({ perfil }) {
 // ══════════════════════════════════════════════════════════════════════════════
 // ── Tab Aire Acondicionado ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
-const AC_VACIO   = { activo:'', numero_orden:'', responsable:'', ubicacion:'', anio_servicio:'', empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'', area:'', refrigerante:'', estado:'Activo', fecha_baja:'' };
+const AC_VACIO   = { activo:'', responsable:'', ubicacion:'', anio_servicio:'', empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'', area:'', refrigerante:'', estado:'Activo', fecha_baja:'' };
 const CULTIVOS   = ['Palma','Banano','Plátano'];
 const CAPS       = ['12000','18000','24000','36000','60000'];
 const GRS_MAP    = { '12000':480,'18000':560,'24000':910,'36000':1850,'60000':2200 };
@@ -479,7 +479,6 @@ const EMPRESAS_AC = ['AGROSERVICIOS EL TRIUNFO S.A','INVERSIONES TROPICALES DE G
 const COLS_AC = [
   { label: 'Activo',     noFiltro: true },
   { label: 'Estado',     campo: 'estado',    getValor: r => r.estado || 'Activo' },
-  { label: 'N° Orden',   noFiltro: true,     hidden: 'hidden sm:table-cell' },
   { label: 'Marca',      campo: 'marca',     hidden: 'hidden sm:table-cell' },
   { label: 'Capacidad',  campo: 'capacidad', hidden: 'hidden md:table-cell' },
   { label: 'Empresa',    campo: 'empresa',   hidden: 'hidden lg:table-cell' },
@@ -511,7 +510,7 @@ function TabAC({ perfil }) {
   function abrirNuevo()   { setSeleccion(null); setForm(AC_VACIO); setErr(''); setModal(true); }
   function abrirEditar(r) {
     setSeleccion(r);
-    setForm({ activo: r.activo||'', numero_orden: r.numero_orden||'', responsable: r.responsable||'', ubicacion: r.ubicacion||'',
+    setForm({ activo: r.activo||'', responsable: r.responsable||'', ubicacion: r.ubicacion||'',
       anio_servicio: r.anio_servicio||'', empresa: r.empresa||'', unidad_negocio: r.unidad_negocio||'',
       marca: r.marca||'', capacidad: r.capacidad||'', cultivo: r.cultivo||'', area: r.area||'', refrigerante: r.refrigerante||'',
       estado: r.estado||'Activo', fecha_baja: r.fecha_baja||'' });
@@ -532,7 +531,7 @@ function TabAC({ perfil }) {
       await verificarDuplicado('inventario_ac', 'activo', form.activo, seleccion?.id);
       const grs = GRS_MAP[form.capacidad] ?? 0;
       const fila = {
-        tecnico_id: session.user.id, activo: form.activo.trim(), numero_orden: form.numero_orden.trim() || null, responsable: form.responsable,
+        tecnico_id: session.user.id, activo: form.activo.trim(), responsable: form.responsable,
         ubicacion: form.ubicacion, anio_servicio: form.anio_servicio || null, empresa: form.empresa || null,
         unidad_negocio: form.unidad_negocio || null, marca: form.marca, capacidad: form.capacidad,
         cultivo: form.cultivo, area: form.area, refrigerante: form.refrigerante, refrigerante_grs: grs,
@@ -546,7 +545,7 @@ function TabAC({ perfil }) {
 
   const filtradosBusqueda = items.filter(r => {
     const q = busqueda.toLowerCase();
-    return !q || [r.activo, r.numero_orden, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio].some(v => (v||'').toLowerCase().includes(q));
+    return !q || [r.activo, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio].some(v => (v||'').toLowerCase().includes(q));
   });
   const filtrados = applyColFilters(filtradosBusqueda, filtros, { estado: r => r.estado || 'Activo' });
 
@@ -582,7 +581,6 @@ function TabAC({ perfil }) {
                         {r.estado || 'Activo'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell">{r.numero_orden||'—'}</td>
                     <td className="px-4 py-3 text-slate-700 hidden sm:table-cell">{r.marca||'—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       {r.capacidad ? <span className="text-xs font-semibold bg-slate-100 text-slate-600 rounded-lg px-2 py-0.5">{r.capacidad} BTU</span> : '—'}
@@ -609,7 +607,6 @@ function TabAC({ perfil }) {
             <Campo label="Fecha de baja *" type="date" value={form.fecha_baja} onChange={set('fecha_baja')} />
           )}
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" upper />
-          <Campo label="Número de orden" value={form.numero_orden} onChange={set('numero_orden')} placeholder="NÚMERO DE ORDEN" upper />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} upper />
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
           <Campo label="Año de servicio (DD/MM/YYYY)" value={form.anio_servicio} onChange={set('anio_servicio')} placeholder="01/01/2024" />

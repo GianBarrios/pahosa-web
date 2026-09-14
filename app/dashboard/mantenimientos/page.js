@@ -230,7 +230,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
   const q = busqueda.trim().toLowerCase();
   const resultados = q
     ? listaAc.filter(a => !(a.id in acSel) && (a.estado || 'Activo') === 'Activo'
-        && [a.activo, a.numero_orden, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
+        && [a.activo, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
     : [];
 
   return (
@@ -253,7 +253,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-cyan-50 hover:border-cyan-300 transition-colors">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-700">
-                    ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
+                    ❄️ {a.activo}
                   </p>
                   <p className="text-[11px] text-slate-400">
                     {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
@@ -278,7 +278,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
                 <div className="flex items-center gap-3 px-3 py-2.5 bg-cyan-50">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-cyan-700">
-                      ❄️ {a.activo}{a.numero_orden ? ` · Orden ${a.numero_orden}` : ''}
+                      ❄️ {a.activo}
                     </p>
                     <p className="text-[11px] text-slate-400">
                       {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
@@ -397,7 +397,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (visible) {
       supabase.from('ups').select('id, nombre, serie').order('nombre')
         .then(({ data }) => setListaUps(data || []));
-      supabase.from('inventario_ac').select('id, activo, numero_orden, marca, capacidad, ubicacion, cultivo, refrigerante_grs, estado').order('activo')
+      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, cultivo, refrigerante_grs, estado').order('activo')
         .then(({ data }) => setListaAc(data || []));
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('modelo')
         .then(({ data }) => setListaImpresoras(data || []));
