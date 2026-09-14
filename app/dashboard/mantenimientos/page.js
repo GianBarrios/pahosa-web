@@ -662,6 +662,16 @@ function equipoTextoDe(r) {
   return Array.isArray(r.equipos) && r.equipos.length ? r.equipos.join(' · ') : (r.equipo || '');
 }
 
+/* Parsea "Año de servicio" en formato DD/MM/YYYY → { anio, mes(1-12) } o null */
+function parseAnioServicio(str) {
+  if (!str) return null;
+  const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  const mes = Number(m[2]), anio = Number(m[3]);
+  if (!mes || mes < 1 || mes > 12 || !anio) return null;
+  return { anio, mes };
+}
+
 /* Filas del calendario según el tipo seleccionado */
 function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
   if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS' }];
@@ -768,7 +778,7 @@ export default function MantenimientosPage() {
     setCargando(true);
     const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }] = await Promise.all([
       supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
-      supabase.from('inventario_ac').select('id, activo').order('activo'),
+      supabase.from('inventario_ac').select('id, activo, anio_servicio').order('activo'),
       supabase.from('ups').select('id, nombre').order('nombre'),
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
     ]);
@@ -885,13 +895,21 @@ export default function MantenimientosPage() {
                     {MESES.map((_, mesIdx) => {
                       const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
                       const marcado = regs.length > 0;
+                      const instalacion = tipoActivo === 'Aires' ? parseAnioServicio(fila.ac?.anio_servicio) : null;
+                      const esInstalacion = instalacion && instalacion.anio === anio && instalacion.mes === mesIdx + 1;
+                      const antesInstalacion = instalacion && (anio < instalacion.anio || (anio === instalacion.anio && mesIdx + 1 < instalacion.mes));
+                      const titulo = esInstalacion ? 'Mes de instalación del equipo'
+                        : antesInstalacion ? 'Antes de la instalación del equipo'
+                        : marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : '';
                       return (
                         <td key={mesIdx} className="p-0.5 border-l border-slate-100 text-center">
                           <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
-                            title={marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : ''}
+                            title={titulo}
                             className={`w-full h-8 rounded-md flex items-center justify-center transition-colors ${
-                              marcado ? 'bg-blue-500 hover:bg-blue-600 cursor-pointer' : 'bg-transparent cursor-default'
-                            }`}>
+                              esInstalacion ? 'bg-emerald-500 hover:bg-emerald-600'
+                                : antesInstalacion ? 'bg-slate-900'
+                                : marcado ? 'bg-blue-500 hover:bg-blue-600 cursor-pointer' : 'bg-transparent cursor-default'
+                            } ${marcado ? 'cursor-pointer' : antesInstalacion || esInstalacion ? 'cursor-default' : ''}`}>
                             {marcado && <span className="text-white text-[11px]">🔧</span>}
                           </button>
                         </td>
