@@ -665,7 +665,9 @@ function equipoTextoDe(r) {
 /* Filas del calendario según el tipo seleccionado */
 function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
   if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS' }];
-  if (tipoKey === 'Aires')        return listaAc.map(a => ({ id: a.id, label: a.activo || 'SIN CÓDIGO', ac: a }));
+  if (tipoKey === 'Aires')        return [...listaAc]
+    .sort((a, b) => (Number(a.activo) || 0) - (Number(b.activo) || 0))
+    .map(a => ({ id: a.id, label: a.activo || 'SIN CÓDIGO', ac: a }));
   if (tipoKey === 'UPS')          return listaUps.map(u => ({ id: u.id, label: u.nombre || 'SIN NOMBRE' }));
   // Ricoh / Canella / Xerox → inventario de impresoras filtrado por marca (empresa)
   return listaImpresoras
