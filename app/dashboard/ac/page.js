@@ -17,7 +17,7 @@ const EMPRESAS_DEFAULT = [
 const VACIO = {
   activo:'', numero_orden:'', responsable:'', ubicacion:'', anio_servicio:'',
   empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'',
-  area:'', refrigerante:'',
+  area:'', refrigerante:'', estado:'Activo', fecha_baja:'',
 };
 
 const ESTADO_CAP = { 'Abierta':'bg-amber-100 text-amber-800', 'Resuelta':'bg-emerald-100 text-emerald-800' };
@@ -72,7 +72,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
 
   useEffect(() => {
     if (!visible) return;
-    setForm(registro ? { ...VACIO, ...registro } : VACIO);
+    setForm(registro ? { ...VACIO, ...registro, estado: registro.estado || 'Activo' } : VACIO);
     setError('');
   }, [visible, registro]);
 
@@ -84,6 +84,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
   async function guardar(e) {
     e.preventDefault();
     if (!form.activo.trim()) { setError('El campo Activo es obligatorio.'); return; }
+    if (form.estado === 'De baja' && !form.fecha_baja) { setError('Ingresa la fecha de baja.'); return; }
     setGuard(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -96,6 +97,8 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
         unidad_negocio: form.unidad_negocio || null, marca: form.marca, capacidad: form.capacidad,
         cultivo: form.cultivo, area: form.area, refrigerante: form.refrigerante,
         refrigerante_grs: grs,
+        estado: form.estado || 'Activo',
+        fecha_baja: form.estado === 'De baja' ? form.fecha_baja : null,
       };
       if (esNuevo) {
         const { error } = await supabase.from('inventario_ac').insert(fila);
@@ -130,7 +133,24 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
         <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
           {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
 
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Identificación</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estado</p>
+          <div className="flex gap-2">
+            {['Activo', 'De baja'].map(op => (
+              <button key={op} type="button" onClick={() => set('estado')(op)}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all ${
+                  form.estado === op
+                    ? op === 'Activo' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-700 text-white border-slate-800'
+                    : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-slate-400'
+                }`}>
+                {op}
+              </button>
+            ))}
+          </div>
+          {form.estado === 'De baja' && (
+            <Campo label="Fecha de baja *" type="date" value={form.fecha_baja} onChange={set('fecha_baja')} />
+          )}
+
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">Identificación</p>
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" />
           <Campo label="Número de orden" value={form.numero_orden} onChange={set('numero_orden')} placeholder="NÚMERO DE ORDEN" />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} />
@@ -187,6 +207,7 @@ export default function AcPage() {
   const [cargando,   setCargando]   = useState(true);
   const [busqueda,   setBusqueda]   = useState('');
   const [filtroArea, setFiltroArea] = useState('');
+  const [filtroEstado, setFiltroEstado] = useState('');
   const [modal,      setModal]      = useState(false);
   const [seleccion,  setSeleccion]  = useState(null);
   const [perfil,     setPerfil]     = useState(null);
@@ -218,7 +239,8 @@ export default function AcPage() {
     const okQ = !q || [r.activo, r.numero_orden, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio]
       .some(v => (v || '').toLowerCase().includes(q));
     const okA = !filtroArea || r.area === filtroArea;
-    return okQ && okA;
+    const okE = !filtroEstado || (r.estado || 'Activo') === filtroEstado;
+    return okQ && okA && okE;
   });
 
   return (
@@ -253,8 +275,14 @@ export default function AcPage() {
           <option value="">Todas las áreas</option>
           {AREAS.map(a => <option key={a}>{a}</option>)}
         </select>
-        {(busqueda || filtroArea) && (
-          <button onClick={() => { setBusqueda(''); setFiltroArea(''); }}
+        <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
+          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[130px] text-slate-700">
+          <option value="">Todos los estados</option>
+          <option value="Activo">Activo</option>
+          <option value="De baja">De baja</option>
+        </select>
+        {(busqueda || filtroArea || filtroEstado) && (
+          <button onClick={() => { setBusqueda(''); setFiltroArea(''); setFiltroEstado(''); }}
             className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2 transition-colors">
             ✕ Limpiar
           </button>
@@ -263,7 +291,7 @@ export default function AcPage() {
 
       {/* Contador */}
       <p className="text-xs text-slate-500 font-medium px-1">
-        {filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}{(busqueda || filtroArea) ? ' encontrados' : ' registrados'}
+        {filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}{(busqueda || filtroArea || filtroEstado) ? ' encontrados' : ' registrados'}
       </p>
 
       {/* Tabla */}
@@ -271,7 +299,7 @@ export default function AcPage() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
           <p className="text-4xl mb-3">❄️</p>
           <p className="text-slate-600 font-bold text-sm">Sin registros</p>
-          <p className="text-slate-400 text-xs mt-1">{busqueda || filtroArea ? 'Prueba con otros filtros' : 'Agrega el primer equipo de A/C'}</p>
+          <p className="text-slate-400 text-xs mt-1">{busqueda || filtroArea || filtroEstado ? 'Prueba con otros filtros' : 'Agrega el primer equipo de A/C'}</p>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -280,6 +308,7 @@ export default function AcPage() {
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Activo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Estado</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">N° Orden</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Marca</th>
                   <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Capacidad</th>
@@ -295,6 +324,15 @@ export default function AcPage() {
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3">
                       <span className="font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
+                        (r.estado || 'Activo') === 'Activo'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-300'
+                      }`}>
+                        {r.estado || 'Activo'}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell">{r.numero_orden || '—'}</td>
                     <td className="px-4 py-3 text-slate-700 hidden sm:table-cell">{r.marca || '—'}</td>

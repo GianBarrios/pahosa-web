@@ -229,7 +229,8 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
 
   const q = busqueda.trim().toLowerCase();
   const resultados = q
-    ? listaAc.filter(a => !(a.id in acSel) && [a.activo, a.numero_orden, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
+    ? listaAc.filter(a => !(a.id in acSel) && (a.estado || 'Activo') === 'Activo'
+        && [a.activo, a.numero_orden, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
     : [];
 
   return (
@@ -396,7 +397,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (visible) {
       supabase.from('ups').select('id, nombre, serie').order('nombre')
         .then(({ data }) => setListaUps(data || []));
-      supabase.from('inventario_ac').select('id, activo, numero_orden, marca, capacidad, ubicacion, cultivo, refrigerante_grs').order('activo')
+      supabase.from('inventario_ac').select('id, activo, numero_orden, marca, capacidad, ubicacion, cultivo, refrigerante_grs, estado').order('activo')
         .then(({ data }) => setListaAc(data || []));
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('modelo')
         .then(({ data }) => setListaImpresoras(data || []));
@@ -675,7 +676,8 @@ function parseAnioServicio(str) {
 /* Filas del calendario según el tipo seleccionado */
 function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
   if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS' }];
-  if (tipoKey === 'Aires')        return [...listaAc]
+  if (tipoKey === 'Aires')        return listaAc
+    .filter(a => (a.estado || 'Activo') === 'Activo')
     .sort((a, b) => (Number(a.activo) || 0) - (Number(b.activo) || 0))
     .map(a => ({ id: a.id, label: a.activo || 'SIN CÓDIGO', ac: a }));
   if (tipoKey === 'UPS')          return listaUps.map(u => ({ id: u.id, label: u.nombre || 'SIN NOMBRE' }));
@@ -778,7 +780,7 @@ export default function MantenimientosPage() {
     setCargando(true);
     const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }] = await Promise.all([
       supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
-      supabase.from('inventario_ac').select('id, activo, anio_servicio').order('activo'),
+      supabase.from('inventario_ac').select('id, activo, anio_servicio, estado').order('activo'),
       supabase.from('ups').select('id, nombre').order('nombre'),
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
     ]);
