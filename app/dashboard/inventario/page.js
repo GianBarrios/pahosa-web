@@ -487,6 +487,99 @@ const COLS_AC = [
   { label: 'Ubicación',  noFiltro: true,     hidden: 'hidden xl:table-cell' },
 ];
 
+// Paleta categórica validada (orden fijo, no ciclar) — usada en los desgloses de Área y Marca
+const CAT_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
+// Rampa secuencial (un solo tono, claro→oscuro) — capacidad es una escala ordenada (BTU), no categorías sueltas
+const SEQ_CYAN = ['#cffafe', '#a5f3fc', '#67e8f9', '#22d3ee', '#06b6d4', '#0e7490'];
+
+function contarPor(items, campo, etiquetaVacio) {
+  const mapa = {};
+  items.forEach(r => {
+    const val = (r[campo] || '').trim() || etiquetaVacio;
+    mapa[val] = (mapa[val] || 0) + 1;
+  });
+  return Object.entries(mapa).sort((a, b) => b[1] - a[1]);
+}
+
+/* ── Tarjeta: distribución por capacidad (dona) ──────────────────────────── */
+function TarjetaCapacidad({ items }) {
+  const total = items.length;
+  const porCap = CAPS
+    .map((cap, i) => ({ cap, n: items.filter(r => r.capacidad === cap).length, color: SEQ_CYAN[i] || SEQ_CYAN.at(-1) }))
+    .filter(d => d.n > 0);
+  const sinCap = total - porCap.reduce((s, d) => s + d.n, 0);
+  if (sinCap > 0) porCap.push({ cap: 'Sin capacidad', n: sinCap, color: '#cbd5e1' });
+
+  if (total === 0) return null;
+
+  let acumulado = 0;
+  const stops = porCap.map(d => {
+    const desde = acumulado;
+    acumulado += (d.n / total) * 100;
+    return `${d.color} ${desde}% ${acumulado}%`;
+  });
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">🧊 Por capacidad (BTU)</p>
+      <div className="flex items-center gap-4">
+        <div className="relative w-24 h-24 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops.join(', ')})` }}>
+          <div className="absolute inset-[10px] rounded-full bg-white flex flex-col items-center justify-center">
+            <span className="text-lg font-black text-slate-800 leading-none">{total}</span>
+            <span className="text-[9px] text-slate-400 font-semibold">equipos</span>
+          </div>
+        </div>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          {porCap.map(d => (
+            <div key={d.cap} className="flex items-center gap-1.5 text-xs">
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
+              <span className="text-slate-600 font-medium truncate flex-1">{d.cap === 'Sin capacidad' ? d.cap : `${d.cap} BTU`}</span>
+              <span className="font-bold text-slate-800 shrink-0">{d.n}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Tarjeta: desglose en barras (Área / Marca) ──────────────────────────── */
+function TarjetaDesglose({ titulo, emoji, items, campo, etiquetaVacio }) {
+  const total = items.length;
+  const todos = contarPor(items, campo, etiquetaVacio);
+  // Más de 8 categorías: se pliegan las de menor conteo en "Otros" para no ciclar la paleta
+  const conteos = todos.length > 8
+    ? [...todos.slice(0, 7), ['Otros', todos.slice(7).reduce((s, [, n]) => s + n, 0)]]
+    : todos;
+  const max = conteos.length ? conteos[0][1] : 0;
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">{emoji} {titulo}</p>
+      {total === 0 ? (
+        <p className="text-xs text-slate-400 italic">Sin datos</p>
+      ) : (
+        <div className="space-y-2.5">
+          {conteos.map(([nombre, n], i) => (
+            <div key={nombre}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-slate-600 font-medium truncate pr-2">{nombre}</span>
+                <span className="font-bold text-slate-800 shrink-0">{n}</span>
+              </div>
+              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-full rounded-full" style={{
+                  width: `${(n / max) * 100}%`,
+                  background: nombre === 'Otros' ? '#94a3b8' : CAT_COLORS[i],
+                }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TabAC({ perfil }) {
   const [items,     setItems]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
@@ -558,6 +651,16 @@ function TabAC({ perfil }) {
           Nuevo equipo
         </button>
       </div>
+
+      {/* Resumen rápido */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <TarjetaCapacidad items={items.filter(r => (r.estado || 'Activo') === 'Activo')} />
+        <TarjetaDesglose titulo="Por área" emoji="🏭" campo="area" etiquetaVacio="Sin área"
+          items={items.filter(r => (r.estado || 'Activo') === 'Activo')} />
+        <TarjetaDesglose titulo="Por marca" emoji="🏷️" campo="marca" etiquetaVacio="Sin marca"
+          items={items.filter(r => (r.estado || 'Activo') === 'Activo')} />
+      </div>
+
       <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, marca, empresa, cultivo..." />
       <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
