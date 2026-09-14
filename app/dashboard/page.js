@@ -996,15 +996,16 @@ function RequerimientosSidebar() {
   return (
     <>
     <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#F59E0B,#FBBF24)' }} />
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-base">📋</span>
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-base shrink-0">📋</span>
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Requerimientos</h3>
           </div>
-          <span className="text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-full px-2 py-0.5">
-            {pendientes.length} pendientes
+          <span className="text-[11px] font-black bg-amber-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-amber-200">
+            {pendientes.length}
           </span>
         </div>
       </div>
@@ -1019,8 +1020,8 @@ function RequerimientosSidebar() {
             </svg>
           </div>
         ) : pendientes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-6 text-center">
-            <p className="text-xl mb-1">✅</p>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
             <p className="text-xs font-bold text-slate-500">Sin requerimientos pendientes</p>
           </div>
         ) : (
@@ -1029,9 +1030,9 @@ function RequerimientosSidebar() {
             const responsables = [...new Set(its.map(i => i.nombre_responsable).filter(Boolean))];
             return (
               <button key={r.id} onClick={() => setSeleccionado(r)}
-                className="w-full text-left rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 hover:border-amber-300 p-3 transition-colors cursor-pointer">
+                className="group w-full text-left rounded-xl border-l-4 border-l-amber-400 border-y border-r border-amber-100 bg-amber-50/70 hover:bg-amber-100 hover:shadow-sm p-3 transition-all cursor-pointer">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-bold text-amber-600">
+                  <span className="text-[10px] font-bold text-amber-700">
                     📋 {its.length} artículo{its.length !== 1 ? 's' : ''}
                   </span>
                   <span className="text-[10px] text-slate-400">{r.fecha}</span>
@@ -1086,19 +1087,20 @@ function CaidasRedSidebar() {
   return (
     <>
       <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div className="h-1" style={{ background: 'linear-gradient(90deg,#2563EB,#38BDF8)' }} />
         {/* Header */}
-        <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+        <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🌐</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center text-base shrink-0">🌐</span>
               <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Caídas de Red</h3>
             </div>
-            <div className="flex gap-2">
-              <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
-                {abiertos.length} abiertas
+            <div className="flex gap-1.5">
+              <span className="text-[11px] font-black bg-red-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
+                {abiertos.length}
               </span>
-              <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
-                {cerrados.length} cerradas
+              <span className="text-[11px] font-black bg-emerald-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-emerald-200">
+                {cerrados.length}
               </span>
             </div>
           </div>
@@ -1114,17 +1116,17 @@ function CaidasRedSidebar() {
               </svg>
             </div>
           ) : abiertos.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <p className="text-2xl mb-2">✅</p>
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
               <p className="text-xs font-bold text-slate-500">Sin caídas activas</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Todos los casos están cerrados</p>
             </div>
           ) : (
             abiertos.map(c => (
               <button key={c.id} onClick={() => setCasoSeleccion(c)}
-                className="w-full text-left rounded-xl border p-3 transition-all hover:shadow-sm bg-red-50 border-red-200 hover:border-red-300">
+                className="w-full text-left rounded-xl border-l-4 border-l-red-400 border-y border-r border-red-100 bg-red-50/70 p-3 transition-all hover:bg-red-100 hover:shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full shrink-0 bg-red-400"/>
+                  <span className="w-2 h-2 rounded-full shrink-0 bg-red-400 animate-pulse"/>
                   <span className="text-xs font-bold text-slate-700 truncate flex-1">
                     {c.numero_ticket ? `Ticket: ${c.numero_ticket}` : 'Sin ticket'}
                   </span>
@@ -1327,19 +1329,20 @@ function IncidenciasACSidebar() {
   return (
     <>
     <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#0891B2,#22D3EE)' }} />
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-base">❄️</span>
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-cyan-100 flex items-center justify-center text-base shrink-0">❄️</span>
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Incidencias A/C</h3>
           </div>
-          <div className="flex gap-2">
-            <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
-              {abiertos.length} abiertas
+          <div className="flex gap-1.5">
+            <span className="text-[11px] font-black bg-red-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
+              {abiertos.length}
             </span>
-            <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
-              {cerrados.length} cerradas
+            <span className="text-[11px] font-black bg-emerald-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-emerald-200">
+              {cerrados.length}
             </span>
           </div>
         </div>
@@ -1355,17 +1358,17 @@ function IncidenciasACSidebar() {
             </svg>
           </div>
         ) : abiertos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <p className="text-2xl mb-2">✅</p>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
             <p className="text-xs font-bold text-slate-500">Sin incidencias activas</p>
             <p className="text-[10px] text-slate-400 mt-0.5">Todos los A/C están operativos</p>
           </div>
         ) : (
           abiertos.map(c => (
             <button key={c.id} onClick={() => setCasoSeleccion(c)}
-              className="w-full text-left rounded-xl border p-3 transition-all hover:shadow-sm bg-cyan-50 border-cyan-200 hover:border-cyan-400 cursor-pointer">
+              className="w-full text-left rounded-xl border-l-4 border-l-cyan-400 border-y border-r border-cyan-100 bg-cyan-50/70 p-3 transition-all hover:bg-cyan-100 hover:shadow-sm cursor-pointer">
               <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full shrink-0 bg-cyan-500"/>
+                <span className="w-2 h-2 rounded-full shrink-0 bg-cyan-500 animate-pulse"/>
                 <span className="text-xs font-bold text-slate-700 truncate flex-1">
                   Activo: {c.codigo_activo || '—'}
                 </span>
