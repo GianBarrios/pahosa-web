@@ -1412,6 +1412,7 @@ export default function DashboardPage() {
   const [perfiles,          setPerfiles]          = useState([]);
   const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
   const [incidenciasRed,    setIncidenciasRed]    = useState([]);
+  const [mantenimientos,    setMantenimientos]    = useState([]);
   const [nombreUsuario,     setNombreUsuario]     = useState('');
   const [cargando,          setCargando]          = useState(true);
 
@@ -1430,6 +1431,7 @@ export default function DashboardPage() {
         { data: profs },
         { data: incEnerg },
         { data: incRed },
+        { data: mants },
         { data: { session } },
       ] = await Promise.all([
         supabase.from('registros').select('*').order('created_at', { ascending: false }),
@@ -1441,6 +1443,7 @@ export default function DashboardPage() {
         supabase.from('profiles').select('id, nombre, rol'),
         supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
         supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
+        supabase.from('mantenimientos').select('tipo, fecha, gramos_refrigerante').eq('tipo', 'Aires'),
         supabase.auth.getSession(),
       ]);
       setRegistros(regs         || []);
@@ -1452,6 +1455,7 @@ export default function DashboardPage() {
       setPerfiles(profs         || []);
       setIncidenciasEnerg(incEnerg || []);
       setIncidenciasRed(incRed  || []);
+      setMantenimientos(mants   || []);
       if (session) {
         const userId = session.user.id;
         const perfil = (profs||[]).find(p=>p.id===userId);
@@ -1496,6 +1500,11 @@ export default function DashboardPage() {
   const invImpF             = useMemo(() => filtrarItems(invImpresoras,     filtro),                   [invImpresoras,     filtro]);
   const incEnergF           = useMemo(() => filtrarItems(incidenciasEnerg,  filtro, 'fecha'),          [incidenciasEnerg,  filtro]);
   const incRedF             = useMemo(() => filtrarItems(incidenciasRed,    filtro, 'fecha_inicio'),   [incidenciasRed,    filtro]);
+  const mantenimientosF     = useMemo(() => filtrarItems(mantenimientos,    filtro, 'fecha'),          [mantenimientos,    filtro]);
+  const gramosAgregados     = useMemo(
+    () => mantenimientosF.reduce((s, m) => s + (m.gramos_refrigerante || 0), 0),
+    [mantenimientosF]
+  );
 
   if (cargando) {
     return (
@@ -1584,15 +1593,9 @@ export default function DashboardPage() {
         </div>
 
         {/* 2. FILTROS */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 space-y-3">
-          {/* Fila 1: botones rápidos */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 mr-1">
-              <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/>
-              </svg>
-              <span className="text-xs font-semibold text-slate-500">Período:</span>
-            </div>
+            <span className="text-xs font-semibold text-slate-500 shrink-0">Mostrando:</span>
             {FILTROS_RAPIDOS.map(f => (
               <button
                 key={f.tipo}
@@ -1606,45 +1609,31 @@ export default function DashboardPage() {
                 {f.label}
               </button>
             ))}
-            <div className="ml-auto flex items-center gap-2">
-              {filtro.tipo !== 'todo' && (
-                <span className="flex items-center gap-1.5 text-xs font-medium text-[#1A6B35] bg-green-50 border border-green-200 rounded-xl px-3 py-1.5">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25"/>
-                  </svg>
-                  {etiquetaFiltro(filtro)}
-                  <button onClick={() => setFiltro({ tipo:'todo' })} className="ml-1 text-green-400 hover:text-green-700">✕</button>
-                </span>
-              )}
-              <span className="text-xs text-slate-400 font-medium">{totalBajas} registro{totalBajas!==1?'s':''}</span>
-            </div>
+            <button
+              onClick={() => setFiltro({ tipo: 'rango', desde: '', hasta: '' })}
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                filtro.tipo === 'rango'
+                  ? 'bg-[#1A6B35] text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Personalizado
+            </button>
+            <span className="ml-auto text-xs text-slate-400 font-medium">
+              {etiquetaFiltro(filtro)} · {totalBajas} registro{totalBajas!==1?'s':''}
+            </span>
           </div>
 
-          {/* Fila 2: rango personalizado */}
-          <div className="flex items-center gap-2 flex-wrap border-t border-slate-100 pt-2.5">
-            <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-            </svg>
-            <span className="text-xs font-semibold text-slate-500 shrink-0">Rango personalizado:</span>
-            <div className="flex items-center gap-2 flex-wrap">
+          {/* Solo se muestra cuando el período es "Personalizado" */}
+          {filtro.tipo === 'rango' && (
+            <div className="flex items-center gap-2 flex-wrap border-t border-slate-100 mt-3 pt-3">
               <div className="flex items-center gap-1.5">
                 <label className="text-xs text-slate-400">Desde</label>
                 <input
                   type="date"
-                  value={filtro.tipo === 'rango' ? (filtro.desde || '') : ''}
-                  onChange={e => {
-                    const val = e.target.value;
-                    setFiltro(prev => ({
-                      tipo: 'rango',
-                      desde: val,
-                      hasta: prev.tipo === 'rango' ? (prev.hasta || '') : '',
-                    }));
-                  }}
-                  className={`text-xs border rounded-lg px-2 py-1.5 outline-none transition-all cursor-pointer
-                    ${filtro.tipo === 'rango'
-                      ? 'border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
-                    }`}
+                  value={filtro.desde || ''}
+                  onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: e.target.value, hasta: prev.hasta || '' }))}
+                  className="text-xs border border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold rounded-lg px-2 py-1.5 outline-none cursor-pointer"
                 />
               </div>
               <span className="text-slate-300 text-sm">→</span>
@@ -1652,34 +1641,27 @@ export default function DashboardPage() {
                 <label className="text-xs text-slate-400">Hasta</label>
                 <input
                   type="date"
-                  value={filtro.tipo === 'rango' ? (filtro.hasta || '') : ''}
-                  onChange={e => {
-                    const val = e.target.value;
-                    setFiltro(prev => ({
-                      tipo: 'rango',
-                      desde: prev.tipo === 'rango' ? (prev.desde || '') : '',
-                      hasta: val,
-                    }));
-                  }}
-                  className={`text-xs border rounded-lg px-2 py-1.5 outline-none transition-all cursor-pointer
-                    ${filtro.tipo === 'rango'
-                      ? 'border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
-                    }`}
+                  value={filtro.hasta || ''}
+                  onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: prev.desde || '', hasta: e.target.value }))}
+                  className="text-xs border border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold rounded-lg px-2 py-1.5 outline-none cursor-pointer"
                 />
               </div>
-              {filtro.tipo === 'rango' && (filtro.desde || filtro.hasta) && (
-                <button
-                  onClick={() => setFiltro({ tipo: 'todo' })}
-                  className="text-xs text-slate-400 hover:text-slate-600 transition-colors ml-1"
-                  title="Limpiar rango"
-                >
-                  ✕ Limpiar
-                </button>
-              )}
             </div>
-          </div>
+          )}
         </div>
+
+        {/* 2b. GRAMOS DE REFRIGERANTE AGREGADOS EN EL PERÍODO */}
+        <StatCard
+          titulo={`Gramos de refrigerante agregados · ${etiquetaFiltro(filtro)}`}
+          valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
+          sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
+          bg="bg-cyan-50"
+          icono={
+            <svg className="w-5 h-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18c-2.5 2.5-4 5-4 7.5a4 4 0 008 0c0-2.5-1.5-5-4-7.5z"/>
+            </svg>
+          }
+        />
 
         {/* 3-4. GRÁFICAS LADO A LADO */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
