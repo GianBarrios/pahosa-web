@@ -1592,8 +1592,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 2. FILTROS */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
+        {/* 2. FILTROS + GRAMOS AGREGADOS EN EL PERÍODO */}
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
+        <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-slate-500 shrink-0">Mostrando:</span>
             {FILTROS_RAPIDOS.map(f => (
@@ -1650,18 +1651,20 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* 2b. GRAMOS DE REFRIGERANTE AGREGADOS EN EL PERÍODO */}
-        <StatCard
-          titulo={`Gramos de refrigerante agregados · ${etiquetaFiltro(filtro)}`}
-          valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
-          sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
-          bg="bg-cyan-50"
-          icono={
-            <svg className="w-5 h-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18c-2.5 2.5-4 5-4 7.5a4 4 0 008 0c0-2.5-1.5-5-4-7.5z"/>
-            </svg>
-          }
-        />
+        <div className="w-full lg:w-96 shrink-0">
+          <StatCard
+            titulo={`Gramos agregados · ${etiquetaFiltro(filtro)}`}
+            valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
+            sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
+            bg="bg-cyan-50"
+            icono={
+              <svg className="w-5 h-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18c-2.5 2.5-4 5-4 7.5a4 4 0 008 0c0-2.5-1.5-5-4-7.5z"/>
+              </svg>
+            }
+          />
+        </div>
+        </div>
 
         {/* 3-4. GRÁFICAS LADO A LADO */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
