@@ -168,18 +168,27 @@ function BadgeEstado({ estado }) {
 /* ─────────────────────────────────────────────
    KPI CARD
 ───────────────────────────────────────────── */
-function StatCard({ titulo, valor, sub, icono, bg }) {
+function StatCard({ titulo, valor, sub, icono, bg, onClick }) {
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+    <Tag onClick={onClick} type={onClick ? 'button' : undefined}
+      className={`w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4 text-left ${
+        onClick ? 'hover:border-slate-300 hover:shadow-md transition-all cursor-pointer' : ''
+      }`}>
       <div className={`w-11 h-11 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
         {icono}
       </div>
-      <div>
+      <div className="flex-1 min-w-0">
         <p className="text-xs text-slate-400 font-medium">{titulo}</p>
         <p className="text-2xl font-black text-slate-800 leading-tight">{valor}</p>
         {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
-    </div>
+      {onClick && (
+        <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+        </svg>
+      )}
+    </Tag>
   );
 }
 
@@ -1400,6 +1409,47 @@ function IncidenciasACSidebar() {
 }
 
 /* ─────────────────────────────────────────────
+   MODAL: DETALLE DE GRAMOS AGREGADOS
+───────────────────────────────────────────── */
+function ModalDetalleGramos({ visible, onClose, detalle, total, etiqueta }) {
+  if (!visible) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+          <div>
+            <h3 className="text-sm font-bold text-slate-800">🧊 Gramos de refrigerante agregados</h3>
+            <p className="text-xs text-slate-400 mt-0.5">{etiqueta} · {total.toLocaleString('es-CR')} grs en total</p>
+          </div>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+          {detalle.length === 0 ? (
+            <p className="text-sm text-slate-400 italic text-center py-8">Sin gramos agregados en este período</p>
+          ) : (
+            detalle.map(m => (
+              <div key={m.id} className="flex items-center justify-between gap-3 border border-cyan-100 bg-cyan-50/60 rounded-xl px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-800 truncate">❄️ {m.equipo || 'Equipo sin código'}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {fmtFechaCorte(m.fecha)}{m.finca ? ` · ${m.finca}` : ''}
+                  </p>
+                </div>
+                <span className="text-sm font-black text-cyan-700 shrink-0">{m.gramos_refrigerante} grs</span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PAGE PRINCIPAL
 ───────────────────────────────────────────── */
 export default function DashboardPage() {
@@ -1418,6 +1468,7 @@ export default function DashboardPage() {
 
   // Filtro de fecha: tipo puede ser 'todo','hoy','semana','mes','anio','dia'
   const [filtro, setFiltro] = useState({ tipo: 'mes' });
+  const [modalGramos, setModalGramos] = useState(false);
 
   useEffect(() => {
     async function cargar() {
@@ -1443,7 +1494,7 @@ export default function DashboardPage() {
         supabase.from('profiles').select('id, nombre, rol'),
         supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
         supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
-        supabase.from('mantenimientos').select('tipo, fecha, gramos_refrigerante').eq('tipo', 'Aires'),
+        supabase.from('mantenimientos').select('id, tipo, fecha, equipo, gramos_refrigerante, finca').eq('tipo', 'Aires'),
         supabase.auth.getSession(),
       ]);
       setRegistros(regs         || []);
@@ -1503,6 +1554,12 @@ export default function DashboardPage() {
   const mantenimientosF     = useMemo(() => filtrarItems(mantenimientos,    filtro, 'fecha'),          [mantenimientos,    filtro]);
   const gramosAgregados     = useMemo(
     () => mantenimientosF.reduce((s, m) => s + (m.gramos_refrigerante || 0), 0),
+    [mantenimientosF]
+  );
+  const detalleGramos = useMemo(
+    () => mantenimientosF
+      .filter(m => (m.gramos_refrigerante || 0) > 0)
+      .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')),
     [mantenimientosF]
   );
 
@@ -1653,6 +1710,7 @@ export default function DashboardPage() {
 
         <div className="w-full lg:w-96 shrink-0">
           <StatCard
+            onClick={() => setModalGramos(true)}
             titulo={`Gramos agregados · ${etiquetaFiltro(filtro)}`}
             valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
             sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
@@ -1891,6 +1949,9 @@ export default function DashboardPage() {
         <CaidasRedSidebar />
 
       </div>
+
+      <ModalDetalleGramos visible={modalGramos} onClose={() => setModalGramos(false)}
+        detalle={detalleGramos} total={gramosAgregados} etiqueta={etiquetaFiltro(filtro)} />
     </div>
   );
 }
