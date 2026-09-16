@@ -714,8 +714,17 @@ function registrosDeCelda(tipoKey, fila, mes, anio, registros) {
   });
 }
 
+/* Incidencias de UPS que caen en una fila+mes+año dados */
+function incidenciasUpsDeCelda(fila, mes, anio, incidencias) {
+  return incidencias.filter(r => {
+    if (!r.fecha || r.ups_id !== fila.id) return false;
+    const [y, m] = r.fecha.split('-').map(Number);
+    return y === anio && (m - 1) === mes;
+  });
+}
+
 /* ── Modal de detalle de una celda ──────────────────────────────────────── */
-function ModalDetalleCelda({ visible, onClose, titulo, registros, onEditar, onEliminar }) {
+function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = [], onEditar, onEliminar }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -729,6 +738,20 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, onEditar, onEl
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+          {incidencias.map(r => (
+            <div key={`inc_${r.id}`} className="border border-red-200 bg-red-50/60 rounded-xl p-3">
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-[10px] text-red-500 font-bold">⚠️ INCIDENCIA · {fmtFecha(r.fecha)}</p>
+                <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 border ${
+                  r.estado === 'abierto' ? 'bg-red-100 text-red-700 border-red-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                }`}>
+                  {r.estado === 'abierto' ? '🔴 Abierta' : '✅ Cerrada'}
+                </span>
+              </div>
+              {r.comentarios && <p className="text-xs text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-red-100">{r.comentarios}</p>}
+              <p className="text-[10px] text-slate-400 mt-1.5">Gestiónala desde el módulo de Incidencias</p>
+            </div>
+          ))}
           {registros.map(r => (
             <div key={r.id} className="border border-slate-200 rounded-xl p-3">
               <p className="text-[10px] text-slate-400 font-semibold mb-1">{fmtFecha(r.fecha)}</p>
@@ -772,6 +795,7 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, onEditar, onEl
 /* ── Página principal ────────────────────────────────────────────────────── */
 export default function MantenimientosPage() {
   const [registros,       setRegistros]       = useState([]);
+  const [incidenciasUps,  setIncidenciasUps]  = useState([]);
   const [listaAc,         setListaAc]         = useState([]);
   const [listaUps,        setListaUps]        = useState([]);
   const [listaImpresoras, setListaImpresoras] = useState([]);
@@ -785,16 +809,18 @@ export default function MantenimientosPage() {
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }] = await Promise.all([
+    const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }, { data: incUps }] = await Promise.all([
       supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
       supabase.from('inventario_ac').select('id, activo, anio_servicio, estado').order('activo'),
       supabase.from('ups').select('id, nombre').order('nombre'),
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
+      supabase.from('incidencias_ups').select('id, ups_id, fecha, estado, comentarios').order('fecha', { ascending: false }),
     ]);
     setRegistros(mants || []);
     setListaAc(acs || []);
     setListaUps(upss || []);
     setListaImpresoras(imps || []);
+    setIncidenciasUps(incUps || []);
     setCargando(false);
   }, []);
 
@@ -814,8 +840,15 @@ export default function MantenimientosPage() {
 
   function abrirCelda(fila, mesIdx) {
     const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
-    if (regs.length === 0) return;
-    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: regs });
+    const incs = tipoActivo === 'UPS' ? incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps) : [];
+    if (regs.length === 0 && incs.length === 0) return;
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: regs, incidencias: incs });
+  }
+
+  function abrirCeldaIncidencias(fila, mesIdx) {
+    const incs = incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps);
+    if (incs.length === 0) return;
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: [], incidencias: incs });
   }
 
   return (
@@ -904,23 +937,45 @@ export default function MantenimientosPage() {
                     {MESES.map((_, mesIdx) => {
                       const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
                       const marcado = regs.length > 0;
+                      const incs = tipoActivo === 'UPS' ? incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps) : [];
+                      const hayIncidencia = incs.length > 0;
                       const instalacion = tipoActivo === 'Aires' ? parseAnioServicio(fila.ac?.anio_servicio) : null;
                       const esInstalacion = instalacion && instalacion.anio === anio && instalacion.mes === mesIdx + 1;
                       const antesInstalacion = instalacion && (anio < instalacion.anio || (anio === instalacion.anio && mesIdx + 1 < instalacion.mes));
                       const titulo = esInstalacion ? 'Mes de instalación del equipo'
                         : antesInstalacion ? 'Antes de la instalación del equipo'
+                        : marcado && hayIncidencia ? `${regs.length} mantenimiento(s) · ${incs.length} incidencia(s)`
+                        : hayIncidencia ? `${incs.length} incidencia${incs.length !== 1 ? 's' : ''}`
                         : marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : '';
                       return (
                         <td key={mesIdx} className="p-0.5 border-l border-slate-100 text-center">
-                          <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
-                            title={titulo}
-                            className={`w-full h-8 rounded-md flex items-center justify-center transition-colors ${
-                              esInstalacion ? 'bg-emerald-500 hover:bg-emerald-600'
-                                : antesInstalacion ? 'bg-slate-900'
-                                : marcado ? 'bg-blue-500 hover:bg-blue-600 cursor-pointer' : 'bg-transparent cursor-default'
-                            } ${marcado ? 'cursor-pointer' : antesInstalacion || esInstalacion ? 'cursor-default' : ''}`}>
-                            {marcado && <span className="text-white text-[11px]">🔧</span>}
-                          </button>
+                          {esInstalacion || antesInstalacion ? (
+                            <div title={titulo}
+                              className={`w-full h-8 rounded-md ${esInstalacion ? 'bg-emerald-500' : 'bg-slate-900'}`}/>
+                          ) : marcado && hayIncidencia ? (
+                            <div title={titulo} className="w-full h-8 rounded-md overflow-hidden flex gap-px">
+                              <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
+                                className="flex-1 h-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
+                                <span className="text-white text-[10px]">🔧</span>
+                              </button>
+                              <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)}
+                                className="flex-1 h-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors">
+                                <span className="text-white text-[10px]">⚠️</span>
+                              </button>
+                            </div>
+                          ) : hayIncidencia ? (
+                            <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)} title={titulo}
+                              className="w-full h-8 rounded-md flex items-center justify-center bg-red-500 hover:bg-red-600 transition-colors">
+                              <span className="text-white text-[11px]">⚠️</span>
+                            </button>
+                          ) : marcado ? (
+                            <button type="button" onClick={() => abrirCelda(fila, mesIdx)} title={titulo}
+                              className="w-full h-8 rounded-md flex items-center justify-center bg-blue-500 hover:bg-blue-600 transition-colors">
+                              <span className="text-white text-[11px]">🔧</span>
+                            </button>
+                          ) : (
+                            <div className="w-full h-8"/>
+                          )}
                         </td>
                       );
                     })}
@@ -936,7 +991,7 @@ export default function MantenimientosPage() {
         registro={seleccion} onGuardado={() => { setModal(false); cargar(); }} />
 
       <ModalDetalleCelda visible={!!celda} onClose={() => setCelda(null)}
-        titulo={celda?.titulo || ''} registros={celda?.registros || []}
+        titulo={celda?.titulo || ''} registros={celda?.registros || []} incidencias={celda?.incidencias || []}
         onEditar={r => { setCelda(null); setSeleccion(r); setModal(true); }}
         onEliminar={eliminar} />
     </div>
