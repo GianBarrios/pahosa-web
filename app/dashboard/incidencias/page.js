@@ -73,6 +73,11 @@ const TIPOS_INCIDENCIA = [
     desc: 'Incidencias en equipos de A/C',
     color: '#0891B2', bg: '#ECFEFF', borde: '#A5F3FC',
   },
+  {
+    key: 'ups', label: 'UPS', emoji: '🔋',
+    desc: 'Incidencias en sistemas de alimentación ininterrumpida',
+    color: '#0F766E', bg: '#F0FDFA', borde: '#99F6E4',
+  },
 ];
 
 /* ─────────────────────────────────────────────
@@ -1213,6 +1218,277 @@ function TarjetaAC({ item, onEditar }) {
 }
 
 /* ─────────────────────────────────────────────
+   MODAL UPS
+───────────────────────────────────────────── */
+const VACIO_UPS = {
+  fecha: '', ups_id: '', ups_nombre: '', ups_serie: '', comentarios: '',
+};
+
+function ModalUPS({ visible, onClose, onGuardado }) {
+  const [form,      setForm]      = useState(VACIO_UPS);
+  const [listaUps,  setListaUps]  = useState([]);
+  const [busqueda,  setBusqueda]  = useState('');
+  const [guardando, setGuard]     = useState(false);
+  const [error,     setError]     = useState('');
+
+  useEffect(() => {
+    if (!visible) return;
+    setForm({ ...VACIO_UPS, fecha: fechaHoy() });
+    setBusqueda('');
+    setError('');
+    supabase.from('ups').select('id, nombre, serie').order('nombre')
+      .then(({ data }) => setListaUps(data || []));
+  }, [visible]);
+
+  const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  function seleccionar(u) {
+    setForm(f => ({ ...f, ups_id: u.id, ups_nombre: u.nombre, ups_serie: u.serie || '' }));
+    setBusqueda('');
+  }
+
+  const q = busqueda.trim().toLowerCase();
+  const resultados = q
+    ? listaUps.filter(u => [u.nombre, u.serie].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
+
+  async function guardar() {
+    if (!form.fecha)  { setError('Selecciona la fecha.');              return; }
+    if (!form.ups_id) { setError('Selecciona un UPS del inventario.'); return; }
+    setGuard(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error: err } = await supabase.from('incidencias_ups').insert({
+        tecnico_id:  session?.user?.id ?? null,
+        fecha:       form.fecha,
+        ups_id:      form.ups_id,
+        ups_nombre:  form.ups_nombre,
+        ups_serie:   form.ups_serie || null,
+        comentarios: form.comentarios.trim().toUpperCase() || null,
+        estado:      'abierto',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuard(false); }
+  }
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo="🔋 UPS" subtitulo="Nueva incidencia"
+      headerColor="#0F766E"
+      footer={
+        <div className="space-y-2">
+          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#0F766E">
+            {guardando ? 'Guardando...' : '🔋  Registrar incidencia'}
+          </BtnPrimary>
+        </div>
+      }>
+
+      <Campo label="🔎 Buscar UPS">
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Nombre o serie del UPS..." className={inputCls}/>
+      </Campo>
+
+      {q && (
+        <div className="max-h-48 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-1.5 bg-slate-50">
+          {resultados.length === 0
+            ? <p className="text-xs text-slate-400 italic text-center py-3">Sin resultados</p>
+            : resultados.map(u => (
+                <button key={u.id} onClick={() => seleccionar(u)}
+                  className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-300 hover:bg-teal-50 transition-colors">
+                  <p className="text-sm font-semibold text-slate-700">{u.nombre}</p>
+                  {u.serie && <p className="text-xs text-slate-400">Serie: {u.serie}</p>}
+                </button>
+              ))
+          }
+        </div>
+      )}
+
+      {form.ups_id && (
+        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1.5">
+          <p className="text-xs font-bold text-teal-700 mb-1">🔋 UPS seleccionado</p>
+          <div className="flex gap-2 text-sm"><span className="text-teal-600 font-semibold w-16">Nombre</span><span className="text-slate-700">{form.ups_nombre}</span></div>
+          {form.ups_serie && <div className="flex gap-2 text-sm"><span className="text-teal-600 font-semibold w-16">Serie</span><span className="text-slate-700">{form.ups_serie}</span></div>}
+        </div>
+      )}
+
+      <Campo label="📅 Fecha">
+        <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
+      </Campo>
+
+      <Campo label="💬 Observaciones">
+        <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
+          placeholder="Describe el problema o incidencia..." rows={4}
+          className={inputCls + ' resize-none'}/>
+      </Campo>
+    </PanelLateral>
+  );
+}
+
+function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
+  const [comentarios,     setComentarios]     = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState('');
+  const [guardandoCom,    setGuardandoCom]    = useState(false);
+  const [modoFinalizar,   setModoFinalizar]   = useState(false);
+  const [fechaFin,        setFechaFin]        = useState('');
+  const [guardandoFin,    setGuardandoFin]    = useState(false);
+  const [errorFin,        setErrorFin]        = useState('');
+
+  const abierto = registro?.estado === 'abierto';
+
+  async function cargarComentarios() {
+    if (!registro?.id) return;
+    const { data } = await supabase.from('comentarios_ups').select('*')
+      .eq('incidencia_id', registro.id).order('created_at', { ascending: true });
+    setComentarios(data || []);
+  }
+
+  useEffect(() => {
+    if (!visible || !registro) return;
+    setNuevoComentario(''); setModoFinalizar(false); setErrorFin('');
+    setFechaFin(fechaHoy());
+    cargarComentarios();
+  }, [visible, registro]);
+
+  async function agregarComentario() {
+    if (!nuevoComentario.trim()) return;
+    setGuardandoCom(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await supabase.from('comentarios_ups').insert({
+        incidencia_id: registro.id,
+        tecnico_id:    session?.user?.id ?? null,
+        comentario:    nuevoComentario.trim().toUpperCase(),
+      });
+      if (error) throw error;
+      setNuevoComentario(''); cargarComentarios();
+    } catch (e) { alert(e.message); }
+    finally { setGuardandoCom(false); }
+  }
+
+  async function finalizar() {
+    setGuardandoFin(true); setErrorFin('');
+    try {
+      const { error } = await supabase.from('incidencias_ups')
+        .update({ estado: 'cerrado', fecha_fin: fechaFin || null }).eq('id', registro.id);
+      if (error) throw error;
+      onGuardado();
+    } catch (e) { setErrorFin(e.message); }
+    finally { setGuardandoFin(false); }
+  }
+
+  if (!registro) return null;
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo={`🔋 UPS`}
+      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.ups_nombre || ''}`}
+      headerColor={abierto ? '#0F766E' : '#166534'}>
+
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🔋 UPS</span><span className="text-sm font-semibold text-slate-700">{registro.ups_nombre}</span></div>
+        {registro.ups_serie && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🔢 Serie</span><span className="text-sm text-slate-700">{registro.ups_serie}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+      </div>
+
+      <SectionDivider label="💬 Avances" />
+      {comentarios.length === 0
+        ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
+        : <div className="space-y-2">
+            {comentarios.map((c, i) => (
+              <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              </div>
+            ))}
+          </div>
+      }
+
+      {abierto && (
+        <div className="space-y-2">
+          <textarea value={nuevoComentario} onChange={e => setNuevoComentario(e.target.value.toUpperCase())}
+            placeholder="Agregar avance o comentario..." rows={3}
+            className={inputCls + ' resize-none'}/>
+          <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
+            className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#0F766E' }}>
+            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+          </button>
+        </div>
+      )}
+
+      {abierto && (
+        <>
+          <SectionDivider label="✅ Cerrar incidencia" />
+          {!modoFinalizar
+            ? <button onClick={() => setModoFinalizar(true)}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
+                ✅ Finalizar incidencia
+              </button>
+            : <div className="space-y-3">
+                <Campo label="📅 Fecha de cierre">
+                  <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
+                </Campo>
+                {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                </BtnPrimary>
+              </div>
+          }
+        </>
+      )}
+
+      {!abierto && registro.fecha_fin && (
+        <>
+          <SectionDivider label="✅ Cierre de la incidencia" />
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+          </div>
+        </>
+      )}
+    </PanelLateral>
+  );
+}
+
+function TarjetaUPS({ item, onEditar }) {
+  const abierto = item.estado === 'abierto';
+  return (
+    <div onClick={() => onEditar(item)}
+      className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-all cursor-pointer ${
+        abierto ? 'border-teal-200 hover:border-teal-300' : 'border-emerald-200 hover:border-emerald-300'
+      }`}>
+      <div className={`h-1 ${abierto ? 'bg-teal-500' : 'bg-emerald-400'}`}/>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2 mb-1.5">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-teal-700">🔋 UPS</p>
+            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
+              {item.ups_nombre || '—'}
+            </p>
+          </div>
+          <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
+            abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          }`}>
+            {abierto ? '🔴 Abierto' : '✅ Cerrado'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1">
+          {item.ups_serie && <span className="font-semibold text-teal-600">Serie: {item.ups_serie}</span>}
+          {item.ups_serie && <span className="text-slate-300">·</span>}
+          <span>{fmtFecha(item.fecha)}</span>
+        </div>
+        {item.comentarios && (
+          <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{item.comentarios}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PÁGINA PRINCIPAL
 ───────────────────────────────────────────── */
 export default function IncidenciasPage() {
@@ -1229,24 +1505,29 @@ export default function IncidenciasPage() {
   const [modalVerEquipo,  setModalVerEquipo]  = useState(false);
   const [modalAC,         setModalAC]         = useState(false);
   const [modalVerAC,      setModalVerAC]      = useState(false);
+  const [modalUPS,        setModalUPS]        = useState(false);
+  const [modalVerUPS,     setModalVerUPS]     = useState(false);
   const [seleccion,       setSeleccion]       = useState(null);
   const [seleccionRed,    setSeleccionRed]    = useState(null);
   const [seleccionEquipo, setSeleccionEquipo] = useState(null);
   const [seleccionAC,     setSeleccionAC]     = useState(null);
+  const [seleccionUPS,    setSeleccionUPS]    = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }] = await Promise.all([
+    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }, { data: upsData }] = await Promise.all([
       supabase.from('incidencias_energia').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_red').select('*').order('fecha_inicio',     { ascending: false }),
       supabase.from('incidencias_equipos').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_ac').select('*').order('fecha',             { ascending: false }),
+      supabase.from('incidencias_ups').select('*').order('fecha',            { ascending: false }),
     ]);
     const energ  = (energData  || []).map(r => ({ ...r, _tipo: 'energia' }));
     const red    = (redData    || []).map(r => ({ ...r, _tipo: 'red' }));
     const equipo = (equipoData || []).map(r => ({ ...r, _tipo: 'equipo' }));
     const ac     = (acData     || []).map(r => ({ ...r, _tipo: 'ac' }));
-    const todo   = [...energ, ...red, ...equipo, ...ac].sort((a, b) => {
+    const ups    = (upsData    || []).map(r => ({ ...r, _tipo: 'ups' }));
+    const todo   = [...energ, ...red, ...equipo, ...ac, ...ups].sort((a, b) => {
       const da = a._tipo === 'red' ? (a.fecha_inicio || '') : (a.fecha || '');
       const db = b._tipo === 'red' ? (b.fecha_inicio || '') : (b.fecha || '');
       return db.localeCompare(da);
@@ -1262,8 +1543,9 @@ export default function IncidenciasPage() {
   const redItems        = lista.filter(r => r._tipo === 'red');
   const equipoItems     = lista.filter(r => r._tipo === 'equipo');
   const acItems         = lista.filter(r => r._tipo === 'ac');
+  const upsItems        = lista.filter(r => r._tipo === 'ups');
   const totalMinEnergia = energiaItems.reduce((s, r) => s + (r.minutos_corte_energia || 0), 0);
-  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems].filter(r => r.estado === 'abierto').length;
+  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems, ...upsItems].filter(r => r.estado === 'abierto').length;
 
   /* Filtros */
   const filtrados = lista.filter(r => {
@@ -1271,7 +1553,8 @@ export default function IncidenciasPage() {
                 : tabActivo === 'energia' ? r._tipo === 'energia'
                 : tabActivo === 'red'     ? r._tipo === 'red'
                 : tabActivo === 'equipo'  ? r._tipo === 'equipo'
-                : r._tipo === 'ac';
+                : tabActivo === 'ac'      ? r._tipo === 'ac'
+                : r._tipo === 'ups';
     if (!okTab) return false;
     const q = busqueda.toLowerCase();
     if (!q) return true;
@@ -1279,6 +1562,7 @@ export default function IncidenciasPage() {
     if (r._tipo === 'red')     return [r.numero_ticket, r.tipo, r.fecha_inicio].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'equipo')  return [r.equipo, r.numero_activo, r.detalle_falla, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'ac')      return [r.codigo_activo, r.numero_ticket, r.ubicacion, r.area, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'ups')     return [r.ups_nombre, r.ups_serie, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     return true;
   });
 
@@ -1288,12 +1572,14 @@ export default function IncidenciasPage() {
     else if (tipo === 'red')    { setModalRed(true); }
     else if (tipo === 'equipo') { setModalEquipo(true); }
     else if (tipo === 'ac')     { setModalAC(true); }
+    else if (tipo === 'ups')    { setModalUPS(true); }
   }
 
   function abrirEditar(item) {
     if (item._tipo === 'red')         { setSeleccionRed(item);    setModalFinalRed(true); }
     else if (item._tipo === 'equipo') { setSeleccionEquipo(item); setModalVerEquipo(true); }
     else if (item._tipo === 'ac')     { setSeleccionAC(item);     setModalVerAC(true); }
+    else if (item._tipo === 'ups')    { setSeleccionUPS(item);    setModalVerUPS(true); }
     else                              { setSeleccion(item);        setModalEnerg(true); }
   }
 
@@ -1344,6 +1630,7 @@ export default function IncidenciasPage() {
             { key: 'red',     label: '🌐 Red' },
             { key: 'equipo',  label: '🔧 Equipos' },
             { key: 'ac',      label: '❄️ A/C' },
+            { key: 'ups',     label: '🔋 UPS' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1386,6 +1673,7 @@ export default function IncidenciasPage() {
             item._tipo === 'red'    ? <TarjetaRed     key={`red_${item.id}`}     item={item} onEditar={abrirEditar}/> :
             item._tipo === 'equipo' ? <TarjetaEquipo  key={`equipo_${item.id}`}  item={item} onEditar={abrirEditar}/> :
             item._tipo === 'ac'     ? <TarjetaAC      key={`ac_${item.id}`}      item={item} onEditar={abrirEditar}/> :
+            item._tipo === 'ups'    ? <TarjetaUPS     key={`ups_${item.id}`}     item={item} onEditar={abrirEditar}/> :
                                       <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
           )}
         </div>
@@ -1407,6 +1695,10 @@ export default function IncidenciasPage() {
         onGuardado={() => { setModalAC(false); cargar(); }}/>
       <ModalVerAC        visible={modalVerAC}        onClose={() => setModalVerAC(false)}
         registro={seleccionAC}     onGuardado={() => { setModalVerAC(false); cargar(); }}/>
+      <ModalUPS          visible={modalUPS}          onClose={() => setModalUPS(false)}
+        onGuardado={() => { setModalUPS(false); cargar(); }}/>
+      <ModalVerUPS       visible={modalVerUPS}       onClose={() => setModalVerUPS(false)}
+        registro={seleccionUPS}    onGuardado={() => { setModalVerUPS(false); cargar(); }}/>
     </div>
   );
 }
