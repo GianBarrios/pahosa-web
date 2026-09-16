@@ -374,17 +374,21 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     setError('');
   }, [visible, registro]);
 
-  // Intenta preseleccionar la impresora al editar un registro Ricoh/Canella/Xerox
-  // (no hay id vinculado, se cruza por texto contra activo/modelo una vez cargado el inventario)
+  // Preselecciona la impresora al editar un registro Ricoh/Canella/Xerox.
+  // Registros nuevos guardan impresora_id (vínculo exacto); los viejos, sin ese
+  // campo, se cruzan por texto contra activo/modelo como respaldo.
   useEffect(() => {
     if (!visible || !registro || listaImpresoras.length === 0) return;
     const tipoKey = TIPOS_MANT.find(t => t.key === registro.tipo)?.key;
     if (!TIPOS_IMPRESORA.includes(tipoKey)) return;
-    const texto = (registro.equipo || '').toUpperCase();
-    if (!texto) return;
-    const match = listaImpresoras.find(p =>
-      (p.modelo && p.modelo.toUpperCase() === texto) || (p.activo && String(p.activo).toUpperCase() === texto)
-    );
+    let match = registro.impresora_id ? listaImpresoras.find(p => p.id === registro.impresora_id) : null;
+    if (!match) {
+      const texto = (registro.equipo || '').toUpperCase();
+      if (!texto) return;
+      match = listaImpresoras.find(p =>
+        (p.modelo && p.modelo.toUpperCase() === texto) || (p.activo && String(p.activo).toUpperCase() === texto)
+      );
+    }
     if (match) {
       setForm(f => ({ ...f, imp_sel: { [match.id]: {
         fecha: registro.fecha || fechaHoy(),
@@ -489,6 +493,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             tecnico_id:       uid,
             fecha:            datos.fecha           || null,
             tipo:             form.tipo,
+            impresora_id:     impId,
             equipo:           imp?.modelo || imp?.activo || imp?.ubicacion || null,
             descripcion:      null,
             finca:            form.finca.trim().toUpperCase() || null,
@@ -696,7 +701,9 @@ function registrosDeCelda(tipoKey, fila, mes, anio, registros) {
     if (tipoKey === 'Computadoras') return true;
     if (tipoKey === 'Aires') return r.ac_id === fila.id;
     if (tipoKey === 'UPS')   return r.ups_id === fila.id;
-    // Ricoh / Canella / Xerox: coincidencia de texto contra activo/modelo de la impresora
+    // Ricoh / Canella / Xerox: vínculo exacto por impresora_id; los registros
+    // viejos (sin ese campo) se cruzan por texto contra activo/modelo como respaldo
+    if (r.impresora_id) return r.impresora_id === fila.id;
     const claves = [fila.impresora?.activo, fila.impresora?.modelo].filter(Boolean).map(v => v.toUpperCase());
     if (claves.length === 0) return false;
     const tags = Array.isArray(r.equipos) && r.equipos.length ? r.equipos : (r.equipo ? [r.equipo] : []);
