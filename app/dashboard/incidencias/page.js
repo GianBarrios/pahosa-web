@@ -815,126 +815,111 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
 /* ─────────────────────────────────────────────
    TARJETAS
 ───────────────────────────────────────────── */
-function EstadoPill({ abierto, textoAbierto = 'Abierto', textoCerrado = 'Cerrado' }) {
+/* Cuadro base tipo "ticket": franja de color sólida arriba con ícono+categoría
+   y chip de estado, cuerpo blanco debajo. Da identidad fuerte a cada tipo de
+   incidencia sin depender del estado abierto/cerrado. */
+function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'ABIERTO', textoCerrado = 'CERRADO', onClick, children }) {
   return (
-    <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
-      abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-    }`}>
-      {abierto ? `🔴 ${textoAbierto}` : `✅ ${textoCerrado}`}
-    </span>
+    <div onClick={onClick}
+      className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
+      <div className="flex items-center justify-between gap-2 pl-3.5 pr-3 py-2.5" style={{ backgroundColor: color }}>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-base leading-none">{emoji}</span>
+          <span className="text-[11px] font-black text-white uppercase tracking-wider truncate">{label}</span>
+        </div>
+        {abierto !== undefined && (
+          <span className={`shrink-0 inline-flex items-center gap-1.5 text-[10px] font-black rounded-full pl-1.5 pr-2.5 py-1 text-white ${
+            abierto ? 'bg-red-600' : 'bg-white/15'
+          }`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-white animate-pulse' : 'bg-emerald-300'}`}/>
+            {abierto ? textoAbierto : textoCerrado}
+          </span>
+        )}
+      </div>
+      <div className="p-4 border-l-4 rounded-bl-2xl" style={{ borderColor: color }}>
+        {children}
+      </div>
+    </div>
   );
 }
 
 function TarjetaEnergia({ item, onEditar }) {
   return (
-    <div onClick={() => onEditar(item)}
-      className="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden hover:shadow-md hover:border-amber-300 transition-all cursor-pointer">
-      <div className="h-1.5" style={{ background: 'linear-gradient(90deg,#D97706,#FBBF24)' }}/>
-      <div className="p-4 flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-lg shrink-0">⚡</span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">Energía Eléctrica</p>
-              <p className="text-sm font-black text-slate-800 mt-0.5 truncate">{item.localidad || '—'}</p>
-            </div>
-            <p className="text-[10px] text-slate-400 shrink-0">{fmtFecha(item.fecha)}</p>
-          </div>
-          <div className="flex items-center gap-1.5 flex-wrap mt-2">
-            {item.inicio_corte && item.fin_corte && (
-              <span className="text-xs text-slate-500">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
-            )}
-            {item.minutos_corte_energia != null && (
-              <span className="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-2 py-0.5">
-                ⚡ {fmtMin(item.minutos_corte_energia)}
-              </span>
-            )}
-            {item.minutos_corte_red != null && (
-              <span className="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-2 py-0.5">
-                🌐 {fmtMin(item.minutos_corte_red)}
-              </span>
-            )}
-            {item.servidores_apagados && (
-              <span className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5">
-                🖥 Servidores
-              </span>
-            )}
-          </div>
-        </div>
+    <TarjetaBase color="#92400E" emoji="⚡" label="Energía Eléctrica" onClick={() => onEditar(item)}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-black text-slate-800 truncate">{item.localidad || '—'}</p>
+        <p className="text-[10px] text-slate-400 font-semibold shrink-0">{fmtFecha(item.fecha)}</p>
       </div>
-    </div>
+      <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
+        {item.inicio_corte && item.fin_corte && (
+          <span className="text-xs text-slate-500">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
+        )}
+        {item.minutos_corte_energia != null && (
+          <span className="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-2 py-0.5">
+            ⚡ {fmtMin(item.minutos_corte_energia)}
+          </span>
+        )}
+        {item.minutos_corte_red != null && (
+          <span className="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-2 py-0.5">
+            🌐 {fmtMin(item.minutos_corte_red)}
+          </span>
+        )}
+        {item.servidores_apagados && (
+          <span className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5">
+            🖥 Servidores
+          </span>
+        )}
+      </div>
+    </TarjetaBase>
   );
 }
 
 function TarjetaRed({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden hover:shadow-md hover:border-blue-300 transition-all cursor-pointer">
-      <div className="h-1.5" style={{ background: 'linear-gradient(90deg,#1D4ED8,#38BDF8)' }}/>
-      <div className="p-4 flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-lg shrink-0">🌐</span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wide">Caída de Red</p>
-              <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-                {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
-              </p>
-            </div>
-            <EstadoPill abierto={abierto} textoAbierto="Abierta" textoCerrado="Cerrada"/>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-            <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-indigo-600' : 'text-sky-600'}`}>
-              {item.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
-            </span>
-            <span className="text-slate-300">·</span>
-            <span>{fmtFecha(item.fecha_inicio)}</span>
-            {item.hora_inicio && <><span className="text-slate-300">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
-            {!abierto && item.hora_fin && (
-              <><span className="text-slate-300">·</span>
-              <span className="text-emerald-600 font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
-            )}
-          </div>
-        </div>
+    <TarjetaBase color="#1E40AF" emoji="🌐" label="Caída de Red" abierto={abierto}
+      textoAbierto="ABIERTA" textoCerrado="CERRADA" onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-indigo-600' : 'text-sky-600'}`}>
+          {item.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
+        </span>
+        <span className="text-slate-300">·</span>
+        <span>{fmtFecha(item.fecha_inicio)}</span>
+        {item.hora_inicio && <><span className="text-slate-300">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
+        {!abierto && item.hora_fin && (
+          <><span className="text-slate-300">·</span>
+          <span className="text-emerald-600 font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
+        )}
       </div>
-    </div>
+    </TarjetaBase>
   );
 }
 
 function TarjetaEquipo({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className="bg-white rounded-2xl border border-violet-200 shadow-sm overflow-hidden hover:shadow-md hover:border-violet-300 transition-all cursor-pointer">
-      <div className="h-1.5" style={{ background: 'linear-gradient(90deg,#6D28D9,#A78BFA)' }}/>
-      <div className="p-4 flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-lg shrink-0">🔧</span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold text-violet-700 uppercase tracking-wide">Equipo Dañado</p>
-              <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-                {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
-              </p>
-            </div>
-            <EstadoPill abierto={abierto}/>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-            {item.tipo_dano && (
-              <span className="font-semibold text-violet-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
-            )}
-            {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
-            {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
-            <span className="text-slate-300">·</span>
-            <span>{fmtFecha(item.fecha)}</span>
-          </div>
-          {item.detalle_falla && (
-            <p className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">{item.detalle_falla}</p>
-          )}
-        </div>
+    <TarjetaBase color="#6D28D9" emoji="🔧" label="Equipo Dañado" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.tipo_dano && (
+          <span className="font-semibold text-violet-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
+        )}
+        {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
+        {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
+        <span className="text-slate-300">·</span>
+        <span>{fmtFecha(item.fecha)}</span>
       </div>
-    </div>
+      {item.detalle_falla && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.detalle_falla}
+        </p>
+      )}
+    </TarjetaBase>
   );
 }
 
@@ -1185,37 +1170,26 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
 function TarjetaAC({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className="bg-white rounded-2xl border border-cyan-200 shadow-sm overflow-hidden hover:shadow-md hover:border-cyan-300 transition-all cursor-pointer">
-      <div className="h-1.5" style={{ background: 'linear-gradient(90deg,#0891B2,#22D3EE)' }}/>
-      <div className="p-4 flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-lg shrink-0">❄️</span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold text-cyan-700 uppercase tracking-wide">Aire Acondicionado</p>
-              <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-                Activo: {item.codigo_activo || '—'}
-              </p>
-            </div>
-            <EstadoPill abierto={abierto}/>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-            {item.area && <span className="font-semibold text-cyan-600">{item.area}</span>}
-            {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
-            {item.ubicacion && <span>{item.ubicacion}</span>}
-            <span className="text-slate-300">·</span>
-            <span>{fmtFecha(item.fecha)}</span>
-          </div>
-          {item.numero_ticket && (
-            <p className="text-xs text-slate-400 mt-1.5">🎫 {item.numero_ticket}</p>
-          )}
-          {item.comentarios && (
-            <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{item.comentarios}</p>
-          )}
-        </div>
+    <TarjetaBase color="#0891B2" emoji="❄️" label="Aire Acondicionado" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        Activo: {item.codigo_activo || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.area && <span className="font-semibold text-cyan-600">{item.area}</span>}
+        {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
+        {item.ubicacion && <span>{item.ubicacion}</span>}
+        <span className="text-slate-300">·</span>
+        <span>{fmtFecha(item.fecha)}</span>
       </div>
-    </div>
+      {item.numero_ticket && (
+        <p className="text-xs text-slate-400 mt-1.5">🎫 {item.numero_ticket}</p>
+      )}
+      {item.comentarios && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.comentarios}
+        </p>
+      )}
+    </TarjetaBase>
   );
 }
 
@@ -1458,32 +1432,21 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
 function TarjetaUPS({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className="bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden hover:shadow-md hover:border-teal-300 transition-all cursor-pointer">
-      <div className="h-1.5" style={{ background: 'linear-gradient(90deg,#0F766E,#2DD4BF)' }}/>
-      <div className="p-4 flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-lg shrink-0">🔋</span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold text-teal-700 uppercase tracking-wide">UPS</p>
-              <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-                {item.ups_nombre || '—'}
-              </p>
-            </div>
-            <EstadoPill abierto={abierto}/>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-            {item.ups_serie && <span className="font-semibold text-teal-600">Serie: {item.ups_serie}</span>}
-            {item.ups_serie && <span className="text-slate-300">·</span>}
-            <span>{fmtFecha(item.fecha)}</span>
-          </div>
-          {item.comentarios && (
-            <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{item.comentarios}</p>
-          )}
-        </div>
+    <TarjetaBase color="#0F766E" emoji="🔋" label="UPS" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {item.ups_nombre || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.ups_serie && <span className="font-semibold text-teal-600">Serie: {item.ups_serie}</span>}
+        {item.ups_serie && <span className="text-slate-300">·</span>}
+        <span>{fmtFecha(item.fecha)}</span>
       </div>
-    </div>
+      {item.comentarios && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.comentarios}
+        </p>
+      )}
+    </TarjetaBase>
   );
 }
 
