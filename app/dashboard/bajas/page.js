@@ -9,6 +9,15 @@ const ESTADOS = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Enviado a Gerencia
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                       'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
+function fechaLocalISO(fechaStr) {
+  const d = new Date(fechaStr);
+  if (isNaN(d)) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function fechaHoyISO() {
+  return fechaLocalISO(new Date());
+}
+
 
 function descargarCSVMes(bajas, mesKey) {
   const [anio, mes] = mesKey.split('-').map(Number);
@@ -675,6 +684,8 @@ export default function BajasPage() {
   const [cargando,     setCargando]     = useState(true);
   const [busqueda,     setBusqueda]     = useState('');
   const [filtroEstado, setFiltroEstado] = useState('Todos');
+  const [filtroDesde,  setFiltroDesde]  = useState('');
+  const [filtroHasta,  setFiltroHasta]  = useState('');
   const [actualizando, setActualizando] = useState(null);
   const [perfil,       setPerfil]       = useState(null);
 
@@ -980,7 +991,10 @@ export default function BajasPage() {
       (d.marcaModelo  || '').toLowerCase().includes(q) ||
       (b.numCompania  || '').toLowerCase().includes(q) ||
       tecnicoNombre.includes(q);
-    return ok && (filtroEstado === 'Todos' || r.estado === filtroEstado);
+    const fechaReg = fechaLocalISO(r.created_at);
+    const okDesde = !filtroDesde || fechaReg >= filtroDesde;
+    const okHasta = !filtroHasta || fechaReg <= filtroHasta;
+    return ok && (filtroEstado === 'Todos' || r.estado === filtroEstado) && okDesde && okHasta;
   });
 
   const tabs = [
@@ -1074,6 +1088,30 @@ export default function BajasPage() {
           </button>
         </div>
 
+        {/* Fila 1b: filtro por rango de fecha */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex items-center gap-2 flex-1">
+            <label className="text-xs font-semibold text-slate-500 shrink-0">Desde</label>
+            <input type="date" value={filtroDesde} onChange={e => setFiltroDesde(e.target.value)}
+              className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700" />
+          </div>
+          <div className="flex items-center gap-2 flex-1">
+            <label className="text-xs font-semibold text-slate-500 shrink-0">Hasta</label>
+            <input type="date" value={filtroHasta} onChange={e => setFiltroHasta(e.target.value)}
+              className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700" />
+          </div>
+          <button onClick={() => { const hoy = fechaHoyISO(); setFiltroDesde(hoy); setFiltroHasta(hoy); }}
+            className="px-4 py-2 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0">
+            Hoy
+          </button>
+          {(filtroDesde || filtroHasta) && (
+            <button onClick={() => { setFiltroDesde(''); setFiltroHasta(''); }}
+              className="px-3 py-2 text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl transition-colors shrink-0">
+              ✕ Limpiar fechas
+            </button>
+          )}
+        </div>
+
         {/* Fila 2: descarga por mes */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
           <div className="flex items-center gap-2 shrink-0">
@@ -1146,7 +1184,7 @@ export default function BajasPage() {
           </div>
           <p className="text-slate-800 font-bold text-sm">Sin registros</p>
           <p className="text-slate-500 text-xs mt-1">
-            {busqueda || filtroEstado !== 'Todos' ? 'Prueba con otros filtros' : 'Aún no hay bajas registradas'}
+            {busqueda || filtroEstado !== 'Todos' || filtroDesde || filtroHasta ? 'Prueba con otros filtros' : 'Aún no hay bajas registradas'}
           </p>
         </div>
       ) : (
