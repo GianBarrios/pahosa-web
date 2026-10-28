@@ -469,7 +469,7 @@ function TabComputo({ perfil }) {
 // ══════════════════════════════════════════════════════════════════════════════
 // ── Tab Aire Acondicionado ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
-const AC_VACIO   = { activo:'', responsable:'', ubicacion:'', anio_servicio:'', empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'', area:'', refrigerante:'' };
+const AC_VACIO   = { activo:'', responsable:'', ubicacion:'', anio_servicio:'', empresa:'', unidad_negocio:'', marca:'', capacidad:'', cultivo:'', area:'', refrigerante:'', estado:'Activo', fecha_baja:'' };
 const CULTIVOS   = ['Palma','Banano','Plátano'];
 const CAPS       = ['12000','18000','24000','36000','60000'];
 const GRS_MAP    = { '12000':480,'18000':560,'24000':910,'36000':1850,'60000':2200 };
@@ -478,6 +478,7 @@ const EMPRESAS_AC = ['AGROSERVICIOS EL TRIUNFO S.A','INVERSIONES TROPICALES DE G
 
 const COLS_AC = [
   { label: 'Activo',     noFiltro: true },
+  { label: 'Estado',     campo: 'estado',    getValor: r => r.estado || 'Activo' },
   { label: 'Marca',      campo: 'marca',     hidden: 'hidden sm:table-cell' },
   { label: 'Capacidad',  campo: 'capacidad', hidden: 'hidden md:table-cell' },
   { label: 'Empresa',    campo: 'empresa',   hidden: 'hidden lg:table-cell' },
@@ -485,6 +486,99 @@ const COLS_AC = [
   { label: 'Cultivo',    campo: 'cultivo',   hidden: 'hidden xl:table-cell' },
   { label: 'Ubicación',  noFiltro: true,     hidden: 'hidden xl:table-cell' },
 ];
+
+// Paleta categórica validada (orden fijo, no ciclar) — usada en los desgloses de Área y Marca
+const CAT_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
+// Rampa secuencial (un solo tono, claro→oscuro) — capacidad es una escala ordenada (BTU), no categorías sueltas
+const SEQ_CYAN = ['#cffafe', '#a5f3fc', '#67e8f9', '#22d3ee', '#06b6d4', '#0e7490'];
+
+function contarPor(items, campo, etiquetaVacio) {
+  const mapa = {};
+  items.forEach(r => {
+    const val = (r[campo] || '').trim() || etiquetaVacio;
+    mapa[val] = (mapa[val] || 0) + 1;
+  });
+  return Object.entries(mapa).sort((a, b) => b[1] - a[1]);
+}
+
+/* ── Tarjeta: distribución por capacidad (dona) ──────────────────────────── */
+function TarjetaCapacidad({ items }) {
+  const total = items.length;
+  const porCap = CAPS
+    .map((cap, i) => ({ cap, n: items.filter(r => r.capacidad === cap).length, color: SEQ_CYAN[i] || SEQ_CYAN.at(-1) }))
+    .filter(d => d.n > 0);
+  const sinCap = total - porCap.reduce((s, d) => s + d.n, 0);
+  if (sinCap > 0) porCap.push({ cap: 'Sin capacidad', n: sinCap, color: '#cbd5e1' });
+
+  if (total === 0) return null;
+
+  let acumulado = 0;
+  const stops = porCap.map(d => {
+    const desde = acumulado;
+    acumulado += (d.n / total) * 100;
+    return `${d.color} ${desde}% ${acumulado}%`;
+  });
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">🧊 Por capacidad (BTU)</p>
+      <div className="flex items-center gap-4">
+        <div className="relative w-24 h-24 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops.join(', ')})` }}>
+          <div className="absolute inset-[10px] rounded-full bg-white flex flex-col items-center justify-center">
+            <span className="text-lg font-black text-slate-800 leading-none">{total}</span>
+            <span className="text-[9px] text-slate-400 font-semibold">equipos</span>
+          </div>
+        </div>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          {porCap.map(d => (
+            <div key={d.cap} className="flex items-center gap-1.5 text-xs">
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
+              <span className="text-slate-600 font-medium truncate flex-1">{d.cap === 'Sin capacidad' ? d.cap : `${d.cap} BTU`}</span>
+              <span className="font-bold text-slate-800 shrink-0">{d.n}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Tarjeta: desglose en barras (Área / Marca) ──────────────────────────── */
+function TarjetaDesglose({ titulo, emoji, items, campo, etiquetaVacio }) {
+  const total = items.length;
+  const todos = contarPor(items, campo, etiquetaVacio);
+  // Más de 8 categorías: se pliegan las de menor conteo en "Otros" para no ciclar la paleta
+  const conteos = todos.length > 8
+    ? [...todos.slice(0, 7), ['Otros', todos.slice(7).reduce((s, [, n]) => s + n, 0)]]
+    : todos;
+  const max = conteos.length ? conteos[0][1] : 0;
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">{emoji} {titulo}</p>
+      {total === 0 ? (
+        <p className="text-xs text-slate-400 italic">Sin datos</p>
+      ) : (
+        <div className="space-y-2.5">
+          {conteos.map(([nombre, n], i) => (
+            <div key={nombre}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <span className="text-slate-600 font-medium truncate pr-2">{nombre}</span>
+                <span className="font-bold text-slate-800 shrink-0">{n}</span>
+              </div>
+              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-full rounded-full" style={{
+                  width: `${(n / max) * 100}%`,
+                  background: nombre === 'Otros' ? '#94a3b8' : CAT_COLORS[i],
+                }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function TabAC({ perfil }) {
   const [items,     setItems]     = useState([]);
@@ -511,7 +605,8 @@ function TabAC({ perfil }) {
     setSeleccion(r);
     setForm({ activo: r.activo||'', responsable: r.responsable||'', ubicacion: r.ubicacion||'',
       anio_servicio: r.anio_servicio||'', empresa: r.empresa||'', unidad_negocio: r.unidad_negocio||'',
-      marca: r.marca||'', capacidad: r.capacidad||'', cultivo: r.cultivo||'', area: r.area||'', refrigerante: r.refrigerante||'' });
+      marca: r.marca||'', capacidad: r.capacidad||'', cultivo: r.cultivo||'', area: r.area||'', refrigerante: r.refrigerante||'',
+      estado: r.estado||'Activo', fecha_baja: r.fecha_baja||'' });
     setErr(''); setModal(true);
   }
   async function eliminar(id) {
@@ -521,6 +616,7 @@ function TabAC({ perfil }) {
   async function guardar(e) {
     e.preventDefault();
     if (!form.activo.trim()) { setErr('El campo Activo es obligatorio.'); return; }
+    if (form.estado === 'De baja' && !form.fecha_baja) { setErr('Ingresa la fecha de baja.'); return; }
     setErr(''); setGuardando(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -532,6 +628,7 @@ function TabAC({ perfil }) {
         ubicacion: form.ubicacion, anio_servicio: form.anio_servicio || null, empresa: form.empresa || null,
         unidad_negocio: form.unidad_negocio || null, marca: form.marca, capacidad: form.capacidad,
         cultivo: form.cultivo, area: form.area, refrigerante: form.refrigerante, refrigerante_grs: grs,
+        estado: form.estado || 'Activo', fecha_baja: form.estado === 'De baja' ? form.fecha_baja : null,
       };
       if (seleccion) { const { error } = await supabase.from('inventario_ac').update(fila).eq('id', seleccion.id); if (error) throw error; }
       else           { const { error } = await supabase.from('inventario_ac').insert(fila); if (error) throw error; }
@@ -543,7 +640,7 @@ function TabAC({ perfil }) {
     const q = busqueda.toLowerCase();
     return !q || [r.activo, r.marca, r.empresa, r.ubicacion, r.cultivo, r.area, r.unidad_negocio].some(v => (v||'').toLowerCase().includes(q));
   });
-  const filtrados = applyColFilters(filtradosBusqueda, filtros);
+  const filtrados = applyColFilters(filtradosBusqueda, filtros, { estado: r => r.estado || 'Activo' });
 
   return (
     <div className="space-y-3">
@@ -554,6 +651,16 @@ function TabAC({ perfil }) {
           Nuevo equipo
         </button>
       </div>
+
+      {/* Resumen rápido */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <TarjetaCapacidad items={items.filter(r => (r.estado || 'Activo') === 'Activo')} />
+        <TarjetaDesglose titulo="Por área" emoji="🏭" campo="area" etiquetaVacio="Sin área"
+          items={items.filter(r => (r.estado || 'Activo') === 'Activo')} />
+        <TarjetaDesglose titulo="Por marca" emoji="🏷️" campo="marca" etiquetaVacio="Sin marca"
+          items={items.filter(r => (r.estado || 'Activo') === 'Activo')} />
+      </div>
+
       <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, marca, empresa, cultivo..." />
       <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
@@ -568,6 +675,15 @@ function TabAC({ perfil }) {
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3"><BadgeActivo valor={r.activo} /></td>
+                    <td className="px-4 py-3">
+                      <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
+                        (r.estado || 'Activo') === 'Activo'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-300'
+                      }`}>
+                        {r.estado || 'Activo'}
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-slate-700 hidden sm:table-cell">{r.marca||'—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       {r.capacidad ? <span className="text-xs font-semibold bg-slate-100 text-slate-600 rounded-lg px-2 py-0.5">{r.capacidad} BTU</span> : '—'}
@@ -589,6 +705,10 @@ function TabAC({ perfil }) {
 
       {modal && (
         <PanelModal titulo={seleccion ? 'Editar Aire Acondicionado' : 'Nuevo Aire Acondicionado'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
+          <Chips label="Estado" opciones={['Activo', 'De baja']} valor={form.estado} onChange={v => set('estado')(v || 'Activo')} />
+          {form.estado === 'De baja' && (
+            <Campo label="Fecha de baja *" type="date" value={form.fecha_baja} onChange={set('fecha_baja')} />
+          )}
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" upper />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} upper />
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />

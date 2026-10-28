@@ -1044,7 +1044,7 @@ export default function EntregasPage() {
                               className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
                                 sel ? 'border-purple-500 bg-purple-50 shadow-md' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/50'
                               }`}>
-                              <div className="w-14 h-14 rounded-lg overflow-hidden bg-slate-100 flex items-center justify-center">
+                              <div className="w-14 h-14 rounded-lg overflow-hidden bg-white flex items-center justify-center">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={m.imagen} alt={m.label} className="w-full h-full object-contain p-1" />
                               </div>

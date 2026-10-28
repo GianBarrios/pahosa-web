@@ -168,18 +168,27 @@ function BadgeEstado({ estado }) {
 /* ─────────────────────────────────────────────
    KPI CARD
 ───────────────────────────────────────────── */
-function StatCard({ titulo, valor, sub, icono, bg }) {
+function StatCard({ titulo, valor, sub, icono, bg, onClick }) {
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+    <Tag onClick={onClick} type={onClick ? 'button' : undefined}
+      className={`w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4 text-left ${
+        onClick ? 'hover:border-slate-300 hover:shadow-md transition-all cursor-pointer' : ''
+      }`}>
       <div className={`w-11 h-11 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
         {icono}
       </div>
-      <div>
+      <div className="flex-1 min-w-0">
         <p className="text-xs text-slate-400 font-medium">{titulo}</p>
         <p className="text-2xl font-black text-slate-800 leading-tight">{valor}</p>
         {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
-    </div>
+      {onClick && (
+        <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+        </svg>
+      )}
+    </Tag>
   );
 }
 
@@ -996,15 +1005,16 @@ function RequerimientosSidebar() {
   return (
     <>
     <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#F59E0B,#FBBF24)' }} />
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-base">📋</span>
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-base shrink-0">📋</span>
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Requerimientos</h3>
           </div>
-          <span className="text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-full px-2 py-0.5">
-            {pendientes.length} pendientes
+          <span className="text-[11px] font-black bg-amber-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-amber-200">
+            {pendientes.length}
           </span>
         </div>
       </div>
@@ -1019,8 +1029,8 @@ function RequerimientosSidebar() {
             </svg>
           </div>
         ) : pendientes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-6 text-center">
-            <p className="text-xl mb-1">✅</p>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
             <p className="text-xs font-bold text-slate-500">Sin requerimientos pendientes</p>
           </div>
         ) : (
@@ -1029,9 +1039,9 @@ function RequerimientosSidebar() {
             const responsables = [...new Set(its.map(i => i.nombre_responsable).filter(Boolean))];
             return (
               <button key={r.id} onClick={() => setSeleccionado(r)}
-                className="w-full text-left rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 hover:border-amber-300 p-3 transition-colors cursor-pointer">
+                className="group w-full text-left rounded-xl border-l-4 border-l-amber-400 border-y border-r border-amber-100 bg-amber-50/70 hover:bg-amber-100 hover:shadow-sm p-3 transition-all cursor-pointer">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-bold text-amber-600">
+                  <span className="text-[10px] font-bold text-amber-700">
                     📋 {its.length} artículo{its.length !== 1 ? 's' : ''}
                   </span>
                   <span className="text-[10px] text-slate-400">{r.fecha}</span>
@@ -1086,19 +1096,20 @@ function CaidasRedSidebar() {
   return (
     <>
       <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div className="h-1" style={{ background: 'linear-gradient(90deg,#2563EB,#38BDF8)' }} />
         {/* Header */}
-        <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+        <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🌐</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center text-base shrink-0">🌐</span>
               <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Caídas de Red</h3>
             </div>
-            <div className="flex gap-2">
-              <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
-                {abiertos.length} abiertas
+            <div className="flex gap-1.5">
+              <span className="text-[11px] font-black bg-red-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
+                {abiertos.length}
               </span>
-              <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
-                {cerrados.length} cerradas
+              <span className="text-[11px] font-black bg-emerald-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-emerald-200">
+                {cerrados.length}
               </span>
             </div>
           </div>
@@ -1114,17 +1125,17 @@ function CaidasRedSidebar() {
               </svg>
             </div>
           ) : abiertos.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <p className="text-2xl mb-2">✅</p>
+            <div className="flex flex-col items-center justify-center py-8 text-center">
+              <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
               <p className="text-xs font-bold text-slate-500">Sin caídas activas</p>
               <p className="text-[10px] text-slate-400 mt-0.5">Todos los casos están cerrados</p>
             </div>
           ) : (
             abiertos.map(c => (
               <button key={c.id} onClick={() => setCasoSeleccion(c)}
-                className="w-full text-left rounded-xl border p-3 transition-all hover:shadow-sm bg-red-50 border-red-200 hover:border-red-300">
+                className="w-full text-left rounded-xl border-l-4 border-l-red-400 border-y border-r border-red-100 bg-red-50/70 p-3 transition-all hover:bg-red-100 hover:shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full shrink-0 bg-red-400"/>
+                  <span className="w-2 h-2 rounded-full shrink-0 bg-red-400 animate-pulse"/>
                   <span className="text-xs font-bold text-slate-700 truncate flex-1">
                     {c.numero_ticket ? `Ticket: ${c.numero_ticket}` : 'Sin ticket'}
                   </span>
@@ -1327,19 +1338,20 @@ function IncidenciasACSidebar() {
   return (
     <>
     <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#0891B2,#22D3EE)' }} />
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100 shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-base">❄️</span>
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-cyan-100 flex items-center justify-center text-base shrink-0">❄️</span>
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Incidencias A/C</h3>
           </div>
-          <div className="flex gap-2">
-            <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
-              {abiertos.length} abiertas
+          <div className="flex gap-1.5">
+            <span className="text-[11px] font-black bg-red-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
+              {abiertos.length}
             </span>
-            <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
-              {cerrados.length} cerradas
+            <span className="text-[11px] font-black bg-emerald-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-emerald-200">
+              {cerrados.length}
             </span>
           </div>
         </div>
@@ -1355,17 +1367,17 @@ function IncidenciasACSidebar() {
             </svg>
           </div>
         ) : abiertos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <p className="text-2xl mb-2">✅</p>
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
             <p className="text-xs font-bold text-slate-500">Sin incidencias activas</p>
             <p className="text-[10px] text-slate-400 mt-0.5">Todos los A/C están operativos</p>
           </div>
         ) : (
           abiertos.map(c => (
             <button key={c.id} onClick={() => setCasoSeleccion(c)}
-              className="w-full text-left rounded-xl border p-3 transition-all hover:shadow-sm bg-cyan-50 border-cyan-200 hover:border-cyan-400 cursor-pointer">
+              className="w-full text-left rounded-xl border-l-4 border-l-cyan-400 border-y border-r border-cyan-100 bg-cyan-50/70 p-3 transition-all hover:bg-cyan-100 hover:shadow-sm cursor-pointer">
               <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full shrink-0 bg-cyan-500"/>
+                <span className="w-2 h-2 rounded-full shrink-0 bg-cyan-500 animate-pulse"/>
                 <span className="text-xs font-bold text-slate-700 truncate flex-1">
                   Activo: {c.codigo_activo || '—'}
                 </span>
@@ -1397,6 +1409,47 @@ function IncidenciasACSidebar() {
 }
 
 /* ─────────────────────────────────────────────
+   MODAL: DETALLE DE GRAMOS AGREGADOS
+───────────────────────────────────────────── */
+function ModalDetalleGramos({ visible, onClose, detalle, total, etiqueta }) {
+  if (!visible) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+          <div>
+            <h3 className="text-sm font-bold text-slate-800">🧊 Gramos de refrigerante agregados</h3>
+            <p className="text-xs text-slate-400 mt-0.5">{etiqueta} · {total.toLocaleString('es-CR')} grs en total</p>
+          </div>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 shrink-0">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+          {detalle.length === 0 ? (
+            <p className="text-sm text-slate-400 italic text-center py-8">Sin gramos agregados en este período</p>
+          ) : (
+            detalle.map(m => (
+              <div key={m.id} className="flex items-center justify-between gap-3 border border-cyan-100 bg-cyan-50/60 rounded-xl px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-800 truncate">❄️ {m.equipo || 'Equipo sin código'}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {fmtFechaCorte(m.fecha)}{m.finca ? ` · ${m.finca}` : ''}
+                  </p>
+                </div>
+                <span className="text-sm font-black text-cyan-700 shrink-0">{m.gramos_refrigerante} grs</span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PAGE PRINCIPAL
 ───────────────────────────────────────────── */
 export default function DashboardPage() {
@@ -1409,11 +1462,13 @@ export default function DashboardPage() {
   const [perfiles,          setPerfiles]          = useState([]);
   const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
   const [incidenciasRed,    setIncidenciasRed]    = useState([]);
+  const [mantenimientos,    setMantenimientos]    = useState([]);
   const [nombreUsuario,     setNombreUsuario]     = useState('');
   const [cargando,          setCargando]          = useState(true);
 
   // Filtro de fecha: tipo puede ser 'todo','hoy','semana','mes','anio','dia'
   const [filtro, setFiltro] = useState({ tipo: 'mes' });
+  const [modalGramos, setModalGramos] = useState(false);
 
   useEffect(() => {
     async function cargar() {
@@ -1427,6 +1482,7 @@ export default function DashboardPage() {
         { data: profs },
         { data: incEnerg },
         { data: incRed },
+        { data: mants },
         { data: { session } },
       ] = await Promise.all([
         supabase.from('registros').select('*').order('created_at', { ascending: false }),
@@ -1438,6 +1494,7 @@ export default function DashboardPage() {
         supabase.from('profiles').select('id, nombre, rol'),
         supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
         supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
+        supabase.from('mantenimientos').select('id, tipo, fecha, equipo, gramos_refrigerante, finca').eq('tipo', 'Aires'),
         supabase.auth.getSession(),
       ]);
       setRegistros(regs         || []);
@@ -1449,6 +1506,7 @@ export default function DashboardPage() {
       setPerfiles(profs         || []);
       setIncidenciasEnerg(incEnerg || []);
       setIncidenciasRed(incRed  || []);
+      setMantenimientos(mants   || []);
       if (session) {
         const userId = session.user.id;
         const perfil = (profs||[]).find(p=>p.id===userId);
@@ -1493,6 +1551,17 @@ export default function DashboardPage() {
   const invImpF             = useMemo(() => filtrarItems(invImpresoras,     filtro),                   [invImpresoras,     filtro]);
   const incEnergF           = useMemo(() => filtrarItems(incidenciasEnerg,  filtro, 'fecha'),          [incidenciasEnerg,  filtro]);
   const incRedF             = useMemo(() => filtrarItems(incidenciasRed,    filtro, 'fecha_inicio'),   [incidenciasRed,    filtro]);
+  const mantenimientosF     = useMemo(() => filtrarItems(mantenimientos,    filtro, 'fecha'),          [mantenimientos,    filtro]);
+  const gramosAgregados     = useMemo(
+    () => mantenimientosF.reduce((s, m) => s + (m.gramos_refrigerante || 0), 0),
+    [mantenimientosF]
+  );
+  const detalleGramos = useMemo(
+    () => mantenimientosF
+      .filter(m => (m.gramos_refrigerante || 0) > 0)
+      .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')),
+    [mantenimientosF]
+  );
 
   if (cargando) {
     return (
@@ -1580,16 +1649,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 2. FILTROS */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 space-y-3">
-          {/* Fila 1: botones rápidos */}
+        {/* 2. FILTROS + GRAMOS AGREGADOS EN EL PERÍODO */}
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
+        <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5 mr-1">
-              <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"/>
-              </svg>
-              <span className="text-xs font-semibold text-slate-500">Período:</span>
-            </div>
+            <span className="text-xs font-semibold text-slate-500 shrink-0">Mostrando:</span>
             {FILTROS_RAPIDOS.map(f => (
               <button
                 key={f.tipo}
@@ -1603,45 +1667,31 @@ export default function DashboardPage() {
                 {f.label}
               </button>
             ))}
-            <div className="ml-auto flex items-center gap-2">
-              {filtro.tipo !== 'todo' && (
-                <span className="flex items-center gap-1.5 text-xs font-medium text-[#1A6B35] bg-green-50 border border-green-200 rounded-xl px-3 py-1.5">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25"/>
-                  </svg>
-                  {etiquetaFiltro(filtro)}
-                  <button onClick={() => setFiltro({ tipo:'todo' })} className="ml-1 text-green-400 hover:text-green-700">✕</button>
-                </span>
-              )}
-              <span className="text-xs text-slate-400 font-medium">{totalBajas} registro{totalBajas!==1?'s':''}</span>
-            </div>
+            <button
+              onClick={() => setFiltro({ tipo: 'rango', desde: '', hasta: '' })}
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                filtro.tipo === 'rango'
+                  ? 'bg-[#1A6B35] text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Personalizado
+            </button>
+            <span className="ml-auto text-xs text-slate-400 font-medium">
+              {etiquetaFiltro(filtro)} · {totalBajas} registro{totalBajas!==1?'s':''}
+            </span>
           </div>
 
-          {/* Fila 2: rango personalizado */}
-          <div className="flex items-center gap-2 flex-wrap border-t border-slate-100 pt-2.5">
-            <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-            </svg>
-            <span className="text-xs font-semibold text-slate-500 shrink-0">Rango personalizado:</span>
-            <div className="flex items-center gap-2 flex-wrap">
+          {/* Solo se muestra cuando el período es "Personalizado" */}
+          {filtro.tipo === 'rango' && (
+            <div className="flex items-center gap-2 flex-wrap border-t border-slate-100 mt-3 pt-3">
               <div className="flex items-center gap-1.5">
                 <label className="text-xs text-slate-400">Desde</label>
                 <input
                   type="date"
-                  value={filtro.tipo === 'rango' ? (filtro.desde || '') : ''}
-                  onChange={e => {
-                    const val = e.target.value;
-                    setFiltro(prev => ({
-                      tipo: 'rango',
-                      desde: val,
-                      hasta: prev.tipo === 'rango' ? (prev.hasta || '') : '',
-                    }));
-                  }}
-                  className={`text-xs border rounded-lg px-2 py-1.5 outline-none transition-all cursor-pointer
-                    ${filtro.tipo === 'rango'
-                      ? 'border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
-                    }`}
+                  value={filtro.desde || ''}
+                  onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: e.target.value, hasta: prev.hasta || '' }))}
+                  className="text-xs border border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold rounded-lg px-2 py-1.5 outline-none cursor-pointer"
                 />
               </div>
               <span className="text-slate-300 text-sm">→</span>
@@ -1649,33 +1699,29 @@ export default function DashboardPage() {
                 <label className="text-xs text-slate-400">Hasta</label>
                 <input
                   type="date"
-                  value={filtro.tipo === 'rango' ? (filtro.hasta || '') : ''}
-                  onChange={e => {
-                    const val = e.target.value;
-                    setFiltro(prev => ({
-                      tipo: 'rango',
-                      desde: prev.tipo === 'rango' ? (prev.desde || '') : '',
-                      hasta: val,
-                    }));
-                  }}
-                  className={`text-xs border rounded-lg px-2 py-1.5 outline-none transition-all cursor-pointer
-                    ${filtro.tipo === 'rango'
-                      ? 'border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
-                    }`}
+                  value={filtro.hasta || ''}
+                  onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: prev.desde || '', hasta: e.target.value }))}
+                  className="text-xs border border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold rounded-lg px-2 py-1.5 outline-none cursor-pointer"
                 />
               </div>
-              {filtro.tipo === 'rango' && (filtro.desde || filtro.hasta) && (
-                <button
-                  onClick={() => setFiltro({ tipo: 'todo' })}
-                  className="text-xs text-slate-400 hover:text-slate-600 transition-colors ml-1"
-                  title="Limpiar rango"
-                >
-                  ✕ Limpiar
-                </button>
-              )}
             </div>
-          </div>
+          )}
+        </div>
+
+        <div className="w-full lg:w-96 shrink-0">
+          <StatCard
+            onClick={() => setModalGramos(true)}
+            titulo={`Gramos agregados · ${etiquetaFiltro(filtro)}`}
+            valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
+            sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
+            bg="bg-cyan-50"
+            icono={
+              <svg className="w-5 h-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18c-2.5 2.5-4 5-4 7.5a4 4 0 008 0c0-2.5-1.5-5-4-7.5z"/>
+              </svg>
+            }
+          />
+        </div>
         </div>
 
         {/* 3-4. GRÁFICAS LADO A LADO */}
@@ -1903,6 +1949,9 @@ export default function DashboardPage() {
         <CaidasRedSidebar />
 
       </div>
+
+      <ModalDetalleGramos visible={modalGramos} onClose={() => setModalGramos(false)}
+        detalle={detalleGramos} total={gramosAgregados} etiqueta={etiquetaFiltro(filtro)} />
     </div>
   );
 }

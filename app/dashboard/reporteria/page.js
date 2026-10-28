@@ -7,15 +7,14 @@ import { descargarReporteExcel, descargarReporteMultiHoja } from '../../../lib/g
 // ── Encabezados de cada reporte ───────────────────────────────────────────────
 
 const HEADERS_BAJAS = [
-  'N°', 'Fecha Creación', 'Estado', 'Técnico',
-  'N° Compañía', 'Empresa', 'Nombre Responsable', 'Código Responsable', 'Puesto', 'Área',
-  'Código de Activo', 'Equipo', 'Marca y Modelo', 'Procesador',
-  'Memoria RAM', 'Sistema Operativo', 'Disco Usado', 'Disco Libre', 'Tarjeta Madre',
-  'Fecha de Baja', 'Motivo de Baja', 'Procede Cobro',
-  'Colaborador a Cobrar', 'Código Colaborador',
-  'Descripción de Falla', 'Causa de Falla', 'Solución', 'Observaciones',
-  'Denuncia MP', 'Reclamo Seguro', 'Acta Notarial',
-  'Factura Venta', 'Diagnóstico Técnico', 'Fotografía',
+  'ACTIVO', 'AREA', 'FECHA', 'ESTADO BAJA',
+  'COD. RESPONSABLE', 'RESPONSABLE', 'COD EMPRESA', 'EMPRESA',
+  'PUESTO', 'AREA LABORAL', 'DESCRIPCIÓN EQUIPO',
+  'PROCESADOR', 'RAM', 'MARCA', 'MODELO', 'SERIE', 'TARJETA MADRE',
+  'SISTEMA OPERATIVO', 'DISCO USADO', 'DISCO LIBRE',
+  'FALLA', 'CAUSA', 'SOLUCIÓN', 'OBSERVACIONES',
+  'EVALUADOR', 'GESTOR ACTIVOS', 'GERENTE DE AREA', 'COD GERENTE', 'PUESTO GERENTE',
+  'TICKET BAJA', 'TIPO',
 ];
 
 const HEADERS_INV = [
@@ -54,61 +53,53 @@ const HEADERS_ENERGIA = [
 
 // ── Conversión de registros a filas ───────────────────────────────────────────
 
-function bajaAFila(reg, seq, nombreMap = {}) {
+function bajaAFila(reg) {
   const d = reg.diagnostico || {};
   const b = reg.bajas       || {};
-  const motivos = [
-    b.motivoFuncionalidad && 'Funcionalidad',
-    b.motivoDeterioro     && 'Deterioro',
-    b.motivoVenta         && 'Venta',
-    b.motivoRobo          && 'Robo',
-    b.motivoCatastrofe    && 'Catástrofe natural',
-    b.motivoMalUso        && 'Mal uso',
-  ].filter(Boolean).join(', ');
 
-  const fecha = reg.created_at
+  const fechaCreacion = reg.created_at
     ? new Date(reg.created_at).toLocaleDateString('es-GT', { day:'2-digit', month:'2-digit', year:'numeric' })
     : '';
 
-  // Obtener nombre del técnico: primero desde el JOIN de profiles,
-  // como respaldo usar tecnico_nombre si existe en el registro
-  const tecnicoNombre = nombreMap[reg.tecnico_id] || reg.tecnico_nombre || '';
+  // "Marca y Modelo" se captura hoy como un solo campo de texto; se separa
+  // de forma heurística: la primera palabra como marca, el resto como modelo.
+  const marcaModelo = (d.marcaModelo || '').trim();
+  const espacio = marcaModelo.indexOf(' ');
+  const marca  = espacio === -1 ? marcaModelo : marcaModelo.slice(0, espacio);
+  const modelo = espacio === -1 ? ''          : marcaModelo.slice(espacio + 1);
 
   return [
-    String(seq).padStart(4, '0'),
-    fecha,
-    reg.estado             || 'Pendiente de firmar',
-    tecnicoNombre,
-    b.numCompania          || '',
-    d.empresa              || '',
-    d.nombre               || '',
-    d.codigo               || '',
-    d.puesto               || '',
-    d.area                 || '',
-    d.codigoActivo         || '',
-    d.equipo               || '',
-    d.marcaModelo          || '',
-    d.procesador           || '',
-    d.memoriaRam           || '',
-    d.sistemaOperativo     || '',
-    d.discoUsado           || '',
-    d.discoLibre           || '',
-    d.tarjetaMadre         || '',
-    b.fechaBaja            || '',
-    motivos,
-    b.procedeSI ? 'Sí' : b.procedeNO ? 'No' : '',
-    b.colaboradorCobrar    || '',
-    b.codigoColaborador    || '',
-    d.descripcionFalla     || '',
-    d.causaFalla           || '',
-    d.solucion             || '',
-    d.observaciones        || '',
-    b.denunciaMP        ? 'Sí' : 'No',
-    b.reclamoSeguro     ? 'Sí' : 'No',
-    b.actaNotarial      ? 'Sí' : 'No',
-    b.facturaVenta      ? 'Sí' : 'No',
-    b.diagnosticoTecnico? 'Sí' : 'No',
-    b.fotografia        ? 'Sí' : 'No',
+    d.codigoActivo      || '',
+    '', // Área (ubicación física del equipo) — aún no se captura en el formulario
+    b.fechaBaja         || fechaCreacion,
+    reg.estado          || 'Pendiente de firmar',
+    d.codigo            || '',
+    d.nombre            || '',
+    b.numCompania       || '',
+    d.empresa           || '',
+    d.puesto            || '',
+    d.area              || '',
+    d.equipo            || '',
+    d.procesador        || '',
+    d.memoriaRam        || '',
+    marca,
+    modelo,
+    '', // Serie — aún no se captura en el formulario
+    d.tarjetaMadre      || '',
+    d.sistemaOperativo  || '',
+    d.discoUsado        || '',
+    d.discoLibre        || '',
+    d.descripcionFalla  || '',
+    d.causaFalla        || '',
+    d.solucion          || '',
+    d.observaciones     || '',
+    '', // Evaluador — aún no se captura en el formulario
+    '', // Gestor Activos — aún no se captura en el formulario
+    '', // Gerente de Área — aún no se captura en el formulario
+    '', // Cod Gerente — aún no se captura en el formulario
+    '', // Puesto Gerente — aún no se captura en el formulario
+    '', // Ticket Baja — aún no se captura en el formulario
+    '', // Tipo — aún no se captura en el formulario
   ];
 }
 
@@ -357,7 +348,7 @@ export default function ReporteriaPage() {
   async function descargarBajas() {
     setDescargandoB(true);
     try {
-      const rows = bajas.map((r, i) => bajaAFila(r, i + 1, nombreMap));
+      const rows = bajas.map(r => bajaAFila(r));
       await descargarReporteExcel({
         fileName:  'Reporte_Bajas',
         sheetName: 'Bajas',

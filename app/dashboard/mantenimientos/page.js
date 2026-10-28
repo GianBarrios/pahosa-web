@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 
 /* ── Tipos (igual que móvil) ─────────────────────────────────────────────── */
@@ -12,28 +12,9 @@ const TIPOS_MANT = [
   { key: 'Xerox',        emoji: '🖨️', color: '#0369A1', bg: '#E0F2FE', borde: '#BAE6FD' },
 ];
 
-const ESTADOS    = ['Pendiente', 'En proceso', 'Completado'];
-const PRIORIDADES = ['Alta', 'Media', 'Baja'];
-
 function tipoInfo(key) {
   return TIPOS_MANT.find(t => t.key === key) || TIPOS_MANT[0];
 }
-
-const BADGE_ESTADO = {
-  'Pendiente':  'bg-amber-100 text-amber-700 border-amber-200',
-  'En proceso': 'bg-blue-100 text-blue-700 border-blue-200',
-  'Completado': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-};
-const DOT_ESTADO = {
-  'Pendiente':  'bg-amber-400',
-  'En proceso': 'bg-blue-400',
-  'Completado': 'bg-emerald-400',
-};
-const BADGE_PRIO = {
-  'Alta':  'bg-red-50 text-red-600 border-red-200',
-  'Media': 'bg-amber-50 text-amber-600 border-amber-200',
-  'Baja':  'bg-slate-100 text-slate-500 border-slate-200',
-};
 
 function fechaHoy() {
   const d = new Date();
@@ -57,88 +38,180 @@ function Spinner() {
   );
 }
 
-/* ── Multi-tag de equipos ────────────────────────────────────────────────── */
-function MultiEquipos({ equipos, onAdd, onRemove, color }) {
-  const [texto, setTexto] = useState('');
-  const inputRef = useRef(null);
-  function agregar() {
-    const v = texto.trim().toUpperCase();
-    if (!v) return;
-    onAdd(v);
-    setTexto('');
-    inputRef.current?.focus();
-  }
+/* ── Multi-selector de UPS ───────────────────────────────────────────────── */
+function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
+  const [busqueda, setBusqueda] = useState('');
+  if (listaUps.length === 0) return (
+    <p className="text-sm text-slate-400 italic py-2">No hay UPS registrados en inventario</p>
+  );
+
+  // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
+  // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
+  const seleccionados = Object.keys(upsSel).map(id => listaUps.find(u => u.id === id)).filter(Boolean).reverse();
+
+  const q = busqueda.trim().toLowerCase();
+  const resultados = q
+    ? listaUps.filter(u => !(u.id in upsSel) && [u.nombre, u.serie].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
+
   return (
     <div>
-      {equipos.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-2">
-          {equipos.map((e, i) => (
-            <span key={i} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border"
-              style={{ color, borderColor: color, background: color + '15' }}>
-              {e}
-              <button type="button" onClick={() => onRemove(i)}
-                className="text-sm leading-none opacity-60 hover:opacity-100 font-black">×</button>
-            </span>
-          ))}
+      <div className="relative mb-2">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
+        </svg>
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Buscar por nombre o serie..."
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-emerald-400 focus:outline-none" />
+      </div>
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2 mb-2">Ningún UPS coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
+            {resultados.map(u => (
+              <button key={u.id} type="button" onClick={() => { onToggle(u.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">🔋 {u.nombre}</p>
+                  {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
+                </div>
+                <span className="text-emerald-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
+          </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un UPS por nombre o serie</p>
+      )}
+
+      {seleccionados.length > 0 && (
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {seleccionados.map(u => {
+            const datos = upsSel[u.id] || { fecha: '', obs: '' };
+            return (
+              <div key={u.id} className="border border-emerald-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-emerald-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-emerald-700">🔋 {u.nombre}</p>
+                    {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
+                  </div>
+                  <button type="button" onClick={() => onToggle(u.id)}
+                    className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
+                </div>
+                <div className="border-t border-emerald-200 px-3 pb-2.5 pt-2 bg-emerald-50 space-y-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-emerald-700 mb-1">Fecha</label>
+                    <input type="date" value={datos.fecha}
+                      onChange={e => onCampo(u.id, 'fecha', e.target.value)}
+                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observaciones de este UPS</label>
+                    <textarea value={datos.obs} onChange={e => onCampo(u.id, 'obs', e.target.value)}
+                      placeholder="Trabajo realizado, notas adicionales..."
+                      rows={2}
+                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none resize-none" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
-      <div className="flex gap-2">
-        <input ref={inputRef} type="text" value={texto}
-          onChange={e => setTexto(e.target.value.toUpperCase())}
-          onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), agregar())}
-          placeholder="Agregar equipo y presionar Enter..."
-          className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none"
-          style={{ focusBorderColor: color }} />
-        <button type="button" onClick={agregar}
-          className="px-3 py-2.5 rounded-xl text-sm font-bold text-white flex items-center gap-1"
-          style={{ background: color }}>
-          ＋
-        </button>
-      </div>
     </div>
   );
 }
 
-/* ── Multi-selector de UPS ───────────────────────────────────────────────── */
-function MultiSelectorUps({ upsSel, listaUps, onToggle, onObs }) {
-  const color = '#059669';
-  if (listaUps.length === 0) return (
-    <p className="text-sm text-slate-400 italic py-2">No hay UPS registrados en inventario</p>
+/* ── Multi-selector de impresoras (Ricoh / Canella / Xerox) ──────────────── */
+function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, onCampo }) {
+  const [busqueda, setBusqueda] = useState('');
+  const equipos = listaImpresoras.filter(p => (p.empresa || '').toUpperCase().includes(tipoKey.toUpperCase()));
+
+  if (equipos.length === 0) return (
+    <p className="text-sm text-slate-400 italic py-2">No hay impresoras {tipoKey} registradas en inventario</p>
   );
+
+  // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
+  // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
+  const seleccionados = Object.keys(impSel).map(id => equipos.find(p => p.id === id)).filter(Boolean).reverse();
+
+  const q = busqueda.trim().toLowerCase();
+  const resultados = q
+    ? equipos.filter(p => !(p.id in impSel) && [p.modelo, p.activo, p.ubicacion].some(v => (v || '').toString().toLowerCase().includes(q)))
+    : [];
+
   return (
-    <div className="space-y-2">
-      {listaUps.map(u => {
-        const sel = u.id in upsSel;
-        return (
-          <div key={u.id} className={`border rounded-xl overflow-hidden transition-colors ${
-            sel ? 'border-emerald-300' : 'border-slate-200'
-          }`}>
-            <button type="button" onClick={() => onToggle(u.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                sel ? 'bg-emerald-50' : 'bg-white hover:bg-slate-50'
-              }`}>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
-                sel ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300 bg-white'
-              }`}>
-                {sel && <span className="text-white text-[11px] font-black">✓</span>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold ${sel ? 'text-emerald-700' : 'text-slate-700'}`}>🔋 {u.nombre}</p>
-                {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
-              </div>
-            </button>
-            {sel && (
-              <div className="border-t border-emerald-200 px-3 pb-2.5 pt-2 bg-emerald-50">
-                <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observación de este UPS</label>
-                <textarea value={upsSel[u.id]} onChange={e => onObs(u.id, e.target.value)}
-                  placeholder="Trabajo realizado, notas adicionales..."
-                  rows={2}
-                  className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none resize-none" />
-              </div>
-            )}
+    <div>
+      <div className="relative mb-2">
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
+        </svg>
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Buscar por modelo, activo o ubicación..."
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
+      </div>
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2 mb-2">Ninguna impresora coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
+            {resultados.map(p => (
+              <button key={p.id} type="button" onClick={() => { onToggle(p.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-violet-50 hover:border-violet-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                  <p className="text-[11px] text-slate-400">
+                    {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
+                  </p>
+                </div>
+                <span className="text-violet-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
           </div>
-        );
-      })}
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar una impresora</p>
+      )}
+
+      {seleccionados.length > 0 && (
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {seleccionados.map(p => {
+            const datos = impSel[p.id] || { fecha: '', obs: '' };
+            return (
+              <div key={p.id} className="border border-violet-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-violet-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-violet-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                    <p className="text-[11px] text-slate-400">
+                      {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => onToggle(p.id)}
+                    className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
+                </div>
+                <div className="border-t border-violet-200 px-3 pb-2.5 pt-2 bg-violet-50 space-y-2">
+                  <div>
+                    <label className="block text-[10px] font-bold text-violet-700 mb-1">Fecha</label>
+                    <input type="date" value={datos.fecha}
+                      onChange={e => onCampo(p.id, 'fecha', e.target.value)}
+                      className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-violet-700 mb-1">Observaciones de este equipo</label>
+                    <textarea value={datos.obs} onChange={e => onCampo(p.id, 'obs', e.target.value)}
+                      placeholder="Trabajo realizado, notas adicionales..."
+                      rows={2}
+                      className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none resize-none" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -150,12 +223,15 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
     <p className="text-sm text-slate-400 italic py-2">No hay equipos de A/C registrados en inventario</p>
   );
 
+  // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
+  // sin reordenarse al buscar nuevos (Object.keys conserva el orden de inserción).
+  const seleccionados = Object.keys(acSel).map(id => listaAc.find(a => a.id === id)).filter(Boolean).reverse();
+
   const q = busqueda.trim().toLowerCase();
-  const visibles = listaAc.filter(a => {
-    if (a.id in acSel) return true; // mantener seleccionados a la vista aunque no coincidan con la búsqueda
-    if (!q) return true;
-    return [a.activo, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q));
-  });
+  const resultados = q
+    ? listaAc.filter(a => !(a.id in acSel) && (a.estado || 'Activo') === 'Activo'
+        && [a.activo, a.marca, a.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
 
   return (
     <div>
@@ -167,55 +243,85 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           placeholder="Buscar por código de activo..."
           className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-400 focus:outline-none" />
       </div>
-      {visibles.length === 0 ? (
-        <p className="text-sm text-slate-400 italic py-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
-      ) : (
-      <div className="space-y-2">
-      {visibles.map(a => {
-        const sel = a.id in acSel;
-        const datos = acSel[a.id] || { gramos: '', obs: '' };
-        return (
-          <div key={a.id} className={`border rounded-xl overflow-hidden transition-colors ${
-            sel ? 'border-cyan-300' : 'border-slate-200'
-          }`}>
-            <button type="button" onClick={() => onToggle(a.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                sel ? 'bg-cyan-50' : 'bg-white hover:bg-slate-50'
-              }`}>
-              <div className={`w-5 h-5 rounded flex items-center justify-center border-2 transition-all shrink-0 ${
-                sel ? 'border-cyan-500 bg-cyan-500' : 'border-slate-300 bg-white'
-              }`}>
-                {sel && <span className="text-white text-[11px] font-black">✓</span>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-sm font-bold ${sel ? 'text-cyan-700' : 'text-slate-700'}`}>❄️ {a.activo}</p>
-                <p className="text-[11px] text-slate-400">
-                  {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
-                </p>
-              </div>
-            </button>
-            {sel && (
-              <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
-                <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Gramos de refrigerante agregado</label>
-                  <input type="number" min="0" value={datos.gramos}
-                    onChange={e => onCampo(a.id, 'gramos', e.target.value)}
-                    placeholder={a.refrigerante_grs ? `Sugerido: ${a.refrigerante_grs} grs` : 'Ej: 500'}
-                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+      {q && (
+        resultados.length === 0 ? (
+          <p className="text-sm text-slate-400 italic py-2 mb-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
+        ) : (
+          <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
+            {resultados.map(a => (
+              <button key={a.id} type="button" onClick={() => { onToggle(a.id); setBusqueda(''); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-cyan-50 hover:border-cyan-300 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-700">
+                    ❄️ {a.activo}
+                  </p>
+                  <p className="text-[11px] text-slate-400">
+                    {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
+                  </p>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-cyan-700 mb-1">Observaciones de este equipo</label>
-                  <textarea value={datos.obs} onChange={e => onCampo(a.id, 'obs', e.target.value)}
-                    placeholder="Trabajo realizado, notas adicionales..."
-                    rows={2}
-                    className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none resize-none" />
-                </div>
-              </div>
-            )}
+                <span className="text-cyan-600 text-lg font-black shrink-0">＋</span>
+              </button>
+            ))}
           </div>
-        );
-      })}
-      </div>
+        )
+      )}
+      {!q && seleccionados.length === 0 && (
+        <p className="text-sm text-slate-400 italic py-2">Escribe para buscar un equipo por código de activo</p>
+      )}
+
+      {seleccionados.length > 0 && (
+        <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          {seleccionados.map(a => {
+            const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
+            return (
+              <div key={a.id} className="border border-cyan-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-cyan-50">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-cyan-700">
+                      ❄️ {a.activo}
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
+                    </p>
+                  </div>
+                  <button type="button" onClick={() => onToggle(a.id)}
+                    className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
+                </div>
+                <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
+                  {a.cultivo && (
+                    <p className="text-[11px] text-cyan-800">
+                      <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
+                    </p>
+                  )}
+                  {a.ubicacion && (
+                    <p className="text-[11px] text-cyan-800">
+                      <span className="font-bold">📍 Finca/Localidad:</span> {a.ubicacion}
+                    </p>
+                  )}
+                  <div>
+                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Fecha</label>
+                    <input type="date" value={datos.fecha}
+                      onChange={e => onCampo(a.id, 'fecha', e.target.value)}
+                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Costo</label>
+                    <input type="number" min="0" step="0.01" value={datos.costo}
+                      onChange={e => onCampo(a.id, 'costo', e.target.value)}
+                      placeholder="Ej: 5000"
+                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Cantidad en gramos</label>
+                    <input type="number" min="0" value={datos.gramos}
+                      onChange={e => onCampo(a.id, 'gramos', e.target.value)}
+                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );
@@ -223,10 +329,11 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
 
 /* ── Modal formulario ────────────────────────────────────────────────────── */
 const VACIO_FORM = {
-  fecha: '', tipo: 'Computadoras', equipos: [], ups_sel: {}, ac_sel: {},
-  tecnico_asignado: '', descripcion: '', estado: 'Pendiente',
-  observaciones: '', prioridad: 'Media', finca: '', proxima_fecha: '',
+  fecha: '', tipo: 'Computadoras', ups_sel: {}, ac_sel: {}, imp_sel: {},
+  cantidad: '', descripcion: '', observaciones: '', finca: '',
 };
+
+const TIPOS_IMPRESORA = ['Ricoh', 'Canella', 'Xerox'];
 
 function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   const esNuevo = !registro?.id;
@@ -235,10 +342,13 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   const [error,    setError]   = useState('');
   const [listaUps, setListaUps] = useState([]);
   const [listaAc,  setListaAc]  = useState([]);
+  const [listaImpresoras, setListaImpresoras] = useState([]);
 
   const tipo   = tipoInfo(form.tipo);
   const esUps  = form.tipo === 'UPS';
   const esAires = form.tipo === 'Aires';
+  const esImpresora = TIPOS_IMPRESORA.includes(form.tipo);
+  const esComputadoras = form.tipo === 'Computadoras';
 
   useEffect(() => {
     if (!visible) return;
@@ -247,13 +357,16 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
       setForm({
         ...VACIO_FORM, ...registro,
         tipo:    tipoKey,
-        equipos: Array.isArray(registro.equipos) ? registro.equipos
-                 : registro.equipo ? [registro.equipo] : [],
-        ups_sel: registro.ups_id ? { [registro.ups_id]: registro.observaciones || '' } : {},
-        ac_sel:  registro.ac_id ? { [registro.ac_id]: {
-          gramos: registro.gramos_refrigerante ?? '',
-          obs:    registro.observaciones || '',
+        ups_sel: registro.ups_id ? { [registro.ups_id]: {
+          fecha: registro.fecha || fechaHoy(),
+          obs:   registro.observaciones || '',
         } } : {},
+        ac_sel:  registro.ac_id ? { [registro.ac_id]: {
+          fecha:  registro.fecha || fechaHoy(),
+          costo:  registro.costo ?? '',
+          gramos: registro.gramos_refrigerante ?? 0,
+        } } : {},
+        imp_sel: {},
       });
     } else {
       setForm({ ...VACIO_FORM, fecha: fechaHoy() });
@@ -261,12 +374,37 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     setError('');
   }, [visible, registro]);
 
+  // Preselecciona la impresora al editar un registro Ricoh/Canella/Xerox.
+  // Registros nuevos guardan impresora_id (vínculo exacto); los viejos, sin ese
+  // campo, se cruzan por texto contra activo/modelo como respaldo.
+  useEffect(() => {
+    if (!visible || !registro || listaImpresoras.length === 0) return;
+    const tipoKey = TIPOS_MANT.find(t => t.key === registro.tipo)?.key;
+    if (!TIPOS_IMPRESORA.includes(tipoKey)) return;
+    let match = registro.impresora_id ? listaImpresoras.find(p => p.id === registro.impresora_id) : null;
+    if (!match) {
+      const texto = (registro.equipo || '').toUpperCase();
+      if (!texto) return;
+      match = listaImpresoras.find(p =>
+        (p.modelo && p.modelo.toUpperCase() === texto) || (p.activo && String(p.activo).toUpperCase() === texto)
+      );
+    }
+    if (match) {
+      setForm(f => ({ ...f, imp_sel: { [match.id]: {
+        fecha: registro.fecha || fechaHoy(),
+        obs:   registro.observaciones || '',
+      } } }));
+    }
+  }, [visible, registro, listaImpresoras]);
+
   useEffect(() => {
     if (visible) {
       supabase.from('ups').select('id, nombre, serie').order('nombre')
         .then(({ data }) => setListaUps(data || []));
-      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, refrigerante_grs').order('activo')
+      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, cultivo, refrigerante_grs, estado').order('activo')
         .then(({ data }) => setListaAc(data || []));
+      supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('modelo')
+        .then(({ data }) => setListaImpresoras(data || []));
     }
   }, [visible]);
 
@@ -275,7 +413,11 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   function toggleUps(id) {
     setForm(f => {
       const sel = { ...f.ups_sel };
-      if (id in sel) delete sel[id]; else sel[id] = '';
+      if (id in sel) {
+        delete sel[id];
+      } else {
+        sel[id] = { fecha: fechaHoy(), obs: '' };
+      }
       return { ...f, ups_sel: sel };
     });
   }
@@ -286,8 +428,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
       if (id in sel) {
         delete sel[id];
       } else {
-        const ac = listaAc.find(a => a.id === id);
-        sel[id] = { gramos: ac?.refrigerante_grs ?? '', obs: '' };
+        sel[id] = { fecha: fechaHoy(), costo: '', gramos: 0 };
       }
       return { ...f, ac_sel: sel };
     });
@@ -297,32 +438,66 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     setForm(f => ({ ...f, ac_sel: { ...f.ac_sel, [id]: { ...f.ac_sel[id], [campo]: val } } }));
   }
 
+  function setCampoUps(id, campo, val) {
+    setForm(f => ({ ...f, ups_sel: { ...f.ups_sel, [id]: { ...f.ups_sel[id], [campo]: val } } }));
+  }
+
+  function toggleImp(id) {
+    setForm(f => {
+      const sel = { ...f.imp_sel };
+      if (id in sel) {
+        delete sel[id];
+      } else {
+        sel[id] = { fecha: fechaHoy(), obs: '' };
+      }
+      return { ...f, imp_sel: sel };
+    });
+  }
+
+  function setCampoImp(id, campo, val) {
+    setForm(f => ({ ...f, imp_sel: { ...f.imp_sel, [id]: { ...f.imp_sel[id], [campo]: val } } }));
+  }
+
   async function guardar(e) {
     e.preventDefault();
     const upsEntries = Object.entries(form.ups_sel);
     const acEntries   = Object.entries(form.ac_sel);
+    const impEntries  = Object.entries(form.imp_sel);
     if (esUps && upsEntries.length === 0) { setError('Selecciona al menos un UPS.'); return; }
     if (esAires && acEntries.length === 0) { setError('Selecciona al menos un equipo de A/C.'); return; }
-    if (!esUps && !esAires && !form.descripcion.trim()) { setError('La descripción es obligatoria.'); return; }
+    if (esImpresora && impEntries.length === 0) { setError('Selecciona al menos un equipo.'); return; }
+    if (esComputadoras && !String(form.cantidad).trim()) { setError('Ingresa la cantidad de mantenimientos.'); return; }
     setG(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const uid = session?.user?.id ?? null;
       if (esUps) {
-        for (const [upsId, obs] of upsEntries) {
+        for (const [upsId, datos] of upsEntries) {
           const ups = listaUps.find(u => u.id === upsId);
           const { error: err } = await supabase.from('mantenimientos').insert({
             tecnico_id:       uid,
-            fecha:            form.fecha            || null,
+            fecha:            datos.fecha           || null,
             tipo:             'UPS',
             ups_id:           upsId,
             equipo:           ups?.nombre           || null,
             descripcion:      null,
-            tecnico_asignado: form.tecnico_asignado.trim().toUpperCase() || null,
-            estado:           form.estado,
-            prioridad:        form.prioridad,
             finca:            form.finca.trim().toUpperCase() || null,
-            observaciones:    obs.trim().toUpperCase() || null,
+            observaciones:    (datos.obs || '').trim().toUpperCase() || null,
+          });
+          if (err) throw err;
+        }
+      } else if (esImpresora) {
+        for (const [impId, datos] of impEntries) {
+          const imp = listaImpresoras.find(p => p.id === impId);
+          const { error: err } = await supabase.from('mantenimientos').insert({
+            tecnico_id:       uid,
+            fecha:            datos.fecha           || null,
+            tipo:             form.tipo,
+            impresora_id:     impId,
+            equipo:           imp?.modelo || imp?.activo || imp?.ubicacion || null,
+            descripcion:      null,
+            finca:            form.finca.trim().toUpperCase() || null,
+            observaciones:    (datos.obs || '').trim().toUpperCase() || null,
           });
           if (err) throw err;
         }
@@ -331,17 +506,15 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           const ac = listaAc.find(a => a.id === acId);
           const { error: err } = await supabase.from('mantenimientos').insert({
             tecnico_id:          uid,
-            fecha:               form.fecha            || null,
+            fecha:               datos.fecha           || null,
             tipo:                'Aires',
             ac_id:               acId,
             equipo:              ac?.activo            || null,
             descripcion:         null,
-            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : null,
-            tecnico_asignado:    form.tecnico_asignado.trim().toUpperCase() || null,
-            estado:              form.estado,
-            prioridad:           form.prioridad,
-            finca:               form.finca.trim().toUpperCase() || null,
-            observaciones:       (datos.obs || '').trim().toUpperCase() || null,
+            costo:               datos.costo !== '' && datos.costo != null ? Number(datos.costo) : null,
+            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : 0,
+            finca:               ac?.ubicacion || null,
+            observaciones:       null,
           });
           if (err) throw err;
         }
@@ -350,14 +523,8 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           tecnico_id:       uid,
           fecha:            form.fecha                              || null,
           tipo:             form.tipo,
-          equipos:          form.equipos,
-          equipo:           form.equipos.join(' · ')               || null,
-          descripcion:      form.descripcion.trim().toUpperCase()  || null,
-          tecnico_asignado: form.tecnico_asignado.trim().toUpperCase() || null,
-          estado:           form.estado,
-          prioridad:        form.prioridad,
-          finca:            form.finca.trim().toUpperCase()        || null,
-          proxima_fecha:    form.proxima_fecha                     || null,
+          cantidad:         form.cantidad !== '' && form.cantidad != null ? Number(form.cantidad) : null,
+          descripcion:      null,
           observaciones:    form.observaciones.trim().toUpperCase() || null,
         };
         if (esNuevo) {
@@ -418,21 +585,22 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           </div>
 
-          {/* Fecha */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha</label>
-            <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
-          </div>
+          {/* Fecha (Aires/UPS/impresoras la manejan por equipo, más abajo) */}
+          {!esAires && !esUps && !esImpresora && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha</label>
+              <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
+            </div>
+          )}
 
-          {/* Equipos / UPS / Aires */}
+          {/* Equipos / UPS / Aires / Impresoras */}
           {esUps ? (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-2">
                 🔋 UPS{Object.keys(form.ups_sel).length > 0 ? ` (${Object.keys(form.ups_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorUps upsSel={form.ups_sel} listaUps={listaUps}
-                onToggle={toggleUps}
-                onObs={(id, obs) => setForm(f => ({ ...f, ups_sel: { ...f.ups_sel, [id]: obs } }))} />
+                onToggle={toggleUps} onCampo={setCampoUps} />
             </div>
           ) : esAires ? (
             <div>
@@ -442,90 +610,40 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
               <MultiSelectorAires acSel={form.ac_sel} listaAc={listaAc}
                 onToggle={toggleAc} onCampo={setCampoAc} />
             </div>
+          ) : esImpresora ? (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-2">
+                🖨️ Equipos {tipo.key}{Object.keys(form.imp_sel).length > 0 ? ` (${Object.keys(form.imp_sel).length} seleccionados)` : ' *'}
+              </label>
+              <MultiSelectorImpresoras tipoKey={form.tipo} impSel={form.imp_sel} listaImpresoras={listaImpresoras}
+                onToggle={toggleImp} onCampo={setCampoImp} />
+            </div>
           ) : (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">
-                  🔧 Equipos{form.equipos.length > 0 ? ` (${form.equipos.length})` : ''}
-                </label>
-                <MultiEquipos equipos={form.equipos} color={tipo.color}
-                  onAdd={e => setForm(f => ({ ...f, equipos: [...f.equipos, e] }))}
-                  onRemove={i => setForm(f => ({ ...f, equipos: f.equipos.filter((_, j) => j !== i) }))} />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">📝 Descripción del trabajo *</label>
-                <textarea value={form.descripcion} onChange={e => set('descripcion')(e.target.value.toUpperCase())}
-                  placeholder="Describe el trabajo realizado o a realizar..." rows={3}
-                  className={accentCls + ' resize-none'} />
-              </div>
-            </>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">🔢 Cantidad de mantenimientos *</label>
+              <input type="number" min="0" value={form.cantidad}
+                onChange={e => set('cantidad')(e.target.value)}
+                placeholder="Ej: 5" className={accentCls} />
+            </div>
           )}
 
-          {/* Estado */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">📊 Estado</label>
-            <div className="flex flex-wrap gap-2">
-              {ESTADOS.map(e => (
-                <button key={e} type="button" onClick={() => set('estado')(e)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                    form.estado === e ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-slate-400'
-                  }`}
-                  style={form.estado === e ? { background: tipo.color } : {}}>
-                  {e}
-                </button>
-              ))}
+          {/* Finca (Computadoras no la usa; Aires la toma automáticamente del inventario por equipo) */}
+          {!esComputadoras && !esAires && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
+              <input type="text" value={form.finca}
+                onChange={e => set('finca')(e.target.value.toUpperCase())}
+                placeholder="Nombre de la finca o localidad" className={accentCls} />
             </div>
-          </div>
+          )}
 
-          {/* Técnico */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">👤 Técnico responsable</label>
-            <input type="text" value={form.tecnico_asignado}
-              onChange={e => set('tecnico_asignado')(e.target.value.toUpperCase())}
-              placeholder="Nombre del técnico" className={accentCls} />
-          </div>
-
-          {/* Finca */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
-            <input type="text" value={form.finca}
-              onChange={e => set('finca')(e.target.value.toUpperCase())}
-              placeholder="Nombre de la finca o localidad" className={accentCls} />
-          </div>
-
-          {/* Prioridad */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">⚡ Prioridad</label>
-            <div className="flex gap-2">
-              {PRIORIDADES.map(p => (
-                <button key={p} type="button" onClick={() => set('prioridad')(p)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all flex-1 ${
-                    form.prioridad === p ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300'
-                  }`}
-                  style={form.prioridad === p ? {
-                    background: p === 'Alta' ? '#DC2626' : p === 'Media' ? '#D97706' : '#64748B'
-                  } : {}}>
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Observaciones (solo tipos genéricos; UPS y Aires usan observación por equipo) */}
-          {!esUps && !esAires && (
+          {/* Observaciones (Computadoras la usa como campo único; UPS, Aires e impresoras usan observación por equipo) */}
+          {esComputadoras && (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">📎 Observaciones</label>
               <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
-                placeholder="Repuestos utilizados, notas adicionales..." rows={3}
+                placeholder="Notas adicionales..." rows={3}
                 className={accentCls + ' resize-none'} />
-            </div>
-          )}
-
-          {/* Próxima fecha (solo tipos genéricos) */}
-          {!esUps && !esAires && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Próxima fecha programada</label>
-              <input type="date" value={form.proxima_fecha} onChange={e => set('proxima_fecha')(e.target.value)} className={accentCls} />
             </div>
           )}
 
@@ -543,77 +661,131 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-/* ── Tarjeta ─────────────────────────────────────────────────────────────── */
-function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
-  const t = tipoInfo(mant.tipo);
-  const equipoTexto = Array.isArray(mant.equipos) && mant.equipos.length
-    ? mant.equipos.join(' · ')
-    : (mant.equipo || null);
+/* ── Meses ───────────────────────────────────────────────────────────────── */
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
+function equipoTextoDe(r) {
+  return Array.isArray(r.equipos) && r.equipos.length ? r.equipos.join(' · ') : (r.equipo || '');
+}
+
+/* Parsea "Año de servicio" en formato DD/MM/YYYY → { anio, mes(1-12) } o null */
+function parseAnioServicio(str) {
+  if (!str) return null;
+  const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  const mes = Number(m[2]), anio = Number(m[3]);
+  if (!mes || mes < 1 || mes > 12 || !anio) return null;
+  return { anio, mes };
+}
+
+/* Filas del calendario según el tipo seleccionado */
+function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
+  if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS' }];
+  if (tipoKey === 'Aires')        return listaAc
+    .filter(a => (a.estado || 'Activo') === 'Activo')
+    .sort((a, b) => (Number(a.activo) || 0) - (Number(b.activo) || 0))
+    .map(a => ({ id: a.id, label: a.activo || 'SIN CÓDIGO', ac: a }));
+  if (tipoKey === 'UPS')          return listaUps.map(u => ({ id: u.id, label: u.nombre || 'SIN NOMBRE' }));
+  // Ricoh / Canella / Xerox → inventario de impresoras filtrado por marca (empresa)
+  return listaImpresoras
+    .filter(p => (p.empresa || '').toUpperCase().includes(tipoKey.toUpperCase()))
+    .map(p => ({ id: p.id, label: p.ubicacion || p.modelo || p.activo || 'SIN UBICACIÓN', impresora: p }));
+}
+
+/* Registros que caen en una fila+mes+año dados */
+function registrosDeCelda(tipoKey, fila, mes, anio, registros) {
+  return registros.filter(r => {
+    if (r.tipo !== tipoKey || !r.fecha) return false;
+    const [y, m] = r.fecha.split('-').map(Number);
+    if (y !== anio || (m - 1) !== mes) return false;
+    if (tipoKey === 'Computadoras') return true;
+    if (tipoKey === 'Aires') return r.ac_id === fila.id;
+    if (tipoKey === 'UPS')   return r.ups_id === fila.id;
+    // Ricoh / Canella / Xerox: vínculo exacto por impresora_id; los registros
+    // viejos (sin ese campo) se cruzan por texto contra activo/modelo como respaldo
+    if (r.impresora_id) return r.impresora_id === fila.id;
+    const claves = [fila.impresora?.activo, fila.impresora?.modelo].filter(Boolean).map(v => v.toUpperCase());
+    if (claves.length === 0) return false;
+    const tags = Array.isArray(r.equipos) && r.equipos.length ? r.equipos : (r.equipo ? [r.equipo] : []);
+    return tags.some(tag => {
+      const t = (tag || '').toUpperCase();
+      return claves.some(k => t === k || t.includes(k) || k.includes(t));
+    });
+  });
+}
+
+/* Incidencias de UPS que caen en una fila+mes+año dados */
+function incidenciasUpsDeCelda(fila, mes, anio, incidencias) {
+  return incidencias.filter(r => {
+    if (!r.fecha || r.ups_id !== fila.id) return false;
+    const [y, m] = r.fecha.split('-').map(Number);
+    return y === anio && (m - 1) === mes;
+  });
+}
+
+/* ── Modal de detalle de una celda ──────────────────────────────────────── */
+function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = [], onEditar, onEliminar }) {
+  if (!visible) return null;
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      <div className="h-1.5" style={{ background: t.color }} />
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="flex-1 min-w-0">
-            {/* Tipo badge */}
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
-                style={{ color: t.color, background: t.bg, borderColor: t.borde }}>
-                {t.emoji} {mant.tipo || '—'}
-              </span>
-              {mant.prioridad && (
-                <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 ${BADGE_PRIO[mant.prioridad] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
-                  {mant.prioridad}
-                </span>
-              )}
-            </div>
-            {mant.descripcion && (
-              <p className="font-bold text-slate-800 text-sm leading-tight line-clamp-2">{mant.descripcion}</p>
-            )}
-            {equipoTexto && !mant.descripcion && (
-              <p className="font-bold text-slate-800 text-sm leading-tight">🔧 {equipoTexto}</p>
-            )}
-            {equipoTexto && mant.descripcion && (
-              <p className="text-xs text-slate-500 mt-0.5 truncate">🔧 {equipoTexto}</p>
-            )}
-          </div>
-          <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 shrink-0 ${BADGE_ESTADO[mant.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
-            {mant.estado || 'Pendiente'}
-          </span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+          <h3 className="text-sm font-bold text-slate-800">{titulo}</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
-
-        {(mant.tecnico_asignado || mant.finca) && (
-          <div className="flex flex-wrap gap-x-3 text-xs text-slate-500 mb-2">
-            {mant.tecnico_asignado && <span>👤 {mant.tecnico_asignado}</span>}
-            {mant.finca && <span>📍 {mant.finca}</span>}
-          </div>
-        )}
-
-        {mant.gramos_refrigerante != null && (
-          <p className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-1 mb-2 inline-block">
-            🧊 {mant.gramos_refrigerante} grs de refrigerante
-          </p>
-        )}
-
-        {mant.observaciones && (
-          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 mb-2 line-clamp-2">
-            {mant.observaciones}
-          </p>
-        )}
-
-        {mant.proxima_fecha && (
-          <p className="text-[10px] text-blue-600 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1 mb-2">
-            📅 Próximo: {fmtFecha(mant.proxima_fecha)}
-          </p>
-        )}
-
-        <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 mt-1">
-          <p className="text-[10px] text-slate-400">{fmtFecha(mant.fecha)}</p>
-          <div className="flex items-center gap-3">
-            <button onClick={() => onEditar(mant)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-            <button onClick={() => onEliminar(mant.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
-          </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
+          {incidencias.map(r => (
+            <div key={`inc_${r.id}`} className="border border-red-200 bg-red-50/60 rounded-xl p-3">
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-[10px] text-red-500 font-bold">⚠️ INCIDENCIA · {fmtFecha(r.fecha)}</p>
+                <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 border ${
+                  r.estado === 'abierto' ? 'bg-red-100 text-red-700 border-red-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                }`}>
+                  {r.estado === 'abierto' ? '🔴 Abierta' : '✅ Cerrada'}
+                </span>
+              </div>
+              {r.comentarios && <p className="text-xs text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-red-100">{r.comentarios}</p>}
+              <p className="text-[10px] text-slate-400 mt-1.5">Gestiónala desde el módulo de Incidencias</p>
+            </div>
+          ))}
+          {registros.map(r => (
+            <div key={r.id} className="border border-slate-200 rounded-xl p-3">
+              <p className="text-[10px] text-slate-400 font-semibold mb-1">{fmtFecha(r.fecha)}</p>
+              {r.descripcion && <p className="text-sm text-slate-700 mb-1">{r.descripcion}</p>}
+              {equipoTextoDe(r) && <p className="text-xs text-slate-500 mb-1">🔧 {equipoTextoDe(r)}</p>}
+              <div className="flex flex-wrap gap-1.5 mb-1.5">
+                {r.gramos_refrigerante != null && (
+                  <span className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5">
+                    🧊 {r.gramos_refrigerante} grs
+                  </span>
+                )}
+                {r.costo != null && (
+                  <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
+                    💰 {r.costo}
+                  </span>
+                )}
+                {r.cantidad != null && (
+                  <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2 py-0.5">
+                    🔢 {r.cantidad} mantenimiento{r.cantidad !== 1 ? 's' : ''}
+                  </span>
+                )}
+                {r.finca && (
+                  <span className="text-[10px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+                    📍 {r.finca}
+                  </span>
+                )}
+              </div>
+              {r.observaciones && <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-2 py-1.5 mb-1.5">{r.observaciones}</p>}
+              <div className="flex items-center gap-3 pt-1">
+                <button onClick={() => onEditar(r)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
+                <button onClick={() => onEliminar(r.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -622,19 +794,33 @@ function TarjetaMantenimiento({ mant, onEditar, onEliminar }) {
 
 /* ── Página principal ────────────────────────────────────────────────────── */
 export default function MantenimientosPage() {
-  const [registros,    setRegistros]    = useState([]);
-  const [cargando,     setCargando]     = useState(true);
-  const [busqueda,     setBusqueda]     = useState('');
-  const [filtroEstado, setFiltroEstado] = useState('');
-  const [filtroTipo,   setFiltroTipo]   = useState('');
-  const [filtroPrio,   setFiltroPrio]   = useState('');
-  const [modal,        setModal]        = useState(false);
-  const [seleccion,    setSeleccion]    = useState(null);
+  const [registros,       setRegistros]       = useState([]);
+  const [incidenciasUps,  setIncidenciasUps]  = useState([]);
+  const [listaAc,         setListaAc]         = useState([]);
+  const [listaUps,        setListaUps]        = useState([]);
+  const [listaImpresoras, setListaImpresoras] = useState([]);
+  const [cargando,        setCargando]        = useState(true);
+  const [tipoActivo,      setTipoActivo]      = useState('Computadoras');
+  const [anio,            setAnio]            = useState(new Date().getFullYear());
+  const [busqueda,        setBusqueda]        = useState('');
+  const [modal,           setModal]           = useState(false);
+  const [seleccion,       setSeleccion]       = useState(null);
+  const [celda,           setCelda]           = useState(null); // { titulo, registros }
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const { data } = await supabase.from('mantenimientos').select('*').order('created_at', { ascending: false });
-    setRegistros(data || []);
+    const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }, { data: incUps }] = await Promise.all([
+      supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
+      supabase.from('inventario_ac').select('id, activo, anio_servicio, estado').order('activo'),
+      supabase.from('ups').select('id, nombre').order('nombre'),
+      supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
+      supabase.from('incidencias_ups').select('id, ups_id, fecha, estado, comentarios').order('fecha', { ascending: false }),
+    ]);
+    setRegistros(mants || []);
+    setListaAc(acs || []);
+    setListaUps(upss || []);
+    setListaImpresoras(imps || []);
+    setIncidenciasUps(incUps || []);
     setCargando(false);
   }, []);
 
@@ -643,36 +829,35 @@ export default function MantenimientosPage() {
   async function eliminar(id) {
     if (!confirm('¿Eliminar este mantenimiento?')) return;
     await supabase.from('mantenimientos').delete().eq('id', id);
+    setCelda(null);
     cargar();
   }
 
-  const filtrados = registros.filter(r => {
-    const q  = busqueda.toLowerCase();
-    const equipoTexto = Array.isArray(r.equipos) ? r.equipos.join(' ') : (r.equipo || '');
-    const okQ = !q || [r.descripcion, equipoTexto, r.finca, r.tipo, r.tecnico_asignado, r.observaciones]
-      .some(v => (v || '').toLowerCase().includes(q));
-    const okE = !filtroEstado || r.estado === filtroEstado;
-    const okT = !filtroTipo  || r.tipo  === filtroTipo;
-    const okP = !filtroPrio  || r.prioridad === filtroPrio;
-    return okQ && okE && okT && okP;
-  });
+  const tipo = tipoInfo(tipoActivo);
+  const q = busqueda.trim().toLowerCase();
+  const filas = filasParaTipo(tipoActivo, { listaAc, listaUps, listaImpresoras })
+    .filter(f => !q || f.label.toLowerCase().includes(q));
 
-  const stats = {
-    pendientes:  registros.filter(r => r.estado === 'Pendiente').length,
-    enProceso:   registros.filter(r => r.estado === 'En proceso').length,
-    completados: registros.filter(r => r.estado === 'Completado').length,
-    altas:       registros.filter(r => r.prioridad === 'Alta').length,
-  };
+  function abrirCelda(fila, mesIdx) {
+    const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
+    const incs = tipoActivo === 'UPS' ? incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps) : [];
+    if (regs.length === 0 && incs.length === 0) return;
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: regs, incidencias: incs });
+  }
 
-  const hayFiltro = busqueda || filtroEstado || filtroTipo || filtroPrio;
+  function abrirCeldaIncidencias(fila, mesIdx) {
+    const incs = incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps);
+    if (incs.length === 0) return;
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: [], incidencias: incs });
+  }
 
   return (
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h1 className="text-xl font-black text-slate-800">🔧 Mantenimientos</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Registro y seguimiento de mantenimientos técnicos</p>
+          <p className="text-xs text-slate-400 mt-0.5">Calendario anual de mantenimientos técnicos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
           className="flex items-center gap-2 bg-[#7c2d12] hover:bg-[#9a3412] text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
@@ -683,84 +868,132 @@ export default function MantenimientosPage() {
         </button>
       </div>
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-amber-700">{stats.pendientes}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Pendientes</p>
-        </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-blue-700">{stats.enProceso}</p>
-          <p className="text-xs text-slate-500 mt-0.5">En proceso</p>
-        </div>
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-emerald-700">{stats.completados}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Completados</p>
-        </div>
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-red-700">{stats.altas}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Prioridad Alta</p>
-        </div>
+      {/* Selector de tipo */}
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        {TIPOS_MANT.map(t => (
+          <button key={t.key} onClick={() => setTipoActivo(t.key)}
+            className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border text-xs font-bold transition-all ${
+              tipoActivo === t.key ? 'text-white border-transparent shadow-sm' : 'text-slate-600 border-slate-200 bg-white hover:border-slate-300'
+            }`}
+            style={tipoActivo === t.key ? { background: t.color } : {}}>
+            <span>{t.emoji}</span>
+            <span>{t.key}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      {/* Año + búsqueda */}
+      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+        <div className="flex items-center gap-2 shrink-0">
+          <button onClick={() => setAnio(a => a - 1)}
+            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">‹</button>
+          <span className="text-sm font-bold text-slate-700 w-14 text-center">{anio}</span>
+          <button onClick={() => setAnio(a => a + 1)}
+            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">›</button>
+        </div>
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
-          <input type="text" placeholder="Buscar por descripción, equipo, finca..."
+          <input type="text" placeholder={`Buscar en ${tipo.key}...`}
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
         </div>
-        <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-orange-400 focus:outline-none min-w-[140px] text-slate-700">
-          <option value="">Todos los tipos</option>
-          {TIPOS_MANT.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.key}</option>)}
-        </select>
-        <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-orange-400 focus:outline-none min-w-[140px] text-slate-700">
-          <option value="">Todos los estados</option>
-          {ESTADOS.map(e => <option key={e}>{e}</option>)}
-        </select>
-        <select value={filtroPrio} onChange={e => setFiltroPrio(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-orange-400 focus:outline-none min-w-[120px] text-slate-700">
-          <option value="">Toda prioridad</option>
-          {PRIORIDADES.map(p => <option key={p}>{p}</option>)}
-        </select>
-        {hayFiltro && (
-          <button onClick={() => { setBusqueda(''); setFiltroEstado(''); setFiltroTipo(''); setFiltroPrio(''); }}
-            className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2 transition-colors whitespace-nowrap">
-            ✕ Limpiar
-          </button>
-        )}
       </div>
 
-      <p className="text-xs text-slate-500 font-medium px-1">
-        {filtrados.length} mantenimiento{filtrados.length !== 1 ? 's' : ''}{hayFiltro ? ' encontrados' : ''}
-      </p>
-
-      {/* Lista */}
-      {cargando ? <Spinner /> : filtrados.length === 0 ? (
+      {/* Calendario */}
+      {cargando ? <Spinner /> : filas.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">🔧</p>
-          <p className="text-slate-600 font-bold text-sm">Sin mantenimientos</p>
+          <p className="text-4xl mb-3">{tipo.emoji}</p>
+          <p className="text-slate-600 font-bold text-sm">Sin equipos para {tipo.key}</p>
           <p className="text-slate-400 text-xs mt-1">
-            {hayFiltro ? 'Prueba con otros filtros' : 'Registra el primer mantenimiento técnico'}
+            {q ? 'Prueba con otra búsqueda' : 'Registra equipos en el inventario correspondiente'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtrados.map(mant => (
-            <TarjetaMantenimiento key={mant.id} mant={mant}
-              onEditar={m => { setSeleccion(m); setModal(true); }}
-              onEliminar={eliminar} />
-          ))}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-100">
+                  <th className="sticky left-0 z-10 bg-slate-100 text-left px-3 py-2.5 font-bold text-slate-500 uppercase tracking-wide border-r border-slate-200 min-w-[160px]">
+                    {tipoActivo === 'Aires' ? 'N° de activo'
+                      : tipoActivo === 'Computadoras' ? 'Equipo'
+                      : tipoActivo === 'UPS' ? 'Nombre'
+                      : 'Ubicación'}
+                  </th>
+                  {MESES.map(m => (
+                    <th key={m} className="px-2 py-2.5 font-bold text-slate-500 uppercase tracking-wide text-center border-l border-slate-200 min-w-[44px]">{m}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filas.map((fila, i) => (
+                  <tr key={fila.id} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
+                    <td className="sticky left-0 z-10 px-3 py-2 font-semibold text-slate-700 border-r border-slate-200 truncate max-w-[200px]"
+                      style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                      {fila.label}
+                    </td>
+                    {MESES.map((_, mesIdx) => {
+                      const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
+                      const marcado = regs.length > 0;
+                      const incs = tipoActivo === 'UPS' ? incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps) : [];
+                      const hayIncidencia = incs.length > 0;
+                      const instalacion = tipoActivo === 'Aires' ? parseAnioServicio(fila.ac?.anio_servicio) : null;
+                      const esInstalacion = instalacion && instalacion.anio === anio && instalacion.mes === mesIdx + 1;
+                      const antesInstalacion = instalacion && (anio < instalacion.anio || (anio === instalacion.anio && mesIdx + 1 < instalacion.mes));
+                      const titulo = esInstalacion ? 'Mes de instalación del equipo'
+                        : antesInstalacion ? 'Antes de la instalación del equipo'
+                        : marcado && hayIncidencia ? `${regs.length} mantenimiento(s) · ${incs.length} incidencia(s)`
+                        : hayIncidencia ? `${incs.length} incidencia${incs.length !== 1 ? 's' : ''}`
+                        : marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : '';
+                      return (
+                        <td key={mesIdx} className="p-0.5 border-l border-slate-100 text-center">
+                          {esInstalacion || antesInstalacion ? (
+                            <div title={titulo}
+                              className={`w-full h-8 rounded-md ${esInstalacion ? 'bg-emerald-500' : 'bg-slate-900'}`}/>
+                          ) : marcado && hayIncidencia ? (
+                            <div title={titulo} className="w-full h-8 rounded-md overflow-hidden flex gap-px">
+                              <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
+                                className="flex-1 h-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
+                                <span className="text-white text-[10px]">🔧</span>
+                              </button>
+                              <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)}
+                                className="flex-1 h-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors">
+                                <span className="text-white text-[10px]">⚠️</span>
+                              </button>
+                            </div>
+                          ) : hayIncidencia ? (
+                            <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)} title={titulo}
+                              className="w-full h-8 rounded-md flex items-center justify-center bg-red-500 hover:bg-red-600 transition-colors">
+                              <span className="text-white text-[11px]">⚠️</span>
+                            </button>
+                          ) : marcado ? (
+                            <button type="button" onClick={() => abrirCelda(fila, mesIdx)} title={titulo}
+                              className="w-full h-8 rounded-md flex items-center justify-center bg-blue-500 hover:bg-blue-600 transition-colors">
+                              <span className="text-white text-[11px]">🔧</span>
+                            </button>
+                          ) : (
+                            <div className="w-full h-8"/>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       <ModalMantenimiento visible={modal} onClose={() => setModal(false)}
         registro={seleccion} onGuardado={() => { setModal(false); cargar(); }} />
+
+      <ModalDetalleCelda visible={!!celda} onClose={() => setCelda(null)}
+        titulo={celda?.titulo || ''} registros={celda?.registros || []} incidencias={celda?.incidencias || []}
+        onEditar={r => { setCelda(null); setSeleccion(r); setModal(true); }}
+        onEliminar={eliminar} />
     </div>
   );
 }

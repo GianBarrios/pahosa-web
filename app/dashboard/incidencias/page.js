@@ -73,6 +73,11 @@ const TIPOS_INCIDENCIA = [
     desc: 'Incidencias en equipos de A/C',
     color: '#0891B2', bg: '#ECFEFF', borde: '#A5F3FC',
   },
+  {
+    key: 'ups', label: 'UPS', emoji: '🔋',
+    desc: 'Incidencias en sistemas de alimentación ininterrumpida',
+    color: '#0F766E', bg: '#F0FDFA', borde: '#99F6E4',
+  },
 ];
 
 /* ─────────────────────────────────────────────
@@ -810,121 +815,111 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
 /* ─────────────────────────────────────────────
    TARJETAS
 ───────────────────────────────────────────── */
-function TarjetaEnergia({ item, onEditar }) {
+/* Cuadro base tipo "ticket": franja de color sólida arriba con ícono+categoría
+   y chip de estado, cuerpo blanco debajo. Da identidad fuerte a cada tipo de
+   incidencia sin depender del estado abierto/cerrado. */
+function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'ABIERTO', textoCerrado = 'CERRADO', onClick, children }) {
   return (
-    <div onClick={() => onEditar(item)}
-      className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md hover:border-amber-300 transition-all cursor-pointer">
-      <div className="h-1 bg-amber-400"/>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-1.5">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-amber-700">⚡ Energía Eléctrica</p>
-            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">{item.localidad || '—'}</p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="text-[10px] text-slate-400">{fmtFecha(item.fecha)}</p>
-            {item.servidores_apagados && (
-              <span className="inline-block mt-1 text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-full px-2 py-0.5">
-                🖥 Servidores
-              </span>
-            )}
-          </div>
+    <div onClick={onClick}
+      className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
+      <div className="flex items-center justify-between gap-2 pl-3.5 pr-3 py-2.5" style={{ backgroundColor: color }}>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-base leading-none">{emoji}</span>
+          <span className="text-[11px] font-black text-white uppercase tracking-wider truncate">{label}</span>
         </div>
-        <div className="flex items-center gap-2 flex-wrap mt-2">
-          {item.inicio_corte && item.fin_corte && (
-            <span className="text-xs text-slate-500">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
-          )}
-          {item.minutos_corte_energia != null && (
-            <span className="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-2 py-0.5">
-              ⚡ {fmtMin(item.minutos_corte_energia)}
-            </span>
-          )}
-          {item.minutos_corte_red != null && (
-            <span className="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-2 py-0.5">
-              🌐 {fmtMin(item.minutos_corte_red)}
-            </span>
-          )}
-        </div>
+        {abierto !== undefined && (
+          <span className={`shrink-0 inline-flex items-center gap-1.5 text-[10px] font-black rounded-full pl-1.5 pr-2.5 py-1 text-white ${
+            abierto ? 'bg-red-600' : 'bg-white/15'
+          }`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-white animate-pulse' : 'bg-emerald-300'}`}/>
+            {abierto ? textoAbierto : textoCerrado}
+          </span>
+        )}
+      </div>
+      <div className="p-4 border-l-4 rounded-bl-2xl" style={{ borderColor: color }}>
+        {children}
       </div>
     </div>
+  );
+}
+
+function TarjetaEnergia({ item, onEditar }) {
+  return (
+    <TarjetaBase color="#92400E" emoji="⚡" label="Energía Eléctrica" onClick={() => onEditar(item)}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-black text-slate-800 truncate">{item.localidad || '—'}</p>
+        <p className="text-[10px] text-slate-400 font-semibold shrink-0">{fmtFecha(item.fecha)}</p>
+      </div>
+      <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
+        {item.inicio_corte && item.fin_corte && (
+          <span className="text-xs text-slate-500">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
+        )}
+        {item.minutos_corte_energia != null && (
+          <span className="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-2 py-0.5">
+            ⚡ {fmtMin(item.minutos_corte_energia)}
+          </span>
+        )}
+        {item.minutos_corte_red != null && (
+          <span className="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-2 py-0.5">
+            🌐 {fmtMin(item.minutos_corte_red)}
+          </span>
+        )}
+        {item.servidores_apagados && (
+          <span className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5">
+            🖥 Servidores
+          </span>
+        )}
+      </div>
+    </TarjetaBase>
   );
 }
 
 function TarjetaRed({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-all cursor-pointer ${
-        abierto ? 'border-red-200 hover:border-red-300' : 'border-emerald-200 hover:border-emerald-300'
-      }`}>
-      <div className={`h-1 ${abierto ? 'bg-red-400' : 'bg-emerald-400'}`}/>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-1.5">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-blue-700">🌐 Caída de Red</p>
-            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-              {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
-            </p>
-          </div>
-          <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
-            abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          }`}>
-            {abierto ? '🔴 Abierta' : '✅ Cerrada'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1">
-          <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-indigo-600' : 'text-sky-600'}`}>
-            {item.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
-          </span>
-          <span className="text-slate-300">·</span>
-          <span>{fmtFecha(item.fecha_inicio)}</span>
-          {item.hora_inicio && <><span className="text-slate-300">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
-          {!abierto && item.hora_fin && (
-            <><span className="text-slate-300">·</span>
-            <span className="text-emerald-600 font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
-          )}
-        </div>
+    <TarjetaBase color="#1E40AF" emoji="🌐" label="Caída de Red" abierto={abierto}
+      textoAbierto="ABIERTA" textoCerrado="CERRADA" onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-indigo-600' : 'text-sky-600'}`}>
+          {item.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
+        </span>
+        <span className="text-slate-300">·</span>
+        <span>{fmtFecha(item.fecha_inicio)}</span>
+        {item.hora_inicio && <><span className="text-slate-300">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
+        {!abierto && item.hora_fin && (
+          <><span className="text-slate-300">·</span>
+          <span className="text-emerald-600 font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
+        )}
       </div>
-    </div>
+    </TarjetaBase>
   );
 }
 
 function TarjetaEquipo({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-all cursor-pointer ${
-        abierto ? 'border-violet-200 hover:border-violet-300' : 'border-emerald-200 hover:border-emerald-300'
-      }`}>
-      <div className={`h-1 ${abierto ? 'bg-violet-500' : 'bg-emerald-400'}`}/>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-1.5">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-violet-700">🔧 Equipo Dañado</p>
-            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-              {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
-            </p>
-          </div>
-          <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
-            abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          }`}>
-            {abierto ? '🔴 Abierto' : '✅ Cerrado'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1">
-          {item.tipo_dano && (
-            <span className="font-semibold text-violet-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
-          )}
-          {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
-          {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
-          <span className="text-slate-300">·</span>
-          <span>{fmtFecha(item.fecha)}</span>
-        </div>
-        {item.detalle_falla && (
-          <p className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">{item.detalle_falla}</p>
+    <TarjetaBase color="#6D28D9" emoji="🔧" label="Equipo Dañado" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.tipo_dano && (
+          <span className="font-semibold text-violet-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
         )}
+        {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
+        {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
+        <span className="text-slate-300">·</span>
+        <span>{fmtFecha(item.fecha)}</span>
       </div>
-    </div>
+      {item.detalle_falla && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.detalle_falla}
+        </p>
+      )}
+    </TarjetaBase>
   );
 }
 
@@ -1175,40 +1170,283 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
 function TarjetaAC({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <div onClick={() => onEditar(item)}
-      className={`bg-white rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-all cursor-pointer ${
-        abierto ? 'border-cyan-200 hover:border-cyan-300' : 'border-emerald-200 hover:border-emerald-300'
-      }`}>
-      <div className={`h-1 ${abierto ? 'bg-cyan-500' : 'bg-emerald-400'}`}/>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-1.5">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-cyan-700">❄️ Aire Acondicionado</p>
-            <p className="text-sm font-black text-slate-800 mt-0.5 truncate">
-              Activo: {item.codigo_activo || '—'}
-            </p>
-          </div>
-          <span className={`text-[10px] font-bold rounded-full px-2.5 py-1 shrink-0 border ${
-            abierto ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          }`}>
-            {abierto ? '🔴 Abierto' : '✅ Cerrado'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1">
-          {item.area && <span className="font-semibold text-cyan-600">{item.area}</span>}
-          {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
-          {item.ubicacion && <span>{item.ubicacion}</span>}
-          <span className="text-slate-300">·</span>
-          <span>{fmtFecha(item.fecha)}</span>
-        </div>
-        {item.numero_ticket && (
-          <p className="text-xs text-slate-400 mt-1.5">🎫 {item.numero_ticket}</p>
-        )}
-        {item.comentarios && (
-          <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{item.comentarios}</p>
-        )}
+    <TarjetaBase color="#0891B2" emoji="❄️" label="Aire Acondicionado" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        Activo: {item.codigo_activo || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.area && <span className="font-semibold text-cyan-600">{item.area}</span>}
+        {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
+        {item.ubicacion && <span>{item.ubicacion}</span>}
+        <span className="text-slate-300">·</span>
+        <span>{fmtFecha(item.fecha)}</span>
       </div>
-    </div>
+      {item.numero_ticket && (
+        <p className="text-xs text-slate-400 mt-1.5">🎫 {item.numero_ticket}</p>
+      )}
+      {item.comentarios && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.comentarios}
+        </p>
+      )}
+    </TarjetaBase>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   MODAL UPS
+───────────────────────────────────────────── */
+const VACIO_UPS = {
+  fecha: '', ups_id: '', ups_nombre: '', ups_serie: '', comentarios: '',
+};
+
+function ModalUPS({ visible, onClose, onGuardado }) {
+  const [form,      setForm]      = useState(VACIO_UPS);
+  const [listaUps,  setListaUps]  = useState([]);
+  const [busqueda,  setBusqueda]  = useState('');
+  const [guardando, setGuard]     = useState(false);
+  const [error,     setError]     = useState('');
+
+  useEffect(() => {
+    if (!visible) return;
+    setForm({ ...VACIO_UPS, fecha: fechaHoy() });
+    setBusqueda('');
+    setError('');
+    supabase.from('ups').select('id, nombre, serie').order('nombre')
+      .then(({ data }) => setListaUps(data || []));
+  }, [visible]);
+
+  const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  function seleccionar(u) {
+    setForm(f => ({ ...f, ups_id: u.id, ups_nombre: u.nombre, ups_serie: u.serie || '' }));
+    setBusqueda('');
+  }
+
+  const q = busqueda.trim().toLowerCase();
+  const resultados = q
+    ? listaUps.filter(u => [u.nombre, u.serie].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
+
+  async function guardar() {
+    if (!form.fecha)  { setError('Selecciona la fecha.');              return; }
+    if (!form.ups_id) { setError('Selecciona un UPS del inventario.'); return; }
+    setGuard(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error: err } = await supabase.from('incidencias_ups').insert({
+        tecnico_id:  session?.user?.id ?? null,
+        fecha:       form.fecha,
+        ups_id:      form.ups_id,
+        ups_nombre:  form.ups_nombre,
+        ups_serie:   form.ups_serie || null,
+        comentarios: form.comentarios.trim().toUpperCase() || null,
+        estado:      'abierto',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuard(false); }
+  }
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo="🔋 UPS" subtitulo="Nueva incidencia"
+      headerColor="#0F766E"
+      footer={
+        <div className="space-y-2">
+          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#0F766E">
+            {guardando ? 'Guardando...' : '🔋  Registrar incidencia'}
+          </BtnPrimary>
+        </div>
+      }>
+
+      <Campo label="🔎 Buscar UPS">
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Nombre o serie del UPS..." className={inputCls}/>
+      </Campo>
+
+      {q && (
+        <div className="max-h-48 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-1.5 bg-slate-50">
+          {resultados.length === 0
+            ? <p className="text-xs text-slate-400 italic text-center py-3">Sin resultados</p>
+            : resultados.map(u => (
+                <button key={u.id} onClick={() => seleccionar(u)}
+                  className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-300 hover:bg-teal-50 transition-colors">
+                  <p className="text-sm font-semibold text-slate-700">{u.nombre}</p>
+                  {u.serie && <p className="text-xs text-slate-400">Serie: {u.serie}</p>}
+                </button>
+              ))
+          }
+        </div>
+      )}
+
+      {form.ups_id && (
+        <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1.5">
+          <p className="text-xs font-bold text-teal-700 mb-1">🔋 UPS seleccionado</p>
+          <div className="flex gap-2 text-sm"><span className="text-teal-600 font-semibold w-16">Nombre</span><span className="text-slate-700">{form.ups_nombre}</span></div>
+          {form.ups_serie && <div className="flex gap-2 text-sm"><span className="text-teal-600 font-semibold w-16">Serie</span><span className="text-slate-700">{form.ups_serie}</span></div>}
+        </div>
+      )}
+
+      <Campo label="📅 Fecha">
+        <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
+      </Campo>
+
+      <Campo label="💬 Observaciones">
+        <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
+          placeholder="Describe el problema o incidencia..." rows={4}
+          className={inputCls + ' resize-none'}/>
+      </Campo>
+    </PanelLateral>
+  );
+}
+
+function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
+  const [comentarios,     setComentarios]     = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState('');
+  const [guardandoCom,    setGuardandoCom]    = useState(false);
+  const [modoFinalizar,   setModoFinalizar]   = useState(false);
+  const [fechaFin,        setFechaFin]        = useState('');
+  const [guardandoFin,    setGuardandoFin]    = useState(false);
+  const [errorFin,        setErrorFin]        = useState('');
+
+  const abierto = registro?.estado === 'abierto';
+
+  async function cargarComentarios() {
+    if (!registro?.id) return;
+    const { data } = await supabase.from('comentarios_ups').select('*')
+      .eq('incidencia_id', registro.id).order('created_at', { ascending: true });
+    setComentarios(data || []);
+  }
+
+  useEffect(() => {
+    if (!visible || !registro) return;
+    setNuevoComentario(''); setModoFinalizar(false); setErrorFin('');
+    setFechaFin(fechaHoy());
+    cargarComentarios();
+  }, [visible, registro]);
+
+  async function agregarComentario() {
+    if (!nuevoComentario.trim()) return;
+    setGuardandoCom(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await supabase.from('comentarios_ups').insert({
+        incidencia_id: registro.id,
+        tecnico_id:    session?.user?.id ?? null,
+        comentario:    nuevoComentario.trim().toUpperCase(),
+      });
+      if (error) throw error;
+      setNuevoComentario(''); cargarComentarios();
+    } catch (e) { alert(e.message); }
+    finally { setGuardandoCom(false); }
+  }
+
+  async function finalizar() {
+    setGuardandoFin(true); setErrorFin('');
+    try {
+      const { error } = await supabase.from('incidencias_ups')
+        .update({ estado: 'cerrado', fecha_fin: fechaFin || null }).eq('id', registro.id);
+      if (error) throw error;
+      onGuardado();
+    } catch (e) { setErrorFin(e.message); }
+    finally { setGuardandoFin(false); }
+  }
+
+  if (!registro) return null;
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo={`🔋 UPS`}
+      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.ups_nombre || ''}`}
+      headerColor={abierto ? '#0F766E' : '#166534'}>
+
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🔋 UPS</span><span className="text-sm font-semibold text-slate-700">{registro.ups_nombre}</span></div>
+        {registro.ups_serie && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🔢 Serie</span><span className="text-sm text-slate-700">{registro.ups_serie}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+      </div>
+
+      <SectionDivider label="💬 Avances" />
+      {comentarios.length === 0
+        ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
+        : <div className="space-y-2">
+            {comentarios.map((c, i) => (
+              <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              </div>
+            ))}
+          </div>
+      }
+
+      {abierto && (
+        <div className="space-y-2">
+          <textarea value={nuevoComentario} onChange={e => setNuevoComentario(e.target.value.toUpperCase())}
+            placeholder="Agregar avance o comentario..." rows={3}
+            className={inputCls + ' resize-none'}/>
+          <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
+            className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#0F766E' }}>
+            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+          </button>
+        </div>
+      )}
+
+      {abierto && (
+        <>
+          <SectionDivider label="✅ Cerrar incidencia" />
+          {!modoFinalizar
+            ? <button onClick={() => setModoFinalizar(true)}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
+                ✅ Finalizar incidencia
+              </button>
+            : <div className="space-y-3">
+                <Campo label="📅 Fecha de cierre">
+                  <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
+                </Campo>
+                {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                </BtnPrimary>
+              </div>
+          }
+        </>
+      )}
+
+      {!abierto && registro.fecha_fin && (
+        <>
+          <SectionDivider label="✅ Cierre de la incidencia" />
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+          </div>
+        </>
+      )}
+    </PanelLateral>
+  );
+}
+
+function TarjetaUPS({ item, onEditar }) {
+  const abierto = item.estado === 'abierto';
+  return (
+    <TarjetaBase color="#0F766E" emoji="🔋" label="UPS" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {item.ups_nombre || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.ups_serie && <span className="font-semibold text-teal-600">Serie: {item.ups_serie}</span>}
+        {item.ups_serie && <span className="text-slate-300">·</span>}
+        <span>{fmtFecha(item.fecha)}</span>
+      </div>
+      {item.comentarios && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.comentarios}
+        </p>
+      )}
+    </TarjetaBase>
   );
 }
 
@@ -1229,24 +1467,29 @@ export default function IncidenciasPage() {
   const [modalVerEquipo,  setModalVerEquipo]  = useState(false);
   const [modalAC,         setModalAC]         = useState(false);
   const [modalVerAC,      setModalVerAC]      = useState(false);
+  const [modalUPS,        setModalUPS]        = useState(false);
+  const [modalVerUPS,     setModalVerUPS]     = useState(false);
   const [seleccion,       setSeleccion]       = useState(null);
   const [seleccionRed,    setSeleccionRed]    = useState(null);
   const [seleccionEquipo, setSeleccionEquipo] = useState(null);
   const [seleccionAC,     setSeleccionAC]     = useState(null);
+  const [seleccionUPS,    setSeleccionUPS]    = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }] = await Promise.all([
+    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }, { data: upsData }] = await Promise.all([
       supabase.from('incidencias_energia').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_red').select('*').order('fecha_inicio',     { ascending: false }),
       supabase.from('incidencias_equipos').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_ac').select('*').order('fecha',             { ascending: false }),
+      supabase.from('incidencias_ups').select('*').order('fecha',            { ascending: false }),
     ]);
     const energ  = (energData  || []).map(r => ({ ...r, _tipo: 'energia' }));
     const red    = (redData    || []).map(r => ({ ...r, _tipo: 'red' }));
     const equipo = (equipoData || []).map(r => ({ ...r, _tipo: 'equipo' }));
     const ac     = (acData     || []).map(r => ({ ...r, _tipo: 'ac' }));
-    const todo   = [...energ, ...red, ...equipo, ...ac].sort((a, b) => {
+    const ups    = (upsData    || []).map(r => ({ ...r, _tipo: 'ups' }));
+    const todo   = [...energ, ...red, ...equipo, ...ac, ...ups].sort((a, b) => {
       const da = a._tipo === 'red' ? (a.fecha_inicio || '') : (a.fecha || '');
       const db = b._tipo === 'red' ? (b.fecha_inicio || '') : (b.fecha || '');
       return db.localeCompare(da);
@@ -1262,8 +1505,9 @@ export default function IncidenciasPage() {
   const redItems        = lista.filter(r => r._tipo === 'red');
   const equipoItems     = lista.filter(r => r._tipo === 'equipo');
   const acItems         = lista.filter(r => r._tipo === 'ac');
+  const upsItems        = lista.filter(r => r._tipo === 'ups');
   const totalMinEnergia = energiaItems.reduce((s, r) => s + (r.minutos_corte_energia || 0), 0);
-  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems].filter(r => r.estado === 'abierto').length;
+  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems, ...upsItems].filter(r => r.estado === 'abierto').length;
 
   /* Filtros */
   const filtrados = lista.filter(r => {
@@ -1271,7 +1515,8 @@ export default function IncidenciasPage() {
                 : tabActivo === 'energia' ? r._tipo === 'energia'
                 : tabActivo === 'red'     ? r._tipo === 'red'
                 : tabActivo === 'equipo'  ? r._tipo === 'equipo'
-                : r._tipo === 'ac';
+                : tabActivo === 'ac'      ? r._tipo === 'ac'
+                : r._tipo === 'ups';
     if (!okTab) return false;
     const q = busqueda.toLowerCase();
     if (!q) return true;
@@ -1279,6 +1524,7 @@ export default function IncidenciasPage() {
     if (r._tipo === 'red')     return [r.numero_ticket, r.tipo, r.fecha_inicio].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'equipo')  return [r.equipo, r.numero_activo, r.detalle_falla, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     if (r._tipo === 'ac')      return [r.codigo_activo, r.numero_ticket, r.ubicacion, r.area, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'ups')     return [r.ups_nombre, r.ups_serie, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     return true;
   });
 
@@ -1288,12 +1534,14 @@ export default function IncidenciasPage() {
     else if (tipo === 'red')    { setModalRed(true); }
     else if (tipo === 'equipo') { setModalEquipo(true); }
     else if (tipo === 'ac')     { setModalAC(true); }
+    else if (tipo === 'ups')    { setModalUPS(true); }
   }
 
   function abrirEditar(item) {
     if (item._tipo === 'red')         { setSeleccionRed(item);    setModalFinalRed(true); }
     else if (item._tipo === 'equipo') { setSeleccionEquipo(item); setModalVerEquipo(true); }
     else if (item._tipo === 'ac')     { setSeleccionAC(item);     setModalVerAC(true); }
+    else if (item._tipo === 'ups')    { setSeleccionUPS(item);    setModalVerUPS(true); }
     else                              { setSeleccion(item);        setModalEnerg(true); }
   }
 
@@ -1344,6 +1592,7 @@ export default function IncidenciasPage() {
             { key: 'red',     label: '🌐 Red' },
             { key: 'equipo',  label: '🔧 Equipos' },
             { key: 'ac',      label: '❄️ A/C' },
+            { key: 'ups',     label: '🔋 UPS' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1386,6 +1635,7 @@ export default function IncidenciasPage() {
             item._tipo === 'red'    ? <TarjetaRed     key={`red_${item.id}`}     item={item} onEditar={abrirEditar}/> :
             item._tipo === 'equipo' ? <TarjetaEquipo  key={`equipo_${item.id}`}  item={item} onEditar={abrirEditar}/> :
             item._tipo === 'ac'     ? <TarjetaAC      key={`ac_${item.id}`}      item={item} onEditar={abrirEditar}/> :
+            item._tipo === 'ups'    ? <TarjetaUPS     key={`ups_${item.id}`}     item={item} onEditar={abrirEditar}/> :
                                       <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
           )}
         </div>
@@ -1407,6 +1657,10 @@ export default function IncidenciasPage() {
         onGuardado={() => { setModalAC(false); cargar(); }}/>
       <ModalVerAC        visible={modalVerAC}        onClose={() => setModalVerAC(false)}
         registro={seleccionAC}     onGuardado={() => { setModalVerAC(false); cargar(); }}/>
+      <ModalUPS          visible={modalUPS}          onClose={() => setModalUPS(false)}
+        onGuardado={() => { setModalUPS(false); cargar(); }}/>
+      <ModalVerUPS       visible={modalVerUPS}       onClose={() => setModalVerUPS(false)}
+        registro={seleccionUPS}    onGuardado={() => { setModalVerUPS(false); cargar(); }}/>
     </div>
   );
 }
