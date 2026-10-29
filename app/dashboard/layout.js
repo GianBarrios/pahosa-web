@@ -196,9 +196,9 @@ export default function DashboardLayout({ children }) {
   const [advertencia, setAdvertencia] = useState(false); // banner "30s para cerrar"
   const [segundos,    setSegundos]    = useState(30);    // cuenta regresiva
   const [abiertos,    setAbiertos]    = useState({});    // grupos del sidebar abiertos/cerrados
-  const timerPrincipal = useRef(null);
-  const timerAviso     = useRef(null);
-  const timerCuenta    = useRef(null);
+  const timerCuenta     = useRef(null);
+  const timerSesion     = useRef(null);
+  const ultimaActividad = useRef(Date.now());
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -215,50 +215,72 @@ export default function DashboardLayout({ children }) {
   }, [router]);
 
   // ── Auto-bloqueo por inactividad ──────────────────────────────────────────
+  // Se mide con marcas de tiempo (Date.now) en vez de depender de un único
+  // setTimeout largo: los navegadores pausan los timers cuando la pestaña
+  // queda en segundo plano o el equipo se suspende, así que ese setTimeout
+  // puede no disparar nunca al volver. Un intervalo corto que recalcula el
+  // tiempo transcurrido real se autocorrige apenas la pestaña vuelve a
+  // primer plano.
   const cerrarPorInactividad = useCallback(async () => {
-    clearTimeout(timerPrincipal.current);
-    clearTimeout(timerAviso.current);
     clearInterval(timerCuenta.current);
+    clearInterval(timerSesion.current);
     setAdvertencia(false);
     await supabase.auth.signOut();
     router.replace('/login?razon=inactividad');
   }, [router]);
 
-  const reiniciarTimer = useCallback(() => {
-    clearTimeout(timerPrincipal.current);
-    clearTimeout(timerAviso.current);
-    clearInterval(timerCuenta.current);
-    setAdvertencia(false);
-    setSegundos(30);
+  const marcarActividad = useCallback(() => {
+    ultimaActividad.current = Date.now();
+  }, []);
 
-    // A los (INACTIVIDAD_MS - ADVERTENCIA_MS) mostrar aviso
-    timerAviso.current = setTimeout(() => {
+  const verificarInactividad = useCallback(() => {
+    const restante = INACTIVIDAD_MS - (Date.now() - ultimaActividad.current);
+    if (restante <= 0) { cerrarPorInactividad(); return; }
+    if (restante <= ADVERTENCIA_MS) {
       setAdvertencia(true);
-      setSegundos(30);
-      let s = 30;
-      timerCuenta.current = setInterval(() => {
-        s -= 1;
-        setSegundos(s);
-        if (s <= 0) clearInterval(timerCuenta.current);
-      }, 1000);
-    }, INACTIVIDAD_MS - ADVERTENCIA_MS);
-
-    // A los INACTIVIDAD_MS cerrar sesión
-    timerPrincipal.current = setTimeout(cerrarPorInactividad, INACTIVIDAD_MS);
+      setSegundos(Math.max(1, Math.ceil(restante / 1000)));
+    } else {
+      setAdvertencia(false);
+    }
   }, [cerrarPorInactividad]);
+
+  // ── Verificación de sesión válida ──────────────────────────────────────────
+  // Si el token expiró y no pudo refrescarse (p. ej. el equipo estuvo
+  // suspendido más tiempo del que dura la sesión), detectarlo aquí evita que
+  // el usuario siga trabajando con una sesión muerta y pierda lo que intente
+  // guardar sin darse cuenta.
+  const verificarSesion = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      clearInterval(timerCuenta.current);
+      clearInterval(timerSesion.current);
+      router.replace('/login?razon=sesion');
+    }
+  }, [router]);
 
   useEffect(() => {
     if (cargando) return;
     const eventos = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
-    eventos.forEach(e => document.addEventListener(e, reiniciarTimer, true));
-    reiniciarTimer();
-    return () => {
-      clearTimeout(timerPrincipal.current);
-      clearTimeout(timerAviso.current);
-      clearInterval(timerCuenta.current);
-      eventos.forEach(e => document.removeEventListener(e, reiniciarTimer, true));
+    eventos.forEach(e => document.addEventListener(e, marcarActividad, true));
+
+    const alVolverVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      verificarInactividad();
+      verificarSesion();
     };
-  }, [cargando, reiniciarTimer]);
+    document.addEventListener('visibilitychange', alVolverVisible);
+
+    verificarInactividad();
+    timerCuenta.current = setInterval(verificarInactividad, 1000);
+    timerSesion.current  = setInterval(verificarSesion, 60 * 1000);
+
+    return () => {
+      clearInterval(timerCuenta.current);
+      clearInterval(timerSesion.current);
+      eventos.forEach(e => document.removeEventListener(e, marcarActividad, true));
+      document.removeEventListener('visibilitychange', alVolverVisible);
+    };
+  }, [cargando, marcarActividad, verificarInactividad, verificarSesion]);
 
   // Abre automáticamente el grupo que contiene la página activa
   useEffect(() => {
@@ -276,9 +298,8 @@ export default function DashboardLayout({ children }) {
     setAbiertos(prev => ({ ...prev, [nombre]: !prev[nombre] }));
 
   async function cerrarSesion() {
-    clearTimeout(timerPrincipal.current);
-    clearTimeout(timerAviso.current);
     clearInterval(timerCuenta.current);
+    clearInterval(timerSesion.current);
     await supabase.auth.signOut();
     router.replace('/login');
   }
@@ -483,7 +504,7 @@ export default function DashboardLayout({ children }) {
           </svg>
           <span>Sesión cerrará por inactividad en <strong>{segundos}s</strong></span>
           <button
-            onClick={reiniciarTimer}
+            onClick={() => { marcarActividad(); setAdvertencia(false); }}
             className="ml-2 bg-amber-500 hover:bg-amber-400 text-amber-900 font-bold text-xs rounded-lg px-3 py-1.5 transition-colors">
             Seguir conectado
           </button>

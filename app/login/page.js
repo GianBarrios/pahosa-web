@@ -7,8 +7,11 @@ import { supabase } from '../../lib/supabase';
 function AvisoInactividad({ onAviso }) {
   const searchParams = useSearchParams();
   useEffect(() => {
-    if (searchParams.get('razon') === 'inactividad') {
+    const razon = searchParams.get('razon');
+    if (razon === 'inactividad') {
       onAviso('Sesión cerrada automáticamente por inactividad.');
+    } else if (razon === 'sesion') {
+      onAviso('Tu sesión expiró, inicia sesión de nuevo para continuar.');
     }
   }, [searchParams, onAviso]);
   return null;
