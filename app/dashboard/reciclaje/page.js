@@ -403,8 +403,8 @@ export default function ReciclajePage() {
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">♻️ Reciclaje</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Actas de envío de desechos informáticos</p>
+          <h1 className="text-xl font-black text-slate-800">♻️ Envío Desechos Informáticos</h1>
+          <p className="text-xs text-slate-400 mt-0.5">Actas de envío de desechos informáticos a reciclaje</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
           className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"

@@ -163,7 +163,7 @@ const NAV_GRUPOS = [
     grupo: 'Reciclaje',
     color: '#2DD4BF',
     items: [
-      { href: '/dashboard/reciclaje', Ico: IcoReciclaje, label: 'Envío a Reciclaje', soloSupervisor: false },
+      { href: '/dashboard/reciclaje', Ico: IcoReciclaje, label: 'Envío Desechos Informáticos', soloSupervisor: false },
     ],
   },
   {
