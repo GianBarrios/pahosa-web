@@ -14,6 +14,28 @@ const REMITENTE = {
 const AUTORIZADO_POR = 'Amner Castillo';
 const PREPARADO_POR  = 'Gianfranco Barrios';
 
+// Opciones de "Motivo del envío" — son los 12 checkboxes reales de la
+// plantilla (shapes _x0000_s5121..5132 del control de formulario). El
+// id de cada shape = 5120 + la posición (1-based) en este arreglo.
+const MOTIVOS_RECICLAJE = [
+  'Compra',
+  'Préstamo',
+  'Traslado',
+  'Reclamo de Garantía',
+  'Cotización de Reparación',
+  'Reparación',
+  'Devolución',
+  'Cambio',
+  'Inservible desechos informáticos',
+  'Inventario',
+  'Comisión',
+  'Otros',
+];
+function shapeIdDeMotivo(motivo) {
+  const idx = MOTIVOS_RECICLAJE.indexOf(motivo);
+  return idx === -1 ? null : 5121 + idx;
+}
+
 function equipoVacio() {
   return { codigoActivo: '', cantidad: '1', um: 'UN', noSerie: '', codigo: '', descripcion: '' };
 }
@@ -22,7 +44,7 @@ const VACIO = {
   fecha: new Date().toISOString().slice(0, 10),
   destinatarioEmpresa: '', destinatarioDireccion: '',
   destinatarioNombre: '', recibidoPor: '',
-  motivoEnvio: '', observaciones: '',
+  motivos: [], motivoOtro: '', observaciones: '',
   equipos: [equipoVacio()],
 };
 
@@ -79,6 +101,64 @@ function fechaDDMMYYYY(fechaISO) {
 const FILAS_EQUIPO = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38];
 const HOJA = 'FSG-03 AUTORIZACION ACTIVOS';
 
+// ── Checkboxes reales de "Motivo del envío" (controles de formulario) ───────
+// Cada motivo es un shape VML (_x0000_s5121..5132, en xl/drawings/vmlDrawing1.vml)
+// respaldado por xl/ctrlProps/ctrlPropN.xml (N = shapeId - 5120).
+
+async function archivoVmlDeHoja(zip, hojaFile) {
+  const nombreHoja = hojaFile.split('/').pop();
+  const relsPath = hojaFile.replace(nombreHoja, `_rels/${nombreHoja}.rels`);
+  const relsFile = zip.file(relsPath);
+  if (!relsFile) return null;
+  const relsXml = await relsFile.async('string');
+  const m = relsXml.match(/Type="[^"]*\/vmlDrawing"[^>]*Target="([^"]+)"/);
+  if (!m) return null;
+  return `xl/${m[1].replace(/^\.\.\//, '')}`;
+}
+
+function marcarCheckboxVml(vmlXml, shapeId) {
+  const re = new RegExp(`(<v:shape id="_x0000_s${shapeId}"[\\s\\S]*?<x:ClientData ObjectType="Checkbox">)`);
+  return vmlXml.replace(re, `$1\n   <x:Checked>1</x:Checked>`);
+}
+
+function escribirTextoOtros(vmlXml, shapeId, texto) {
+  const re = new RegExp(`(<v:shape id="_x0000_s${shapeId}"[\\s\\S]*?)_{5,}([\\s\\S]*?</v:shape>)`);
+  const safe = texto.toString().trim().slice(0, 40);
+  if (!safe) return vmlXml;
+  return vmlXml.replace(re, `$1${escaparXml(safe)}$2`);
+}
+
+function marcarCtrlPropChecked(xml) {
+  if (/checked=/.test(xml)) return xml.replace(/checked="[^"]*"/, 'checked="Checked"');
+  return xml.replace('<formControlPr ', '<formControlPr checked="Checked" ');
+}
+
+async function aplicarMotivosCheckboxes(zip, hojaFile, motivos, motivoOtro) {
+  const vmlPath = await archivoVmlDeHoja(zip, hojaFile);
+  if (!vmlPath || !zip.file(vmlPath)) return;
+
+  let vmlXml = await zip.file(vmlPath).async('string');
+  const seleccionados = (motivos || []).filter(m => MOTIVOS_RECICLAJE.includes(m));
+
+  for (const motivo of seleccionados) {
+    const shapeId = shapeIdDeMotivo(motivo);
+    if (!shapeId) continue;
+    vmlXml = marcarCheckboxVml(vmlXml, shapeId);
+
+    const ctrlPropPath = `xl/ctrlProps/ctrlProp${shapeId - 5120}.xml`;
+    if (zip.file(ctrlPropPath)) {
+      const ctrlXml = await zip.file(ctrlPropPath).async('string');
+      zip.file(ctrlPropPath, marcarCtrlPropChecked(ctrlXml));
+    }
+
+    if (motivo === 'Otros' && motivoOtro?.trim()) {
+      vmlXml = escribirTextoOtros(vmlXml, shapeId, motivoOtro);
+    }
+  }
+
+  zip.file(vmlPath, vmlXml);
+}
+
 async function descargarExcel(r) {
   const JSZip = (await import('jszip')).default;
 
@@ -108,7 +188,11 @@ async function descargarExcel(r) {
   xml = setCeldaXml(xml, 'R13', r.destinatario_nombre);
   xml = setCeldaXml(xml, 'R14', r.recibido_por);
 
-  xml = setCeldaXml(xml, 'C18', r.motivo_envio);
+  const motivoTexto = [
+    ...(r.motivos || []),
+    r.motivos?.includes('Otros') && r.motivo_envio?.trim() ? `(${r.motivo_envio.trim()})` : null,
+  ].filter(Boolean).join(', ');
+  xml = setCeldaXml(xml, 'C18', motivoTexto);
   xml = setCeldaXml(xml, 'C21', r.observaciones);
 
   (r.equipos || []).slice(0, FILAS_EQUIPO.length).forEach((eq, i) => {
@@ -124,6 +208,7 @@ async function descargarExcel(r) {
   xml = setCeldaXml(xml, 'K40', PREPARADO_POR);
 
   zip.file(hojaFile, xml);
+  await aplicarMotivosCheckboxes(zip, hojaFile, r.motivos, r.motivo_envio);
   const outputBuf = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' });
 
   const san = (v) => (v || '').toString().trim().toUpperCase()
@@ -230,12 +315,31 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
   useEffect(() => {
     if (!visible) return;
     setForm(registro
-      ? { ...VACIO, ...registro, equipos: registro.equipos?.length ? registro.equipos : [equipoVacio()] }
+      ? {
+          ...VACIO,
+          fecha:                 registro.fecha || VACIO.fecha,
+          destinatarioEmpresa:   registro.destinatario_empresa   || '',
+          destinatarioDireccion: registro.destinatario_direccion || '',
+          destinatarioNombre:    registro.destinatario_nombre    || '',
+          recibidoPor:           registro.recibido_por           || '',
+          motivos:               registro.motivos                || [],
+          motivoOtro:            registro.motivo_envio            || '',
+          observaciones:         registro.observaciones          || '',
+          equipos: registro.equipos?.length ? registro.equipos : [equipoVacio()],
+        }
       : { ...VACIO, equipos: [equipoVacio()] });
     setError('');
   }, [visible, registro]);
 
   const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  function toggleMotivo(motivo) {
+    setForm(f => {
+      const activo = f.motivos.includes(motivo);
+      const motivos = activo ? f.motivos.filter(m => m !== motivo) : [...f.motivos, motivo];
+      return { ...f, motivos, motivoOtro: motivos.includes('Otros') ? f.motivoOtro : '' };
+    });
+  }
 
   function cambiarEquipo(index, nuevo) {
     setForm(f => { const equipos = [...f.equipos]; equipos[index] = nuevo; return { ...f, equipos }; });
@@ -264,7 +368,8 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
         destinatario_direccion:  s(form.destinatarioDireccion),
         destinatario_nombre:     s(form.destinatarioNombre),
         recibido_por:            s(form.recibidoPor),
-        motivo_envio:            s(form.motivoEnvio),
+        motivos:                 form.motivos,
+        motivo_envio:            s(form.motivoOtro),
         observaciones:           s(form.observaciones),
         equipos:                 equiposValidos,
       };
@@ -306,8 +411,28 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
             <Campo label="✍️ Recibido por" value={form.recibidoPor} onChange={set('recibidoPor')} optional />
           </div>
 
-          <Campo label="📝 Motivo del envío" value={form.motivoEnvio} onChange={set('motivoEnvio')} textarea
-            placeholder="Ej: Equipos dados de baja, sin posibilidad de reparación" optional />
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">📝 Motivo del envío <span className="text-slate-400 font-normal ml-1">(puedes elegir varios)</span></label>
+            <div className="grid grid-cols-2 gap-2">
+              {MOTIVOS_RECICLAJE.map(motivo => {
+                const activo = form.motivos.includes(motivo);
+                return (
+                  <button key={motivo} type="button" onClick={() => toggleMotivo(motivo)}
+                    className={`flex items-center gap-2 text-left text-xs rounded-xl border px-3 py-2 transition-all ${
+                      activo ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-semibold' : 'bg-white border-slate-200 text-slate-600'
+                    }`}>
+                    <span>{activo ? '☑' : '☐'}</span>
+                    <span>{motivo}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {form.motivos.includes('Otros') && (
+              <input type="text" value={form.motivoOtro} onChange={e => set('motivoOtro')(e.target.value)}
+                placeholder="Especifica el motivo..."
+                className="w-full mt-2 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-emerald-400 focus:outline-none" />
+            )}
+          </div>
           <Campo label="🗒️ Observaciones" value={form.observaciones} onChange={set('observaciones')} textarea optional />
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
@@ -394,7 +519,7 @@ export default function ReciclajePage() {
   const filtrados = lista.filter(r => {
     const q = busqueda.toLowerCase();
     return !q || [
-      r.destinatario_empresa, r.destinatario_nombre, r.motivo_envio, String(r.numero || ''),
+      r.destinatario_empresa, r.destinatario_nombre, (r.motivos || []).join(' '), String(r.numero || ''),
       ...(r.equipos || []).map(eq => eq.descripcion),
     ].some(v => (v || '').toLowerCase().includes(q));
   });
