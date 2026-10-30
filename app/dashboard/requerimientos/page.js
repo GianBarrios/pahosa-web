@@ -2,9 +2,10 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 
-const ACCENT       = '#B45309';
-const TONER_ACCENT = '#7C3AED';
-const CATALOGO_ACCENT = '#0F766E';
+const ACCENT       = '#f9a600';
+const TONER_ACCENT = '#f0624f';
+const CATALOGO_ACCENT = '#e89b01';
+const INK = '#261b07';
 
 /* ── Helpers ──────────────────────────────────────────────────────────────── */
 function fmtFecha(str) {
@@ -24,7 +25,7 @@ function fechaHoy() {
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-amber-500" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-[#f9a600]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -54,8 +55,8 @@ function Label({ children, optional }) {
   );
 }
 
-const inputCls = 'w-full border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-amber-400 focus:outline-none';
-const inputPurpleCls = 'w-full border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-violet-400 focus:outline-none';
+const inputCls = 'w-full border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-[#e89b01] focus:outline-none';
+const inputPurpleCls = 'w-full border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-[#d5befa] focus:outline-none';
 
 /* ── Combobox de artículos del catálogo ───────────────────────────────────── */
 function ArticuloCombobox({ articulos, value, onChange }) {
@@ -82,7 +83,7 @@ function ArticuloCombobox({ articulos, value, onChange }) {
 
   return (
     <div className="relative" ref={ref}>
-      <input className={inputCls + (value ? ' border-amber-400' : '')}
+      <input className={inputCls + (value ? ' border-[#e89b01]' : '')}
         value={texto} placeholder="Buscar artículo por nombre o código..."
         onChange={e => { setTexto(e.target.value); if (value) onChange(null); setOpen(true); }}
         onFocus={() => setOpen(true)} />
@@ -91,8 +92,8 @@ function ArticuloCombobox({ articulos, value, onChange }) {
           {filtrados.map(a => (
             <button key={a.id} type="button"
               onClick={() => { onChange(a); setTexto(`${a.codigo} — ${a.nombre}`); setOpen(false); }}
-              className="w-full text-left px-3 py-2.5 text-sm hover:bg-amber-50 border-b border-[#e3dfd5] last:border-0">
-              <span className="font-bold text-amber-700 mr-2">#{a.codigo}</span>
+              className="w-full text-left px-3 py-2.5 text-sm hover:bg-[#f8da9d] border-b border-[#e3dfd5] last:border-0">
+              <span className="font-bold text-[#261b07] mr-2">#{a.codigo}</span>
               <span className="text-[#261b07]">{a.nombre}</span>
             </button>
           ))}
@@ -127,7 +128,7 @@ function ImpressoraCombobox({ impresoras, value, onChange }) {
 
   return (
     <div className="relative" ref={ref}>
-      <input className={inputPurpleCls + (value ? ' border-violet-400' : '')}
+      <input className={inputPurpleCls + (value ? ' border-[#d5befa]' : '')}
         value={texto} placeholder="Buscar por modelo o código de activo..."
         onChange={e => { setTexto(e.target.value); if (value) onChange(null); setOpen(true); }}
         onFocus={() => setOpen(true)} />
@@ -136,8 +137,8 @@ function ImpressoraCombobox({ impresoras, value, onChange }) {
           {filtrados.map(a => (
             <button key={a.id} type="button"
               onClick={() => { onChange(a); setTexto(`${a.modelo || 'Sin modelo'} — Activo: ${a.activo || '—'}`); setOpen(false); }}
-              className="w-full text-left px-3 py-2.5 text-sm hover:bg-violet-50 border-b border-[#e3dfd5] last:border-0">
-              <span className="font-bold text-violet-700 mr-2">#{a.activo || '—'}</span>
+              className="w-full text-left px-3 py-2.5 text-sm hover:bg-[#d5befa] border-b border-[#e3dfd5] last:border-0">
+              <span className="font-bold text-[#261b07] mr-2">#{a.activo || '—'}</span>
               <span className="text-[#261b07]">{a.modelo || 'Sin modelo'}</span>
               {a.empresa && <span className="text-[#aca89f] text-xs ml-2">{a.empresa}</span>}
             </button>
@@ -214,10 +215,10 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
       <div className="w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0" style={{ background: ACCENT }}>
           <div>
-            <p className="text-white font-black text-sm">📋 Nueva Solicitud de Equipo</p>
-            <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Requerimiento de artículos</p>
+            <p className="font-black text-sm" style={{ color: INK }}>📋 Nueva Solicitud de Equipo</p>
+            <p className="text-[11px] mt-0.5" style={{ color: INK, opacity: 0.7 }}>Requerimiento de artículos</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: INK, opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -242,13 +243,13 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
             <div className="space-y-4">
               {items.map((item, idx) => (
                 <div key={item._id} className="border border-[#e3dfd5] rounded-lg overflow-hidden">
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-[#e3dfd5]" style={{ background: '#FEF9F0' }}>
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
-                      style={{ background: ACCENT }}>{idx+1}</span>
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-[#e3dfd5]" style={{ background: '#fbf0d9' }}>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0"
+                      style={{ background: ACCENT, color: INK }}>{idx+1}</span>
                     <span className="text-xs font-bold text-[#261b07] flex-1">Artículo {idx+1}</span>
                     {items.length > 1 && (
                       <button onClick={() => setItems(prev => prev.filter(i => i._id !== item._id))}
-                        className="text-[#aca89f] hover:text-red-500 text-sm">✕</button>
+                        className="text-[#aca89f] hover:text-[#f0624f] text-sm">✕</button>
                     )}
                   </div>
                   <div className="p-3 space-y-3">
@@ -276,17 +277,17 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
               ))}
             </div>
             <button onClick={() => setItems(prev => [...prev, itemVacio()])}
-              className="mt-3 w-full py-2 border-2 border-dashed border-amber-300 text-amber-700 hover:border-amber-400 hover:bg-amber-50 rounded-lg text-sm font-bold transition-colors">
+              className="mt-3 w-full py-2 border-2 border-dashed border-[#e89b01] text-[#261b07] hover:border-[#e89b01] hover:bg-[#f8da9d] rounded-lg text-sm font-bold transition-colors">
               ＋ Agregar otro artículo
             </button>
           </div>
         </div>
 
         <div className="p-4 border-t border-[#e3dfd5] shrink-0 space-y-2">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
           <button onClick={guardar} disabled={guardando}
-            className="w-full py-3 rounded-lg text-sm font-bold text-white disabled:opacity-40 transition-colors"
-            style={{ background: ACCENT }}>
+            className="w-full py-3 rounded-lg text-sm font-bold disabled:opacity-40 transition-colors"
+            style={{ background: ACCENT, color: INK }}>
             {guardando ? 'Guardando...' : '📋 Guardar requerimiento'}
           </button>
         </div>
@@ -351,17 +352,17 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
       <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Cabecera */}
         <div className="p-4 flex items-start justify-between shrink-0"
-          style={{ background: completado ? '#166534' : ACCENT }}>
+          style={{ background: completado ? '#261b07' : ACCENT, color: completado ? '#ffffff' : INK }}>
           <div className="flex-1 min-w-0 pr-2">
-            <p className="text-white font-black text-sm">
+            <p className="font-black text-sm">
               📋 Requerimiento · {items.length} artículo{items.length !== 1 ? 's' : ''}
             </p>
-            <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
+            <p className="text-[11px] mt-1" style={{ opacity: 0.75 }}>
               {completado ? '✅ Completado' : '🕐 Pendiente'}
               {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
             </p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 shrink-0" style={{ opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -373,10 +374,10 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
 
           {/* ── PENDIENTE: campos de activo PRIMERO (lo primero visible) ── */}
           {!completado && (
-            <div className="border-2 border-emerald-400 rounded-lg overflow-hidden">
-              <div className="px-4 py-3" style={{ background: '#166534' }}>
+            <div className="border-2 border-[#e89b01] rounded-lg overflow-hidden">
+              <div className="px-4 py-3" style={{ background: '#261b07' }}>
                 <p className="text-white font-black text-sm">🏷 Activos Fijos — Completar requerimiento</p>
-                <p className="text-emerald-200 text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
+                <p className="text-[#f8da9d] text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
               </div>
               <div className="p-4 space-y-4 bg-white">
                 {/* Número de requerimiento arriba del todo */}
@@ -412,10 +413,10 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                     </div>
                   </div>
                 ))}
-                {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+                {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
                 <button onClick={guardarActivos} disabled={guardando}
-                  className="w-full py-3 rounded-lg text-sm font-bold text-white transition-colors disabled:opacity-40"
-                  style={{ background: '#16a34a' }}>
+                  className="w-full py-3 rounded-lg text-sm font-bold transition-colors disabled:opacity-40"
+                  style={{ background: '#f9a600', color: INK }}>
                   {guardando ? 'Guardando...' : '✅ Marcar como completado'}
                 </button>
               </div>
@@ -441,9 +442,9 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                 const secund  = item.codigo_secundario ?? (idx === 0 ? req.codigo_activo_secundario : null);
                 return (
                   <div key={idx} className="bg-white border border-[#e3dfd5] rounded-lg overflow-hidden shadow-sm">
-                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-[#e3dfd5]" style={{ background: '#FEF9F0' }}>
-                      <span className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black shrink-0"
-                        style={{ background: ACCENT }}>{idx + 1}</span>
+                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-[#e3dfd5]" style={{ background: '#fbf0d9' }}>
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black shrink-0"
+                        style={{ background: ACCENT, color: INK }}>{idx + 1}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-black text-[#261b07] truncate">{item.tipo || item.nombre || '—'}</p>
                         {item.codigo_articulo && (
@@ -479,7 +480,7 @@ function TarjetaReq({ req, onClick }) {
   const responsables = [...new Set(items.map(i => i.nombre_responsable).filter(Boolean))];
   return (
     <button onClick={() => onClick(req)}
-      className="w-full text-left bg-white border border-[#e3dfd5] rounded-lg overflow-hidden hover:border-amber-300 hover:shadow-md transition-all group">
+      className="w-full text-left bg-white border border-[#e3dfd5] rounded-lg overflow-hidden hover:border-[#e89b01] hover:shadow-md transition-all group">
       <div className="h-1" style={{ background: completado ? '#22C55E' : '#F59E0B' }} />
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
@@ -492,11 +493,11 @@ function TarjetaReq({ req, onClick }) {
                 <div key={idx} className="flex items-center gap-2">
                   {item.codigo_articulo && (
                     <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md border shrink-0"
-                      style={{ color: ACCENT, borderColor: '#FDE68A', background: '#FEF9F0' }}>
+                      style={{ color: ACCENT, borderColor: '#FDE68A', background: '#fbf0d9' }}>
                       #{item.codigo_articulo}
                     </span>
                   )}
-                  <span className="text-sm font-bold text-[#261b07] truncate group-hover:text-amber-700">
+                  <span className="text-sm font-bold text-[#261b07] truncate group-hover:text-[#261b07]">
                     {item.tipo || item.nombre || '—'}
                   </span>
                 </div>
@@ -512,7 +513,7 @@ function TarjetaReq({ req, onClick }) {
           </div>
           <div className="flex flex-col items-end gap-2 shrink-0">
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
-              completado ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+              completado ? 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]' : 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]'
             }`}>
               {completado ? '✅ Completado' : '🕐 Pendiente'}
             </span>
@@ -584,10 +585,10 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
       <div className="w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0" style={{ background: TONER_ACCENT }}>
           <div>
-            <p className="text-white font-black text-sm">🖨 Nueva Solicitud de Toner</p>
-            <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Toner de impresora</p>
+            <p className="font-black text-sm" style={{ color: INK }}>🖨 Nueva Solicitud de Toner</p>
+            <p className="text-[11px] mt-0.5" style={{ color: INK, opacity: 0.7 }}>Toner de impresora</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: INK, opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -606,14 +607,14 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
             </p>
             <div className="space-y-4">
               {items.map((item, idx) => (
-                <div key={item._id} className="border border-violet-200 rounded-lg overflow-hidden">
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-violet-100" style={{ background: '#FAF5FF' }}>
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
-                      style={{ background: TONER_ACCENT }}>{idx+1}</span>
-                    <span className="text-xs font-bold text-violet-700 flex-1">Toner {idx+1}</span>
+                <div key={item._id} className="border border-[#d5befa] rounded-lg overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-[#d5befa]" style={{ background: '#fbe9fb' }}>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0"
+                      style={{ background: TONER_ACCENT, color: INK }}>{idx+1}</span>
+                    <span className="text-xs font-bold text-[#261b07] flex-1">Toner {idx+1}</span>
                     {items.length > 1 && (
                       <button onClick={() => setItems(prev => prev.filter(i => i._id !== item._id))}
-                        className="text-[#aca89f] hover:text-red-500 text-sm">✕</button>
+                        className="text-[#aca89f] hover:text-[#f0624f] text-sm">✕</button>
                     )}
                   </div>
                   <div className="p-3 space-y-3">
@@ -636,17 +637,17 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
               ))}
             </div>
             <button onClick={() => setItems(prev => [...prev, tonerVacio()])}
-              className="mt-3 w-full py-2 border-2 border-dashed border-violet-300 text-violet-700 hover:border-violet-400 hover:bg-violet-50 rounded-lg text-sm font-bold transition-colors">
+              className="mt-3 w-full py-2 border-2 border-dashed border-[#d5befa] text-[#261b07] hover:border-[#d5befa] hover:bg-[#d5befa] rounded-lg text-sm font-bold transition-colors">
               ＋ Agregar otro toner
             </button>
           </div>
         </div>
 
         <div className="p-4 border-t border-[#e3dfd5] shrink-0 space-y-2">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
           <button onClick={guardar} disabled={guardando}
-            className="w-full py-3 rounded-lg text-sm font-bold text-white disabled:opacity-40 transition-colors"
-            style={{ background: TONER_ACCENT }}>
+            className="w-full py-3 rounded-lg text-sm font-bold disabled:opacity-40 transition-colors"
+            style={{ background: TONER_ACCENT, color: INK }}>
             {guardando ? 'Guardando...' : '🖨 Guardar solicitud de toner'}
           </button>
         </div>
@@ -693,16 +694,16 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0"
-          style={{ background: completado ? '#166534' : TONER_ACCENT }}>
+          style={{ background: completado ? '#261b07' : TONER_ACCENT, color: completado ? '#ffffff' : INK }}>
           <div className="flex-1 min-w-0 pr-2">
-            <p className="text-white font-black text-sm">🖨 Toner de Impresora</p>
-            <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
+            <p className="font-black text-sm">🖨 Toner de Impresora</p>
+            <p className="text-[11px] mt-1" style={{ opacity: 0.75 }}>
               {completado ? '✅ Completado' : '🕐 Pendiente de recibir'}
               {' · '}{items.length} toner{items.length !== 1 ? 's' : ''}
               {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
             </p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 shrink-0" style={{ opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -721,13 +722,13 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
             <SecPanel titulo={`🖨 Toners (${items.length})`} />
             <div className="space-y-3">
               {items.map((item, idx) => (
-                <div key={idx} className="border border-violet-200 rounded-lg overflow-hidden">
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-violet-100" style={{ background: '#FAF5FF' }}>
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
-                      style={{ background: item.fecha_recepcion ? '#166534' : TONER_ACCENT }}>
+                <div key={idx} className="border border-[#d5befa] rounded-lg overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-[#d5befa]" style={{ background: '#fbe9fb' }}>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0"
+                      style={{ background: item.fecha_recepcion ? '#261b07' : TONER_ACCENT, color: item.fecha_recepcion ? '#ffffff' : INK }}>
                       {item.fecha_recepcion ? '✓' : idx+1}
                     </span>
-                    <span className="text-xs font-bold text-violet-800 flex-1">{item.modelo || 'Sin modelo'}</span>
+                    <span className="text-xs font-bold text-[#261b07] flex-1">{item.modelo || 'Sin modelo'}</span>
                   </div>
                   <div className="px-3 py-2 space-y-1.5">
                     {item.empresa      && <Fila label="🏢 Empresa"     valor={item.empresa} />}
@@ -746,26 +747,26 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
             <div>
               {!modoRecibir ? (
                 <button onClick={() => setModoRecibir(true)}
-                  className="w-full py-3 rounded-lg text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
+                  className="w-full py-3 rounded-lg text-sm font-bold bg-[#f9a600] hover:bg-[#e89b01]" style={{ color: '#261b07' }}>
                   📦 Registrar recepción de toner
                 </button>
               ) : (
-                <div className="border border-emerald-200 rounded-lg overflow-hidden">
-                  <div className="bg-emerald-700 px-4 py-3 flex items-center justify-between">
+                <div className="border border-[#f8da9d] rounded-lg overflow-hidden">
+                  <div className="bg-[#261b07] px-4 py-3 flex items-center justify-between">
                     <div>
                       <p className="text-white font-black text-sm">📦 Recepción de Toner</p>
-                      <p className="text-emerald-200 text-[11px] mt-0.5">{recibidos}/{itemsLocal.length} recibido{recibidos !== 1 ? 's' : ''}</p>
+                      <p className="text-[#f8da9d] text-[11px] mt-0.5">{recibidos}/{itemsLocal.length} recibido{recibidos !== 1 ? 's' : ''}</p>
                     </div>
                   </div>
                   <div className="p-4 space-y-4 bg-white">
                     {itemsLocal.map((item, idx) => (
                       <div key={idx} className="space-y-2">
-                        <div className="bg-violet-50 border border-violet-200 rounded-lg p-2.5">
-                          <p className="text-xs font-bold text-violet-800">🖨 {item.modelo || 'Sin modelo'}</p>
-                          {item.empresa      && <p className="text-[11px] text-violet-600 mt-0.5">🏢 {item.empresa}</p>}
-                          {item.modelo_toner && <p className="text-[11px] text-violet-600">🔖 {item.modelo_toner}</p>}
-                          <p className="text-[11px] text-violet-600">🔢 Cantidad: {item.cantidad}</p>
-                          {item.numero_caso  && <p className="text-[11px] text-violet-600">🎫 {item.numero_caso}</p>}
+                        <div className="bg-[#d5befa] border border-[#d5befa] rounded-lg p-2.5">
+                          <p className="text-xs font-bold text-[#261b07]">🖨 {item.modelo || 'Sin modelo'}</p>
+                          {item.empresa      && <p className="text-[11px] text-[#d5befa] mt-0.5">🏢 {item.empresa}</p>}
+                          {item.modelo_toner && <p className="text-[11px] text-[#d5befa]">🔖 {item.modelo_toner}</p>}
+                          <p className="text-[11px] text-[#d5befa]">🔢 Cantidad: {item.cantidad}</p>
+                          {item.numero_caso  && <p className="text-[11px] text-[#d5befa]">🎫 {item.numero_caso}</p>}
                         </div>
                         <div>
                           <Label optional>📅 Fecha de recepción</Label>
@@ -776,14 +777,14 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
                         </div>
                       </div>
                     ))}
-                    {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+                    {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
                     <div className="flex gap-2">
                       <button onClick={() => setModoRecibir(false)}
                         className="flex-1 py-2.5 border border-[#d5d2cd] rounded-lg text-sm font-bold text-[#61594a] hover:bg-[#f8f7f5]">
                         Cancelar
                       </button>
                       <button onClick={guardarRecepcion} disabled={guardando}
-                        className="flex-1 py-2.5 rounded-lg text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40">
+                        className="flex-1 py-2.5 rounded-lg text-sm font-bold bg-[#f9a600] hover:bg-[#e89b01] disabled:opacity-40" style={{ color: '#261b07' }}>
                         {guardando ? 'Guardando...' : '✅ Guardar recepción'}
                       </button>
                     </div>
@@ -805,7 +806,7 @@ function TarjetaToner({ req, onClick }) {
   const recibidos = items.filter(i => i.fecha_recepcion).length;
   return (
     <button onClick={() => onClick(req)}
-      className="w-full text-left bg-white border border-[#e3dfd5] rounded-lg overflow-hidden hover:border-violet-300 hover:shadow-md transition-all group">
+      className="w-full text-left bg-white border border-[#e3dfd5] rounded-lg overflow-hidden hover:border-[#d5befa] hover:shadow-md transition-all group">
       <div className="h-1" style={{ background: completado ? '#22C55E' : TONER_ACCENT }} />
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
@@ -816,8 +817,8 @@ function TarjetaToner({ req, onClick }) {
             <div className="space-y-1 mb-2">
               {items.slice(0, 3).map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.fecha_recepcion ? 'bg-emerald-500' : 'bg-violet-400'}`} />
-                  <span className="text-sm font-bold text-[#261b07] truncate group-hover:text-violet-700">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.fecha_recepcion ? 'bg-[#f9a600]' : 'bg-[#d5befa]'}`} />
+                  <span className="text-sm font-bold text-[#261b07] truncate group-hover:text-[#261b07]">
                     {item.modelo || 'Sin modelo'}
                     {item.cantidad ? ` × ${item.cantidad}` : ''}
                   </span>
@@ -832,8 +833,8 @@ function TarjetaToner({ req, onClick }) {
           <div className="flex flex-col items-end gap-2 shrink-0">
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
               completado
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-violet-50 text-violet-700 border-violet-200'
+                ? 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]'
+                : 'bg-[#d5befa] text-[#261b07] border-[#d5befa]'
             }`}>
               {completado ? '✅ Completado' : '🕐 Pendiente de recibir'}
             </span>
@@ -887,17 +888,17 @@ function ModalArticulo({ visible, onClose, registro, onGuardado }) {
       <div className="w-full max-w-sm bg-white rounded-lg shadow-2xl overflow-hidden">
         <div className="p-4 flex items-start justify-between" style={{ background: CATALOGO_ACCENT }}>
           <div>
-            <p className="text-white font-black text-sm">📦 {esNuevo ? 'Nuevo Artículo' : 'Editar Artículo'}</p>
-            <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Catálogo de artículos</p>
+            <p className="font-black text-sm" style={{ color: INK }}>📦 {esNuevo ? 'Nuevo Artículo' : 'Editar Artículo'}</p>
+            <p className="text-[11px] mt-0.5" style={{ color: INK, opacity: 0.7 }}>Catálogo de artículos</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: INK, opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
         </div>
         <div className="p-4 space-y-3">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
           <div>
             <Label>🔢 Código *</Label>
             <input className={inputCls} value={codigo} onChange={e => setCodigo(e.target.value.toUpperCase())}
@@ -914,17 +915,17 @@ function ModalArticulo({ visible, onClose, registro, onGuardado }) {
               {['Activo', 'Inactivo'].map(op => (
                 <button key={op} type="button" onClick={() => setEstado(op)}
                   className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all ${
-                    estado === op ? 'text-white border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd]'
+                    estado === op ? 'border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd]'
                   }`}
-                  style={estado === op ? { background: CATALOGO_ACCENT } : {}}>
+                  style={estado === op ? { background: CATALOGO_ACCENT, color: INK } : {}}>
                   {op}
                 </button>
               ))}
             </div>
           </div>
           <button onClick={guardar} disabled={guardando}
-            className="w-full py-3 rounded-lg text-sm font-bold text-white disabled:opacity-40 transition-colors mt-2"
-            style={{ background: CATALOGO_ACCENT }}>
+            className="w-full py-3 rounded-lg text-sm font-bold disabled:opacity-40 transition-colors mt-2"
+            style={{ background: CATALOGO_ACCENT, color: INK }}>
             {guardando ? 'Guardando...' : esNuevo ? '➕ Guardar artículo' : '💾 Guardar cambios'}
           </button>
         </div>
@@ -1039,7 +1040,7 @@ export default function RequerimientosPage() {
           </div>
           <div className="flex gap-2">
             <button onClick={() => { cargarEquipo(); cargarToner(); cargarCatalogo(); }}
-              className="flex items-center gap-2 px-3 py-2 bg-white border border-[#e3dfd5] hover:border-amber-300 text-[#61594a] hover:text-amber-700 rounded-lg text-sm font-medium transition-colors">
+              className="flex items-center gap-2 px-3 py-2 bg-white border border-[#e3dfd5] hover:border-[#e89b01] text-[#61594a] hover:text-[#261b07] rounded-lg text-sm font-medium transition-colors">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round"
                   d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -1048,20 +1049,20 @@ export default function RequerimientosPage() {
             </button>
             {tab === 'equipo' ? (
               <button onClick={() => setPanelNuevoEquipo(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-colors"
-                style={{ background: ACCENT }}>
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                style={{ background: ACCENT, color: INK }}>
                 ＋ Nueva solicitud
               </button>
             ) : tab === 'toner' ? (
               <button onClick={() => setPanelNuevoToner(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-colors"
-                style={{ background: TONER_ACCENT }}>
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                style={{ background: TONER_ACCENT, color: INK }}>
                 ＋ Nueva solicitud
               </button>
             ) : (
               <button onClick={() => { setSelArticulo(null); setPanelArticulo(true); }}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white transition-colors"
-                style={{ background: CATALOGO_ACCENT }}>
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-colors"
+                style={{ background: CATALOGO_ACCENT, color: INK }}>
                 ＋ Nuevo artículo
               </button>
             )}
@@ -1073,12 +1074,12 @@ export default function RequerimientosPage() {
           <button onClick={() => setTab('equipo')}
             className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'equipo'
-                ? 'bg-white text-amber-700 shadow-sm border border-amber-200'
+                ? 'bg-white text-[#261b07] shadow-sm border border-[#f8da9d]'
                 : 'text-[#8f897e] hover:text-[#261b07]'
             }`}>
             📋 Equipo de Computación
             {pendientesEquipo > 0 && (
-              <span className="ml-2 bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+              <span className="ml-2 bg-[#f9a600] text-[10px] font-black px-1.5 py-0.5 rounded-full" style={{ color: '#261b07' }}>
                 {pendientesEquipo}
               </span>
             )}
@@ -1086,12 +1087,12 @@ export default function RequerimientosPage() {
           <button onClick={() => setTab('toner')}
             className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'toner'
-                ? 'bg-white text-violet-700 shadow-sm border border-violet-200'
+                ? 'bg-white text-[#261b07] shadow-sm border border-[#d5befa]'
                 : 'text-[#8f897e] hover:text-[#261b07]'
             }`}>
             🖨 Toner de Impresora
             {pendientesToner > 0 && (
-              <span className="ml-2 bg-violet-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+              <span className="ml-2 bg-[#d5befa] text-[10px] font-black px-1.5 py-0.5 rounded-full" style={{ color: '#261b07' }}>
                 {pendientesToner}
               </span>
             )}
@@ -1099,7 +1100,7 @@ export default function RequerimientosPage() {
           <button onClick={() => setTab('catalogo')}
             className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'catalogo'
-                ? 'bg-white text-teal-700 shadow-sm border border-teal-200'
+                ? 'bg-white text-[#261b07] shadow-sm border border-[#f8da9d]'
                 : 'text-[#8f897e] hover:text-[#261b07]'
             }`}>
             📦 Catálogo de Artículos
@@ -1117,13 +1118,13 @@ export default function RequerimientosPage() {
                 <p className="text-3xl font-black text-[#261b07]">{listaEquipo.length}</p>
                 <p className="text-xs text-[#8f897e] font-semibold mt-1">Total</p>
               </div>
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-center shadow-sm">
-                <p className="text-3xl font-black text-amber-700">{pendientesEquipo}</p>
-                <p className="text-xs text-amber-600 font-semibold mt-1">Pendientes</p>
+              <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-[#261b07]">{pendientesEquipo}</p>
+                <p className="text-xs text-[#f9a600] font-semibold mt-1">Pendientes</p>
               </div>
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 text-center shadow-sm">
-                <p className="text-3xl font-black text-emerald-700">{completadosEquipo}</p>
-                <p className="text-xs text-emerald-600 font-semibold mt-1">Completados</p>
+              <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-[#261b07]">{completadosEquipo}</p>
+                <p className="text-xs text-[#f9a600] font-semibold mt-1">Completados</p>
               </div>
             </div>
 
@@ -1136,10 +1137,10 @@ export default function RequerimientosPage() {
                 </svg>
                 <input type="text" placeholder="Buscar por artículo, responsable, número de req..."
                   value={busquedaEquipo} onChange={e => setBusquedaEquipo(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-amber-400 focus:outline-none" />
+                  className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#e89b01] focus:outline-none" />
               </div>
               <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-                className="border border-[#d5d2cd] rounded-lg px-3 py-2.5 text-sm bg-white focus:border-amber-400 focus:outline-none min-w-[150px]">
+                className="border border-[#d5d2cd] rounded-lg px-3 py-2.5 text-sm bg-white focus:border-[#e89b01] focus:outline-none min-w-[150px]">
                 <option>Todos</option>
                 <option>Pendiente</option>
                 <option>Completado</option>
@@ -1176,13 +1177,13 @@ export default function RequerimientosPage() {
                 <p className="text-3xl font-black text-[#261b07]">{listaToner.length}</p>
                 <p className="text-xs text-[#8f897e] font-semibold mt-1">Total</p>
               </div>
-              <div className="bg-violet-50 border border-violet-200 rounded-lg p-4 text-center shadow-sm">
-                <p className="text-3xl font-black text-violet-700">{pendientesToner}</p>
-                <p className="text-xs text-violet-600 font-semibold mt-1">Pendiente de recibir</p>
+              <div className="bg-[#d5befa] border border-[#d5befa] rounded-lg p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-[#261b07]">{pendientesToner}</p>
+                <p className="text-xs text-[#d5befa] font-semibold mt-1">Pendiente de recibir</p>
               </div>
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 text-center shadow-sm">
-                <p className="text-3xl font-black text-emerald-700">{completadosToner}</p>
-                <p className="text-xs text-emerald-600 font-semibold mt-1">Completados</p>
+              <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-[#261b07]">{completadosToner}</p>
+                <p className="text-xs text-[#f9a600] font-semibold mt-1">Completados</p>
               </div>
             </div>
 
@@ -1194,7 +1195,7 @@ export default function RequerimientosPage() {
               </svg>
               <input type="text" placeholder="Buscar por modelo de impresora, número de caso..."
                 value={busquedaToner} onChange={e => setBusquedaToner(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-violet-400 focus:outline-none" />
+                className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#d5befa] focus:outline-none" />
             </div>
 
             {cargandoToner ? <Spinner /> : filtradosToner.length === 0 ? (
@@ -1226,7 +1227,7 @@ export default function RequerimientosPage() {
               </svg>
               <input type="text" placeholder="Buscar por código o nombre..."
                 value={busquedaCatalogo} onChange={e => setBusquedaCatalogo(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-teal-400 focus:outline-none" />
+                className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#e89b01] focus:outline-none" />
             </div>
 
             {cargandoCatalogo ? <Spinner /> : filtradosCatalogo.length === 0 ? (
@@ -1253,13 +1254,13 @@ export default function RequerimientosPage() {
                       {filtradosCatalogo.map(a => (
                         <tr key={a.id} className="hover:bg-[#f8f7f5] transition-colors">
                           <td className="px-4 py-3">
-                            <span className="font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg px-2 py-0.5 text-xs">#{a.codigo}</span>
+                            <span className="font-bold text-[#261b07] bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-2 py-0.5 text-xs">#{a.codigo}</span>
                           </td>
                           <td className="px-4 py-3 text-[#261b07]">{a.nombre}</td>
                           <td className="px-4 py-3">
                             <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
                               a.estado === 'Activo'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                ? 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]'
                                 : 'bg-[#e3dfd5] text-[#8f897e] border-[#d5d2cd]'
                             }`}>
                               {a.estado || 'Activo'}
@@ -1268,10 +1269,10 @@ export default function RequerimientosPage() {
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
                               <button onClick={() => { setSelArticulo(a); setPanelArticulo(true); }}
-                                className="text-teal-600 hover:text-teal-800 text-xs font-semibold hover:underline">Editar</button>
+                                className="text-[#f9a600] hover:text-[#261b07] text-xs font-semibold hover:underline">Editar</button>
                               <span className="text-[#e3dfd5]">|</span>
                               <button onClick={() => eliminarArticulo(a.id)}
-                                className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
+                                className="text-[#f0624f] hover:text-[#f0624f] text-xs font-semibold hover:underline">Eliminar</button>
                             </div>
                           </td>
                         </tr>

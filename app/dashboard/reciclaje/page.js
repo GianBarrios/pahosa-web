@@ -205,7 +205,7 @@ function FilaEquipo({ item, index, onChange, onEliminar, permiteEliminar }) {
         <p className="text-xs font-bold text-[#261b07] uppercase tracking-wide">Equipo {index + 1}</p>
         {permiteEliminar && (
           <button type="button" onClick={() => onEliminar(index)}
-            className="text-xs text-red-400 hover:text-red-600 font-semibold">Eliminar</button>
+            className="text-xs text-[#f0624f] hover:text-[#f0624f] font-semibold">Eliminar</button>
         )}
       </div>
       <Campo label="Código de activo" value={item.codigoActivo} onChange={set('codigoActivo')} optional placeholder="Ej: 12345" />
@@ -295,7 +295,7 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
         </div>
 
         <form onSubmit={guardar} className="flex-1 p-6 space-y-5">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
 
           <Campo label="📅 Fecha del envío" value={form.fecha} onChange={set('fecha')} placeholder="AAAA-MM-DD" />
 
@@ -362,8 +362,8 @@ function TarjetaReciclaje({ r, onEditar, onEliminar, onDescargar }) {
 
         <div className="flex items-center justify-end gap-3 border-t border-[#e3dfd5] pt-2.5">
           <button onClick={() => onDescargar(r)} className="text-xs text-[#e89b01] hover:text-[#261b07] font-semibold hover:underline">Excel</button>
-          <button onClick={() => onEditar(r)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-          <button onClick={() => onEliminar(r.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
+          <button onClick={() => onEditar(r)} className="text-xs text-[#f9a600] hover:text-[#261b07] font-semibold hover:underline">Editar</button>
+          <button onClick={() => onEliminar(r.id)} className="text-xs text-[#f0624f] hover:text-[#f0624f] font-semibold hover:underline">Eliminar</button>
         </div>
       </div>
     </div>

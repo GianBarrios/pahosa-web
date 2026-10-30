@@ -3,8 +3,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
 
 const AVATAR_COLORS = [
-  'bg-emerald-500','bg-teal-500','bg-cyan-600',
-  'bg-sky-600','bg-indigo-500','bg-violet-500',
+  'bg-[#f9a600]','bg-[#f9a600]','bg-[#f9a600]',
+  'bg-[#f9a600]','bg-[#d5befa]','bg-[#d5befa]',
 ];
 
 export default function PerfilPage() {
@@ -56,9 +56,9 @@ export default function PerfilPage() {
   const fortaleza = nuevaPass.length >= 12 ? 'Segura'
     : nuevaPass.length >= 8  ? 'Aceptable'
     : 'Muy corta';
-  const barColor = nuevaPass.length >= 12 ? 'bg-green-500'
-    : nuevaPass.length >= 8  ? 'bg-amber-400'
-    : 'bg-red-400';
+  const barColor = nuevaPass.length >= 12 ? 'bg-[#f9a600]'
+    : nuevaPass.length >= 8  ? 'bg-[#e89b01]'
+    : 'bg-[#f0624f]';
 
   return (
     <div className="p-6 max-w-lg mx-auto space-y-5">
@@ -79,7 +79,7 @@ export default function PerfilPage() {
           <p className="text-[#aca89f] text-sm mt-0.5">{perfil?.email || '—'}</p>
           <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 mt-1.5 border ${
             esSupervisor
-              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              ? 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]'
               : 'bg-[#e3dfd5] text-[#61594a] border-[#e3dfd5]'
           }`}>
             {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
@@ -90,8 +90,8 @@ export default function PerfilPage() {
       {/* Formulario cambio de contraseña */}
       <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
         <div className="flex items-center gap-2 mb-5">
-          <div className="w-8 h-8 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center">
-            <svg className="w-4 h-4 text-[#1A6B35]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="w-8 h-8 rounded-lg bg-[#f8da9d] border border-[#f8da9d] flex items-center justify-center">
+            <svg className="w-4 h-4 text-[#f9a600]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
           </div>
@@ -102,11 +102,11 @@ export default function PerfilPage() {
         </div>
 
         {exito && (
-          <div className="flex items-start gap-2.5 bg-green-50 border border-green-200 rounded-lg px-4 py-3 mb-4">
-            <svg className="w-4 h-4 text-green-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <div className="flex items-start gap-2.5 bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-4 py-3 mb-4">
+            <svg className="w-4 h-4 text-[#f9a600] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
-            <p className="text-green-800 text-sm font-medium">Contraseña actualizada correctamente.</p>
+            <p className="text-[#261b07] text-sm font-medium">Contraseña actualizada correctamente.</p>
           </div>
         )}
 
@@ -123,7 +123,7 @@ export default function PerfilPage() {
                 placeholder="Mínimo 8 caracteres"
                 required
                 minLength={8}
-                className="w-full pr-11 pl-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm text-[#261b07] placeholder-[#aca89f] bg-[#f8f7f5] focus:bg-white focus:border-green-500 focus:outline-none"
+                className="w-full pr-11 pl-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm text-[#261b07] placeholder-[#aca89f] bg-[#f8f7f5] focus:bg-white focus:border-[#f9a600] focus:outline-none"
               />
               <button type="button" onClick={() => setVerPass(v => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#61594a] p-0.5">
@@ -159,14 +159,14 @@ export default function PerfilPage() {
               required
               className={`w-full px-4 py-2.5 border rounded-lg text-sm text-[#261b07] placeholder-[#aca89f] bg-[#f8f7f5] focus:bg-white focus:outline-none ${
                 confirmaPass && nuevaPass !== confirmaPass
-                  ? 'border-red-300 focus:border-red-400'
+                  ? 'border-[#f0624f] focus:border-[#f0624f]'
                   : confirmaPass && nuevaPass === confirmaPass
-                  ? 'border-green-400 focus:border-green-500'
-                  : 'border-[#d5d2cd] focus:border-green-500'
+                  ? 'border-[#e89b01] focus:border-[#f9a600]'
+                  : 'border-[#d5d2cd] focus:border-[#f9a600]'
               }`}
             />
             {confirmaPass && nuevaPass === confirmaPass && (
-              <p className="text-green-600 text-xs mt-1 flex items-center gap-1">
+              <p className="text-[#f9a600] text-xs mt-1 flex items-center gap-1">
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                 </svg>
@@ -177,11 +177,11 @@ export default function PerfilPage() {
 
           {/* Error */}
           {error && (
-            <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-              <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="flex items-start gap-2.5 bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-4 py-3">
+              <svg className="w-4 h-4 text-[#f0624f] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
-              <p className="text-red-700 text-sm">{error}</p>
+              <p className="text-[#f0624f] text-sm">{error}</p>
             </div>
           )}
 
@@ -189,7 +189,7 @@ export default function PerfilPage() {
           <button
             type="submit"
             disabled={guardando || nuevaPass !== confirmaPass || nuevaPass.length < 8}
-            className="w-full bg-[#1A6B35] hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
+            className="w-full bg-[#f9a600] hover:bg-[#261b07] disabled:opacity-50 disabled:cursor-not-allowed text-[#261b07] font-semibold rounded-lg py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
           >
             {guardando ? (
               <>

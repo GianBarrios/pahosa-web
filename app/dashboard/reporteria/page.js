@@ -247,7 +247,7 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
         <button
           onClick={onDescargar}
           disabled={cargando || descargando || datos.length === 0}
-          className="w-full flex items-center justify-center gap-2.5 bg-green-700 hover:bg-green-600 active:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-lg py-3 transition-colors shadow-sm"
+          className="w-full flex items-center justify-center gap-2.5 bg-[#261b07] hover:bg-[#f9a600] active:bg-[#261b07] disabled:opacity-50 disabled:cursor-not-allowed text-[#261b07] font-bold text-sm rounded-lg py-3 transition-colors shadow-sm"
         >
           {descargando ? (
             <>
@@ -399,7 +399,7 @@ export default function ReporteriaPage() {
   if (verificando) {
     return (
       <div className="flex items-center justify-center h-full">
-        <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+        <svg className="w-8 h-8 animate-spin text-[#f9a600]" viewBox="0 0 24 24" fill="none">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
         </svg>
@@ -420,16 +420,16 @@ export default function ReporteriaPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">Reportería</h1>
-              <p className="text-green-200 text-sm">Exportar registros a Excel</p>
+              <p className="text-[#f8da9d] text-sm">Exportar registros a Excel</p>
             </div>
           </div>
 
           {/* Aviso de acceso restringido */}
-          <div className="mt-4 flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 rounded-lg px-4 py-2.5 w-fit">
-            <svg className="w-4 h-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="mt-4 flex items-center gap-2 bg-[#f9a600]/20 border border-[#e89b01]/30 rounded-lg px-4 py-2.5 w-fit">
+            <svg className="w-4 h-4 text-[#e89b01] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
-            <span className="text-amber-200 text-xs font-medium">Acceso exclusivo para supervisores</span>
+            <span className="text-[#f8da9d] text-xs font-medium">Acceso exclusivo para supervisores</span>
           </div>
         </div>
       </div>
@@ -442,7 +442,7 @@ export default function ReporteriaPage() {
             titulo="Bajas de Activos"
             descripcion="Todos los registros de bajas con diagnóstico, motivo, documentación y estado."
             icono="📋"
-            colorBand="bg-green-600"
+            colorBand="bg-[#f9a600]"
             datos={bajas}
             cargando={cargandoB}
             onDescargar={descargarBajas}
@@ -453,7 +453,7 @@ export default function ReporteriaPage() {
             titulo="Incidencias de Energía Eléctrica"
             descripcion="Historial de cortes eléctricos: localidad, duración, servidores afectados y tiempos de red."
             icono="⚡"
-            colorBand="bg-amber-500"
+            colorBand="bg-[#f9a600]"
             datos={incEnerg}
             cargando={cargandoE}
             onDescargar={descargarEnergia}
@@ -464,7 +464,7 @@ export default function ReporteriaPage() {
             titulo="Inventario de Equipos"
             descripcion="5 hojas: Cómputo, Aire Acondicionado, Antenas, UPS e Impresoras."
             icono="🖥️"
-            colorBand="bg-blue-600"
+            colorBand="bg-[#f9a600]"
             datos={[...invComputo, ...invAC, ...invAntenas, ...invUPS, ...invImpresoras]}
             cargando={cargandoI}
             onDescargar={descargarInventario}

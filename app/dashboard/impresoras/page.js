@@ -2,7 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 
-const ACCENT  = '#6D28D9';
+const ACCENT = '#f9a600';
+const INK    = '#261b07';
 const ESTADOS = ['Activo', 'En mantenimiento', 'Fuera de servicio', 'Baja'];
 const VACIO   = {
   activo: '', empresa: '', modelo: '', serie: '',
@@ -10,9 +11,9 @@ const VACIO   = {
 };
 
 const BADGE = {
-  'Activo':             'bg-violet-50 text-violet-700 border-violet-200',
-  'En mantenimiento':   'bg-amber-50 text-amber-700 border-amber-200',
-  'Fuera de servicio':  'bg-red-50 text-red-600 border-red-200',
+  'Activo':             'bg-[#d5befa] text-[#261b07] border-[#d5befa]',
+  'En mantenimiento':   'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  'Fuera de servicio':  'bg-[#fbe4e0] text-[#f0624f] border-[#f0624f]',
   'Baja':               'bg-[#e3dfd5] text-[#8f897e] border-[#d5d2cd]',
 };
 
@@ -36,7 +37,7 @@ function Campo({ label, value, onChange, placeholder = '', upper = true, optiona
       <input type="text" value={value}
         onChange={e => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         placeholder={placeholder}
-        className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-violet-400 focus:outline-none" />
+        className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-[#d5befa] focus:outline-none" />
     </div>
   );
 }
@@ -88,10 +89,10 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
           <div>
-            <h2 className="text-base font-bold text-white">🖨️ {esNuevo ? 'Nueva Impresora' : 'Editar Impresora'}</h2>
-            <p className="text-xs text-white/70 mt-0.5">Registro de equipo de impresión</p>
+            <h2 className="text-base font-bold" style={{ color: INK }}>🖨️ {esNuevo ? 'Nueva Impresora' : 'Editar Impresora'}</h2>
+            <p className="text-xs mt-0.5" style={{ color: INK, opacity: 0.7 }}>Registro de equipo de impresión</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: INK, opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -99,7 +100,7 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
         </div>
 
         <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
 
           <Campo label="🔢 Código de activo" value={form.activo} onChange={set('activo')}
             placeholder="Ej: 00456" optional />
@@ -128,9 +129,9 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
               {ESTADOS.map(e => (
                 <button key={e} type="button" onClick={() => set('estado')(e)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                    form.estado === e ? 'text-white border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd]'
+                    form.estado === e ? 'border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd]'
                   }`}
-                  style={form.estado === e ? { background: ACCENT } : {}}>
+                  style={form.estado === e ? { background: ACCENT, color: INK } : {}}>
                   {e}
                 </button>
               ))}
@@ -139,8 +140,8 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
 
           <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 pb-2 -mx-6 px-6 mt-4">
             <button type="submit" disabled={guardando}
-              className="w-full text-white font-bold rounded-lg py-3 text-sm transition-colors disabled:opacity-40"
-              style={{ background: ACCENT }}>
+              className="w-full font-bold rounded-lg py-3 text-sm transition-colors disabled:opacity-40"
+              style={{ background: ACCENT, color: INK }}>
               {guardando ? 'Guardando...' : esNuevo ? '🖨️ Registrar impresora' : '💾 Guardar cambios'}
             </button>
           </div>
@@ -161,7 +162,7 @@ function TarjetaImpresora({ imp, onEditar, onEliminar }) {
             <p className="font-bold text-[#261b07] text-sm leading-tight">🖨️ {imp.modelo || '—'}</p>
             <p className="text-xs text-[#8f897e] mt-0.5">{imp.empresa || '—'}</p>
             {imp.activo && (
-              <p className="text-xs font-mono text-violet-700 mt-0.5">#{imp.activo}</p>
+              <p className="text-xs font-mono text-[#261b07] mt-0.5">#{imp.activo}</p>
             )}
           </div>
           <span className={`text-[10px] font-bold border rounded-full px-2.5 py-1 shrink-0 ${BADGE[imp.estado] || BADGE['Baja']}`}>
@@ -177,8 +178,8 @@ function TarjetaImpresora({ imp, onEditar, onEliminar }) {
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-[#e3dfd5] pt-2.5">
-          <button onClick={() => onEditar(imp)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-          <button onClick={() => onEliminar(imp.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
+          <button onClick={() => onEditar(imp)} className="text-xs text-[#f9a600] hover:text-[#261b07] font-semibold hover:underline">Editar</button>
+          <button onClick={() => onEliminar(imp.id)} className="text-xs text-[#f0624f] hover:text-[#f0624f] font-semibold hover:underline">Eliminar</button>
         </div>
       </div>
     </div>
@@ -233,8 +234,8 @@ export default function ImprimorasPage() {
           <p className="text-xs text-[#aca89f] mt-0.5">Equipos de impresión registrados</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
-          style={{ background: ACCENT }}>
+          className="flex items-center gap-2 text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
+          style={{ background: ACCENT, color: INK }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -248,17 +249,17 @@ export default function ImprimorasPage() {
           <p className="text-2xl font-black text-[#261b07]">{lista.length}</p>
           <p className="text-xs text-[#8f897e] mt-0.5">Total</p>
         </div>
-        <div className="bg-violet-50 border border-violet-200 rounded-lg p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-violet-700">{activas}</p>
-          <p className="text-xs text-violet-600 mt-0.5">Activas</p>
+        <div className="bg-[#d5befa] border border-[#d5befa] rounded-lg p-3 text-center shadow-sm">
+          <p className="text-2xl font-black text-[#261b07]">{activas}</p>
+          <p className="text-xs text-[#d5befa] mt-0.5">Activas</p>
         </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-blue-700">{conIp}</p>
-          <p className="text-xs text-blue-600 mt-0.5">Con IP</p>
+        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-3 text-center shadow-sm">
+          <p className="text-2xl font-black text-[#261b07]">{conIp}</p>
+          <p className="text-xs text-[#f9a600] mt-0.5">Con IP</p>
         </div>
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-amber-700">{conToner}</p>
-          <p className="text-xs text-amber-600 mt-0.5">Con tóner</p>
+        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-3 text-center shadow-sm">
+          <p className="text-2xl font-black text-[#261b07]">{conToner}</p>
+          <p className="text-xs text-[#f9a600] mt-0.5">Con tóner</p>
         </div>
       </div>
 

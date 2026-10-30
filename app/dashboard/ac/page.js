@@ -20,12 +20,12 @@ const VACIO = {
   area:'', refrigerante:'', estado:'Activo', fecha_baja:'',
 };
 
-const ESTADO_CAP = { 'Abierta':'bg-amber-100 text-amber-800', 'Resuelta':'bg-emerald-100 text-emerald-800' };
+const ESTADO_CAP = { 'Abierta':'bg-[#f8da9d] text-[#261b07]', 'Resuelta':'bg-[#f8da9d] text-[#261b07]' };
 
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-[#f9a600]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -38,7 +38,7 @@ function Campo({ label, value, onChange, placeholder = '', type = 'text' }) {
     <div>
       <label className="block text-xs font-semibold text-[#61594a] mb-1">{label}</label>
       <input type={type} value={value} onChange={e => onChange(e.target.value.toUpperCase())} placeholder={placeholder}
-        className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm text-[#261b07] uppercase placeholder-[#aca89f] bg-white focus:border-cyan-500 focus:outline-none" />
+        className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm text-[#261b07] uppercase placeholder-[#aca89f] bg-white focus:border-[#f9a600] focus:outline-none" />
     </div>
   );
 }
@@ -52,8 +52,8 @@ function Selector({ label, opciones, valor, onChange }) {
           <button key={o} type="button" onClick={() => onChange(valor === o ? '' : o)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
               valor === o
-                ? 'bg-cyan-600 text-white border-cyan-700'
-                : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-cyan-400'
+                ? 'bg-[#f9a600] text-[#261b07] border-[#261b07]'
+                : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-[#e89b01]'
             }`}>
             {o}
           </button>
@@ -120,7 +120,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#e3dfd5] bg-[#0d2818] sticky top-0 z-10">
           <div>
             <h2 className="text-base font-bold text-white">{esNuevo ? 'Nuevo Aire A/C' : 'Editar Equipo'}</h2>
-            <p className="text-xs text-green-300 mt-0.5">Inventario de Aire Acondicionado</p>
+            <p className="text-xs text-[#e89b01] mt-0.5">Inventario de Aire Acondicionado</p>
           </div>
           <button onClick={onClose} className="text-[#d5d2cd] hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -131,7 +131,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
 
         {/* Formulario */}
         <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
-          {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-[#f0624f] text-xs bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
 
           <p className="text-[10px] font-bold text-[#aca89f] uppercase tracking-widest">Estado</p>
           <div className="flex gap-2">
@@ -139,7 +139,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
               <button key={op} type="button" onClick={() => set('estado')(op)}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all ${
                   form.estado === op
-                    ? op === 'Activo' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-[#261b07] text-white border-[#261b07]'
+                    ? op === 'Activo' ? 'bg-[#f9a600] text-[#261b07] border-[#261b07]' : 'bg-[#261b07] text-white border-[#261b07]'
                     : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-[#aca89f]'
                 }`}>
                 {op}
@@ -183,7 +183,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
               <Selector label="Capacidad (BTU)" opciones={CAPACIDADES} valor={form.capacidad} onChange={set('capacidad')} />
             </div>
             {grs > 0 && (
-              <div className="mt-3 bg-cyan-50 border border-cyan-200 rounded-lg px-3 py-2 text-xs text-cyan-700 font-semibold">
+              <div className="mt-3 bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-3 py-2 text-xs text-[#261b07] font-semibold">
                 Refrigerante automático: <strong>{grs} grs</strong>
               </div>
             )}
@@ -191,7 +191,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
 
           <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 mt-4 -mx-6 px-6 pb-6">
             <button type="submit" disabled={guardando}
-              className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-[#d5d2cd] text-white font-bold rounded-lg py-3 text-sm transition-colors">
+              className="w-full bg-[#f9a600] hover:bg-[#261b07] disabled:bg-[#d5d2cd] text-[#261b07] font-bold rounded-lg py-3 text-sm transition-colors">
               {guardando ? 'Guardando...' : esNuevo ? '➕  Guardar equipo' : '💾  Guardar cambios'}
             </button>
           </div>
@@ -252,7 +252,7 @@ export default function AcPage() {
           <p className="text-xs text-[#aca89f] mt-0.5">Inventario de equipos de A/C · {registros.length} registros</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-[#f9a600] hover:bg-[#261b07] text-[#261b07] text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -268,15 +268,15 @@ export default function AcPage() {
           </svg>
           <input type="text" placeholder="Buscar activo, N° orden, marca, empresa, ubicación..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-cyan-500 focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#f9a600] focus:outline-none" />
         </div>
         <select value={filtroArea} onChange={e => setFiltroArea(e.target.value)}
-          className="border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[140px] text-[#261b07]">
+          className="border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-[#f9a600] focus:outline-none min-w-[140px] text-[#261b07]">
           <option value="">Todas las áreas</option>
           {AREAS.map(a => <option key={a}>{a}</option>)}
         </select>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[130px] text-[#261b07]">
+          className="border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-[#f9a600] focus:outline-none min-w-[130px] text-[#261b07]">
           <option value="">Todos los estados</option>
           <option value="Activo">Activo</option>
           <option value="De baja">De baja</option>
@@ -323,12 +323,12 @@ export default function AcPage() {
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
                     <td className="px-4 py-3">
-                      <span className="font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
+                      <span className="font-bold text-[#261b07] bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
                         (r.estado || 'Activo') === 'Activo'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          ? 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]'
                           : 'bg-[#e3dfd5] text-[#61594a] border-[#d5d2cd]'
                       }`}>
                         {r.estado || 'Activo'}
@@ -346,7 +346,7 @@ export default function AcPage() {
                     <td className="px-4 py-3 text-[#61594a] text-xs hidden lg:table-cell max-w-[150px] truncate">{r.empresa || '—'}</td>
                     <td className="px-4 py-3 hidden lg:table-cell">
                       {r.area ? (
-                        <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-full px-2 py-0.5">{r.area}</span>
+                        <span className="text-xs font-semibold bg-[#f8da9d] text-[#261b07] border border-[#f8da9d] rounded-full px-2 py-0.5">{r.area}</span>
                       ) : '—'}
                     </td>
                     <td className="px-4 py-3 text-[#61594a] text-xs hidden xl:table-cell">{r.cultivo || '—'}</td>
@@ -354,10 +354,10 @@ export default function AcPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => { setSeleccion(r); setModal(true); }}
-                          className="text-cyan-600 hover:text-cyan-800 text-xs font-semibold hover:underline">Editar</button>
+                          className="text-[#f9a600] hover:text-[#261b07] text-xs font-semibold hover:underline">Editar</button>
                         <span className="text-[#e3dfd5]">|</span>
                         <button onClick={() => eliminar(r.id)}
-                          className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
+                          className="text-[#f0624f] hover:text-[#f0624f] text-xs font-semibold hover:underline">Eliminar</button>
                       </div>
                     </td>
                   </tr>

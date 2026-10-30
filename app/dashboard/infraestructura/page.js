@@ -3,7 +3,8 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import * as XLSX from 'xlsx';
 
-const ACCENT = '#0EA5E9';
+const ACCENT = '#f9a600';
+const INK    = '#261b07';
 
 const CATEGORIAS = [
   { key: 'torres',  emoji: '🗼', label: 'Torres',     desc: 'Torres de comunicación' },
@@ -42,7 +43,7 @@ function Campo({ label, value, onChange, placeholder = '', optional, mono, type 
       <input type={type} value={value}
         onChange={e => onChange(mono ? e.target.value : e.target.value.toUpperCase())}
         placeholder={placeholder}
-        className={`w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-sky-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
+        className={`w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-[#e89b01] focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
     </div>
   );
 }
@@ -55,9 +56,9 @@ function Chips({ label, opciones, valor, onChange }) {
         {opciones.map(o => (
           <button key={o} type="button" onClick={() => onChange(valor === o ? '' : o)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-              valor === o ? 'text-white border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-sky-300'
+              valor === o ? 'border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-[#e89b01]'
             }`}
-            style={valor === o ? { background: '#0EA5E9' } : {}}>
+            style={valor === o ? { background: ACCENT, color: INK } : {}}>
             {o}
           </button>
         ))}
@@ -73,7 +74,7 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10 bg-gradient-to-r from-[#062236] to-[#083354]">
           <div>
             <h2 className="text-base font-bold text-white">{titulo}</h2>
-            <p className="text-xs text-sky-300 mt-0.5">Infraestructura de red</p>
+            <p className="text-xs text-[#e89b01] mt-0.5">Infraestructura de red</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -82,12 +83,12 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
           </button>
         </div>
         <form onSubmit={onSubmit} className="flex-1 p-6 space-y-4">
-          {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-[#f0624f] text-xs bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
           {children}
           <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 pb-2 -mx-6 px-6 mt-4">
             <button type="submit" disabled={guardando}
-              className="w-full text-white font-bold rounded-lg py-3 text-sm disabled:opacity-40"
-              style={{ background: ACCENT }}>
+              className="w-full font-bold rounded-lg py-3 text-sm disabled:opacity-40"
+              style={{ background: ACCENT, color: INK }}>
               {guardando ? 'Guardando...' : '💾 Guardar'}
             </button>
           </div>
@@ -105,7 +106,7 @@ function SearchBar({ busqueda, setBusqueda, placeholder }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          className="w-full pl-10 pr-10 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:outline-none focus:border-sky-400" />
+          className="w-full pl-10 pr-10 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:outline-none focus:border-[#e89b01]" />
         {busqueda && (
           <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07] text-xs">✕</button>
         )}
@@ -116,9 +117,9 @@ function SearchBar({ busqueda, setBusqueda, placeholder }) {
 
 function BadgeEstado({ estado }) {
   const cls = {
-    'Activo':            'bg-sky-50 text-sky-700 border-sky-200',
-    'En mantenimiento':  'bg-amber-50 text-amber-700 border-amber-200',
-    'Fuera de servicio': 'bg-red-50 text-red-600 border-red-200',
+    'Activo':            'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+    'En mantenimiento':  'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+    'Fuera de servicio': 'bg-[#fbe4e0] text-[#f0624f] border-[#f0624f]',
     'Baja':              'bg-[#e3dfd5] text-[#8f897e] border-[#d5d2cd]',
   };
   return (
@@ -193,8 +194,8 @@ function TabTorres() {
       <div className="flex items-center justify-between">
         <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} torre{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
-          style={{ background: ACCENT }}>
+          className="flex items-center gap-2 text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
+          style={{ background: ACCENT, color: INK }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -228,9 +229,9 @@ function TabTorres() {
                     <td className="px-4 py-3 hidden sm:table-cell"><BadgeEstado estado={r.estado} /></td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
+                        <button onClick={() => abrirEditar(r)} className="text-[#f9a600] hover:text-[#261b07] text-xs font-semibold hover:underline">Editar</button>
                         <span className="text-[#e3dfd5]">|</span>
-                        <button onClick={() => eliminar(r.id)} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
+                        <button onClick={() => eliminar(r.id)} className="text-[#f0624f] hover:text-[#f0624f] text-xs font-semibold hover:underline">Eliminar</button>
                       </div>
                     </td>
                   </tr>
@@ -263,9 +264,9 @@ const ANTENA_VACIO = {
 };
 const TIPOS_ANTENA = ['AP', 'ST', 'REPETIDORA'];
 const TIPO_COLORS  = {
-  AP:         'bg-blue-50 text-blue-700 border-blue-200',
-  ST:         'bg-green-50 text-green-700 border-green-200',
-  REPETIDORA: 'bg-orange-50 text-orange-700 border-orange-200',
+  AP:         'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  ST:         'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  REPETIDORA: 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
 };
 
 function CeldaPassword({ valor }) {
@@ -391,8 +392,8 @@ function TabAntenas() {
             Descargar .xlsx
           </button>
           <button onClick={abrirNuevo}
-            className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
-            style={{ background: ACCENT }}>
+            className="flex items-center gap-2 text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
+            style={{ background: ACCENT, color: INK }}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
             </svg>
@@ -434,7 +435,7 @@ function TabAntenas() {
                       {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-[#e3dfd5] text-[#61594a] border-[#e3dfd5]'}`}>{r.tipo}</span> : '—'}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-[#261b07] hidden md:table-cell">{r.ip || '—'}</td>
-                    <td className="px-4 py-3 text-xs text-sky-700 font-medium hidden md:table-cell">{r.frecuencia || '—'}</td>
+                    <td className="px-4 py-3 text-xs text-[#261b07] font-medium hidden md:table-cell">{r.frecuencia || '—'}</td>
                     <td className="px-4 py-3 text-[#61594a] text-xs hidden lg:table-cell">{r.modelo || '—'}</td>
                     <td className="px-4 py-3 font-mono text-xs text-[#8f897e] hidden lg:table-cell">{r.mac || '—'}</td>
                     <td className="px-4 py-3 text-[#61594a] text-xs hidden xl:table-cell">{r.firmware || '—'}</td>
@@ -443,9 +444,9 @@ function TabAntenas() {
                     <td className="px-4 py-3 hidden 2xl:table-cell"><CeldaPassword valor={r.contrasena} /></td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
+                        <button onClick={() => abrirEditar(r)} className="text-[#f9a600] hover:text-[#261b07] text-xs font-semibold hover:underline">Editar</button>
                         <span className="text-[#e3dfd5]">|</span>
-                        <button onClick={() => eliminar(r.id)} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
+                        <button onClick={() => eliminar(r.id)} className="text-[#f0624f] hover:text-[#f0624f] text-xs font-semibold hover:underline">Eliminar</button>
                       </div>
                     </td>
                   </tr>
@@ -471,13 +472,13 @@ function TabAntenas() {
             <input type="text" inputMode="decimal" value={form.ip}
               onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="192.168.1.1"
-              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
+              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono bg-white focus:border-[#e89b01] focus:outline-none" />
           </div>
 
           {/* 4. Frecuencia — solo números + MHz automático */}
           <div>
             <label className="block text-xs font-semibold text-[#61594a] mb-1">📶 Frecuencia <span className="text-[#aca89f] font-normal">(opcional)</span></label>
-            <div className="flex items-center border border-[#d5d2cd] rounded-lg overflow-hidden focus-within:border-sky-400 bg-white">
+            <div className="flex items-center border border-[#d5d2cd] rounded-lg overflow-hidden focus-within:border-[#e89b01] bg-white">
               <input type="text" inputMode="numeric" value={form.frecuencia}
                 onChange={e => set('frecuencia')(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="5180"
@@ -499,7 +500,7 @@ function TabAntenas() {
               <input type={form._verPw ? 'text' : 'password'} value={form.contrasena}
                 onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo"
                 autoComplete="off"
-                className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
+                className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-[#e89b01] focus:outline-none" />
               <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07] text-sm">
                 {form._verPw ? '🙈' : '👁️'}
@@ -522,7 +523,7 @@ function TabAntenas() {
             <input type="text" value={form.mac}
               onChange={e => set('mac')(e.target.value.toUpperCase().replace(/[^0-9A-F:]/g, ''))}
               placeholder="AA:BB:CC:DD:EE:FF"
-              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-sky-400 focus:outline-none" />
+              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-[#e89b01] focus:outline-none" />
           </div>
 
         </PanelModal>
@@ -535,9 +536,9 @@ function TabAntenas() {
 // ── Tab IPs en uso ────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
 const FUENTE_BADGE = {
-  'Cómputo':   'bg-blue-50 text-blue-700 border-blue-200',
-  'Antena':    'bg-green-50 text-green-700 border-green-200',
-  'Impresora': 'bg-purple-50 text-purple-700 border-purple-200',
+  'Cómputo':   'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  'Antena':    'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  'Impresora': 'bg-[#d5befa] text-[#261b07] border-[#d5befa]',
 };
 
 function TabIPs() {
@@ -614,9 +615,9 @@ function TabIPs() {
       </div>
 
       {/* Nota informativa */}
-      <div className="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 flex gap-3 items-start">
-        <span className="text-sky-500 text-base mt-0.5">ℹ</span>
-        <p className="text-xs text-sky-700">
+      <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-4 py-3 flex gap-3 items-start">
+        <span className="text-[#f9a600] text-base mt-0.5">ℹ</span>
+        <p className="text-xs text-[#261b07]">
           Vista consolidada de todas las IPs registradas en <strong>Equipos de cómputo</strong>, <strong>Antenas</strong> e <strong>Impresoras</strong>.
           Para agregar o modificar una IP, edita el registro en su módulo correspondiente.
         </p>
@@ -629,7 +630,7 @@ function TabIPs() {
           </svg>
           <input type="text" placeholder="Buscar IP, nombre, activo, MAC..." value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-10 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:outline-none focus:border-sky-400" />
+            className="w-full pl-10 pr-10 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:outline-none focus:border-[#e89b01]" />
           {busqueda && (
             <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07] text-xs">✕</button>
           )}
@@ -672,7 +673,7 @@ function TabIPs() {
                     </td>
                     <td className="px-4 py-3 text-[#261b07] text-xs font-medium">{r.nombre}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
-                      <span className="font-mono text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5">{r.activo}</span>
+                      <span className="font-mono text-xs text-[#261b07] bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-2 py-0.5">{r.activo}</span>
                     </td>
                     <td className="px-4 py-3 text-[#8f897e] text-xs hidden lg:table-cell">{r.ubicacion}</td>
                     <td className="px-4 py-3 font-mono text-xs text-[#8f897e] hidden xl:table-cell">{r.mac}</td>
@@ -699,14 +700,14 @@ export default function InfraestructuraPage() {
       <div className="bg-gradient-to-r from-[#062236] to-[#083354] px-6 pt-5 pb-0">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Infraestructura</h1>
-          <p className="text-sky-300 text-sm mt-0.5">Torres · Antenas · IPs en uso</p>
+          <p className="text-[#e89b01] text-sm mt-0.5">Torres · Antenas · IPs en uso</p>
           <div className="flex gap-1 mt-4 overflow-x-auto">
             {CATEGORIAS.map(cat => (
               <button key={cat.key} onClick={() => setCategoria(cat.key)}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold whitespace-nowrap rounded-t-xl border-b-2 transition-all ${
                   categoria === cat.key
-                    ? 'bg-white/10 border-sky-400 text-white'
-                    : 'border-transparent text-sky-300/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-white/10 border-[#e89b01] text-white'
+                    : 'border-transparent text-[#e89b01]/60 hover:text-white hover:bg-white/5'
                 }`}>
                 <span>{cat.emoji}</span>
                 <span>{cat.label}</span>

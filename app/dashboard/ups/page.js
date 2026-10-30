@@ -2,14 +2,15 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 
-const ACCENT  = '#059669';
+const ACCENT = '#f9a600';
+const INK    = '#261b07';
 const ESTADOS = ['Activo', 'En mantenimiento', 'Fuera de servicio', 'Baja'];
 const VACIO   = { activo: '', nombre: '', serie: '', antiguedad: '', estado: 'Activo' };
 
 const BADGE = {
-  'Activo':             'bg-emerald-50 text-emerald-700 border-emerald-200',
-  'En mantenimiento':   'bg-amber-50 text-amber-700 border-amber-200',
-  'Fuera de servicio':  'bg-red-50 text-red-600 border-red-200',
+  'Activo':             'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  'En mantenimiento':   'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]',
+  'Fuera de servicio':  'bg-[#fbe4e0] text-[#f0624f] border-[#f0624f]',
   'Baja':               'bg-[#e3dfd5] text-[#8f897e] border-[#d5d2cd]',
 };
 
@@ -33,7 +34,7 @@ function Campo({ label, value, onChange, placeholder = '', type = 'text', option
       <input type={type} value={value}
         onChange={e => onChange(e.target.value.toUpperCase())}
         placeholder={placeholder}
-        className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-emerald-400 focus:outline-none" />
+        className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-[#e89b01] focus:outline-none" />
     </div>
   );
 }
@@ -83,10 +84,10 @@ function ModalUps({ visible, onClose, registro, onGuardado }) {
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
           <div>
-            <h2 className="text-base font-bold text-white">🔋 {esNuevo ? 'Nuevo UPS' : 'Editar UPS'}</h2>
-            <p className="text-xs text-white/70 mt-0.5">Sistema de alimentación ininterrumpida</p>
+            <h2 className="text-base font-bold" style={{ color: INK }}>🔋 {esNuevo ? 'Nuevo UPS' : 'Editar UPS'}</h2>
+            <p className="text-xs mt-0.5" style={{ color: INK, opacity: 0.7 }}>Sistema de alimentación ininterrumpida</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: INK, opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -94,7 +95,7 @@ function ModalUps({ visible, onClose, registro, onGuardado }) {
         </div>
 
         <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
 
           <Campo label="🔢 Código de activo" value={form.activo} onChange={set('activo')}
             placeholder="Ej: 00123" optional />
@@ -114,9 +115,9 @@ function ModalUps({ visible, onClose, registro, onGuardado }) {
               {ESTADOS.map(e => (
                 <button key={e} type="button" onClick={() => set('estado')(e)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                    form.estado === e ? 'text-white border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd]'
+                    form.estado === e ? 'border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd]'
                   }`}
-                  style={form.estado === e ? { background: ACCENT } : {}}>
+                  style={form.estado === e ? { background: ACCENT, color: INK } : {}}>
                   {e}
                 </button>
               ))}
@@ -125,8 +126,8 @@ function ModalUps({ visible, onClose, registro, onGuardado }) {
 
           <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 pb-2 -mx-6 px-6 mt-4">
             <button type="submit" disabled={guardando}
-              className="w-full text-white font-bold rounded-lg py-3 text-sm transition-colors disabled:opacity-40"
-              style={{ background: ACCENT }}>
+              className="w-full font-bold rounded-lg py-3 text-sm transition-colors disabled:opacity-40"
+              style={{ background: ACCENT, color: INK }}>
               {guardando ? 'Guardando...' : esNuevo ? '🔋 Registrar UPS' : '💾 Guardar cambios'}
             </button>
           </div>
@@ -146,7 +147,7 @@ function TarjetaUps({ ups, onEditar, onEliminar }) {
           <div className="flex-1 min-w-0">
             <p className="font-bold text-[#261b07] text-sm leading-tight">🔋 {ups.nombre || '—'}</p>
             {ups.activo && (
-              <p className="text-xs font-mono text-emerald-700 mt-0.5">#{ups.activo}</p>
+              <p className="text-xs font-mono text-[#261b07] mt-0.5">#{ups.activo}</p>
             )}
           </div>
           <span className={`text-[10px] font-bold border rounded-full px-2.5 py-1 shrink-0 ${BADGE[ups.estado] || BADGE['Baja']}`}>
@@ -160,8 +161,8 @@ function TarjetaUps({ ups, onEditar, onEliminar }) {
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-[#e3dfd5] pt-2.5">
-          <button onClick={() => onEditar(ups)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-          <button onClick={() => onEliminar(ups.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
+          <button onClick={() => onEditar(ups)} className="text-xs text-[#f9a600] hover:text-[#261b07] font-semibold hover:underline">Editar</button>
+          <button onClick={() => onEliminar(ups.id)} className="text-xs text-[#f0624f] hover:text-[#f0624f] font-semibold hover:underline">Eliminar</button>
         </div>
       </div>
     </div>
@@ -210,8 +211,8 @@ export default function UpsPage() {
           <p className="text-xs text-[#aca89f] mt-0.5">Sistemas de alimentación ininterrumpida</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
-          style={{ background: ACCENT }}>
+          className="flex items-center gap-2 text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
+          style={{ background: ACCENT, color: INK }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -225,13 +226,13 @@ export default function UpsPage() {
           <p className="text-2xl font-black text-[#261b07]">{lista.length}</p>
           <p className="text-xs text-[#8f897e] mt-0.5">Total</p>
         </div>
-        <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 text-center shadow-sm">
-          <p className="text-2xl font-black text-emerald-700">{activos}</p>
-          <p className="text-xs text-emerald-600 mt-0.5">Activos</p>
+        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 text-center shadow-sm">
+          <p className="text-2xl font-black text-[#261b07]">{activos}</p>
+          <p className="text-xs text-[#f9a600] mt-0.5">Activos</p>
         </div>
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-center shadow-sm">
-          <p className="text-2xl font-black text-amber-700">{inactivos}</p>
-          <p className="text-xs text-amber-600 mt-0.5">Inactivos</p>
+        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 text-center shadow-sm">
+          <p className="text-2xl font-black text-[#261b07]">{inactivos}</p>
+          <p className="text-xs text-[#f9a600] mt-0.5">Inactivos</p>
         </div>
       </div>
 

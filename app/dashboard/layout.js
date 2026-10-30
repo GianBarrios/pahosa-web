@@ -185,7 +185,7 @@ const NAV_GRUPOS = [
 
 function Avatar({ nombre, size = 'md' }) {
   const iniciales = (nombre || 'U').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
-  const colores = ['bg-emerald-500','bg-teal-500','bg-cyan-600','bg-sky-600','bg-indigo-500','bg-violet-500'];
+  const colores = ['bg-[#f9a600]','bg-[#f9a600]','bg-[#f9a600]','bg-[#f9a600]','bg-[#d5befa]','bg-[#d5befa]'];
   const color   = colores[(nombre || 'U').charCodeAt(0) % colores.length];
   const sz      = size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm';
   return (
@@ -316,11 +316,11 @@ export default function DashboardLayout({ children }) {
     return (
       <div className="flex items-center justify-center h-full bg-[#261b07]">
         <div className="flex flex-col items-center gap-3">
-          <svg className="w-8 h-8 animate-spin text-green-400" viewBox="0 0 24 24" fill="none">
+          <svg className="w-8 h-8 animate-spin text-[#e89b01]" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
           </svg>
-          <p className="text-green-400 text-sm font-medium">Cargando...</p>
+          <p className="text-[#e89b01] text-sm font-medium">Cargando...</p>
         </div>
       </div>
     );
@@ -336,17 +336,17 @@ export default function DashboardLayout({ children }) {
         onClick={onClick}
         className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all ${
           activo
-            ? 'bg-green-600/20 text-white border border-green-500/30'
+            ? 'bg-[#f9a600]/20 text-[#261b07] border border-[#f9a600]/30'
             : 'text-[#aca89f] hover:bg-white/8 hover:text-white border border-transparent'
         }`}
       >
         <div className={`flex items-center justify-center w-7 h-7 rounded-lg transition-colors shrink-0 ${
-          activo ? 'bg-green-500/25 text-green-300' : 'text-[#aca89f] group-hover:text-white'
+          activo ? 'bg-[#f9a600]/25 text-[#e89b01]' : 'text-[#aca89f] group-hover:text-white'
         }`}>
           <item.Ico cls="w-[16px] h-[16px]" />
         </div>
         <span className="truncate">{item.label}</span>
-        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-green-400 shrink-0" />}
+        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-[#e89b01] shrink-0" />}
       </Link>
     );
   }
@@ -364,8 +364,8 @@ export default function DashboardLayout({ children }) {
       {/* Logo */}
       <div className="px-4 pt-5 pb-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-green-600/30 border border-green-500/30 flex items-center justify-center shrink-0">
-            <IcoDashboard cls="w-[16px] h-[16px] text-green-300" />
+          <div className="w-8 h-8 rounded-lg bg-[#f9a600]/30 border border-[#f9a600]/30 flex items-center justify-center shrink-0">
+            <IcoDashboard cls="w-[16px] h-[16px] text-[#e89b01]" />
           </div>
           <div>
             <p className="text-white font-bold text-sm tracking-wide leading-none">Soporte Tecnico</p>
@@ -389,7 +389,7 @@ export default function DashboardLayout({ children }) {
             <div className="flex-1 min-w-0">
               <p className="text-white text-xs font-semibold truncate leading-tight">{perfil.nombre || 'Usuario'}</p>
               <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-1.5 py-0.5 mt-0.5 ${
-                esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-[#61594a]/50 text-[#d5d2cd] border border-[#8f897e]/30'
+                esSupervisor ? 'bg-[#f9a600]/25 text-[#e89b01] border border-[#f9a600]/30' : 'bg-[#61594a]/50 text-[#d5d2cd] border border-[#8f897e]/30'
               }`}>
                 {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
               </span>
@@ -410,13 +410,13 @@ export default function DashboardLayout({ children }) {
                   className="flex items-center w-full gap-2 px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all hover:bg-white/5 group"
                 >
                   <span className={`flex-1 text-left transition-colors ${
-                    abiertos[grupo.grupo] ? 'text-green-400' : 'text-[#8f897e] group-hover:text-[#d5d2cd]'
+                    abiertos[grupo.grupo] ? 'text-[#e89b01]' : 'text-[#8f897e] group-hover:text-[#d5d2cd]'
                   }`}>
                     {grupo.grupo}
                   </span>
                   <svg
                     className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
-                      abiertos[grupo.grupo] ? 'rotate-180 text-green-400' : 'text-[#61594a] group-hover:text-[#aca89f]'
+                      abiertos[grupo.grupo] ? 'rotate-180 text-[#e89b01]' : 'text-[#61594a] group-hover:text-[#aca89f]'
                     }`}
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
                   >
@@ -449,7 +449,7 @@ export default function DashboardLayout({ children }) {
         <NavItem item={{ href: '/dashboard/perfil', Ico: IcoPerfil, label: 'Mi Perfil' }} onClick={onClose} />
         <button
           onClick={cerrarSesion}
-          className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#aca89f] hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all mt-0.5"
+          className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-[13px] font-medium text-[#aca89f] hover:bg-[#f0624f]/15 hover:text-[#f0624f] border border-transparent hover:border-[#f0624f]/20 transition-all mt-0.5"
         >
           <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
             <IcoSalir cls="w-[16px] h-[16px]" />
@@ -472,8 +472,8 @@ export default function DashboardLayout({ children }) {
       {/* ── Mobile top bar ── */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 sidebar-bg border-b border-white/10">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-green-600/30 flex items-center justify-center">
-            <IcoDashboard cls="w-3.5 h-3.5 text-green-300" />
+          <div className="w-7 h-7 rounded-lg bg-[#f9a600]/30 flex items-center justify-center">
+            <IcoDashboard cls="w-3.5 h-3.5 text-[#e89b01]" />
           </div>
           <span className="text-white font-bold text-base">Soporte Tecnico</span>
         </div>
@@ -505,15 +505,15 @@ export default function DashboardLayout({ children }) {
       {/* ── Banner de inactividad ── */}
       {advertencia && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3
-                        bg-amber-900 border border-amber-500 text-amber-100 text-sm font-medium
+                        bg-[#261b07] border border-[#f9a600] text-[#f8da9d] text-sm font-medium
                         rounded-lg px-5 py-3 shadow-2xl animate-pulse">
-          <svg className="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="w-5 h-5 text-[#e89b01] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
           <span>Sesión cerrará por inactividad en <strong>{segundos}s</strong></span>
           <button
             onClick={() => { marcarActividad(); setAdvertencia(false); }}
-            className="ml-2 bg-amber-500 hover:bg-amber-400 text-amber-900 font-bold text-xs rounded-lg px-3 py-1.5 transition-colors">
+            className="ml-2 bg-[#f9a600] hover:bg-[#e89b01] text-[#261b07] font-bold text-xs rounded-lg px-3 py-1.5 transition-colors">
             Seguir conectado
           </button>
         </div>

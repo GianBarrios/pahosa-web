@@ -212,7 +212,7 @@ export default function LimpiezaPage() {
       <div className="flex gap-1 bg-[#e3dfd5] p-1 rounded-lg w-fit">
         {[['nuevo','Nuevo Informe'],['historial','Historial']].map(([k,l])=>(
           <button key={k} onClick={()=>{ setTab(k); setDetalle(null); }}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab===k?'bg-white text-[#1A6B35] shadow-sm':'text-[#8f897e] hover:text-[#261b07]'}`}>
+            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab===k?'bg-white text-[#f9a600] shadow-sm':'text-[#8f897e] hover:text-[#261b07]'}`}>
             {l}
           </button>
         ))}
@@ -255,13 +255,13 @@ export default function LimpiezaPage() {
                   </span>
                   <div className="flex justify-center">
                     <button type="button" onClick={() => setItem(item.key, true)}
-                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key] === true ? 'bg-[#1A6B35] border-[#1A6B35] text-white' : 'border-[#d5d2cd] hover:border-[#1A6B35]/60'}`}>
+                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key] === true ? 'bg-[#f9a600] border-[#f9a600] text-[#261b07]' : 'border-[#d5d2cd] hover:border-[#f9a600]/60'}`}>
                       {checklist[item.key] === true && <CheckIco />}
                     </button>
                   </div>
                   <div className="flex justify-center">
                     <button type="button" onClick={() => setItem(item.key, false)}
-                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key] === false ? 'bg-red-500 border-red-500 text-white' : 'border-[#d5d2cd] hover:border-red-400'}`}>
+                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key] === false ? 'bg-[#f0624f] border-[#f0624f] text-white' : 'border-[#d5d2cd] hover:border-[#f0624f]'}`}>
                       {checklist[item.key] === false && <XIco />}
                     </button>
                   </div>
@@ -303,7 +303,7 @@ export default function LimpiezaPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="border-2 border-dashed border-[#d5d2cd] rounded-lg aspect-video flex flex-col items-center justify-center gap-2 hover:border-[#1A6B35] hover:bg-green-50 transition-colors">
+                    <div className="border-2 border-dashed border-[#d5d2cd] rounded-lg aspect-video flex flex-col items-center justify-center gap-2 hover:border-[#f9a600] hover:bg-[#f8da9d] transition-colors">
                       <svg className="w-8 h-8 text-[#d5d2cd]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                       </svg>
@@ -317,12 +317,12 @@ export default function LimpiezaPage() {
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-700 text-sm">{error}</div>
+          <div className="bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-4 py-3 text-[#f0624f] text-sm">{error}</div>
         )}
 
         <div className="flex justify-end">
           <button onClick={handleGenerar} disabled={generando}
-            className="bg-[#1A6B35] hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg px-7 py-3 text-sm flex items-center gap-2 transition-colors shadow-sm">
+            className="bg-[#f9a600] hover:bg-[#261b07] disabled:opacity-50 disabled:cursor-not-allowed text-[#261b07] font-semibold rounded-lg px-7 py-3 text-sm flex items-center gap-2 transition-colors shadow-sm">
             {generando ? (
               <><svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Generando PDF...</>
             ) : (
@@ -375,8 +375,8 @@ export default function LimpiezaPage() {
                                 <span className="text-[11px] text-[#aca89f] w-4">{i+1}</span>
                                 {item.label}
                               </span>
-                              {v === true  && <span className="text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-md">SI</span>}
-                              {v === false && <span className="text-xs font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-md">NO</span>}
+                              {v === true  && <span className="text-xs font-bold text-[#f9a600] bg-[#f8da9d] px-2 py-0.5 rounded-md">SI</span>}
+                              {v === false && <span className="text-xs font-bold text-[#f0624f] bg-[#fbe4e0] px-2 py-0.5 rounded-md">NO</span>}
                               {v == null   && <span className="text-xs text-[#d5d2cd]">—</span>}
                             </div>
                           );
@@ -390,7 +390,7 @@ export default function LimpiezaPage() {
               <div className="space-y-2">
                 {historial.map(inf => (
                   <button key={inf.id} onClick={()=>setDetalle(detalle?.id===inf.id ? null : inf)}
-                    className={`w-full text-left bg-white rounded-lg border shadow-sm p-4 hover:border-[#1A6B35]/40 transition-all ${detalle?.id===inf.id?'border-[#1A6B35]':'border-[#e3dfd5]'}`}>
+                    className={`w-full text-left bg-white rounded-lg border shadow-sm p-4 hover:border-[#f9a600]/40 transition-all ${detalle?.id===inf.id?'border-[#f9a600]':'border-[#e3dfd5]'}`}>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-semibold text-[#261b07] text-sm truncate">{inf.finca || 'Sin finca'}</p>
@@ -398,8 +398,8 @@ export default function LimpiezaPage() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {inf.checklist && <>
-                          <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-lg">✓ {siCount(inf.checklist)}</span>
-                          <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-1 rounded-lg">✗ {noCount(inf.checklist)}</span>
+                          <span className="text-xs font-semibold text-[#f9a600] bg-[#f8da9d] px-2 py-1 rounded-lg">✓ {siCount(inf.checklist)}</span>
+                          <span className="text-xs font-semibold text-[#f0624f] bg-[#fbe4e0] px-2 py-1 rounded-lg">✗ {noCount(inf.checklist)}</span>
                         </>}
                         <svg className={`w-4 h-4 text-[#aca89f] transition-transform ${detalle?.id===inf.id?'rotate-180':''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/></svg>
                       </div>
@@ -415,12 +415,12 @@ export default function LimpiezaPage() {
   );
 }
 
-const INPUT = 'w-full px-3 py-2.5 border border-[#d5d2cd] rounded-lg text-sm text-[#261b07] bg-[#f8f7f5] focus:bg-white focus:border-green-500 focus:outline-none placeholder-[#aca89f]';
+const INPUT = 'w-full px-3 py-2.5 border border-[#d5d2cd] rounded-lg text-sm text-[#261b07] bg-[#f8f7f5] focus:bg-white focus:border-[#f9a600] focus:outline-none placeholder-[#aca89f]';
 
 function SectionHeader({ children }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-1 h-4 bg-[#1A6B35] rounded-full shrink-0" />
+      <span className="w-1 h-4 bg-[#f9a600] rounded-full shrink-0" />
       <h2 className="text-sm font-bold text-[#261b07]">{children}</h2>
     </div>
   );

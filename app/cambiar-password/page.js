@@ -60,8 +60,8 @@ export default function CambiarPasswordPage() {
 
         {/* Encabezado */}
         <div className="text-center mb-8">
-          <div className="inline-flex w-16 h-16 rounded-lg bg-amber-100 border-2 border-amber-300 items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <div className="inline-flex w-16 h-16 rounded-lg bg-[#f8da9d] border-2 border-[#e89b01] items-center justify-center mb-4">
+            <svg className="w-8 h-8 text-[#f9a600]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
           </div>
@@ -72,11 +72,11 @@ export default function CambiarPasswordPage() {
         </div>
 
         {/* Aviso */}
-        <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mb-6">
-          <svg className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <div className="flex items-start gap-3 bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-4 py-3 mb-6">
+          <svg className="w-5 h-5 text-[#f9a600] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
-          <p className="text-amber-800 text-sm">
+          <p className="text-[#261b07] text-sm">
             Tu cuenta fue creada con una contraseña temporal. Por seguridad, debes establecer una contraseña personal.
           </p>
         </div>
@@ -96,7 +96,7 @@ export default function CambiarPasswordPage() {
                   placeholder="Mínimo 8 caracteres"
                   required
                   minLength={8}
-                  className="w-full pr-11 pl-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-[#f8f7f5] focus:bg-white focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100"
+                  className="w-full pr-11 pl-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-[#f8f7f5] focus:bg-white focus:border-[#f9a600] focus:outline-none focus:ring-2 focus:ring-[#f8da9d]"
                 />
                 <button type="button" onClick={() => setVerPass(v => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#61594a]">
@@ -114,9 +114,9 @@ export default function CambiarPasswordPage() {
                   {[1,2,3,4].map(i => (
                     <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
                       nuevaPass.length >= i * 2
-                        ? nuevaPass.length >= 12 ? 'bg-green-500'
-                          : nuevaPass.length >= 8  ? 'bg-amber-400'
-                          : 'bg-red-400'
+                        ? nuevaPass.length >= 12 ? 'bg-[#f9a600]'
+                          : nuevaPass.length >= 8  ? 'bg-[#e89b01]'
+                          : 'bg-[#f0624f]'
                         : 'bg-[#e3dfd5]'
                     }`} />
                   ))}
@@ -138,14 +138,14 @@ export default function CambiarPasswordPage() {
                 required
                 className={`w-full px-4 py-2.5 border rounded-lg text-sm bg-[#f8f7f5] focus:bg-white focus:outline-none focus:ring-2 ${
                   confirmaPass && nuevaPass !== confirmaPass
-                    ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+                    ? 'border-[#f0624f] focus:border-[#f0624f] focus:ring-[#fbe4e0]'
                     : confirmaPass && nuevaPass === confirmaPass
-                    ? 'border-green-400 focus:border-green-500 focus:ring-green-100'
-                    : 'border-[#d5d2cd] focus:border-green-500 focus:ring-green-100'
+                    ? 'border-[#e89b01] focus:border-[#f9a600] focus:ring-[#f8da9d]'
+                    : 'border-[#d5d2cd] focus:border-[#f9a600] focus:ring-[#f8da9d]'
                 }`}
               />
               {confirmaPass && nuevaPass === confirmaPass && (
-                <p className="text-green-600 text-xs mt-1 flex items-center gap-1">
+                <p className="text-[#f9a600] text-xs mt-1 flex items-center gap-1">
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                   </svg>
@@ -156,11 +156,11 @@ export default function CambiarPasswordPage() {
 
             {/* Error */}
             {error && (
-              <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
-                <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <div className="flex items-start gap-2.5 bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-4 py-3">
+                <svg className="w-4 h-4 text-[#f0624f] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
-                <p className="text-red-700 text-sm">{error}</p>
+                <p className="text-[#f0624f] text-sm">{error}</p>
               </div>
             )}
 
@@ -168,7 +168,7 @@ export default function CambiarPasswordPage() {
             <button
               type="submit"
               disabled={guardando || nuevaPass !== confirmaPass || nuevaPass.length < 8}
-              className="w-full bg-green-700 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg py-2.5 text-sm flex items-center justify-center gap-2 transition-colors"
+              className="w-full bg-[#261b07] hover:bg-[#f9a600] disabled:opacity-50 disabled:cursor-not-allowed text-[#261b07] font-semibold rounded-lg py-2.5 text-sm flex items-center justify-center gap-2 transition-colors"
             >
               {guardando ? (
                 <>

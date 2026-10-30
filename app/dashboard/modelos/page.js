@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 
-const ACCENT = '#7C3AED';
+const ACCENT = '#f9a600';
+const INK    = '#261b07';
 // Display canvas a 4× el cuadro del PDF (130×100 pt → 520×400 px)
 const CVS_W = 520;
 const CVS_H = 400;
@@ -114,7 +115,7 @@ function Recortador({ onExportado }) {
 
   if (!imgCargada) {
     return (
-      <label className="flex flex-col items-center justify-center w-full border-2 border-dashed border-[#d5d2cd] rounded-lg cursor-pointer hover:border-violet-400 transition-colors bg-[#f8f7f5]"
+      <label className="flex flex-col items-center justify-center w-full border-2 border-dashed border-[#d5d2cd] rounded-lg cursor-pointer hover:border-[#d5befa] transition-colors bg-[#f8f7f5]"
         style={{ aspectRatio: '13/10' }}>
         <input type="file" accept="image/*" className="sr-only"
           onChange={e => cargarImagen(e.target.files?.[0])} />
@@ -132,7 +133,7 @@ function Recortador({ onExportado }) {
     <div className="space-y-3">
       {/* Canvas */}
       <div className="relative rounded-lg overflow-hidden border-2 shadow-md" style={{ borderColor: ACCENT }}>
-        <div className="absolute top-2 left-2 z-10 text-white text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: ACCENT + 'CC' }}>
+        <div className="absolute top-2 left-2 z-10 text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: ACCENT + 'CC', color: INK }}>
           Vista previa PDF — 130×100 pt
         </div>
         <canvas ref={canvasRef} width={CVS_W} height={CVS_H}
@@ -156,7 +157,7 @@ function Recortador({ onExportado }) {
         <input type="range" min={minScale} max="10" step="0.01"
           value={scale}
           onChange={e => setScale(parseFloat(e.target.value))}
-          className="flex-1 accent-violet-600" />
+          className="flex-1 accent-[#d5befa]" />
         <span className="text-xs font-mono text-[#61594a] w-12 text-right shrink-0">
           {(scale * 100).toFixed(0)}%
         </span>
@@ -180,8 +181,8 @@ function Recortador({ onExportado }) {
       </p>
 
       <button type="button" onClick={() => onExportado(exportar())}
-        className="w-full text-white font-bold rounded-lg py-3 text-sm"
-        style={{ background: ACCENT }}>
+        className="w-full font-bold rounded-lg py-3 text-sm"
+        style={{ background: ACCENT, color: INK }}>
         ✓ Usar esta imagen
       </button>
     </div>
@@ -221,10 +222,10 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
           <div>
-            <h2 className="text-base font-bold text-white">🖼 Nuevo modelo de equipo</h2>
-            <p className="text-xs text-white/70 mt-0.5">Imagen para el PDF de entrega (130×100 pt)</p>
+            <h2 className="text-base font-bold" style={{ color: INK }}>🖼 Nuevo modelo de equipo</h2>
+            <p className="text-xs mt-0.5" style={{ color: INK, opacity: 0.7 }}>Imagen para el PDF de entrega (130×100 pt)</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5" style={{ color: INK, opacity: 0.7 }}>
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -233,7 +234,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
 
         <div className="flex-1 p-6 space-y-5">
           {error && (
-            <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+            <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>
           )}
 
           {/* Nombre */}
@@ -245,7 +246,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
               onChange={e => setLabel(e.target.value.toUpperCase())}
               autoCapitalize="characters"
               placeholder="Ej: DELL LATITUDE 5540"
-              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-violet-500 focus:outline-none"
+              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-[#d5befa] focus:outline-none"
             />
           </div>
 
@@ -254,14 +255,14 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
             <div className="flex items-center justify-between mb-2">
               <label className="block text-xs font-semibold text-[#61594a]">🖼 Imagen del equipo *</label>
               {imagenB64 && (
-                <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">✓ Imagen lista</span>
+                <span className="text-[10px] bg-[#f8da9d] text-[#261b07] font-bold px-2 py-0.5 rounded-full">✓ Imagen lista</span>
               )}
             </div>
 
             {imagenB64 ? (
               <div className="space-y-2">
-                <div className="border-2 border-green-400 rounded-lg overflow-hidden">
-                  <div className="bg-green-700 px-3 py-1.5">
+                <div className="border-2 border-[#e89b01] rounded-lg overflow-hidden">
+                  <div className="bg-[#261b07] px-3 py-1.5">
                     <p className="text-white text-[10px] font-bold">Vista previa — así se verá en el PDF de entrega</p>
                   </div>
                   <div className="p-4 bg-white flex justify-center items-center">
@@ -288,8 +289,8 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
           <button type="button"
             disabled={guardando || !label.trim() || !imagenB64}
             onClick={guardar}
-            className="w-full text-white font-bold rounded-lg py-3 text-sm disabled:opacity-40 transition-opacity"
-            style={{ background: ACCENT }}>
+            className="w-full font-bold rounded-lg py-3 text-sm disabled:opacity-40 transition-opacity"
+            style={{ background: ACCENT, color: INK }}>
             {guardando ? 'Guardando...' : '🖼 Guardar modelo'}
           </button>
         </div>
@@ -305,7 +306,7 @@ function TarjetaModelo({ modelo, onEliminar, predefinido }) {
 
   return (
     <div className={`bg-white rounded-lg border overflow-hidden hover:shadow-md transition-shadow ${
-      predefinido ? 'border-[#e3dfd5]' : 'border-violet-200 shadow-sm'
+      predefinido ? 'border-[#e3dfd5]' : 'border-[#d5befa] shadow-sm'
     }`}>
       <div className="h-1" style={{ background: predefinido ? '#cbd5e1' : ACCENT }} />
       <div className="p-3">
@@ -331,7 +332,7 @@ function TarjetaModelo({ modelo, onEliminar, predefinido }) {
           <div className="flex items-center justify-between mt-1">
             <p className="text-[10px] font-medium" style={{ color: ACCENT }}>Personalizado</p>
             <button onClick={() => onEliminar(modelo.id)}
-              className="text-[10px] text-red-400 hover:text-red-600 font-semibold">
+              className="text-[10px] text-[#f0624f] hover:text-[#f0624f] font-semibold">
               Eliminar
             </button>
           </div>
@@ -381,8 +382,8 @@ export default function ModelosPage() {
           <p className="text-xs text-[#aca89f] mt-0.5">Catálogo de imágenes para el PDF de entrega</p>
         </div>
         <button onClick={() => setModal(true)}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
-          style={{ background: ACCENT }}>
+          className="flex items-center gap-2 text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
+          style={{ background: ACCENT, color: INK }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -407,11 +408,11 @@ export default function ModelosPage() {
       </div>
 
       {/* Info */}
-      <div className="bg-violet-50 border border-violet-200 rounded-lg px-4 py-3 flex gap-3 items-start">
-        <span className="text-violet-500 text-base mt-0.5">ℹ</span>
+      <div className="bg-[#d5befa] border border-[#d5befa] rounded-lg px-4 py-3 flex gap-3 items-start">
+        <span className="text-[#d5befa] text-base mt-0.5">ℹ</span>
         <div>
-          <p className="text-xs font-bold text-violet-800">¿Cómo funciona?</p>
-          <p className="text-xs text-violet-700 mt-0.5">
+          <p className="text-xs font-bold text-[#261b07]">¿Cómo funciona?</p>
+          <p className="text-xs text-[#261b07] mt-0.5">
             Agrega modelos con sus imágenes recortadas. Al crear una entrega podrás seleccionar el modelo
             y la imagen aparecerá en el cuadro del PDF (<strong>130×100 pt</strong>).
             La herramienta de recorte muestra exactamente esa proporción para que ajustes la imagen perfectamente.
@@ -433,9 +434,9 @@ export default function ModelosPage() {
           {[['todos', 'Todos'], ['predefinidos', 'Predefinidos'], ['personalizados', 'Personalizados']].map(([val, lbl]) => (
             <button key={val} onClick={() => setTab(val)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                tab === val ? 'text-white border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#e3dfd5] hover:border-[#d5d2cd]'
+                tab === val ? 'border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#e3dfd5] hover:border-[#d5d2cd]'
               }`}
-              style={tab === val ? { background: ACCENT } : {}}>
+              style={tab === val ? { background: ACCENT, color: INK } : {}}>
               {lbl}
             </button>
           ))}
