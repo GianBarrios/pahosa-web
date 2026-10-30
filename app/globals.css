@@ -1,4 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+
+/* ── Tema "Runway" — papel kraft cálido, acento ámbar ── */
+@theme {
+  --color-cream-canvas:   #f8f7f5;
+  --color-pure-paper:     #ffffff;
+  --color-linen-border:   #e3dfd5;
+  --color-stone-mist:     #d5d2cd;
+  --color-warm-ash:       #aca89f;
+  --color-driftwood:      #8f897e;
+  --color-bark:           #61594a;
+  --color-espresso:       #261b07;
+  --color-amber-signal:   #f9a600;
+  --color-burnished-gold: #e89b01;
+  --color-terracotta:     #f0624f;
+  --color-wisteria:       #d5befa;
+  --color-honey-wash:     #f8da9d;
+}
 
 * {
   box-sizing: border-box;
@@ -9,16 +27,18 @@ html, body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-cream-canvas);
+  color: var(--color-espresso);
 }
 
-/* ── Scrollbar personalizado ── */
+/* ── Scrollbar personalizado (tonos cálidos) ── */
 ::-webkit-scrollbar        { width: 6px; height: 6px; }
-::-webkit-scrollbar-track  { background: #dde3ed; }
-::-webkit-scrollbar-thumb  { background: #94a3b8; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #64748b; }
+::-webkit-scrollbar-track  { background: #ece8e0; }
+::-webkit-scrollbar-thumb  { background: var(--color-warm-ash); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-driftwood); }
 
 /* ── Animaciones suaves (solo propiedades seguras) ── */
 button, a, input, select, textarea {
@@ -27,34 +47,34 @@ button, a, input, select, textarea {
               transform 150ms ease;
 }
 
-/* ── Focus ring mejorado ── */
+/* ── Focus ring mejorado (ámbar) ── */
 input:focus, select:focus, textarea:focus, button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+  box-shadow: 0 0 0 3px rgba(249, 166, 0, 0.3);
 }
 
-/* ── Sidebar gradient ── */
+/* ── Sidebar gradient (identidad de marca, se conserva en verde) ── */
 .sidebar-bg {
   background: linear-gradient(180deg, #0d2818 0%, #14432a 50%, #0f3621 100%);
 }
 
 /* ── Fondo principal del dashboard ── */
 .dash-bg {
-  background-color: #e4e9f0;
+  background-color: var(--color-cream-canvas);
 }
 
-/* ── Card hover lift ── */
+/* ── Card hover lift (sombra cálida) ── */
 .card-hover {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px rgba(0,0,0,0.15), 0 4px 8px -2px rgba(0,0,0,0.08);
+  box-shadow: 0 12px 28px -6px rgba(38,27,7,0.16), 0 4px 8px -2px rgba(38,27,7,0.08);
 }
 
 /* ── Fila de tabla ── */
 .table-row:hover {
-  background-color: #f0faf4;
+  background-color: #fbf0d9; /* honey wash muy tenue */
 }
 
 /* ── Animación de entrada de modal ── */
@@ -94,8 +114,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #f1f5f9;
-  border-left: 4px solid #16a34a;
+  background: var(--color-linen-border);
+  border-left: 4px solid var(--color-amber-signal);
   border-radius: 0 8px 8px 0;
   padding: 6px 12px;
   margin-top: 16px;
@@ -105,7 +125,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 .sec-form span {
   font-size: 11px;
   font-weight: 700;
-  color: #374151;
+  color: var(--color-espresso);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }

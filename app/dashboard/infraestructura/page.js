@@ -25,10 +25,10 @@ function Spinner() {
 
 function SinDatos({ emoji, texto, sub }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
+    <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm py-20 text-center">
       <p className="text-4xl mb-3">{emoji}</p>
-      <p className="text-slate-600 font-bold text-sm">{texto}</p>
-      {sub && <p className="text-slate-400 text-xs mt-1">{sub}</p>}
+      <p className="text-[#61594a] font-bold text-sm">{texto}</p>
+      {sub && <p className="text-[#aca89f] text-xs mt-1">{sub}</p>}
     </div>
   );
 }
@@ -36,13 +36,13 @@ function SinDatos({ emoji, texto, sub }) {
 function Campo({ label, value, onChange, placeholder = '', optional, mono, type = 'text' }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1">
-        {label}{optional && <span className="text-slate-400 font-normal ml-1">(opcional)</span>}
+      <label className="block text-xs font-semibold text-[#61594a] mb-1">
+        {label}{optional && <span className="text-[#aca89f] font-normal ml-1">(opcional)</span>}
       </label>
       <input type={type} value={value}
         onChange={e => onChange(mono ? e.target.value : e.target.value.toUpperCase())}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-sky-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
+        className={`w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white focus:border-sky-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
     </div>
   );
 }
@@ -50,12 +50,12 @@ function Campo({ label, value, onChange, placeholder = '', optional, mono, type 
 function Chips({ label, opciones, valor, onChange }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1.5">{label}</label>
+      <label className="block text-xs font-semibold text-[#61594a] mb-1.5">{label}</label>
       <div className="flex flex-wrap gap-2">
         {opciones.map(o => (
           <button key={o} type="button" onClick={() => onChange(valor === o ? '' : o)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-              valor === o ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-sky-300'
+              valor === o ? 'text-white border-transparent' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-sky-300'
             }`}
             style={valor === o ? { background: '#0EA5E9' } : {}}>
             {o}
@@ -82,11 +82,11 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
           </button>
         </div>
         <form onSubmit={onSubmit} className="flex-1 p-6 space-y-4">
-          {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
           {children}
-          <div className="sticky bottom-0 bg-white border-t border-slate-100 pt-4 pb-2 -mx-6 px-6 mt-4">
+          <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 pb-2 -mx-6 px-6 mt-4">
             <button type="submit" disabled={guardando}
-              className="w-full text-white font-bold rounded-xl py-3 text-sm disabled:opacity-40"
+              className="w-full text-white font-bold rounded-lg py-3 text-sm disabled:opacity-40"
               style={{ background: ACCENT }}>
               {guardando ? 'Guardando...' : '💾 Guardar'}
             </button>
@@ -99,15 +99,15 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
 
 function SearchBar({ busqueda, setBusqueda, placeholder }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+    <div className="bg-white border border-[#e3dfd5] rounded-lg p-4 shadow-sm">
       <div className="relative">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-sky-400" />
+          className="w-full pl-10 pr-10 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:outline-none focus:border-sky-400" />
         {busqueda && (
-          <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">✕</button>
+          <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07] text-xs">✕</button>
         )}
       </div>
     </div>
@@ -119,7 +119,7 @@ function BadgeEstado({ estado }) {
     'Activo':            'bg-sky-50 text-sky-700 border-sky-200',
     'En mantenimiento':  'bg-amber-50 text-amber-700 border-amber-200',
     'Fuera de servicio': 'bg-red-50 text-red-600 border-red-200',
-    'Baja':              'bg-slate-100 text-slate-500 border-slate-300',
+    'Baja':              'bg-[#e3dfd5] text-[#8f897e] border-[#d5d2cd]',
   };
   return (
     <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 ${cls[estado] || cls['Baja']}`}>{estado}</span>
@@ -191,9 +191,9 @@ function TabTorres() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} torre{filtrados.length !== 1 ? 's' : ''}</p>
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} torre{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+          className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
           style={{ background: ACCENT }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -207,29 +207,29 @@ function TabTorres() {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="🗼" texto="Sin torres registradas" sub={busqueda ? 'Prueba con otro término' : 'Registra la primera torre'} />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Finca</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Altura</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Ubicación</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Estado</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+                <tr className="border-b border-[#e3dfd5] bg-[#f8f7f5]">
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">Finca</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden sm:table-cell">Altura</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden md:table-cell">Ubicación</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden sm:table-cell">Estado</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800">🗼 {r.finca || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell">{r.altura || '—'}</td>
-                    <td className="px-4 py-3 text-slate-500 text-xs hidden md:table-cell">{r.ubicacion || '—'}</td>
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
+                    <td className="px-4 py-3 font-semibold text-[#261b07]">🗼 {r.finca || '—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden sm:table-cell">{r.altura || '—'}</td>
+                    <td className="px-4 py-3 text-[#8f897e] text-xs hidden md:table-cell">{r.ubicacion || '—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell"><BadgeEstado estado={r.estado} /></td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
-                        <span className="text-slate-200">|</span>
+                        <span className="text-[#e3dfd5]">|</span>
                         <button onClick={() => eliminar(r.id)} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
                       </div>
                     </td>
@@ -270,11 +270,11 @@ const TIPO_COLORS  = {
 
 function CeldaPassword({ valor }) {
   const [ver, setVer] = useState(false);
-  if (!valor) return <span className="text-slate-300 text-xs">—</span>;
+  if (!valor) return <span className="text-[#d5d2cd] text-xs">—</span>;
   return (
     <span className="flex items-center gap-1.5">
-      <span className="font-mono text-xs text-slate-700">{ver ? valor : '••••••••'}</span>
-      <button type="button" onClick={() => setVer(v => !v)} className="text-slate-400 hover:text-slate-700 text-[11px]">
+      <span className="font-mono text-xs text-[#261b07]">{ver ? valor : '••••••••'}</span>
+      <button type="button" onClick={() => setVer(v => !v)} className="text-[#aca89f] hover:text-[#261b07] text-[11px]">
         {ver ? '🙈' : '👁️'}
       </button>
     </span>
@@ -381,17 +381,17 @@ function TabAntenas() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
         <div className="flex items-center gap-2">
           <button onClick={descargarExcel} disabled={items.length === 0}
-            className="flex items-center gap-1.5 text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 hover:bg-slate-50 text-slate-600 transition-colors disabled:opacity-40">
+            className="flex items-center gap-1.5 text-xs font-semibold border border-[#e3dfd5] rounded-lg px-3 py-2 hover:bg-[#f8f7f5] text-[#61594a] transition-colors disabled:opacity-40">
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
             </svg>
             Descargar .xlsx
           </button>
           <button onClick={abrirNuevo}
-            className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+            className="flex items-center gap-2 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm"
             style={{ background: ACCENT }}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -406,45 +406,45 @@ function TabAntenas() {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="📡" texto="Sin antenas registradas" sub={busqueda ? 'Prueba con otro término' : 'Registra la primera antena'} />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Ubicación</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Nombre</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Tipo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">IP</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Frecuencia</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Modelo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">MAC</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Firmware</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Coordenada</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Usuario</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden 2xl:table-cell">Contraseña</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+                <tr className="border-b border-[#e3dfd5] bg-[#f8f7f5]">
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">Ubicación</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden sm:table-cell">Nombre</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden sm:table-cell">Tipo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden md:table-cell">IP</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden md:table-cell">Frecuencia</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden lg:table-cell">Modelo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden lg:table-cell">MAC</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden xl:table-cell">Firmware</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden xl:table-cell">Coordenada</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden xl:table-cell">Usuario</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden 2xl:table-cell">Contraseña</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800">📡 {r.ubicacion || '—'}</td>
-                    <td className="px-4 py-3 text-slate-700 text-xs hidden sm:table-cell">{r.nombre || '—'}</td>
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
+                    <td className="px-4 py-3 font-semibold text-[#261b07]">📡 {r.ubicacion || '—'}</td>
+                    <td className="px-4 py-3 text-[#261b07] text-xs hidden sm:table-cell">{r.nombre || '—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{r.tipo}</span> : '—'}
+                      {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-[#e3dfd5] text-[#61594a] border-[#e3dfd5]'}`}>{r.tipo}</span> : '—'}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-700 hidden md:table-cell">{r.ip || '—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#261b07] hidden md:table-cell">{r.ip || '—'}</td>
                     <td className="px-4 py-3 text-xs text-sky-700 font-medium hidden md:table-cell">{r.frecuencia || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell">{r.modelo || '—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500 hidden lg:table-cell">{r.mac || '—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell">{r.firmware || '—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500 hidden xl:table-cell">{r.coordenada || '—'}</td>
-                    <td className="px-4 py-3 text-slate-700 text-xs hidden xl:table-cell">{r.usuario || '—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden lg:table-cell">{r.modelo || '—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#8f897e] hidden lg:table-cell">{r.mac || '—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden xl:table-cell">{r.firmware || '—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#8f897e] hidden xl:table-cell">{r.coordenada || '—'}</td>
+                    <td className="px-4 py-3 text-[#261b07] text-xs hidden xl:table-cell">{r.usuario || '—'}</td>
                     <td className="px-4 py-3 hidden 2xl:table-cell"><CeldaPassword valor={r.contrasena} /></td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
-                        <span className="text-slate-200">|</span>
+                        <span className="text-[#e3dfd5]">|</span>
                         <button onClick={() => eliminar(r.id)} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
                       </div>
                     </td>
@@ -467,22 +467,22 @@ function TabAntenas() {
 
           {/* 3. IP — solo números */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🌐 IP <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">🌐 IP <span className="text-[#aca89f] font-normal">(opcional)</span></label>
             <input type="text" inputMode="decimal" value={form.ip}
               onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="192.168.1.1"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
+              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
           </div>
 
           {/* 4. Frecuencia — solo números + MHz automático */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📶 Frecuencia <span className="text-slate-400 font-normal">(opcional)</span></label>
-            <div className="flex items-center border border-slate-300 rounded-xl overflow-hidden focus-within:border-sky-400 bg-white">
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">📶 Frecuencia <span className="text-[#aca89f] font-normal">(opcional)</span></label>
+            <div className="flex items-center border border-[#d5d2cd] rounded-lg overflow-hidden focus-within:border-sky-400 bg-white">
               <input type="text" inputMode="numeric" value={form.frecuencia}
                 onChange={e => set('frecuencia')(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="5180"
                 className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-transparent focus:outline-none" />
-              <span className="px-3 py-2.5 text-xs font-bold text-slate-400 bg-slate-50 border-l border-slate-200 select-none">MHz</span>
+              <span className="px-3 py-2.5 text-xs font-bold text-[#aca89f] bg-[#f8f7f5] border-l border-[#e3dfd5] select-none">MHz</span>
             </div>
           </div>
 
@@ -494,14 +494,14 @@ function TabAntenas() {
 
           {/* 7. Contraseña */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🔑 Contraseña <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">🔑 Contraseña <span className="text-[#aca89f] font-normal">(opcional)</span></label>
             <div className="relative">
               <input type={form._verPw ? 'text' : 'password'} value={form.contrasena}
                 onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo"
                 autoComplete="off"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
+                className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
               <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07] text-sm">
                 {form._verPw ? '🙈' : '👁️'}
               </button>
             </div>
@@ -518,11 +518,11 @@ function TabAntenas() {
 
           {/* 11. MAC */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🔌 MAC <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">🔌 MAC <span className="text-[#aca89f] font-normal">(opcional)</span></label>
             <input type="text" value={form.mac}
               onChange={e => set('mac')(e.target.value.toUpperCase().replace(/[^0-9A-F:]/g, ''))}
               placeholder="AA:BB:CC:DD:EE:FF"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-sky-400 focus:outline-none" />
+              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-sky-400 focus:outline-none" />
           </div>
 
         </PanelModal>
@@ -603,9 +603,9 @@ function TabIPs() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} IP{filtrados.length !== 1 ? 's' : ''} en uso</p>
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} IP{filtrados.length !== 1 ? 's' : ''} en uso</p>
         <button onClick={cargar}
-          className="flex items-center gap-1.5 text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 hover:bg-slate-50 text-slate-600 transition-colors">
+          className="flex items-center gap-1.5 text-xs font-semibold border border-[#e3dfd5] rounded-lg px-3 py-2 hover:bg-[#f8f7f5] text-[#61594a] transition-colors">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
           </svg>
@@ -614,7 +614,7 @@ function TabIPs() {
       </div>
 
       {/* Nota informativa */}
-      <div className="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-3 flex gap-3 items-start">
+      <div className="bg-sky-50 border border-sky-200 rounded-lg px-4 py-3 flex gap-3 items-start">
         <span className="text-sky-500 text-base mt-0.5">ℹ</span>
         <p className="text-xs text-sky-700">
           Vista consolidada de todas las IPs registradas en <strong>Equipos de cómputo</strong>, <strong>Antenas</strong> e <strong>Impresoras</strong>.
@@ -622,20 +622,20 @@ function TabIPs() {
         </p>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-[#e3dfd5] rounded-lg p-4 shadow-sm">
         <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar IP, nombre, activo, MAC..." value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-sky-400" />
+            className="w-full pl-10 pr-10 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:outline-none focus:border-sky-400" />
           {busqueda && (
-            <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">✕</button>
+            <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07] text-xs">✕</button>
           )}
         </div>
         <select value={filtroFuente} onChange={e => setFiltroFuente(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none min-w-[140px] text-slate-700">
+          className="border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none min-w-[140px] text-[#261b07]">
           <option value="">Todas las fuentes</option>
           <option value="Cómputo">Cómputo</option>
           <option value="Antena">Antena</option>
@@ -646,36 +646,36 @@ function TabIPs() {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="🌐" texto="Sin IPs registradas" sub="Las IPs se agregan desde los módulos Equipos, Antenas e Impresoras" />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">IP</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Fuente</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Equipo / Nombre</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Activo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Ubicación</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">MAC</th>
+                <tr className="border-b border-[#e3dfd5] bg-[#f8f7f5]">
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">IP</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden sm:table-cell">Fuente</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">Equipo / Nombre</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden md:table-cell">Activo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden lg:table-cell">Ubicación</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide hidden xl:table-cell">MAC</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map((r, i) => (
-                  <tr key={i} className="hover:bg-slate-50 transition-colors">
+                  <tr key={i} className="hover:bg-[#f8f7f5] transition-colors">
                     <td className="px-4 py-3">
-                      <span className="font-mono text-sm font-bold text-slate-800">{r.ip}</span>
+                      <span className="font-mono text-sm font-bold text-[#261b07]">{r.ip}</span>
                     </td>
                     <td className="px-4 py-3 hidden sm:table-cell">
                       <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 ${FUENTE_BADGE[r.fuente] || ''}`}>
                         {r.fuente}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-700 text-xs font-medium">{r.nombre}</td>
+                    <td className="px-4 py-3 text-[#261b07] text-xs font-medium">{r.nombre}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       <span className="font-mono text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5">{r.activo}</span>
                     </td>
-                    <td className="px-4 py-3 text-slate-500 text-xs hidden lg:table-cell">{r.ubicacion}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500 hidden xl:table-cell">{r.mac}</td>
+                    <td className="px-4 py-3 text-[#8f897e] text-xs hidden lg:table-cell">{r.ubicacion}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#8f897e] hidden xl:table-cell">{r.mac}</td>
                   </tr>
                 ))}
               </tbody>
@@ -694,7 +694,7 @@ export default function InfraestructuraPage() {
   const [categoria, setCategoria] = useState('torres');
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#f8f7f5]">
       {/* Banner con pestañas — mismo estilo que Inventario */}
       <div className="bg-gradient-to-r from-[#062236] to-[#083354] px-6 pt-5 pb-0">
         <div className="max-w-7xl mx-auto">

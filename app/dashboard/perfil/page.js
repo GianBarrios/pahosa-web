@@ -65,22 +65,22 @@ export default function PerfilPage() {
 
       {/* Encabezado */}
       <div>
-        <h1 className="text-xl font-black text-slate-800">Mi Perfil</h1>
-        <p className="text-sm text-slate-400 mt-0.5">Información de tu cuenta y seguridad</p>
+        <h1 className="text-xl font-black text-[#261b07]">Mi Perfil</h1>
+        <p className="text-sm text-[#aca89f] mt-0.5">Información de tu cuenta y seguridad</p>
       </div>
 
       {/* Tarjeta de usuario */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
-        <div className={`w-14 h-14 ${avatarColor} rounded-2xl flex items-center justify-center font-bold text-white text-lg shrink-0`}>
+      <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5 flex items-center gap-4">
+        <div className={`w-14 h-14 ${avatarColor} rounded-lg flex items-center justify-center font-bold text-white text-lg shrink-0`}>
           {iniciales}
         </div>
         <div>
-          <p className="text-slate-800 font-bold text-base">{nombre}</p>
-          <p className="text-slate-400 text-sm mt-0.5">{perfil?.email || '—'}</p>
+          <p className="text-[#261b07] font-bold text-base">{nombre}</p>
+          <p className="text-[#aca89f] text-sm mt-0.5">{perfil?.email || '—'}</p>
           <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 mt-1.5 border ${
             esSupervisor
               ? 'bg-amber-50 text-amber-700 border-amber-200'
-              : 'bg-slate-100 text-slate-600 border-slate-200'
+              : 'bg-[#e3dfd5] text-[#61594a] border-[#e3dfd5]'
           }`}>
             {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
           </span>
@@ -88,7 +88,7 @@ export default function PerfilPage() {
       </div>
 
       {/* Formulario cambio de contraseña */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
         <div className="flex items-center gap-2 mb-5">
           <div className="w-8 h-8 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center">
             <svg className="w-4 h-4 text-[#1A6B35]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -96,13 +96,13 @@ export default function PerfilPage() {
             </svg>
           </div>
           <div>
-            <h2 className="text-sm font-bold text-slate-800">Cambiar contraseña</h2>
-            <p className="text-xs text-slate-400">Mínimo 8 caracteres</p>
+            <h2 className="text-sm font-bold text-[#261b07]">Cambiar contraseña</h2>
+            <p className="text-xs text-[#aca89f]">Mínimo 8 caracteres</p>
           </div>
         </div>
 
         {exito && (
-          <div className="flex items-start gap-2.5 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-4">
+          <div className="flex items-start gap-2.5 bg-green-50 border border-green-200 rounded-lg px-4 py-3 mb-4">
             <svg className="w-4 h-4 text-green-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
@@ -114,7 +114,7 @@ export default function PerfilPage() {
 
           {/* Nueva contraseña */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Nueva contraseña</label>
+            <label className="block text-sm font-medium text-[#261b07] mb-1.5">Nueva contraseña</label>
             <div className="relative">
               <input
                 type={verPass ? 'text' : 'password'}
@@ -123,10 +123,10 @@ export default function PerfilPage() {
                 placeholder="Mínimo 8 caracteres"
                 required
                 minLength={8}
-                className="w-full pr-11 pl-4 py-2.5 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-slate-50 focus:bg-white focus:border-green-500 focus:outline-none"
+                className="w-full pr-11 pl-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm text-[#261b07] placeholder-[#aca89f] bg-[#f8f7f5] focus:bg-white focus:border-green-500 focus:outline-none"
               />
               <button type="button" onClick={() => setVerPass(v => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#61594a] p-0.5">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   {verPass
                     ? <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
@@ -140,29 +140,29 @@ export default function PerfilPage() {
               <div className="mt-2 flex items-center gap-1">
                 {[1,2,3,4].map(i => (
                   <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
-                    nuevaPass.length >= i * 2 ? barColor : 'bg-slate-200'
+                    nuevaPass.length >= i * 2 ? barColor : 'bg-[#e3dfd5]'
                   }`} />
                 ))}
-                <span className="text-xs text-slate-400 ml-1">{fortaleza}</span>
+                <span className="text-xs text-[#aca89f] ml-1">{fortaleza}</span>
               </div>
             )}
           </div>
 
           {/* Confirmar contraseña */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirmar contraseña</label>
+            <label className="block text-sm font-medium text-[#261b07] mb-1.5">Confirmar contraseña</label>
             <input
               type={verPass ? 'text' : 'password'}
               value={confirmaPass}
               onChange={e => { setConfirmaPass(e.target.value); setExito(false); }}
               placeholder="Repite la contraseña"
               required
-              className={`w-full px-4 py-2.5 border rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-slate-50 focus:bg-white focus:outline-none ${
+              className={`w-full px-4 py-2.5 border rounded-lg text-sm text-[#261b07] placeholder-[#aca89f] bg-[#f8f7f5] focus:bg-white focus:outline-none ${
                 confirmaPass && nuevaPass !== confirmaPass
                   ? 'border-red-300 focus:border-red-400'
                   : confirmaPass && nuevaPass === confirmaPass
                   ? 'border-green-400 focus:border-green-500'
-                  : 'border-slate-300 focus:border-green-500'
+                  : 'border-[#d5d2cd] focus:border-green-500'
               }`}
             />
             {confirmaPass && nuevaPass === confirmaPass && (
@@ -177,7 +177,7 @@ export default function PerfilPage() {
 
           {/* Error */}
           {error && (
-            <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+            <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
               <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>
@@ -189,7 +189,7 @@ export default function PerfilPage() {
           <button
             type="submit"
             disabled={guardando || nuevaPass !== confirmaPass || nuevaPass.length < 8}
-            className="w-full bg-[#1A6B35] hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
+            className="w-full bg-[#1A6B35] hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
           >
             {guardando ? (
               <>

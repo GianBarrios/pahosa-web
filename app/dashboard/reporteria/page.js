@@ -206,24 +206,24 @@ function energiaAFila(r, seq) {
 
 function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando, onDescargar, descargando, breakdown }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
       <div className={`h-1.5 ${colorBand}`} />
 
       <div className="p-6">
         <div className="flex items-center gap-3 mb-1">
           <span className="text-2xl">{icono}</span>
-          <h2 className="text-lg font-bold text-slate-900">{titulo}</h2>
+          <h2 className="text-lg font-bold text-[#261b07]">{titulo}</h2>
         </div>
-        <p className="text-sm text-slate-500 mb-5 ml-10">{descripcion}</p>
+        <p className="text-sm text-[#8f897e] mb-5 ml-10">{descripcion}</p>
 
         {/* Contador principal */}
         <div className="flex items-center gap-3 mb-3">
           {cargando ? (
-            <span className="text-sm text-slate-400">Cargando registros...</span>
+            <span className="text-sm text-[#aca89f]">Cargando registros...</span>
           ) : (
             <>
-              <span className="text-3xl font-black text-slate-800">{datos.length.toLocaleString()}</span>
-              <span className="text-sm text-slate-500">registro{datos.length !== 1 ? 's' : ''} disponible{datos.length !== 1 ? 's' : ''}</span>
+              <span className="text-3xl font-black text-[#261b07]">{datos.length.toLocaleString()}</span>
+              <span className="text-sm text-[#8f897e]">registro{datos.length !== 1 ? 's' : ''} disponible{datos.length !== 1 ? 's' : ''}</span>
             </>
           )}
         </div>
@@ -232,10 +232,10 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
         {breakdown && !cargando && (
           <div className="flex flex-wrap gap-2 mb-5">
             {breakdown.map(b => (
-              <span key={b.label} className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600">
+              <span key={b.label} className="inline-flex items-center gap-1 bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg px-2.5 py-1 text-xs font-semibold text-[#61594a]">
                 <span>{b.emoji}</span>
                 <span>{b.label}</span>
-                <span className="text-slate-400 font-normal">({b.n})</span>
+                <span className="text-[#aca89f] font-normal">({b.n})</span>
               </span>
             ))}
           </div>
@@ -247,7 +247,7 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
         <button
           onClick={onDescargar}
           disabled={cargando || descargando || datos.length === 0}
-          className="w-full flex items-center justify-center gap-2.5 bg-green-700 hover:bg-green-600 active:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl py-3 transition-colors shadow-sm"
+          className="w-full flex items-center justify-center gap-2.5 bg-green-700 hover:bg-green-600 active:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-lg py-3 transition-colors shadow-sm"
         >
           {descargando ? (
             <>
@@ -413,7 +413,7 @@ export default function ReporteriaPage() {
       <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center">
               <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
               </svg>
@@ -425,7 +425,7 @@ export default function ReporteriaPage() {
           </div>
 
           {/* Aviso de acceso restringido */}
-          <div className="mt-4 flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 rounded-xl px-4 py-2.5 w-fit">
+          <div className="mt-4 flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 rounded-lg px-4 py-2.5 w-fit">
             <svg className="w-4 h-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
@@ -481,11 +481,11 @@ export default function ReporteriaPage() {
         </div>
 
         {/* Nota informativa */}
-        <div className="mt-6 flex items-start gap-3 bg-slate-100 border border-slate-200 rounded-xl px-4 py-3">
-          <svg className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <div className="mt-6 flex items-start gap-3 bg-[#e3dfd5] border border-[#e3dfd5] rounded-lg px-4 py-3">
+          <svg className="w-4 h-4 text-[#8f897e] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
           </svg>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#61594a]">
             Los reportes incluyen <strong>todos los registros</strong> almacenados hasta el momento. El archivo se descarga directamente en tu equipo en formato <strong>.xlsx</strong> compatible con Excel y Google Sheets.
           </p>
         </div>

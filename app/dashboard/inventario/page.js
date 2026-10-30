@@ -58,7 +58,7 @@ function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidd
   return (
     <th className={`text-left px-4 py-3 whitespace-nowrap ${hidden || ''}`}>
       <button ref={btnRef} onClick={abrir} data-col-filter
-        className={`flex items-center gap-1 group transition-colors ${activo ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-800'}`}>
+        className={`flex items-center gap-1 group transition-colors ${activo ? 'text-cyan-600' : 'text-[#8f897e] hover:text-[#261b07]'}`}>
         <span className="text-[11px] font-bold uppercase tracking-wide">{label}</span>
         {activo ? (
           <span className="bg-cyan-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shrink-0">
@@ -74,9 +74,9 @@ function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidd
       {abierto && (
         <div data-col-filter
           style={{ position: 'fixed', top: pos.top, left: pos.left, zIndex: 9999 }}
-          className="bg-white border border-slate-200 rounded-xl shadow-2xl w-56 max-h-64 overflow-y-auto">
-          <div className="sticky top-0 bg-white border-b border-slate-100 px-3 py-2 flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{label}</span>
+          className="bg-white border border-[#e3dfd5] rounded-lg shadow-2xl w-56 max-h-64 overflow-y-auto">
+          <div className="sticky top-0 bg-white border-b border-[#e3dfd5] px-3 py-2 flex items-center justify-between">
+            <span className="text-[10px] font-bold text-[#8f897e] uppercase tracking-wide">{label}</span>
             {seleccionados.length > 0 && (
               <button onClick={() => onChange(campo, [])} className="text-[10px] text-red-500 hover:text-red-700 font-semibold">
                 Limpiar
@@ -84,13 +84,13 @@ function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidd
             )}
           </div>
           {valoresUnicos.length === 0 ? (
-            <p className="px-3 py-3 text-xs text-slate-400 italic">Sin valores</p>
+            <p className="px-3 py-3 text-xs text-[#aca89f] italic">Sin valores</p>
           ) : (
             valoresUnicos.map(val => (
-              <label key={val} data-col-filter className="flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 cursor-pointer">
+              <label key={val} data-col-filter className="flex items-center gap-2.5 px-3 py-2 hover:bg-[#f8f7f5] cursor-pointer">
                 <input type="checkbox" checked={seleccionados.includes(val)} onChange={() => toggle(val)}
-                  className="w-3.5 h-3.5 rounded border-slate-300 accent-cyan-600" />
-                <span className="text-xs text-slate-700 truncate max-w-[160px]">{val}</span>
+                  className="w-3.5 h-3.5 rounded border-[#d5d2cd] accent-cyan-600" />
+                <span className="text-xs text-[#261b07] truncate max-w-[160px]">{val}</span>
               </label>
             ))
           )}
@@ -103,7 +103,7 @@ function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidd
 // th simple (sin filtro)
 function Th({ label, hidden }) {
   return (
-    <th className={`text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide whitespace-nowrap ${hidden || ''}`}>
+    <th className={`text-left px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide whitespace-nowrap ${hidden || ''}`}>
       {label}
     </th>
   );
@@ -114,7 +114,7 @@ function Th({ label, hidden }) {
 function TablaHeader({ cols, datos, filtros, onFiltroChange }) {
   return (
     <thead>
-      <tr className="border-b border-slate-100 bg-slate-50">
+      <tr className="border-b border-[#e3dfd5] bg-[#f8f7f5]">
         {cols.map(c => (
           c.campo && !c.noFiltro ? (
             <ColumnFilterTh key={c.label} label={c.label} campo={c.campo}
@@ -124,7 +124,7 @@ function TablaHeader({ cols, datos, filtros, onFiltroChange }) {
             <Th key={c.label} label={c.label} hidden={c.hidden} />
           )
         ))}
-        <th className="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+        <th className="px-4 py-3 text-[11px] font-bold text-[#8f897e] uppercase tracking-wide">Acciones</th>
       </tr>
     </thead>
   );
@@ -156,10 +156,10 @@ function Spinner() {
 
 function SinDatos({ emoji = '📭', texto, sub }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
+    <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm py-20 text-center">
       <p className="text-4xl mb-3">{emoji}</p>
-      <p className="text-slate-600 font-bold text-sm">{texto}</p>
-      {sub && <p className="text-slate-400 text-xs mt-1">{sub}</p>}
+      <p className="text-[#61594a] font-bold text-sm">{texto}</p>
+      {sub && <p className="text-[#aca89f] text-xs mt-1">{sub}</p>}
     </div>
   );
 }
@@ -167,11 +167,11 @@ function SinDatos({ emoji = '📭', texto, sub }) {
 function Campo({ label, value, onChange, placeholder = '', type = 'text', mono = false, upper = false }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
+      <label className="block text-xs font-semibold text-[#61594a] mb-1">{label}</label>
       <input type={type} value={value}
         onChange={e => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-white focus:border-cyan-500 focus:outline-none ${mono ? 'font-mono' : ''} ${upper ? 'uppercase' : ''}`} />
+        className={`w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm text-[#261b07] placeholder-[#aca89f] bg-white focus:border-cyan-500 focus:outline-none ${mono ? 'font-mono' : ''} ${upper ? 'uppercase' : ''}`} />
     </div>
   );
 }
@@ -179,12 +179,12 @@ function Campo({ label, value, onChange, placeholder = '', type = 'text', mono =
 function Chips({ label, opciones, valor, onChange }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
+      <label className="block text-xs font-semibold text-[#61594a] mb-1">{label}</label>
       <div className="flex flex-wrap gap-2">
         {opciones.map(o => (
           <button key={o} type="button" onClick={() => onChange(valor === o ? '' : o)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-              valor === o ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-cyan-400'
+              valor === o ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-[#f8f7f5] text-[#61594a] border-[#d5d2cd] hover:border-cyan-400'
             }`}>
             {o}
           </button>
@@ -195,7 +195,7 @@ function Chips({ label, opciones, valor, onChange }) {
 }
 
 function SecLabel({ titulo }) {
-  return <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-4 mb-2">{titulo}</p>;
+  return <p className="text-[10px] font-bold text-[#aca89f] uppercase tracking-widest mt-4 mb-2">{titulo}</p>;
 }
 
 function BadgeActivo({ valor }) {
@@ -206,7 +206,7 @@ function Acciones({ onEditar, onEliminar }) {
   return (
     <div className="flex items-center gap-2">
       <button onClick={onEditar} className="text-cyan-600 hover:text-cyan-800 text-xs font-semibold hover:underline">Editar</button>
-      <span className="text-slate-200">|</span>
+      <span className="text-[#e3dfd5]">|</span>
       <button onClick={onEliminar} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
     </div>
   );
@@ -217,7 +217,7 @@ function FiltrosActivosBanner({ filtros, onChange }) {
   if (!activos.length) return null;
   return (
     <div className="flex flex-wrap gap-2 items-center">
-      <span className="text-[11px] text-slate-400 font-semibold">Filtros activos:</span>
+      <span className="text-[11px] text-[#aca89f] font-semibold">Filtros activos:</span>
       {activos.map(([campo, vals]) =>
         vals.map(v => (
           <span key={`${campo}-${v}`}
@@ -239,23 +239,23 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#0d2818] sticky top-0 z-10">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#e3dfd5] bg-[#0d2818] sticky top-0 z-10">
           <div>
             <h2 className="text-base font-bold text-white">{titulo}</h2>
             <p className="text-xs text-green-300 mt-0.5">Inventario de equipos</p>
           </div>
-          <button onClick={onClose} className="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="text-[#d5d2cd] hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
           </button>
         </div>
         <form onSubmit={onSubmit} className="flex-1 p-6 space-y-4">
-          {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
           {children}
-          <div className="sticky bottom-0 bg-white border-t border-slate-200 pt-4 mt-4 -mx-6 px-6 pb-6">
+          <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 mt-4 -mx-6 px-6 pb-6">
             <button type="submit" disabled={guardando}
-              className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-300 text-white font-bold rounded-xl py-3 text-sm transition-colors">
+              className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-[#d5d2cd] text-white font-bold rounded-lg py-3 text-sm transition-colors">
               {guardando ? 'Guardando...' : '💾  Guardar cambios'}
             </button>
           </div>
@@ -268,18 +268,18 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
 // ── Barra de búsqueda común ───────────────────────────────────────────────────
 function SearchBar({ busqueda, setBusqueda, placeholder, extra }) {
   return (
-    <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+    <div className="flex flex-col sm:flex-row gap-3 bg-white border border-[#e3dfd5] rounded-lg p-4 shadow-sm">
       <div className="relative flex-1">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
         </svg>
         <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
+          className="w-full pl-10 pr-4 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-cyan-500 focus:outline-none" />
       </div>
       {extra}
       {busqueda && (
         <button onClick={() => setBusqueda('')}
-          className="text-xs text-slate-400 hover:text-slate-700 border border-slate-200 rounded-xl px-3 py-2">✕ Limpiar</button>
+          className="text-xs text-[#aca89f] hover:text-[#261b07] border border-[#e3dfd5] rounded-lg px-3 py-2">✕ Limpiar</button>
       )}
     </div>
   );
@@ -382,8 +382,8 @@ function TabComputo({ perfil }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo equipo
         </button>
@@ -394,23 +394,23 @@ function TabComputo({ perfil }) {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="💻" texto="Sin equipos" sub="Prueba ajustando los filtros de columna o la búsqueda" />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <TablaHeader cols={COLS_COMPUTO} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
                     <td className="px-4 py-3"><BadgeActivo valor={r.activo} /></td>
                     <td className="px-4 py-3 hidden sm:table-cell">
                       {r.tipo ? <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-full px-2 py-0.5">{r.tipo}</span> : '—'}
                     </td>
-                    <td className="px-4 py-3 font-medium text-slate-800 hidden sm:table-cell">{r.marca||'—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden md:table-cell">{r.modelo||'—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden lg:table-cell">{r.serie||'—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell">{r.host||'—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden xl:table-cell">{r.ip||'—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell max-w-[140px] truncate">{r.empresa||'—'}</td>
+                    <td className="px-4 py-3 font-medium text-[#261b07] hidden sm:table-cell">{r.marca||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden md:table-cell">{r.modelo||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#61594a] hidden lg:table-cell">{r.serie||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden lg:table-cell">{r.host||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#61594a] hidden xl:table-cell">{r.ip||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden xl:table-cell max-w-[140px] truncate">{r.empresa||'—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       {r.estado ? <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5">{r.estado}</span> : '—'}
                     </td>
@@ -434,9 +434,9 @@ function TabComputo({ perfil }) {
           <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} upper />
           <Campo label="Orden C" value={form.ordenC} onChange={set('ordenC')} />
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">Estado</label>
             <select value={form.estado} onChange={e => set('estado')(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none">
+              className="w-full border border-[#d5d2cd] rounded-lg px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none">
               {['Nuevo','Activo','Reparación','Proceso de baja','Baja'].map(op => (
                 <option key={op} value={op}>{op}</option>
               ))}
@@ -520,21 +520,21 @@ function TarjetaCapacidad({ items }) {
   });
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">🧊 Por capacidad (BTU)</p>
+    <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-4">
+      <p className="text-xs font-bold text-[#8f897e] uppercase tracking-wide mb-3">🧊 Por capacidad (BTU)</p>
       <div className="flex items-center gap-4">
         <div className="relative w-24 h-24 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops.join(', ')})` }}>
           <div className="absolute inset-[10px] rounded-full bg-white flex flex-col items-center justify-center">
-            <span className="text-lg font-black text-slate-800 leading-none">{total}</span>
-            <span className="text-[9px] text-slate-400 font-semibold">equipos</span>
+            <span className="text-lg font-black text-[#261b07] leading-none">{total}</span>
+            <span className="text-[9px] text-[#aca89f] font-semibold">equipos</span>
           </div>
         </div>
         <div className="flex-1 min-w-0 space-y-1.5">
           {porCap.map(d => (
             <div key={d.cap} className="flex items-center gap-1.5 text-xs">
               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
-              <span className="text-slate-600 font-medium truncate flex-1">{d.cap === 'Sin capacidad' ? d.cap : `${d.cap} BTU`}</span>
-              <span className="font-bold text-slate-800 shrink-0">{d.n}</span>
+              <span className="text-[#61594a] font-medium truncate flex-1">{d.cap === 'Sin capacidad' ? d.cap : `${d.cap} BTU`}</span>
+              <span className="font-bold text-[#261b07] shrink-0">{d.n}</span>
             </div>
           ))}
         </div>
@@ -554,19 +554,19 @@ function TarjetaDesglose({ titulo, emoji, items, campo, etiquetaVacio }) {
   const max = conteos.length ? conteos[0][1] : 0;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">{emoji} {titulo}</p>
+    <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-4">
+      <p className="text-xs font-bold text-[#8f897e] uppercase tracking-wide mb-3">{emoji} {titulo}</p>
       {total === 0 ? (
-        <p className="text-xs text-slate-400 italic">Sin datos</p>
+        <p className="text-xs text-[#aca89f] italic">Sin datos</p>
       ) : (
         <div className="space-y-2.5">
           {conteos.map(([nombre, n], i) => (
             <div key={nombre}>
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-slate-600 font-medium truncate pr-2">{nombre}</span>
-                <span className="font-bold text-slate-800 shrink-0">{n}</span>
+                <span className="text-[#61594a] font-medium truncate pr-2">{nombre}</span>
+                <span className="font-bold text-[#261b07] shrink-0">{n}</span>
               </div>
-              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-2 bg-[#e3dfd5] rounded-full overflow-hidden">
                 <div className="h-full rounded-full" style={{
                   width: `${(n / max) * 100}%`,
                   background: nombre === 'Otros' ? '#94a3b8' : CAT_COLORS[i],
@@ -645,8 +645,8 @@ function TabAC({ perfil }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo equipo
         </button>
@@ -667,33 +667,33 @@ function TabAC({ perfil }) {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="❄️" texto="Sin equipos de A/C" sub="Prueba ajustando los filtros" />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <TablaHeader cols={COLS_AC} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
                     <td className="px-4 py-3"><BadgeActivo valor={r.activo} /></td>
                     <td className="px-4 py-3">
                       <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
                         (r.estado || 'Activo') === 'Activo'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-slate-100 text-slate-600 border-slate-300'
+                          : 'bg-[#e3dfd5] text-[#61594a] border-[#d5d2cd]'
                       }`}>
                         {r.estado || 'Activo'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-700 hidden sm:table-cell">{r.marca||'—'}</td>
+                    <td className="px-4 py-3 text-[#261b07] hidden sm:table-cell">{r.marca||'—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
-                      {r.capacidad ? <span className="text-xs font-semibold bg-slate-100 text-slate-600 rounded-lg px-2 py-0.5">{r.capacidad} BTU</span> : '—'}
+                      {r.capacidad ? <span className="text-xs font-semibold bg-[#e3dfd5] text-[#61594a] rounded-lg px-2 py-0.5">{r.capacidad} BTU</span> : '—'}
                     </td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell max-w-[150px] truncate">{r.empresa||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden lg:table-cell max-w-[150px] truncate">{r.empresa||'—'}</td>
                     <td className="px-4 py-3 hidden lg:table-cell">
                       {r.area ? <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-full px-2 py-0.5">{r.area}</span> : '—'}
                     </td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell">{r.cultivo||'—'}</td>
-                    <td className="px-4 py-3 text-slate-500 text-xs hidden xl:table-cell max-w-[120px] truncate">{r.ubicacion||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden xl:table-cell">{r.cultivo||'—'}</td>
+                    <td className="px-4 py-3 text-[#8f897e] text-xs hidden xl:table-cell max-w-[120px] truncate">{r.ubicacion||'—'}</td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
                 ))}
@@ -724,7 +724,7 @@ function TabAC({ perfil }) {
           <Campo label="Refrigerante" value={form.refrigerante} onChange={set('refrigerante')} placeholder="EJ: R-410A" upper />
           <div className="mt-3"><Chips label="Capacidad (BTU)" opciones={CAPS} valor={form.capacidad} onChange={set('capacidad')} /></div>
           {GRS_MAP[form.capacidad] && (
-            <div className="bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-xs text-cyan-700 font-semibold">
+            <div className="bg-cyan-50 border border-cyan-200 rounded-lg px-3 py-2 text-xs text-cyan-700 font-semibold">
               Refrigerante automático: <strong>{GRS_MAP[form.capacidad]} grs</strong>
             </div>
           )}
@@ -752,13 +752,13 @@ const COLS_ANTENAS = [
 
 function CeldaPassword({ valor }) {
   const [ver, setVer] = useState(false);
-  if (!valor) return <span className="text-slate-400">—</span>;
+  if (!valor) return <span className="text-[#aca89f]">—</span>;
   return (
     <span className="flex items-center gap-1.5">
-      <span className={`font-mono text-xs ${ver ? 'text-slate-800' : 'tracking-widest text-slate-400'}`}>
+      <span className={`font-mono text-xs ${ver ? 'text-[#261b07]' : 'tracking-widest text-[#aca89f]'}`}>
         {ver ? valor : '●●●●●●●'}
       </span>
-      <button onClick={() => setVer(v => !v)} className="text-slate-400 hover:text-slate-700 text-xs px-1 py-0.5 rounded hover:bg-slate-100">
+      <button onClick={() => setVer(v => !v)} className="text-[#aca89f] hover:text-[#261b07] text-xs px-1 py-0.5 rounded hover:bg-[#e3dfd5]">
         {ver ? '🙈' : '👁️'}
       </button>
     </span>
@@ -818,8 +818,8 @@ function TabAntenas() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nueva antena
         </button>
@@ -830,20 +830,20 @@ function TabAntenas() {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="📡" texto="Sin antenas" sub="Prueba ajustando los filtros" />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <TablaHeader cols={COLS_ANTENAS} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800">{r.nombre||'—'}</td>
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
+                    <td className="px-4 py-3 font-semibold text-[#261b07]">{r.nombre||'—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{r.tipo}</span> : '—'}
+                      {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-[#e3dfd5] text-[#61594a] border-[#e3dfd5]'}`}>{r.tipo}</span> : '—'}
                     </td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden md:table-cell">{r.modelo||'—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden md:table-cell">{r.ip||'—'}</td>
-                    <td className="px-4 py-3 text-slate-500 text-xs hidden lg:table-cell">{r.ubicacion||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden md:table-cell">{r.modelo||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#61594a] hidden md:table-cell">{r.ip||'—'}</td>
+                    <td className="px-4 py-3 text-[#8f897e] text-xs hidden lg:table-cell">{r.ubicacion||'—'}</td>
                     <td className="px-4 py-3 hidden lg:table-cell"><CeldaPassword valor={r.contrasena} /></td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -860,17 +860,17 @@ function TabAntenas() {
           <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
           <Campo label="Modelo" value={form.modelo} onChange={set('modelo')} upper />
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">IP</label>
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">IP</label>
             <input type="text" value={form.ip} onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g,''))} placeholder="192.168.1.1"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-800 bg-white focus:border-cyan-500 focus:outline-none" />
+              className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#261b07] bg-white focus:border-cyan-500 focus:outline-none" />
           </div>
           <Chips label="Tipo *" opciones={TIPOS_ANTENA} valor={form.tipo} onChange={set('tipo')} />
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
+            <label className="block text-xs font-semibold text-[#61594a] mb-1">Contraseña</label>
             <div className="relative">
               <input type={form._verPw ? 'text' : 'password'} value={form.contrasena} onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo" autoComplete="off"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono text-slate-800 bg-white focus:border-cyan-500 focus:outline-none" />
-              <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                className="w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 pr-10 text-sm font-mono text-[#261b07] bg-white focus:border-cyan-500 focus:outline-none" />
+              <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#261b07]">
                 {form._verPw ? '🙈' : '👁️'}
               </button>
             </div>
@@ -893,7 +893,7 @@ const COLS_UPS    = [
   { label: 'Antigüedad', campo: 'antiguedad', hidden: 'hidden lg:table-cell' },
   { label: 'Estado',     campo: 'estado',  hidden: 'hidden sm:table-cell' },
 ];
-const ESTADO_COLOR = { 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-slate-100 text-slate-500 border-slate-200' };
+const ESTADO_COLOR = { 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-[#e3dfd5] text-[#8f897e] border-[#e3dfd5]' };
 
 function TabUPS() {
   const [items,     setItems]     = useState([]);
@@ -946,8 +946,8 @@ function TabUPS() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} UPS</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} UPS</p>
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo UPS
         </button>
@@ -958,19 +958,19 @@ function TabUPS() {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="🔋" texto="Sin UPS" sub="Prueba ajustando los filtros" />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <TablaHeader cols={COLS_UPS} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
                     <td className="px-4 py-3"><BadgeActivo valor={r.activo} /></td>
-                    <td className="px-4 py-3 font-semibold text-slate-800">🔋 {r.nombre||'—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden md:table-cell">{r.serie||'—'}</td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell">{r.antiguedad||'—'}</td>
+                    <td className="px-4 py-3 font-semibold text-[#261b07]">🔋 {r.nombre||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#61594a] hidden md:table-cell">{r.serie||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden lg:table-cell">{r.antiguedad||'—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
+                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-[#e3dfd5] text-[#8f897e] border-[#e3dfd5]'}`}>{r.estado}</span> : '—'}
                     </td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -1061,8 +1061,8 @@ function TabImpresoras() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-500 font-medium">{filtrados.length} impresora{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <p className="text-xs text-[#8f897e] font-medium">{filtrados.length} impresora{filtrados.length !== 1 ? 's' : ''}</p>
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nueva impresora
         </button>
@@ -1073,24 +1073,24 @@ function TabImpresoras() {
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <SinDatos emoji="🖨️" texto="Sin impresoras" sub="Prueba ajustando los filtros" />
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <TablaHeader cols={COLS_IMP} datos={items} filtros={filtros} onFiltroChange={cambiarFiltro} />
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e3dfd5]">
                 {filtrados.map(r => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={r.id} className="hover:bg-[#f8f7f5] transition-colors">
                     <td className="px-4 py-3"><BadgeActivo valor={r.activo} /></td>
-                    <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell max-w-[140px] truncate">{r.empresa||'—'}</td>
-                    <td className="px-4 py-3 font-medium text-slate-800 hidden sm:table-cell">{r.modelo||'—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden md:table-cell">{r.serie||'—'}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden md:table-cell">{r.ip||'—'}</td>
+                    <td className="px-4 py-3 text-[#61594a] text-xs hidden sm:table-cell max-w-[140px] truncate">{r.empresa||'—'}</td>
+                    <td className="px-4 py-3 font-medium text-[#261b07] hidden sm:table-cell">{r.modelo||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#61594a] hidden md:table-cell">{r.serie||'—'}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#61594a] hidden md:table-cell">{r.ip||'—'}</td>
                     <td className="px-4 py-3 hidden lg:table-cell">
                       {r.modelo_toner ? <span className="text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 rounded-lg px-2 py-0.5">{r.modelo_toner}</span> : '—'}
                     </td>
-                    <td className="px-4 py-3 text-slate-500 text-xs hidden lg:table-cell">{r.ubicacion||'—'}</td>
+                    <td className="px-4 py-3 text-[#8f897e] text-xs hidden lg:table-cell">{r.ubicacion||'—'}</td>
                     <td className="px-4 py-3 hidden xl:table-cell">
-                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
+                      {r.estado ? <span className={`text-xs font-semibold border rounded-full px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-[#e3dfd5] text-[#8f897e] border-[#e3dfd5]'}`}>{r.estado}</span> : '—'}
                     </td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -1134,7 +1134,7 @@ export default function InventarioPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#f8f7f5]">
       {/* Banner con pestañas */}
       <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 pt-5 pb-0">
         <div className="max-w-7xl mx-auto">
