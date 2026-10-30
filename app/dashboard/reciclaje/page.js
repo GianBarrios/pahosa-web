@@ -98,6 +98,13 @@ function fechaDDMMYYYY(fechaISO) {
   return d && m && y ? `${d}/${m}/${y}` : fechaISO;
 }
 
+/** AAMMDD para el campo "No." (ej. 2026-09-03 → "260903") */
+function fechaAAMMDD(fechaISO) {
+  if (!fechaISO) return '';
+  const [y, m, d] = fechaISO.split('-');
+  return d && m && y ? `${y.slice(-2)}${m}${d}` : fechaISO;
+}
+
 const FILAS_EQUIPO = [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38];
 const HOJA = 'FSG-03 AUTORIZACION ACTIVOS';
 
@@ -173,10 +180,10 @@ async function descargarExcel(r) {
   const hojaFile = mRel[1].startsWith('worksheets/') ? `xl/${mRel[1]}` : `xl/worksheets/${mRel[1]}`;
   let xml = await zip.file(hojaFile).async('string');
 
-  xml = setCeldaXml(xml, 'W3', r.numero);
-  xml = setCeldaXml(xml, 'Y8', r.numero);
-  xml = setCeldaXml(xml, 'U3', fechaDDMMYYYY(r.fecha));
-  xml = setCeldaXml(xml, 'U8', fechaDDMMYYYY(r.fecha));
+  xml = setCeldaXml(xml, 'W3', r.numero ? `/${r.numero}` : '');
+  xml = setCeldaXml(xml, 'Y8', r.numero ? `/${r.numero}` : '');
+  xml = setCeldaXml(xml, 'U3', fechaAAMMDD(r.fecha));
+  xml = setCeldaXml(xml, 'U8', fechaAAMMDD(r.fecha));
 
   xml = setCeldaXml(xml, 'F11', REMITENTE.departamento);
   xml = setCeldaXml(xml, 'F12', REMITENTE.empresa);
@@ -188,11 +195,8 @@ async function descargarExcel(r) {
   xml = setCeldaXml(xml, 'R13', r.destinatario_nombre);
   xml = setCeldaXml(xml, 'R14', r.recibido_por);
 
-  const motivoTexto = [
-    ...(r.motivos || []),
-    r.motivos?.includes('Otros') && r.motivo_envio?.trim() ? `(${r.motivo_envio.trim()})` : null,
-  ].filter(Boolean).join(', ');
-  xml = setCeldaXml(xml, 'C18', motivoTexto);
+  // El motivo del envío se marca con los checkboxes reales más abajo, no se
+  // escribe texto en C18 porque queda detrás de ellos.
   xml = setCeldaXml(xml, 'C21', r.observaciones);
 
   (r.equipos || []).slice(0, FILAS_EQUIPO.length).forEach((eq, i) => {
