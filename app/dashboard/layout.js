@@ -154,8 +154,13 @@ const NAV_GRUPOS = [
     items: [
       { href: '/dashboard/bajas',    Ico: IcoBajas,    label: 'Bajas',             soloSupervisor: false },
       { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entrega de Equipo', soloSupervisor: false },
-      { href: '/dashboard/reciclaje', Ico: IcoReciclaje, label: 'Reciclaje', soloSupervisor: false },
       { href: '/dashboard/modelos',  Ico: IcoModelos, label: 'Modelos de Equipo', soloSupervisor: false },
+    ],
+  },
+  {
+    grupo: 'Reciclaje',
+    items: [
+      { href: '/dashboard/reciclaje', Ico: IcoReciclaje, label: 'Envío a Reciclaje', soloSupervisor: false },
     ],
   },
   {
