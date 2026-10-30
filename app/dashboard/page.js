@@ -15,29 +15,29 @@ const ESTADO_COLOR = {
   'Procesado':           '#10b981',
 };
 const ESTADO_BG = {
-  'Pendiente de firmar': 'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]',
-  'Firmado':             'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]',
-  'Firmadas':            'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]',
-  'Enviado a Gerencia':  'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]',
-  'Entregadas a AF':     'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]',
-  'De baja':             'bg-[#e5e5e5] text-[#0a0a0a] border-[#e5e5e5]',
-  'Procesado':           'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]',
+  'Pendiente de firmar': 'bg-amber-100 text-amber-800 border-amber-200',
+  'Firmado':             'bg-blue-100 text-blue-800 border-blue-200',
+  'Firmadas':            'bg-blue-100 text-blue-800 border-blue-200',
+  'Enviado a Gerencia':  'bg-indigo-100 text-indigo-800 border-indigo-200',
+  'Entregadas a AF':     'bg-purple-100 text-purple-800 border-purple-200',
+  'De baja':             'bg-slate-100 text-slate-700 border-slate-200',
+  'Procesado':           'bg-emerald-100 text-emerald-800 border-emerald-200',
 };
 const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                   'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const DIAS_SEMANA = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
 const BARRAS_CONFIG = [
-  { label: 'Pendiente de firmar', color: '#0a0a0a' },
-  { label: 'Firmado',             color: '#262626' },
-  { label: 'Enviado a Gerencia',  color: '#404040' },
-  { label: 'Entregadas a AF',     color: '#595959' },
-  { label: 'De baja',             color: '#737373' },
-  { label: 'Procesado',           color: '#a3a3a3' },
+  { label: 'Pendiente de firmar', color: '#f59e0b' },
+  { label: 'Firmado',             color: '#3b82f6' },
+  { label: 'Enviado a Gerencia',  color: '#6366f1' },
+  { label: 'Entregadas a AF',     color: '#8b5cf6' },
+  { label: 'De baja',             color: '#94a3b8' },
+  { label: 'Procesado',           color: '#10b981' },
 ];
 const AVATAR_COLORS = [
-  'bg-[#0a0a0a]','bg-[#171717]','bg-[#262626]',
-  'bg-[#333333]','bg-[#404040]','bg-[#525252]',
-  'bg-[#171717]','bg-[#0a0a0a]',
+  'bg-emerald-500','bg-teal-500','bg-cyan-600',
+  'bg-sky-600','bg-indigo-500','bg-violet-500',
+  'bg-rose-500','bg-amber-500',
 ];
 
 /* ─────────────────────────────────────────────
@@ -135,7 +135,7 @@ function etiquetaFiltro(filtro) {
 /* ─────────────────────────────────────────────
    DONUT PROGRESS
 ───────────────────────────────────────────── */
-function DonutProgress({ percent, color='#0a0a0a' }) {
+function DonutProgress({ percent, color='#1A6B35' }) {
   const r = 54, circ = 2*Math.PI*r;
   const offset = circ - (Math.min(percent,100)/100)*circ;
   return (
@@ -146,8 +146,8 @@ function DonutProgress({ percent, color='#0a0a0a' }) {
           strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"/>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-black text-[#0a0a0a]">{percent}%</span>
-        <span className="text-[10px] text-[#737373] font-medium">procesadas</span>
+        <span className="text-2xl font-black text-slate-800">{percent}%</span>
+        <span className="text-[10px] text-slate-500 font-medium">procesadas</span>
       </div>
     </div>
   );
@@ -157,7 +157,7 @@ function DonutProgress({ percent, color='#0a0a0a' }) {
    BADGE ESTADO
 ───────────────────────────────────────────── */
 function BadgeEstado({ estado }) {
-  const cls = ESTADO_BG[estado] || 'bg-[#e5e5e5] text-[#0a0a0a] border-[#e5e5e5]';
+  const cls = ESTADO_BG[estado] || 'bg-slate-100 text-slate-700 border-slate-200';
   return (
     <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 border ${cls}`}>
       {estado || 'Pendiente de firmar'}
@@ -172,19 +172,19 @@ function StatCard({ titulo, valor, sub, icono, bg, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick} type={onClick ? 'button' : undefined}
-      className={`w-full bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-4 flex items-center gap-4 text-left ${
-        onClick ? 'hover:border-[#e5e5e5] hover:shadow-md transition-all cursor-pointer' : ''
+      className={`w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4 text-left ${
+        onClick ? 'hover:border-slate-300 hover:shadow-md transition-all cursor-pointer' : ''
       }`}>
-      <div className={`w-11 h-11 rounded-[18px] ${bg} flex items-center justify-center shrink-0`}>
+      <div className={`w-11 h-11 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
         {icono}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-[#737373] font-medium">{titulo}</p>
-        <p className="text-2xl font-black text-[#0a0a0a] leading-tight">{valor}</p>
-        {sub && <p className="text-xs text-[#737373] mt-0.5">{sub}</p>}
+        <p className="text-xs text-slate-400 font-medium">{titulo}</p>
+        <p className="text-2xl font-black text-slate-800 leading-tight">{valor}</p>
+        {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
       {onClick && (
-        <svg className="w-4 h-4 text-[#e5e5e5] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+        <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
         </svg>
       )}
@@ -200,10 +200,10 @@ function BarraProgreso({ label, valor, max, color }) {
   return (
     <div className="mb-3">
       <div className="flex justify-between text-xs mb-1">
-        <span className="font-medium text-[#0a0a0a]">{label}</span>
-        <span className="text-[#737373]">{valor} ({pct}%)</span>
+        <span className="font-medium text-slate-700">{label}</span>
+        <span className="text-slate-400">{valor} ({pct}%)</span>
       </div>
-      <div className="h-2 bg-[#e5e5e5] rounded-full overflow-hidden">
+      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
         <div className="h-full rounded-full transition-all duration-700"
           style={{ width:`${pct}%`, background:color }} />
       </div>
@@ -218,40 +218,40 @@ function TecnicoCard({ perfil, total, procesadas }) {
   const color = avatarColor(perfil.nombre);
   const pct = total > 0 ? Math.round((procesadas/total)*100) : 0;
   return (
-    <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-4 flex flex-col gap-3 hover:shadow-[0_4px_16px_rgba(26,107,53,0.15)] hover:border-[#f5f5f5] transition-all">
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3 hover:shadow-[0_4px_16px_rgba(26,107,53,0.15)] hover:border-green-200 transition-all">
       <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-[18px] ${color} flex items-center justify-center font-bold text-white text-sm shrink-0`}>
+        <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center font-bold text-white text-sm shrink-0`}>
           {iniciales(perfil.nombre)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-[#0a0a0a] truncate">{perfil.nombre||'Usuario'}</p>
+          <p className="text-sm font-bold text-slate-800 truncate">{perfil.nombre||'Usuario'}</p>
           <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 mt-0.5 ${
             perfil.rol==='supervisor'
-              ? 'bg-[#f5f5f5] text-[#0a0a0a] border border-[#f5f5f5]'
-              : 'bg-[#e5e5e5] text-[#171717] border border-[#e5e5e5]'
+              ? 'bg-amber-100 text-amber-800 border border-amber-200'
+              : 'bg-slate-100 text-slate-600 border border-slate-200'
           }`}>
             {perfil.rol==='supervisor'?'Supervisor':'Técnico'}
           </span>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <div className="bg-[#f5f5f5] rounded-[18px] p-2.5 text-center">
-          <p className="text-xl font-black text-[#0a0a0a] leading-none">{total}</p>
-          <p className="text-[10px] text-[#737373] mt-0.5">Bajas</p>
+        <div className="bg-slate-50 rounded-xl p-2.5 text-center">
+          <p className="text-xl font-black text-slate-800 leading-none">{total}</p>
+          <p className="text-[10px] text-slate-400 mt-0.5">Bajas</p>
         </div>
-        <div className="bg-[#f5f5f5] rounded-[18px] p-2.5 text-center">
-          <p className="text-xl font-black text-[#0a0a0a] leading-none">{procesadas}</p>
-          <p className="text-[10px] text-[#737373] mt-0.5">Procesadas</p>
+        <div className="bg-emerald-50 rounded-xl p-2.5 text-center">
+          <p className="text-xl font-black text-emerald-700 leading-none">{procesadas}</p>
+          <p className="text-[10px] text-slate-400 mt-0.5">Procesadas</p>
         </div>
       </div>
       {total > 0 && (
         <div>
           <div className="flex justify-between text-[10px] mb-1">
-            <span className="text-[#737373]">Eficiencia</span>
-            <span className="text-[#171717] font-semibold">{pct}%</span>
+            <span className="text-slate-400">Eficiencia</span>
+            <span className="text-slate-600 font-semibold">{pct}%</span>
           </div>
-          <div className="h-1.5 bg-[#e5e5e5] rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-[#0a0a0a]" style={{ width:`${pct}%` }} />
+          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-full rounded-full bg-[#1A6B35]" style={{ width:`${pct}%` }} />
           </div>
         </div>
       )}
@@ -324,14 +324,14 @@ function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
       {/* Navegación de mes */}
       <div className="flex items-center justify-between mb-3">
         <button onClick={mesAnterior}
-          className="w-7 h-7 flex items-center justify-center rounded-[18px] hover:bg-[#e5e5e5] text-[#737373] hover:text-[#0a0a0a] transition-colors">
+          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
           </svg>
         </button>
-        <h3 className="text-sm font-bold text-[#0a0a0a]">{MESES_ES[calMes]} {calAnio}</h3>
+        <h3 className="text-sm font-bold text-slate-800">{MESES_ES[calMes]} {calAnio}</h3>
         <button onClick={mesSiguiente}
-          className="w-7 h-7 flex items-center justify-center rounded-[18px] hover:bg-[#e5e5e5] text-[#737373] hover:text-[#0a0a0a] transition-colors">
+          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
           </svg>
@@ -341,7 +341,7 @@ function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
       {/* Cabecera días */}
       <div className="grid grid-cols-7 gap-0.5 mb-1">
         {DIAS_SEMANA.map(d => (
-          <div key={d} className="text-center text-[10px] font-bold text-[#737373] py-1">{d}</div>
+          <div key={d} className="text-center text-[10px] font-bold text-slate-400 py-1">{d}</div>
         ))}
       </div>
 
@@ -358,19 +358,19 @@ function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
               onClick={() => clickDia(d)}
               disabled={!tieneReg && !hoyFlag}
               className={`
-                relative text-center text-xs py-1.5 rounded-[18px] font-medium transition-all
+                relative text-center text-xs py-1.5 rounded-lg font-medium transition-all
                 ${activo
-                  ? 'bg-[#0a0a0a] text-[#0a0a0a] shadow-sm ring-2 ring-[#0a0a0a]/30'
+                  ? 'bg-[#1A6B35] text-white shadow-sm ring-2 ring-[#1A6B35]/30'
                   : hoyFlag
-                    ? 'bg-[#0a0a0a] text-white shadow-sm'
+                    ? 'bg-[#0d2818] text-white shadow-sm'
                     : tieneReg
-                      ? 'bg-[#f5f5f5] text-[#0a0a0a] hover:bg-[#f5f5f5] cursor-pointer'
-                      : 'text-[#e5e5e5] cursor-default'}
+                      ? 'bg-green-50 text-green-700 hover:bg-green-100 cursor-pointer'
+                      : 'text-slate-300 cursor-default'}
               `}
             >
               {d}
               {tieneReg && !activo && !hoyFlag && (
-                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#171717]"/>
+                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-green-400"/>
               )}
             </button>
           );
@@ -378,13 +378,13 @@ function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
       </div>
 
       {/* Leyenda */}
-      <div className="mt-3 flex items-center gap-3 text-[10px] text-[#737373]">
+      <div className="mt-3 flex items-center gap-3 text-[10px] text-slate-400">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-[#171717] inline-block"/>
+          <span className="w-2 h-2 rounded-full bg-green-400 inline-block"/>
           Con registros
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-[#0a0a0a] inline-block"/>
+          <span className="w-2 h-2 rounded-full bg-[#0d2818] inline-block"/>
           Hoy
         </span>
       </div>
@@ -396,22 +396,22 @@ function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
    ÍCONOS
 ───────────────────────────────────────────── */
 function IcoListCheck() {
-  return <svg className="w-5 h-5 text-[#0a0a0a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  return <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
   </svg>;
 }
 function IcoCheck() {
-  return <svg className="w-5 h-5 text-[#0a0a0a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  return <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
   </svg>;
 }
 function IcoBox() {
-  return <svg className="w-5 h-5 text-[#0a0a0a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  return <svg className="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
   </svg>;
 }
 function IcoClock() {
-  return <svg className="w-5 h-5 text-[#e7000b]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+  return <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
   </svg>;
 }
@@ -582,7 +582,7 @@ function GraficaCortes({ datos }) {
   // Mostrar los últimos 10 eventos
   const eventos = datos.slice(-10);
   if (!eventos.length) return (
-    <div className="flex items-center justify-center h-32 text-[#737373] text-sm">
+    <div className="flex items-center justify-center h-32 text-slate-400 text-sm">
       Sin datos de cortes registrados
     </div>
   );
@@ -600,17 +600,17 @@ function GraficaCortes({ datos }) {
           <div key={ev.id || i} className="group">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xs font-bold text-[#0a0a0a] truncate max-w-[130px]" title={ev.localidad}>
+                <span className="text-xs font-bold text-slate-700 truncate max-w-[130px]" title={ev.localidad}>
                   {ev.localidad || '—'}
                 </span>
                 {ev.servidores_apagados && (
-                  <span className="text-[10px] font-semibold bg-[#f5f5f5] text-[#0a0a0a] rounded-full px-2 py-0.5 shrink-0">🖥 Serv.</span>
+                  <span className="text-[10px] font-semibold bg-blue-100 text-blue-700 rounded-full px-2 py-0.5 shrink-0">🖥 Serv.</span>
                 )}
               </div>
               <div className="flex flex-col items-end shrink-0 ml-2 gap-0.5">
-                <span className="text-[10px] text-[#737373] font-medium">{fmtFechaCorte(ev.fecha)}</span>
+                <span className="text-[10px] text-slate-500 font-medium">{fmtFechaCorte(ev.fecha)}</span>
                 {ev.inicio_corte && ev.fin_corte && (
-                  <span className="text-[10px] text-[#0a0a0a] font-semibold">
+                  <span className="text-[10px] text-amber-600 font-semibold">
                     {fmt12h(ev.inicio_corte)} → {fmt12h(ev.fin_corte)}
                   </span>
                 )}
@@ -618,18 +618,18 @@ function GraficaCortes({ datos }) {
             </div>
             {/* Barra energía */}
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] text-[#0a0a0a] font-semibold w-14 shrink-0 text-right">⚡ {fmtMin(ev.minutos_corte_energia)}</span>
-              <div className="flex-1 h-4 bg-[#f5f5f5] rounded-full overflow-hidden border border-[#f5f5f5]">
-                <div className="h-full rounded-full bg-[#171717] transition-all duration-700"
+              <span className="text-[10px] text-amber-600 font-semibold w-14 shrink-0 text-right">⚡ {fmtMin(ev.minutos_corte_energia)}</span>
+              <div className="flex-1 h-4 bg-amber-50 rounded-full overflow-hidden border border-amber-100">
+                <div className="h-full rounded-full bg-amber-400 transition-all duration-700"
                   style={{ width: `${pctEnerg}%` }} />
               </div>
             </div>
             {/* Barra red */}
             {ev.servidores_apagados && (
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-[#0a0a0a] font-semibold w-14 shrink-0 text-right">🌐 {fmtMin(ev.minutos_corte_red)}</span>
-                <div className="flex-1 h-4 bg-[#f5f5f5] rounded-full overflow-hidden border border-[#f5f5f5]">
-                  <div className="h-full rounded-full bg-[#171717] transition-all duration-700"
+                <span className="text-[10px] text-blue-600 font-semibold w-14 shrink-0 text-right">🌐 {fmtMin(ev.minutos_corte_red)}</span>
+                <div className="flex-1 h-4 bg-blue-50 rounded-full overflow-hidden border border-blue-100">
+                  <div className="h-full rounded-full bg-blue-400 transition-all duration-700"
                     style={{ width: `${pctRed}%` }} />
                 </div>
               </div>
@@ -647,7 +647,7 @@ function GraficaCortes({ datos }) {
 function GraficaVerticalCortes({ datos }) {
   const eventos = datos.slice(-10);
   if (!eventos.length) return (
-    <div className="flex items-center justify-center h-32 text-[#737373] text-xs">
+    <div className="flex items-center justify-center h-32 text-slate-400 text-xs">
       Sin datos registrados
     </div>
   );
@@ -667,16 +667,16 @@ function GraficaVerticalCortes({ datos }) {
           return (
             <div key={ev.id || i} className="flex-1 flex flex-col items-center gap-0.5 min-w-0">
               <div className="flex items-end gap-px w-full justify-center">
-                <div className="flex-1 max-w-[10px] rounded-t-sm bg-[#171717] transition-all duration-700"
+                <div className="flex-1 max-w-[10px] rounded-t-sm bg-amber-400 transition-all duration-700"
                   style={{ height: `${hEnerg}px` }}
                   title={`⚡ Energía: ${ev.minutos_corte_energia || 0}m`} />
                 {ev.servidores_apagados && (
-                  <div className="flex-1 max-w-[10px] rounded-t-sm bg-[#171717] transition-all duration-700"
+                  <div className="flex-1 max-w-[10px] rounded-t-sm bg-blue-400 transition-all duration-700"
                     style={{ height: `${hRed}px` }}
                     title={`🌐 Red: ${ev.minutos_corte_red || 0}m`} />
                 )}
               </div>
-              <span className="text-[8px] text-[#737373] truncate w-full text-center leading-tight"
+              <span className="text-[8px] text-slate-400 truncate w-full text-center leading-tight"
                 title={ev.localidad}>
                 {(ev.localidad || '?').slice(0, 6)}
               </span>
@@ -684,9 +684,9 @@ function GraficaVerticalCortes({ datos }) {
           );
         })}
       </div>
-      <div className="flex items-center justify-center gap-4 mt-2 text-[10px] text-[#737373]">
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-[#171717] inline-block"/>⚡ Energía</span>
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-[#171717] inline-block"/>🌐 Red</span>
+      <div className="flex items-center justify-center gap-4 mt-2 text-[10px] text-slate-400">
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-amber-400 inline-block"/>⚡ Energía</span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-blue-400 inline-block"/>🌐 Red</span>
       </div>
     </div>
   );
@@ -746,14 +746,14 @@ function PanelCasoRed({ caso, onClose, onCerrado }) {
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <div className="w-80 bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="p-4 flex items-center justify-between shrink-0" style={{ background: abierto ? '#e7000b' : '#0a0a0a', color: '#ffffff' }}>
+        <div className="p-4 flex items-center justify-between shrink-0" style={{ background: abierto ? '#1E40AF' : '#166534' }}>
           <div>
-            <p className="font-black text-sm">🌐 Caída de Red</p>
-            <p className="text-[#f5f5f5] text-[11px] mt-0.5">
+            <p className="text-white font-black text-sm">🌐 Caída de Red</p>
+            <p className="text-blue-200 text-[11px] mt-0.5">
               {caso.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'} · {abierto ? '🔴 Abierta' : '✅ Cerrada'}
             </p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-[18px] hover:bg-white/10">
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -762,29 +762,29 @@ function PanelCasoRed({ caso, onClose, onCerrado }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Info */}
-          <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3 space-y-2">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
             {caso.numero_ticket && (
-              <div className="flex gap-2"><span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">🎫 Ticket</span>
-                <span className="text-xs font-semibold text-[#0a0a0a]">{caso.numero_ticket}</span></div>
+              <div className="flex gap-2"><span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">🎫 Ticket</span>
+                <span className="text-xs font-semibold text-slate-700">{caso.numero_ticket}</span></div>
             )}
-            <div className="flex gap-2"><span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">📅 Inicio</span>
-              <span className="text-xs font-semibold text-[#0a0a0a]">{caso.fecha_inicio}</span></div>
+            <div className="flex gap-2"><span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">📅 Inicio</span>
+              <span className="text-xs font-semibold text-slate-700">{caso.fecha_inicio}</span></div>
             {caso.hora_inicio && (
-              <div className="flex gap-2"><span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">🕐 Hora</span>
-                <span className="text-xs font-semibold text-[#0a0a0a]">{caso.hora_inicio}</span></div>
+              <div className="flex gap-2"><span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">🕐 Hora</span>
+                <span className="text-xs font-semibold text-slate-700">{caso.hora_inicio}</span></div>
             )}
           </div>
 
           {/* Avances */}
           <div>
-            <p className="text-[10px] font-bold text-[#737373] uppercase tracking-wide mb-2">💬 Avances</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">💬 Avances</p>
             {comentarios.length === 0
-              ? <p className="text-xs text-[#737373] italic text-center py-6 bg-[#f5f5f5] rounded-[18px] border border-[#e5e5e5]">Sin avances registrados</p>
+              ? <p className="text-xs text-slate-400 italic text-center py-6 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados</p>
               : <div className="space-y-2">
                   {comentarios.map((c, i) => (
-                    <div key={c.id || i} className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3">
-                      <p className="text-xs text-[#0a0a0a] leading-relaxed">{c.comentario}</p>
-                      <p className="text-[10px] text-[#737373] mt-1.5 text-right">
+                    <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                      <p className="text-xs text-slate-700 leading-relaxed">{c.comentario}</p>
+                      <p className="text-[10px] text-slate-400 mt-1.5 text-right">
                         {new Date(c.created_at).toLocaleDateString('es-CR',{day:'numeric',month:'short'})}
                         {' '}{new Date(c.created_at).toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit'})}
                       </p>
@@ -799,14 +799,14 @@ function PanelCasoRed({ caso, onClose, onCerrado }) {
             <div className="space-y-2">
               <textarea value={nuevo} onChange={e => setNuevo(e.target.value)}
                 placeholder="Agregar avance..." rows={3}
-                className="w-full border border-[#e5e5e5] rounded-[18px] px-3 py-2.5 text-sm bg-white focus:border-[#171717] focus:outline-none resize-none"/>
+                className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-blue-400 focus:outline-none resize-none"/>
               <button onClick={agregar} disabled={guardando || !nuevo.trim()}
-                className="w-full py-2.5 rounded-[18px] text-sm font-bold disabled:opacity-40 transition-colors"
-                style={{ backgroundColor: '#171717', color: '#0a0a0a' }}>
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
+                style={{ backgroundColor: '#1E40AF' }}>
                 {guardando ? 'Guardando...' : '➕ Agregar avance'}
               </button>
               <button onClick={cerrar} disabled={cerrando}
-                className="w-full py-2.5 rounded-[18px] text-sm font-bold text-[#0a0a0a] disabled:opacity-40 transition-colors bg-[#0a0a0a] hover:bg-[#0a0a0a]">
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
                 {cerrando ? 'Cerrando...' : '✅ Cerrar caída de red'}
               </button>
             </div>
@@ -869,28 +869,28 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
     if (!valor) return null;
     return (
       <div className="flex gap-2">
-        <span className="text-[11px] font-bold text-[#737373] w-28 shrink-0">{label}</span>
-        <span className="text-xs font-semibold text-[#0a0a0a] flex-1">{valor}</span>
+        <span className="text-[11px] font-bold text-slate-400 w-28 shrink-0">{label}</span>
+        <span className="text-xs font-semibold text-slate-700 flex-1">{valor}</span>
       </div>
     );
   }
 
-  const inputCls = 'w-full border border-[#e5e5e5] rounded-[18px] px-3 py-2 text-sm bg-white focus:border-[#171717] focus:outline-none';
+  const inputCls = 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-emerald-400 focus:outline-none';
 
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <div className="w-96 bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="p-4 flex items-start justify-between shrink-0" style={{ background: '#0a0a0a' }}>
+        <div className="p-4 flex items-start justify-between shrink-0" style={{ background: '#B45309' }}>
           <div className="flex-1 min-w-0 pr-2">
-            <p className="font-black text-sm" style={{ color: '#0a0a0a' }}>📋 Requerimiento pendiente</p>
-            <p className="text-[#f5f5f5] text-[11px] mt-1">
+            <p className="text-white font-black text-sm">📋 Requerimiento pendiente</p>
+            <p className="text-amber-200 text-[11px] mt-1">
               {items.length} artículo{items.length !== 1 ? 's' : ''}
               {req.fecha ? ` · ${req.fecha}` : ''}
             </p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-[18px] hover:bg-white/10 shrink-0">
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 shrink-0">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -900,42 +900,42 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
 
           {/* Campos de activos — primero y visible de inmediato */}
-          <div className="border-2 border-[#171717] rounded-[24px] overflow-hidden">
-            <div className="px-4 py-3" style={{ background: '#0a0a0a' }}>
+          <div className="border-2 border-emerald-400 rounded-xl overflow-hidden">
+            <div className="px-4 py-3" style={{ background: '#166534' }}>
               <p className="text-white font-black text-sm">🏷 Activos Fijos — Completar requerimiento</p>
-              <p className="text-[#f5f5f5] text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
+              <p className="text-emerald-200 text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
             </div>
             <div className="p-4 space-y-4 bg-white">
               <div>
-                <label className="block text-xs font-semibold text-[#171717] mb-1">
-                  📝 Número de requerimiento <span className="text-[#737373] font-normal">(opcional)</span>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  📝 Número de requerimiento <span className="text-slate-400 font-normal">(opcional)</span>
                 </label>
                 <input className={inputCls} value={numReq}
                   onChange={e => setNumReq(e.target.value.toUpperCase())}
                   placeholder="Ej: REQ-2026-0042" />
               </div>
               {itemsActivos.map((item, idx) => (
-                <div key={idx} className="space-y-2 pt-2 border-t border-[#e5e5e5]">
-                  <p className="text-[10px] font-bold text-[#737373] uppercase tracking-wide">
+                <div key={idx} className="space-y-2 pt-2 border-t border-slate-100">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     Artículo {idx + 1}: {item.tipo}
                   </p>
                   {item.nombre_responsable && (
-                    <p className="text-xs text-[#737373]">
+                    <p className="text-xs text-slate-500">
                       👤 {item.nombre_responsable}
                       {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}
                     </p>
                   )}
                   <div>
-                    <label className="block text-xs font-semibold text-[#171717] mb-1">
-                      🏷 Código activo principal <span className="text-[#737373] font-normal">(opcional)</span>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      🏷 Código activo principal <span className="text-slate-400 font-normal">(opcional)</span>
                     </label>
                     <input className={inputCls} value={item.principal}
                       onChange={e => setItemField(idx, 'principal', e.target.value.toUpperCase())}
                       placeholder="Ej: 00123" />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#171717] mb-1">
-                      🏷 Código activo secundario <span className="text-[#737373] font-normal">(opcional)</span>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      🏷 Código activo secundario <span className="text-slate-400 font-normal">(opcional)</span>
                     </label>
                     <input className={inputCls} value={item.secundario}
                       onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
@@ -943,10 +943,10 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
                   </div>
                 </div>
               ))}
-              {error && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
+              {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
               <button onClick={guardar} disabled={guardando}
-                className="w-full py-3 rounded-[18px] text-sm font-bold disabled:opacity-40 transition-colors"
-                style={{ background: '#0a0a0a', color: '#0a0a0a' }}>
+                className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
+                style={{ background: '#16a34a' }}>
                 {guardando ? 'Guardando...' : '✅ Marcar como completado'}
               </button>
             </div>
@@ -954,30 +954,30 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
 
           {/* Datos generales */}
           {(req.nombre_autoriza || req.numero_requerimiento) && (
-            <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3 space-y-1.5">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
               <FilaD label="✅ Autoriza" valor={req.nombre_autoriza} />
               <FilaD label="📝 N.º req." valor={req.numero_requerimiento} />
             </div>
           )}
 
           {/* Artículos */}
-          <p className="text-[10px] font-bold text-[#737373] uppercase tracking-wide">📦 Artículos ({items.length})</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">📦 Artículos ({items.length})</p>
           {items.map((item, idx) => (
-            <div key={idx} className="bg-white border border-[#e5e5e5] rounded-[24px] overflow-hidden shadow-sm">
-              <div className="flex items-center gap-3 px-3 py-2.5 border-b border-[#e5e5e5]" style={{ background: '#f5f5f5' }}>
-                <span className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-black shrink-0"
-                  style={{ background: '#0a0a0a', color: '#0a0a0a' }}>{idx + 1}</span>
+            <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+              <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100" style={{ background: '#FEF9F0' }}>
+                <span className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black shrink-0"
+                  style={{ background: '#B45309' }}>{idx + 1}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-black text-[#0a0a0a] truncate">{item.tipo || item.nombre || '—'}</p>
+                  <p className="text-xs font-black text-slate-800 truncate">{item.tipo || item.nombre || '—'}</p>
                   {item.codigo_articulo && (
-                    <p className="text-[10px] font-bold mt-0.5" style={{ color: '#171717' }}>#{item.codigo_articulo}</p>
+                    <p className="text-[10px] font-bold mt-0.5" style={{ color: '#B45309' }}>#{item.codigo_articulo}</p>
                   )}
                 </div>
               </div>
               <div className="px-3 py-2.5 space-y-1.5">
                 {item.nombre_responsable
                   ? <FilaD label="👤 Responsable" valor={item.nombre_responsable} />
-                  : <p className="text-[11px] text-[#737373] italic">Sin responsable</p>}
+                  : <p className="text-[11px] text-slate-400 italic">Sin responsable</p>}
                 {item.codigo_responsable && <FilaD label="🔢 Código"  valor={item.codigo_responsable} />}
                 {item.unidad_negocio    && <FilaD label="🏢 Unidad"   valor={item.unidad_negocio} />}
               </div>
@@ -1004,16 +1004,16 @@ function RequerimientosSidebar() {
 
   return (
     <>
-    <div className="flex-1 min-h-0 bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm flex flex-col overflow-hidden">
-      <div className="h-1" style={{ background: 'linear-gradient(90deg,#0a0a0a,#f5f5f5)' }} />
+    <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#F59E0B,#FBBF24)' }} />
       {/* Header */}
-      <div className="px-4 pt-3.5 pb-3 border-b border-[#e5e5e5] shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-[18px] bg-[#f5f5f5] flex items-center justify-center text-base shrink-0">📋</span>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wide">Requerimientos</h3>
+            <span className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-base shrink-0">📋</span>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Requerimientos</h3>
           </div>
-          <span className="text-[11px] font-black bg-[#0a0a0a] text-[#0a0a0a] rounded-full px-2.5 py-1 shadow-sm shadow-[#f5f5f5]">
+          <span className="text-[11px] font-black bg-amber-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-amber-200">
             {pendientes.length}
           </span>
         </div>
@@ -1023,15 +1023,15 @@ function RequerimientosSidebar() {
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {cargando ? (
           <div className="flex justify-center py-6">
-            <svg className="w-5 h-5 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
+            <svg className="w-5 h-5 animate-spin text-amber-500" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
             </svg>
           </div>
         ) : pendientes.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <span className="w-12 h-12 rounded-full bg-[#f5f5f5] flex items-center justify-center text-2xl mb-2">✅</span>
-            <p className="text-xs font-bold text-[#737373]">Sin requerimientos pendientes</p>
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
+            <p className="text-xs font-bold text-slate-500">Sin requerimientos pendientes</p>
           </div>
         ) : (
           pendientes.map(r => {
@@ -1039,26 +1039,26 @@ function RequerimientosSidebar() {
             const responsables = [...new Set(its.map(i => i.nombre_responsable).filter(Boolean))];
             return (
               <button key={r.id} onClick={() => setSeleccionado(r)}
-                className="group w-full text-left rounded-[24px] border-l-4 border-l-[#171717] border-y border-r border-[#f5f5f5] bg-[#f5f5f5]/70 hover:bg-[#f5f5f5] hover:shadow-sm p-3 transition-all cursor-pointer">
+                className="group w-full text-left rounded-xl border-l-4 border-l-amber-400 border-y border-r border-amber-100 bg-amber-50/70 hover:bg-amber-100 hover:shadow-sm p-3 transition-all cursor-pointer">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-bold text-[#0a0a0a]">
+                  <span className="text-[10px] font-bold text-amber-700">
                     📋 {its.length} artículo{its.length !== 1 ? 's' : ''}
                   </span>
-                  <span className="text-[10px] text-[#737373]">{r.fecha}</span>
+                  <span className="text-[10px] text-slate-400">{r.fecha}</span>
                 </div>
                 {its.slice(0, 2).map((it, i) => (
                   <div key={i} className="flex items-center gap-1.5 mt-1">
-                    <span className="w-4 h-4 rounded-full bg-[#171717] text-[#0a0a0a] text-[9px] font-black flex items-center justify-center shrink-0">
+                    <span className="w-4 h-4 rounded-full bg-amber-400 text-white text-[9px] font-black flex items-center justify-center shrink-0">
                       {i + 1}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#0a0a0a] truncate">{it.tipo || '—'}</span>
+                    <span className="text-[11px] font-semibold text-slate-700 truncate">{it.tipo || '—'}</span>
                   </div>
                 ))}
                 {its.length > 2 && (
-                  <p className="text-[10px] text-[#737373] italic mt-1 ml-5">+{its.length - 2} más...</p>
+                  <p className="text-[10px] text-slate-400 italic mt-1 ml-5">+{its.length - 2} más...</p>
                 )}
                 {responsables.length > 0 && (
-                  <p className="text-[10px] text-[#737373] mt-1.5 truncate">
+                  <p className="text-[10px] text-slate-500 mt-1.5 truncate">
                     👤 {responsables.join(' · ')}
                   </p>
                 )}
@@ -1095,20 +1095,20 @@ function CaidasRedSidebar() {
 
   return (
     <>
-      <div className="flex-1 min-h-0 bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm flex flex-col overflow-hidden">
-        <div className="h-1" style={{ background: 'linear-gradient(90deg,#171717,#f5f5f5)' }} />
+      <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+        <div className="h-1" style={{ background: 'linear-gradient(90deg,#2563EB,#38BDF8)' }} />
         {/* Header */}
-        <div className="px-4 pt-3.5 pb-3 border-b border-[#e5e5e5] shrink-0">
+        <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-[18px] bg-[#f5f5f5] flex items-center justify-center text-base shrink-0">🌐</span>
-              <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wide">Caídas de Red</h3>
+              <span className="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center text-base shrink-0">🌐</span>
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Caídas de Red</h3>
             </div>
             <div className="flex gap-1.5">
-              <span className="text-[11px] font-black bg-[#e7000b] text-white rounded-full px-2.5 py-1 shadow-sm shadow-[#e7000b]">
+              <span className="text-[11px] font-black bg-red-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
                 {abiertos.length}
               </span>
-              <span className="text-[11px] font-black bg-[#0a0a0a] text-[#0a0a0a] rounded-full px-2.5 py-1 shadow-sm shadow-[#f5f5f5]">
+              <span className="text-[11px] font-black bg-emerald-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-emerald-200">
                 {cerrados.length}
               </span>
             </div>
@@ -1119,33 +1119,33 @@ function CaidasRedSidebar() {
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {cargando ? (
             <div className="flex justify-center py-8">
-              <svg className="w-6 h-6 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
+              <svg className="w-6 h-6 animate-spin text-blue-500" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
             </div>
           ) : abiertos.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <span className="w-12 h-12 rounded-full bg-[#f5f5f5] flex items-center justify-center text-2xl mb-2">✅</span>
-              <p className="text-xs font-bold text-[#737373]">Sin caídas activas</p>
-              <p className="text-[10px] text-[#737373] mt-0.5">Todos los casos están cerrados</p>
+              <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
+              <p className="text-xs font-bold text-slate-500">Sin caídas activas</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">Todos los casos están cerrados</p>
             </div>
           ) : (
             abiertos.map(c => (
               <button key={c.id} onClick={() => setCasoSeleccion(c)}
-                className="w-full text-left rounded-[24px] border-l-4 border-l-[#e7000b] border-y border-r border-[#fee2e2] bg-[#fee2e2]/70 p-3 transition-all hover:bg-[#fee2e2] hover:shadow-sm">
+                className="w-full text-left rounded-xl border-l-4 border-l-red-400 border-y border-r border-red-100 bg-red-50/70 p-3 transition-all hover:bg-red-100 hover:shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-2 h-2 rounded-full shrink-0 bg-[#e7000b] animate-pulse"/>
-                  <span className="text-xs font-bold text-[#0a0a0a] truncate flex-1">
+                  <span className="w-2 h-2 rounded-full shrink-0 bg-red-400 animate-pulse"/>
+                  <span className="text-xs font-bold text-slate-700 truncate flex-1">
                     {c.numero_ticket ? `Ticket: ${c.numero_ticket}` : 'Sin ticket'}
                   </span>
                   <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 shrink-0 ${
-                    c.tipo === 'starlink' ? 'bg-[#f5f5f5] text-[#0a0a0a]' : 'bg-[#f5f5f5] text-[#0a0a0a]'
+                    c.tipo === 'starlink' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'
                   }`}>
                     {c.tipo === 'starlink' ? '🛰' : '📶'}
                   </span>
                 </div>
-                <div className="text-[10px] text-[#737373] ml-4">
+                <div className="text-[10px] text-slate-400 ml-4">
                   {c.fecha_inicio}{c.hora_inicio ? ` · ${c.hora_inicio}` : ''}
                 </div>
               </button>
@@ -1217,14 +1217,14 @@ function PanelCasoAC({ caso, onClose, onCerrado }) {
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
       <div className="w-80 bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Header */}
-        <div className="p-4 flex items-center justify-between shrink-0" style={{ background: abierto ? '#e7000b' : '#0a0a0a', color: '#ffffff' }}>
+        <div className="p-4 flex items-center justify-between shrink-0" style={{ background: abierto ? '#0891B2' : '#166534' }}>
           <div>
-            <p className="font-black text-sm">❄️ Aire Acondicionado</p>
-            <p className="text-[#f5f5f5] text-[11px] mt-0.5">
+            <p className="text-white font-black text-sm">❄️ Aire Acondicionado</p>
+            <p className="text-cyan-100 text-[11px] mt-0.5">
               {abierto ? '🔴 Abierta' : '✅ Cerrada'}
             </p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-[18px] hover:bg-white/10">
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -1233,57 +1233,57 @@ function PanelCasoAC({ caso, onClose, onCerrado }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Info */}
-          <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3 space-y-2">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
             {caso.numero_ticket && (
               <div className="flex gap-2">
-                <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">🎫 Ticket</span>
-                <span className="text-xs font-semibold text-[#0a0a0a]">{caso.numero_ticket}</span>
+                <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">🎫 Ticket</span>
+                <span className="text-xs font-semibold text-slate-700">{caso.numero_ticket}</span>
               </div>
             )}
             <div className="flex gap-2">
-              <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">🏷 Activo</span>
-              <span className="text-xs font-semibold text-[#0a0a0a]">{caso.codigo_activo || '—'}</span>
+              <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">🏷 Activo</span>
+              <span className="text-xs font-semibold text-slate-700">{caso.codigo_activo || '—'}</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">📅 Fecha</span>
-              <span className="text-xs font-semibold text-[#0a0a0a]">{caso.fecha}</span>
+              <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">📅 Fecha</span>
+              <span className="text-xs font-semibold text-slate-700">{caso.fecha}</span>
             </div>
             {caso.ubicacion && (
               <div className="flex gap-2">
-                <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">📍 Ubicación</span>
-                <span className="text-xs font-semibold text-[#0a0a0a]">{caso.ubicacion}</span>
+                <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">📍 Ubicación</span>
+                <span className="text-xs font-semibold text-slate-700">{caso.ubicacion}</span>
               </div>
             )}
             {caso.area && (
               <div className="flex gap-2">
-                <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">📂 Área</span>
-                <span className="text-xs font-semibold text-[#0a0a0a]">{caso.area}</span>
+                <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">📂 Área</span>
+                <span className="text-xs font-semibold text-slate-700">{caso.area}</span>
               </div>
             )}
             {caso.capacidad && (
               <div className="flex gap-2">
-                <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">🌡 Capacidad</span>
-                <span className="text-xs font-semibold text-[#0a0a0a]">{caso.capacidad} BTU</span>
+                <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">🌡 Capacidad</span>
+                <span className="text-xs font-semibold text-slate-700">{caso.capacidad} BTU</span>
               </div>
             )}
             {caso.comentarios && (
               <div className="flex gap-2">
-                <span className="text-[11px] font-bold text-[#737373] w-20 shrink-0">💬 Detalle</span>
-                <span className="text-xs font-semibold text-[#0a0a0a] flex-1">{caso.comentarios}</span>
+                <span className="text-[11px] font-bold text-slate-400 w-20 shrink-0">💬 Detalle</span>
+                <span className="text-xs font-semibold text-slate-700 flex-1">{caso.comentarios}</span>
               </div>
             )}
           </div>
 
           {/* Avances */}
           <div>
-            <p className="text-[10px] font-bold text-[#737373] uppercase tracking-wide mb-2">💬 Avances</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-2">💬 Avances</p>
             {comentarios.length === 0
-              ? <p className="text-xs text-[#737373] italic text-center py-6 bg-[#f5f5f5] rounded-[18px] border border-[#e5e5e5]">Sin avances registrados</p>
+              ? <p className="text-xs text-slate-400 italic text-center py-6 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados</p>
               : <div className="space-y-2">
                   {comentarios.map((c, i) => (
-                    <div key={c.id || i} className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3">
-                      <p className="text-xs text-[#0a0a0a] leading-relaxed">{c.comentario}</p>
-                      <p className="text-[10px] text-[#737373] mt-1.5 text-right">
+                    <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                      <p className="text-xs text-slate-700 leading-relaxed">{c.comentario}</p>
+                      <p className="text-[10px] text-slate-400 mt-1.5 text-right">
                         {new Date(c.created_at).toLocaleDateString('es-CR', { day: 'numeric', month: 'short' })}
                         {' '}{new Date(c.created_at).toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' })}
                       </p>
@@ -1298,14 +1298,14 @@ function PanelCasoAC({ caso, onClose, onCerrado }) {
             <div className="space-y-2">
               <textarea value={nuevo} onChange={e => setNuevo(e.target.value)}
                 placeholder="Agregar avance..." rows={3}
-                className="w-full border border-[#e5e5e5] rounded-[18px] px-3 py-2.5 text-sm bg-white focus:border-[#171717] focus:outline-none resize-none"/>
+                className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-cyan-400 focus:outline-none resize-none"/>
               <button onClick={agregar} disabled={guardando || !nuevo.trim()}
-                className="w-full py-2.5 rounded-[18px] text-sm font-bold disabled:opacity-40 transition-colors"
-                style={{ backgroundColor: '#171717', color: '#0a0a0a' }}>
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
+                style={{ backgroundColor: '#0891B2' }}>
                 {guardando ? 'Guardando...' : '➕ Agregar avance'}
               </button>
               <button onClick={cerrar} disabled={cerrando}
-                className="w-full py-2.5 rounded-[18px] text-sm font-bold text-[#0a0a0a] disabled:opacity-40 transition-colors bg-[#0a0a0a] hover:bg-[#0a0a0a]">
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors bg-emerald-600 hover:bg-emerald-700">
                 {cerrando ? 'Cerrando...' : '✅ Cerrar incidencia A/C'}
               </button>
             </div>
@@ -1337,20 +1337,20 @@ function IncidenciasACSidebar() {
 
   return (
     <>
-    <div className="flex-1 min-h-0 bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm flex flex-col overflow-hidden">
-      <div className="h-1" style={{ background: 'linear-gradient(90deg,#e7000b,#fee2e2)' }} />
+    <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#0891B2,#22D3EE)' }} />
       {/* Header */}
-      <div className="px-4 pt-3.5 pb-3 border-b border-[#e5e5e5] shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-[18px] bg-[#f5f5f5] flex items-center justify-center text-base shrink-0">❄️</span>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wide">Incidencias A/C</h3>
+            <span className="w-8 h-8 rounded-xl bg-cyan-100 flex items-center justify-center text-base shrink-0">❄️</span>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Incidencias A/C</h3>
           </div>
           <div className="flex gap-1.5">
-            <span className="text-[11px] font-black bg-[#e7000b] text-white rounded-full px-2.5 py-1 shadow-sm shadow-[#e7000b]">
+            <span className="text-[11px] font-black bg-red-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
               {abiertos.length}
             </span>
-            <span className="text-[11px] font-black bg-[#0a0a0a] text-[#0a0a0a] rounded-full px-2.5 py-1 shadow-sm shadow-[#f5f5f5]">
+            <span className="text-[11px] font-black bg-emerald-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-emerald-200">
               {cerrados.length}
             </span>
           </div>
@@ -1361,38 +1361,38 @@ function IncidenciasACSidebar() {
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {cargando ? (
           <div className="flex justify-center py-8">
-            <svg className="w-6 h-6 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
+            <svg className="w-6 h-6 animate-spin text-cyan-500" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
             </svg>
           </div>
         ) : abiertos.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <span className="w-12 h-12 rounded-full bg-[#f5f5f5] flex items-center justify-center text-2xl mb-2">✅</span>
-            <p className="text-xs font-bold text-[#737373]">Sin incidencias activas</p>
-            <p className="text-[10px] text-[#737373] mt-0.5">Todos los A/C están operativos</p>
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
+            <p className="text-xs font-bold text-slate-500">Sin incidencias activas</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">Todos los A/C están operativos</p>
           </div>
         ) : (
           abiertos.map(c => (
             <button key={c.id} onClick={() => setCasoSeleccion(c)}
-              className="w-full text-left rounded-[24px] border-l-4 border-l-[#171717] border-y border-r border-[#f5f5f5] bg-[#f5f5f5]/70 p-3 transition-all hover:bg-[#f5f5f5] hover:shadow-sm cursor-pointer">
+              className="w-full text-left rounded-xl border-l-4 border-l-cyan-400 border-y border-r border-cyan-100 bg-cyan-50/70 p-3 transition-all hover:bg-cyan-100 hover:shadow-sm cursor-pointer">
               <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full shrink-0 bg-[#0a0a0a] animate-pulse"/>
-                <span className="text-xs font-bold text-[#0a0a0a] truncate flex-1">
+                <span className="w-2 h-2 rounded-full shrink-0 bg-cyan-500 animate-pulse"/>
+                <span className="text-xs font-bold text-slate-700 truncate flex-1">
                   Activo: {c.codigo_activo || '—'}
                 </span>
                 {c.numero_ticket && (
-                  <span className="text-[10px] font-semibold bg-[#f5f5f5] text-[#0a0a0a] rounded-full px-1.5 py-0.5 shrink-0">
+                  <span className="text-[10px] font-semibold bg-cyan-100 text-cyan-700 rounded-full px-1.5 py-0.5 shrink-0">
                     🎫 {c.numero_ticket}
                   </span>
                 )}
               </div>
               {(c.ubicacion || c.area) && (
-                <p className="text-[10px] text-[#737373] ml-4 truncate">
+                <p className="text-[10px] text-slate-500 ml-4 truncate">
                   {[c.ubicacion, c.area].filter(Boolean).join(' · ')}
                 </p>
               )}
-              <p className="text-[10px] text-[#737373] ml-4 mt-0.5">{c.fecha}</p>
+              <p className="text-[10px] text-slate-400 ml-4 mt-0.5">{c.fecha}</p>
             </button>
           ))
         )}
@@ -1415,13 +1415,13 @@ function ModalDetalleGramos({ visible, onClose, detalle, total, etiqueta }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-white rounded-[24px] shadow-2xl max-h-[80vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e5e5] shrink-0">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
           <div>
-            <h3 className="text-sm font-bold text-[#0a0a0a]">🧊 Gramos de refrigerante agregados</h3>
-            <p className="text-xs text-[#737373] mt-0.5">{etiqueta} · {total.toLocaleString('es-CR')} grs en total</p>
+            <h3 className="text-sm font-bold text-slate-800">🧊 Gramos de refrigerante agregados</h3>
+            <p className="text-xs text-slate-400 mt-0.5">{etiqueta} · {total.toLocaleString('es-CR')} grs en total</p>
           </div>
-          <button onClick={onClose} className="text-[#737373] hover:text-[#0a0a0a] p-1 rounded-[18px] hover:bg-[#e5e5e5] shrink-0">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 shrink-0">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -1429,17 +1429,17 @@ function ModalDetalleGramos({ visible, onClose, detalle, total, etiqueta }) {
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           {detalle.length === 0 ? (
-            <p className="text-sm text-[#737373] italic text-center py-8">Sin gramos agregados en este período</p>
+            <p className="text-sm text-slate-400 italic text-center py-8">Sin gramos agregados en este período</p>
           ) : (
             detalle.map(m => (
-              <div key={m.id} className="flex items-center justify-between gap-3 border border-[#f5f5f5] bg-[#f5f5f5]/60 rounded-[18px] px-3 py-2.5">
+              <div key={m.id} className="flex items-center justify-between gap-3 border border-cyan-100 bg-cyan-50/60 rounded-xl px-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#0a0a0a] truncate">❄️ {m.equipo || 'Equipo sin código'}</p>
-                  <p className="text-xs text-[#737373] mt-0.5">
+                  <p className="text-sm font-bold text-slate-800 truncate">❄️ {m.equipo || 'Equipo sin código'}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
                     {fmtFechaCorte(m.fecha)}{m.finca ? ` · ${m.finca}` : ''}
                   </p>
                 </div>
-                <span className="text-sm font-black text-[#0a0a0a] shrink-0">{m.gramos_refrigerante} grs</span>
+                <span className="text-sm font-black text-cyan-700 shrink-0">{m.gramos_refrigerante} grs</span>
               </div>
             ))
           )}
@@ -1567,11 +1567,11 @@ export default function DashboardPage() {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex flex-col items-center gap-3">
-          <svg className="w-8 h-8 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
+          <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
           </svg>
-          <p className="text-[#171717] text-sm font-medium">Cargando datos...</p>
+          <p className="text-slate-600 text-sm font-medium">Cargando datos...</p>
         </div>
       </div>
     );
@@ -1597,18 +1597,18 @@ export default function DashboardPage() {
 
   // Líneas: desglose del inventario por categoría (datos filtrados)
   const seriesLineas = [
-    { label:'Cómputo',     color:'#0a0a0a', data: contarPorMes(invComputoF, mesesGraf) },
-    { label:'Aire A/C',   color:'#404040', data: contarPorMes(invACF,      mesesGraf) },
-    { label:'Antenas',    color:'#171717', data: contarPorMes(invAntenasF, mesesGraf) },
-    { label:'Impresoras', color:'#f5f5f5', data: contarPorMes(invImpF,     mesesGraf) },
+    { label:'Cómputo',     color:'#3b82f6', data: contarPorMes(invComputoF, mesesGraf) },
+    { label:'Aire A/C',   color:'#06b6d4', data: contarPorMes(invACF,      mesesGraf) },
+    { label:'Antenas',    color:'#f59e0b', data: contarPorMes(invAntenasF, mesesGraf) },
+    { label:'Impresoras', color:'#7c3aed', data: contarPorMes(invImpF,     mesesGraf) },
   ];
 
   // Barras: inventario total, bajas y entregas por mes (datos filtrados)
   const invNuevoF = [...invComputoF, ...invACF, ...invAntenasF, ...invImpF];
   const seriesBarras = [
-    { label:'Inventario', color:'#171717', data: contarPorMes(invNuevoF,           mesesGraf) },
-    { label:'Bajas',      color:'#0a0a0a', data: contarPorMes(registrosFiltrados,  mesesGraf) },
-    { label:'Entregas',   color:'#737373', data: contarPorMes(entregasFiltradas,   mesesGraf) },
+    { label:'Inventario', color:'#f59e0b', data: contarPorMes(invNuevoF,           mesesGraf) },
+    { label:'Bajas',      color:'#1A6B35', data: contarPorMes(registrosFiltrados,  mesesGraf) },
+    { label:'Entregas',   color:'#3b82f6', data: contarPorMes(entregasFiltradas,   mesesGraf) },
   ];
 
   const ahora   = new Date();
@@ -1626,7 +1626,7 @@ export default function DashboardPage() {
 
   /* ── Render ── */
   return (
-    <div className="flex h-full bg-[#f5f5f5]">
+    <div className="flex h-full bg-slate-50">
 
       {/* ══════════════════════════════════
           CONTENIDO PRINCIPAL
@@ -1634,34 +1634,34 @@ export default function DashboardPage() {
       <div className="flex-1 overflow-auto p-6 space-y-5 min-w-0">
 
         {/* 1. BANNER BIENVENIDA */}
-        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm px-6 py-4 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="text-xs text-[#737373] font-medium mb-0.5">Panel de Control</p>
-            <h1 className="text-xl font-black text-[#0a0a0a]">
-              Bienvenido, <span className="text-[#0a0a0a]">{nombreUsuario}</span>
+            <p className="text-xs text-slate-400 font-medium mb-0.5">Panel de Control</p>
+            <h1 className="text-xl font-black text-slate-800">
+              Bienvenido, <span className="text-[#1A6B35]">{nombreUsuario}</span>
             </h1>
           </div>
-          <div className="hidden sm:flex items-center gap-2 bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-3 py-2">
-            <svg className="w-4 h-4 text-[#0a0a0a] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            <svg className="w-4 h-4 text-[#1A6B35] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
             </svg>
-            <span className="capitalize text-xs font-medium text-[#737373]">{fechaHoy}</span>
+            <span className="capitalize text-xs font-medium text-slate-500">{fechaHoy}</span>
           </div>
         </div>
 
         {/* 2. FILTROS + GRAMOS AGREGADOS EN EL PERÍODO */}
         <div className="flex flex-col lg:flex-row gap-4 items-start">
-        <div className="flex-1 min-w-0 w-full bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm px-4 py-3">
+        <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-[#737373] shrink-0">Mostrando:</span>
+            <span className="text-xs font-semibold text-slate-500 shrink-0">Mostrando:</span>
             {FILTROS_RAPIDOS.map(f => (
               <button
                 key={f.tipo}
                 onClick={() => setFiltro({ tipo: f.tipo })}
-                className={`px-4 py-1.5 rounded-[18px] text-xs font-semibold transition-all ${
+                className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                   filtro.tipo === f.tipo
-                    ? 'bg-[#0a0a0a] text-[#0a0a0a] shadow-sm'
-                    : 'bg-[#e5e5e5] text-[#171717] hover:bg-[#e5e5e5]'
+                    ? 'bg-[#1A6B35] text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
                 {f.label}
@@ -1669,39 +1669,39 @@ export default function DashboardPage() {
             ))}
             <button
               onClick={() => setFiltro({ tipo: 'rango', desde: '', hasta: '' })}
-              className={`px-4 py-1.5 rounded-[18px] text-xs font-semibold transition-all ${
+              className={`px-4 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 filtro.tipo === 'rango'
-                  ? 'bg-[#0a0a0a] text-[#0a0a0a] shadow-sm'
-                  : 'bg-[#e5e5e5] text-[#171717] hover:bg-[#e5e5e5]'
+                  ? 'bg-[#1A6B35] text-white shadow-sm'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
               Personalizado
             </button>
-            <span className="ml-auto text-xs text-[#737373] font-medium">
+            <span className="ml-auto text-xs text-slate-400 font-medium">
               {etiquetaFiltro(filtro)} · {totalBajas} registro{totalBajas!==1?'s':''}
             </span>
           </div>
 
           {/* Solo se muestra cuando el período es "Personalizado" */}
           {filtro.tipo === 'rango' && (
-            <div className="flex items-center gap-2 flex-wrap border-t border-[#e5e5e5] mt-3 pt-3">
+            <div className="flex items-center gap-2 flex-wrap border-t border-slate-100 mt-3 pt-3">
               <div className="flex items-center gap-1.5">
-                <label className="text-xs text-[#737373]">Desde</label>
+                <label className="text-xs text-slate-400">Desde</label>
                 <input
                   type="date"
                   value={filtro.desde || ''}
                   onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: e.target.value, hasta: prev.hasta || '' }))}
-                  className="text-xs border border-[#0a0a0a] bg-[#f5f5f5] text-[#0a0a0a] font-semibold rounded-[18px] px-2 py-1.5 outline-none cursor-pointer"
+                  className="text-xs border border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold rounded-lg px-2 py-1.5 outline-none cursor-pointer"
                 />
               </div>
-              <span className="text-[#e5e5e5] text-sm">→</span>
+              <span className="text-slate-300 text-sm">→</span>
               <div className="flex items-center gap-1.5">
-                <label className="text-xs text-[#737373]">Hasta</label>
+                <label className="text-xs text-slate-400">Hasta</label>
                 <input
                   type="date"
                   value={filtro.hasta || ''}
                   onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: prev.desde || '', hasta: e.target.value }))}
-                  className="text-xs border border-[#0a0a0a] bg-[#f5f5f5] text-[#0a0a0a] font-semibold rounded-[18px] px-2 py-1.5 outline-none cursor-pointer"
+                  className="text-xs border border-[#1A6B35] bg-green-50 text-[#1A6B35] font-semibold rounded-lg px-2 py-1.5 outline-none cursor-pointer"
                 />
               </div>
             </div>
@@ -1714,9 +1714,9 @@ export default function DashboardPage() {
             titulo={`Gramos agregados · ${etiquetaFiltro(filtro)}`}
             valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
             sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
-            bg="bg-[#f5f5f5]"
+            bg="bg-cyan-50"
             icono={
-              <svg className="w-5 h-5 text-[#0a0a0a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="w-5 h-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18c-2.5 2.5-4 5-4 7.5a4 4 0 008 0c0-2.5-1.5-5-4-7.5z"/>
               </svg>
             }
@@ -1728,80 +1728,80 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
 
         {/* Gráfica de líneas — Inventario por categoría */}
-        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-bold text-[#0a0a0a]">Inventario por categoría</h3>
-              <p className="text-xs text-[#737373] mt-0.5">Equipos nuevos registrados por mes · {etiquetaFiltro(filtro)}</p>
+              <h3 className="text-sm font-bold text-slate-800">Inventario por categoría</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Equipos nuevos registrados por mes · {etiquetaFiltro(filtro)}</p>
             </div>
             <div className="flex items-center gap-4">
               {seriesLineas.map(s => (
                 <div key={s.label} className="flex items-center gap-1.5">
                   <span className="w-3 h-0.5 rounded-full inline-block" style={{background:s.color}}/>
-                  <span className="text-[11px] text-[#737373] font-medium">{s.label}</span>
+                  <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
                 </div>
               ))}
             </div>
           </div>
           <GraficaLineas series={seriesLineas} meses={mesesGraf}/>
           {/* Totales del período */}
-          <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-[#e5e5e5]">
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-              <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Cómputo</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{invComputoF.length}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5">{etiquetaFiltro(filtro)}</p>
+          <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
+            <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+              <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Cómputo</p>
+              <p className="text-2xl font-black text-blue-700">{invComputoF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-              <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Aire A/C</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{invACF.length}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5">{etiquetaFiltro(filtro)}</p>
+            <div className="bg-cyan-50 rounded-xl p-3 text-center border border-cyan-100">
+              <p className="text-[10px] text-cyan-600 font-semibold uppercase tracking-wide mb-1">Aire A/C</p>
+              <p className="text-2xl font-black text-cyan-700">{invACF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-              <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Antenas</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{invAntenasF.length}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5">{etiquetaFiltro(filtro)}</p>
+            <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
+              <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Antenas</p>
+              <p className="text-2xl font-black text-amber-700">{invAntenasF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-              <p className="text-[10px] text-[#f5f5f5] font-semibold uppercase tracking-wide mb-1">Impresoras</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{invImpF.length}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5">{etiquetaFiltro(filtro)}</p>
+            <div className="bg-violet-50 rounded-xl p-3 text-center border border-violet-100">
+              <p className="text-[10px] text-violet-600 font-semibold uppercase tracking-wide mb-1">Impresoras</p>
+              <p className="text-2xl font-black text-violet-700">{invImpF.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
             </div>
           </div>
         </div>
 
         {/* Gráfica de barras — Actividad mensual */}
-        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-sm font-bold text-[#0a0a0a]">Actividad mensual</h3>
-              <p className="text-xs text-[#737373] mt-0.5">Inventario · Bajas · Entregas · {etiquetaFiltro(filtro)}</p>
+              <h3 className="text-sm font-bold text-slate-800">Actividad mensual</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Inventario · Bajas · Entregas · {etiquetaFiltro(filtro)}</p>
             </div>
             <div className="flex items-center gap-4">
               {seriesBarras.map(s => (
                 <div key={s.label} className="flex items-center gap-1.5">
                   <span className="w-3 h-2.5 rounded inline-block" style={{background:s.color, opacity:0.9}}/>
-                  <span className="text-[11px] text-[#737373] font-medium">{s.label}</span>
+                  <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
                 </div>
               ))}
             </div>
           </div>
           <GraficaBarras series={seriesBarras} meses={mesesGraf}/>
           {/* KPI chips dinámicos según filtro */}
-          <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#e5e5e5]">
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center">
-              <p className="text-[10px] text-[#737373] font-semibold uppercase tracking-wide mb-1">Inventario total</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{totalInventario}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5">equipos registrados</p>
+          <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
+            <div className="bg-slate-50 rounded-xl p-3 text-center">
+              <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide mb-1">Inventario total</p>
+              <p className="text-2xl font-black text-slate-800">{totalInventario}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5">equipos registrados</p>
             </div>
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-              <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Bajas</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{totalBajas}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5 truncate">{etiquetaFiltro(filtro)}</p>
+            <div className="bg-green-50 rounded-xl p-3 text-center border border-green-100">
+              <p className="text-[10px] text-[#1A6B35] font-semibold uppercase tracking-wide mb-1">Bajas</p>
+              <p className="text-2xl font-black text-[#1A6B35]">{totalBajas}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 truncate">{etiquetaFiltro(filtro)}</p>
             </div>
-            <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-              <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Entregas</p>
-              <p className="text-2xl font-black text-[#0a0a0a]">{entregasFiltradas.length}</p>
-              <p className="text-[10px] text-[#737373] mt-0.5 truncate">{etiquetaFiltro(filtro)}</p>
+            <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+              <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Entregas</p>
+              <p className="text-2xl font-black text-blue-700">{entregasFiltradas.length}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 truncate">{etiquetaFiltro(filtro)}</p>
             </div>
           </div>
         </div>
@@ -1812,38 +1812,38 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
 
           {/* ── CORTES DE ENERGÍA (izquierda) ── */}
-          <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5 flex flex-col">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
             <div className="mb-4">
-              <h3 className="text-sm font-bold text-[#0a0a0a]">⚡ Cortes de Energía y Red</h3>
-              <p className="text-xs text-[#737373] mt-0.5">{etiquetaFiltro(filtro)} · {incEnergF.length} registros</p>
+              <h3 className="text-sm font-bold text-slate-800">⚡ Cortes de Energía y Red</h3>
+              <p className="text-xs text-slate-400 mt-0.5">{etiquetaFiltro(filtro)} · {incEnergF.length} registros</p>
             </div>
 
             {/* KPIs resumen */}
             <div className="grid grid-cols-3 gap-2 mb-4">
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-                <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Cortes</p>
-                <p className="text-2xl font-black text-[#0a0a0a]">{incEnergF.length}</p>
-                <p className="text-[10px] text-[#737373] mt-0.5">{etiquetaFiltro(filtro)}</p>
+              <div className="bg-amber-50 rounded-xl p-3 text-center border border-amber-100">
+                <p className="text-[10px] text-amber-600 font-semibold uppercase tracking-wide mb-1">Cortes</p>
+                <p className="text-2xl font-black text-amber-700">{incEnergF.length}</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">{etiquetaFiltro(filtro)}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-                <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Sin energía</p>
-                <p className="text-xl font-black text-[#0a0a0a]">
+              <div className="bg-yellow-50 rounded-xl p-3 text-center border border-yellow-100">
+                <p className="text-[10px] text-yellow-700 font-semibold uppercase tracking-wide mb-1">Sin energía</p>
+                <p className="text-xl font-black text-yellow-700">
                   {(() => {
                     const t = incEnergF.reduce((s,r) => s + (r.minutos_corte_energia||0), 0);
                     return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t/60)}h${t%60?` ${t%60}m`:''}`;
                   })()}
                 </p>
-                <p className="text-[10px] text-[#737373] mt-0.5">acumulado</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">acumulado</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3 text-center border border-[#f5f5f5]">
-                <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-1">Sin red</p>
-                <p className="text-xl font-black text-[#0a0a0a]">
+              <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
+                <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Sin red</p>
+                <p className="text-xl font-black text-blue-700">
                   {(() => {
                     const t = incEnergF.reduce((s,r) => s + (r.minutos_corte_red||0), 0);
                     return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t/60)}h${t%60?` ${t%60}m`:''}`;
                   })()}
                 </p>
-                <p className="text-[10px] text-[#737373] mt-0.5">acumulado</p>
+                <p className="text-[10px] text-slate-400 mt-0.5">acumulado</p>
               </div>
             </div>
 
@@ -1854,17 +1854,17 @@ export default function DashboardPage() {
           </div>
 
           {/* ── CAÍDAS DE RED (derecha) ── */}
-          <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5 flex flex-col">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-[#0a0a0a]">🌐 Caídas de Red</h3>
-                <p className="text-xs text-[#737373] mt-0.5">Incidencias de conectividad · {etiquetaFiltro(filtro)}</p>
+                <h3 className="text-sm font-bold text-slate-800">🌐 Caídas de Red</h3>
+                <p className="text-xs text-slate-400 mt-0.5">Incidencias de conectividad · {etiquetaFiltro(filtro)}</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold bg-[#fee2e2] text-[#e7000b] border border-[#e7000b] rounded-full px-2 py-0.5">
+                <span className="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 rounded-full px-2 py-0.5">
                   {incRedF.filter(r => r.estado === 'abierto').length} abiertas
                 </span>
-                <span className="text-[10px] font-bold bg-[#f5f5f5] text-[#0a0a0a] border border-[#f5f5f5] rounded-full px-2 py-0.5">
+                <span className="text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full px-2 py-0.5">
                   {incRedF.filter(r => r.estado === 'cerrado').length} cerradas
                 </span>
               </div>
@@ -1873,7 +1873,7 @@ export default function DashboardPage() {
             {/* Lista */}
             <div className="flex-1 space-y-2 overflow-y-auto">
               {incRedF.length === 0 ? (
-                <div className="flex items-center justify-center h-24 text-[#737373] text-sm">
+                <div className="flex items-center justify-center h-24 text-slate-400 text-sm">
                   Sin caídas de red en el período
                 </div>
               ) : (
@@ -1881,27 +1881,27 @@ export default function DashboardPage() {
                   const abierto = ev.estado === 'abierto';
                   return (
                     <div key={ev.id || i}
-                      className={`rounded-[18px] border p-3 flex items-start gap-3 ${abierto ? 'bg-[#fee2e2] border-[#fee2e2]' : 'bg-[#f5f5f5] border-[#f5f5f5]'}`}>
-                      <div className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${abierto ? 'bg-[#e7000b]' : 'bg-[#171717]'}`}/>
+                      className={`rounded-xl border p-3 flex items-start gap-3 ${abierto ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100'}`}>
+                      <div className={`mt-0.5 w-2.5 h-2.5 rounded-full shrink-0 ${abierto ? 'bg-red-400' : 'bg-emerald-400'}`}/>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-[#0a0a0a]">
+                          <span className="text-xs font-bold text-slate-700">
                             {ev.numero_ticket ? `Ticket: ${ev.numero_ticket}` : 'Sin ticket'}
                           </span>
                           <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${
-                            ev.tipo === 'starlink' ? 'bg-[#f5f5f5] text-[#0a0a0a]' : 'bg-[#f5f5f5] text-[#0a0a0a]'
+                            ev.tipo === 'starlink' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'
                           }`}>
                             {ev.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
                           </span>
-                          <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 ${abierto ? 'bg-[#fee2e2] text-[#e7000b]' : 'bg-[#f5f5f5] text-[#0a0a0a]'}`}>
+                          <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 ${abierto ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
                             {abierto ? '🔴 Abierta' : '✅ Cerrada'}
                           </span>
                         </div>
-                        <div className="mt-1 flex items-center gap-3 text-[10px] text-[#737373] flex-wrap">
+                        <div className="mt-1 flex items-center gap-3 text-[10px] text-slate-500 flex-wrap">
                           <span>📅 {fmtFechaCorte(ev.fecha_inicio)}</span>
                           {ev.hora_inicio && <span>🕐 {fmt12h(ev.hora_inicio)}</span>}
                           {!abierto && ev.hora_fin && (
-                            <span className="text-[#0a0a0a] font-semibold">→ {fmt12h(ev.hora_fin)}</span>
+                            <span className="text-emerald-600 font-semibold">→ {fmt12h(ev.hora_fin)}</span>
                           )}
                         </div>
                       </div>
@@ -1913,18 +1913,18 @@ export default function DashboardPage() {
 
             {/* KPI row inferior */}
             {incRedF.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-[#e5e5e5]">
-                <div className="bg-[#f5f5f5] rounded-[18px] p-2.5 text-center border border-[#f5f5f5]">
-                  <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-0.5">Total</p>
-                  <p className="text-xl font-black text-[#0a0a0a]">{incRedF.length}</p>
+              <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
+                <div className="bg-blue-50 rounded-xl p-2.5 text-center border border-blue-100">
+                  <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-0.5">Total</p>
+                  <p className="text-xl font-black text-blue-700">{incRedF.length}</p>
                 </div>
-                <div className="bg-[#fee2e2] rounded-[18px] p-2.5 text-center border border-[#fee2e2]">
-                  <p className="text-[10px] text-[#e7000b] font-semibold uppercase tracking-wide mb-0.5">Abiertas</p>
-                  <p className="text-xl font-black text-[#e7000b]">{incRedF.filter(r => r.estado === 'abierto').length}</p>
+                <div className="bg-red-50 rounded-xl p-2.5 text-center border border-red-100">
+                  <p className="text-[10px] text-red-600 font-semibold uppercase tracking-wide mb-0.5">Abiertas</p>
+                  <p className="text-xl font-black text-red-600">{incRedF.filter(r => r.estado === 'abierto').length}</p>
                 </div>
-                <div className="bg-[#f5f5f5] rounded-[18px] p-2.5 text-center border border-[#f5f5f5]">
-                  <p className="text-[10px] text-[#0a0a0a] font-semibold uppercase tracking-wide mb-0.5">Cerradas</p>
-                  <p className="text-xl font-black text-[#0a0a0a]">{incRedF.filter(r => r.estado === 'cerrado').length}</p>
+                <div className="bg-emerald-50 rounded-xl p-2.5 text-center border border-emerald-100">
+                  <p className="text-[10px] text-emerald-600 font-semibold uppercase tracking-wide mb-0.5">Cerradas</p>
+                  <p className="text-xl font-black text-emerald-700">{incRedF.filter(r => r.estado === 'cerrado').length}</p>
                 </div>
               </div>
             )}
@@ -1937,7 +1937,7 @@ export default function DashboardPage() {
       {/* ══════════════════════════════════
           SIDEBAR DERECHO — CALENDARIO FILTRO
       ══════════════════════════════════ */}
-      <div className="w-72 shrink-0 p-4 gap-4 border-l border-[#e5e5e5] bg-white hidden xl:flex xl:flex-col h-full overflow-hidden">
+      <div className="w-72 shrink-0 p-4 gap-4 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col h-full overflow-hidden">
 
         {/* Requerimientos pendientes */}
         <RequerimientosSidebar />

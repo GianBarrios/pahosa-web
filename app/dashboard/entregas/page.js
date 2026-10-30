@@ -13,8 +13,8 @@ function s(v) { return v ? String(v).trim() : ''; }
 
 function siNo(val) {
   return val
-    ? '<span style="font-weight:bold;color:#171717;">✓ SI</span>&nbsp;&nbsp;&nbsp;NO'
-    : 'SI&nbsp;&nbsp;&nbsp;<span style="font-weight:bold;color:#171717;">✓ NO</span>';
+    ? '<span style="font-weight:bold;color:#1a5e20;">✓ SI</span>&nbsp;&nbsp;&nbsp;NO'
+    : 'SI&nbsp;&nbsp;&nbsp;<span style="font-weight:bold;color:#1a5e20;">✓ NO</span>';
 }
 
 // ─── Catálogo de fotos de equipo (mismo catálogo que la app móvil) ────────────
@@ -372,8 +372,8 @@ async function descargarExcel(e) {
 
 function YesNo({ val }) {
   return val
-    ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0a0a0a] bg-[#f5f5f5] border border-[#f5f5f5] rounded-full px-2 py-0.5">✓ SI</span>
-    : <span className="inline-flex items-center gap-1 text-xs font-medium text-[#737373] bg-[#e5e5e5] border border-[#e5e5e5] rounded-full px-2 py-0.5">— NO</span>;
+    ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">✓ SI</span>
+    : <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">— NO</span>;
 }
 
 // ─── Modal de detalle ─────────────────────────────────────────────────────────
@@ -428,23 +428,23 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onCerrar}>
       <div
-        className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0a0a0a] rounded-t-2xl">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-[18px] bg-[#0a0a0a]/20 flex items-center justify-center">
-              <svg className="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
+              <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" />
               </svg>
             </div>
             <div>
               <h2 className="text-base font-bold text-white">Entrega de Equipo</h2>
-              <p className="text-[#171717] text-xs">{fmtFecha(entrega.created_at)}</p>
+              <p className="text-green-300 text-xs">{fmtFecha(entrega.created_at)}</p>
             </div>
           </div>
-          <button onClick={onCerrar} className="w-8 h-8 rounded-[18px] flex items-center justify-center text-[#e5e5e5] hover:text-white hover:bg-white/10">
+          <button onClick={onCerrar} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -456,51 +456,51 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* Datos colaborador */}
           <section>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
               Datos del Colaborador
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2 bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Nombre</p>
-                <p className="text-sm font-semibold text-[#0a0a0a]">{s(entrega.nombre_colaborador) || '—'}</p>
+              <div className="col-span-2 bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Nombre</p>
+                <p className="text-sm font-semibold text-slate-800">{s(entrega.nombre_colaborador) || '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Lugar y Fecha</p>
-                <p className="text-sm font-medium text-[#0a0a0a]">{s(entrega.lugar_fecha) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Lugar y Fecha</p>
+                <p className="text-sm font-medium text-slate-700">{s(entrega.lugar_fecha) || '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Localidad</p>
-                <p className="text-sm font-medium text-[#0a0a0a]">{s(entrega.localidad) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Localidad</p>
+                <p className="text-sm font-medium text-slate-700">{s(entrega.localidad) || '—'}</p>
               </div>
             </div>
           </section>
 
           {/* Equipo */}
           <section>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
               Descripción del Equipo
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Marca</p>
-                <p className="text-sm font-semibold text-[#0a0a0a]">{s(entrega.marca) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Marca</p>
+                <p className="text-sm font-semibold text-slate-800">{s(entrega.marca) || '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Modelo</p>
-                <p className="text-sm font-semibold text-[#0a0a0a]">{s(entrega.modelo) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Modelo</p>
+                <p className="text-sm font-semibold text-slate-800">{s(entrega.modelo) || '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">No. Serie</p>
-                <p className="text-sm font-medium text-[#0a0a0a] font-mono">{s(entrega.no_serie) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">No. Serie</p>
+                <p className="text-sm font-medium text-slate-700 font-mono">{s(entrega.no_serie) || '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">No. Activo</p>
-                <p className="text-sm font-medium text-[#0a0a0a] font-mono">{s(entrega.no_activo) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">No. Activo</p>
+                <p className="text-sm font-medium text-slate-700 font-mono">{s(entrega.no_activo) || '—'}</p>
               </div>
             </div>
 
-            <div className="mt-3 bg-[#f5f5f5] rounded-[18px] p-3">
-              <p className="text-xs text-[#737373] mb-2 font-medium">Procesador</p>
+            <div className="mt-3 bg-slate-50 rounded-xl p-3">
+              <p className="text-xs text-slate-500 mb-2 font-medium">Procesador</p>
               <div className="grid grid-cols-4 gap-2">
                 {[
                   ['Arq.', entrega.procesador_arquitectura],
@@ -509,38 +509,38 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
                   ['Frec.', entrega.procesador_frecuencia],
                 ].map(([l, v]) => v ? (
                   <div key={l}>
-                    <p className="text-[10px] text-[#737373]">{l}</p>
-                    <p className="text-xs font-medium text-[#0a0a0a]">{v}</p>
+                    <p className="text-[10px] text-slate-400">{l}</p>
+                    <p className="text-xs font-medium text-slate-700">{v}</p>
                   </div>
                 ) : null)}
               </div>
             </div>
 
             <div className="mt-3 grid grid-cols-3 gap-3">
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Disco</p>
-                <p className="text-sm font-medium text-[#0a0a0a]">{s(entrega.disco_duro) ? `${entrega.disco_duro} GB/TB` : '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Disco</p>
+                <p className="text-sm font-medium text-slate-700">{s(entrega.disco_duro) ? `${entrega.disco_duro} GB/TB` : '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">RAM</p>
-                <p className="text-sm font-medium text-[#0a0a0a]">{s(entrega.memoria_ram) ? `${entrega.memoria_ram} GB` : '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">RAM</p>
+                <p className="text-sm font-medium text-slate-700">{s(entrega.memoria_ram) ? `${entrega.memoria_ram} GB` : '—'}</p>
               </div>
-              <div className="col-span-1 bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">S.O. / Software</p>
-                <p className="text-xs text-[#0a0a0a] leading-snug">{s(entrega.software_so) || '—'}</p>
+              <div className="col-span-1 bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">S.O. / Software</p>
+                <p className="text-xs text-slate-700 leading-snug">{s(entrega.software_so) || '—'}</p>
               </div>
             </div>
           </section>
 
           {/* Checklist */}
           <section>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
               Configuración (SI / NO)
             </h3>
             <div className="grid grid-cols-2 gap-1.5">
               {CHECKLIST.map(([key, label]) => (
-                <div key={key} className="flex items-center justify-between bg-[#f5f5f5] rounded-[18px] px-3 py-2">
-                  <span className="text-xs text-[#171717]">{label}</span>
+                <div key={key} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2">
+                  <span className="text-xs text-slate-600">{label}</span>
                   <YesNo val={entrega[key]} />
                 </div>
               ))}
@@ -549,40 +549,40 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* OC + Entrega */}
           <section>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
               Datos de Entrega
             </h3>
             <div className="grid grid-cols-2 gap-3">
               {entrega.no_orden_compra && (
-                <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                  <p className="text-xs text-[#737373] mb-0.5">No. OC</p>
-                  <p className="text-sm font-medium text-[#0a0a0a]">{entrega.no_orden_compra}</p>
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">No. OC</p>
+                  <p className="text-sm font-medium text-slate-700">{entrega.no_orden_compra}</p>
                 </div>
               )}
               {entrega.empresa && (
-                <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                  <p className="text-xs text-[#737373] mb-0.5">Empresa</p>
-                  <p className="text-sm font-medium text-[#0a0a0a]">{entrega.empresa}</p>
+                <div className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">Empresa</p>
+                  <p className="text-sm font-medium text-slate-700">{entrega.empresa}</p>
                 </div>
               )}
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Estado Físico</p>
-                <p className="text-sm font-semibold text-[#0a0a0a]">{s(entrega.estado_fisico) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Estado Físico</p>
+                <p className="text-sm font-semibold text-green-700">{s(entrega.estado_fisico) || '—'}</p>
               </div>
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3">
-                <p className="text-xs text-[#737373] mb-0.5">Técnico</p>
-                <p className="text-sm font-medium text-[#0a0a0a]">{s(entrega.nombre_tecnico) || '—'}</p>
+              <div className="bg-slate-50 rounded-xl p-3">
+                <p className="text-xs text-slate-500 mb-0.5">Técnico</p>
+                <p className="text-sm font-medium text-slate-700">{s(entrega.nombre_tecnico) || '—'}</p>
               </div>
               {entrega.estado_fisico_entrega && (
-                <div className="col-span-2 bg-[#f5f5f5] rounded-[18px] p-3">
-                  <p className="text-xs text-[#737373] mb-0.5">Estado al entregar</p>
-                  <p className="text-sm text-[#0a0a0a] leading-snug">{entrega.estado_fisico_entrega}</p>
+                <div className="col-span-2 bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">Estado al entregar</p>
+                  <p className="text-sm text-slate-700 leading-snug">{entrega.estado_fisico_entrega}</p>
                 </div>
               )}
               {entrega.observaciones && (
-                <div className="col-span-2 bg-[#f5f5f5] rounded-[18px] p-3">
-                  <p className="text-xs text-[#737373] mb-0.5">Observaciones</p>
-                  <p className="text-sm text-[#0a0a0a] leading-snug">{entrega.observaciones}</p>
+                <div className="col-span-2 bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">Observaciones</p>
+                  <p className="text-sm text-slate-700 leading-snug">{entrega.observaciones}</p>
                 </div>
               )}
             </div>
@@ -590,28 +590,28 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* Firma */}
           <section>
-            <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">
+            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
               Firma del Colaborador
             </h3>
             {firmaLocal ? (
-              <div className="bg-[#f5f5f5] rounded-[18px] p-3 flex flex-col items-center gap-2">
+              <div className="bg-slate-50 rounded-xl p-3 flex flex-col items-center gap-2">
                 <img
                   src={firmaLocal}
                   alt="Firma"
-                  className="max-h-24 max-w-full object-contain border border-[#e5e5e5] rounded-[18px] bg-white p-1"
+                  className="max-h-24 max-w-full object-contain border border-slate-200 rounded-lg bg-white p-1"
                 />
-                <label className="cursor-pointer text-xs text-[#0a0a0a] hover:text-[#0a0a0a] font-medium underline underline-offset-2">
+                <label className="cursor-pointer text-xs text-green-600 hover:text-green-700 font-medium underline underline-offset-2">
                   {guardandoFirma ? 'Guardando...' : 'Cambiar firma'}
                   <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
                 </label>
               </div>
             ) : (
-              <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-[#e5e5e5] hover:border-[#171717] rounded-[18px] p-5 transition-colors">
-                <svg className="w-8 h-8 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+              <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-green-400 rounded-xl p-5 transition-colors">
+                <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.338-2.32 5.75 5.75 0 011.076 11.095" />
                 </svg>
-                <p className="text-sm font-medium text-[#737373]">{guardandoFirma ? 'Guardando...' : 'Subir imagen de firma'}</p>
-                <p className="text-xs text-[#737373]">PNG, JPG — la firma se guardará en el registro</p>
+                <p className="text-sm font-medium text-slate-500">{guardandoFirma ? 'Guardando...' : 'Subir imagen de firma'}</p>
+                <p className="text-xs text-slate-400">PNG, JPG — la firma se guardará en el registro</p>
                 <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
               </label>
             )}
@@ -619,17 +619,17 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#e5e5e5] bg-[#f5f5f5] rounded-b-2xl">
+        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl">
           {confirmando ? (
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-[#e7000b] font-medium">¿Confirmar eliminación?</p>
+              <p className="text-sm text-red-600 font-medium">¿Confirmar eliminación?</p>
               <div className="flex gap-2">
                 <button onClick={() => setConfirmando(false)}
-                  className="text-sm text-[#171717] font-medium px-4 py-2 rounded-[18px] border border-[#e5e5e5] hover:bg-[#e5e5e5] transition-colors">
+                  className="text-sm text-slate-600 font-medium px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 transition-colors">
                   Cancelar
                 </button>
                 <button onClick={onEliminar}
-                  className="text-sm font-bold text-white bg-[#e7000b] hover:bg-[#e7000b] px-4 py-2 rounded-[18px] transition-colors">
+                  className="text-sm font-bold text-white bg-red-500 hover:bg-red-600 px-4 py-2 rounded-xl transition-colors">
                   Sí, eliminar
                 </button>
               </div>
@@ -638,7 +638,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
             <div className="flex items-center justify-between gap-3">
               {/* Eliminar — izquierda, solo ícono + texto sutil */}
               <button onClick={() => setConfirmando(true)}
-                className="flex items-center gap-1.5 text-sm text-[#e7000b] hover:text-[#e7000b] hover:bg-[#fee2e2] px-3 py-2 rounded-[18px] transition-colors">
+                className="flex items-center gap-1.5 text-sm text-red-400 hover:text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl transition-colors">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                 </svg>
@@ -648,18 +648,18 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
               {/* Acciones principales — derecha */}
               <div className="flex items-center gap-2">
                 <button onClick={onCerrar}
-                  className="text-sm font-medium text-[#171717] px-4 py-2 rounded-[18px] border border-[#e5e5e5] hover:bg-[#e5e5e5] transition-colors">
+                  className="text-sm font-medium text-slate-600 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 transition-colors">
                   Cerrar
                 </button>
                 <button onClick={() => onEditar(entrega)}
-                  className="flex items-center gap-2 text-sm font-semibold text-[#0a0a0a] bg-[#0a0a0a] hover:bg-[#171717] px-4 py-2 rounded-[18px] transition-colors">
+                  className="flex items-center gap-2 text-sm font-semibold text-white bg-[#1A6B35] hover:bg-[#145929] px-4 py-2 rounded-xl transition-colors">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                   </svg>
                   Editar
                 </button>
                 <button onClick={onDescargarPDF}
-                  className="flex items-center gap-2 text-sm font-semibold text-white bg-[#e7000b] hover:bg-[#e7000b] px-4 py-2 rounded-[18px] transition-colors">
+                  className="flex items-center gap-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 px-4 py-2 rounded-xl transition-colors">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                   </svg>
@@ -684,56 +684,56 @@ function TarjetaEntrega({ e, onClick }) {
 
   return (
     <div
-      className="bg-white border border-[#e5e5e5] rounded-[24px] p-4 hover:shadow-md hover:border-[#f5f5f5] transition-all cursor-pointer group"
+      className="bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md hover:border-green-200 transition-all cursor-pointer group"
       onClick={() => onClick(e)}
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] flex items-center justify-center text-xl shrink-0 group-hover:bg-[#f5f5f5] group-hover:border-[#f5f5f5] transition-colors">
+          <div className="w-10 h-10 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-xl shrink-0 group-hover:bg-green-50 group-hover:border-green-200 transition-colors">
             💻
           </div>
           <div>
-            <p className="font-semibold text-[#0a0a0a] text-sm leading-tight group-hover:text-[#0a0a0a] transition-colors">
+            <p className="font-semibold text-slate-800 text-sm leading-tight group-hover:text-green-700 transition-colors">
               {s(e.nombre_colaborador) || 'Sin nombre'}
             </p>
-            <p className="text-xs text-[#737373] mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               {fmtFecha(e.created_at)}
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold bg-[#f5f5f5] text-[#0a0a0a] border border-[#f5f5f5] rounded-full px-2.5 py-1">
+        <span className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 rounded-full px-2.5 py-1">
           {s(e.estado_fisico).replace('EQUIPO ', '') || 'NUEVO'}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div>
-          <p className="text-[10px] text-[#737373] uppercase tracking-wide">Equipo</p>
-          <p className="text-xs font-medium text-[#0a0a0a] truncate">{[s(e.marca), s(e.modelo)].filter(Boolean).join(' ') || '—'}</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Equipo</p>
+          <p className="text-xs font-medium text-slate-700 truncate">{[s(e.marca), s(e.modelo)].filter(Boolean).join(' ') || '—'}</p>
         </div>
         <div>
-          <p className="text-[10px] text-[#737373] uppercase tracking-wide">No. Activo</p>
-          <p className="text-xs font-medium text-[#0a0a0a] font-mono">{s(e.no_activo) || '—'}</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">No. Activo</p>
+          <p className="text-xs font-medium text-slate-700 font-mono">{s(e.no_activo) || '—'}</p>
         </div>
         <div>
-          <p className="text-[10px] text-[#737373] uppercase tracking-wide">Técnico</p>
-          <p className="text-xs font-medium text-[#0a0a0a] truncate">{s(e.nombre_tecnico) || '—'}</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Técnico</p>
+          <p className="text-xs font-medium text-slate-700 truncate">{s(e.nombre_tecnico) || '—'}</p>
         </div>
         <div>
-          <p className="text-[10px] text-[#737373] uppercase tracking-wide">Localidad</p>
-          <p className="text-xs font-medium text-[#0a0a0a] truncate">{s(e.localidad) || '—'}</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-wide">Localidad</p>
+          <p className="text-xs font-medium text-slate-700 truncate">{s(e.localidad) || '—'}</p>
         </div>
       </div>
 
       {/* Barra de progreso configuración */}
       <div>
         <div className="flex items-center justify-between mb-1">
-          <p className="text-[10px] text-[#737373]">Configuración</p>
-          <p className="text-[10px] text-[#0a0a0a] font-semibold">{configurados}/{checklist.length}</p>
+          <p className="text-[10px] text-slate-400">Configuración</p>
+          <p className="text-[10px] text-green-700 font-semibold">{configurados}/{checklist.length}</p>
         </div>
-        <div className="h-1.5 bg-[#e5e5e5] rounded-full overflow-hidden">
+        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#0a0a0a] rounded-full transition-all"
+            className="h-full bg-green-500 rounded-full transition-all"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -914,10 +914,10 @@ export default function EntregasPage() {
   return (
     <div className="min-h-full">
       {/* ── Banner de página ── */}
-      <div className="bg-gradient-to-r from-[#0a0a0a] to-[#171717] px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Entrega de Equipos</h1>
-          <p className="text-[#171717] text-sm mt-0.5">Historial de entregas de equipo de cómputo — GAFS-F-236</p>
+          <p className="text-green-300 text-sm mt-0.5">Historial de entregas de equipo de cómputo — GAFS-F-236</p>
         </div>
       </div>
 
@@ -926,7 +926,7 @@ export default function EntregasPage() {
       {/* ── Buscador + stats ── */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
           </svg>
           <input
@@ -934,16 +934,16 @@ export default function EntregasPage() {
             placeholder="Buscar por nombre, equipo, activo, técnico..."
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-[#e5e5e5] rounded-[18px] text-sm bg-white placeholder-[#737373] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100"
           />
         </div>
-        <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#e5e5e5] rounded-[18px] text-sm text-[#171717] shrink-0">
-          <span className="text-[#0a0a0a] font-bold">{filtradas.length}</span>
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
+          <span className="text-green-700 font-bold">{filtradas.length}</span>
           <span>registro{filtradas.length !== 1 ? 's' : ''}</span>
         </div>
         <button
           onClick={cargar}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#e5e5e5] hover:border-[#171717] text-[#171717] hover:text-[#0a0a0a] rounded-[18px] text-sm font-medium transition-colors shrink-0"
+          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -956,20 +956,20 @@ export default function EntregasPage() {
       {cargando ? (
         <div className="flex items-center justify-center py-24">
           <div className="flex flex-col items-center gap-3">
-            <svg className="w-8 h-8 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
+            <svg className="w-8 h-8 animate-spin text-emerald-500" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
             </svg>
-            <p className="text-[#737373] text-sm">Cargando entregas...</p>
+            <p className="text-slate-500 text-sm">Cargando entregas...</p>
           </div>
         </div>
       ) : filtradas.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 bg-[#e5e5e5] rounded-[18px] flex items-center justify-center text-3xl mb-4">📦</div>
-          <p className="text-[#171717] font-semibold text-lg mb-2">
+          <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-3xl mb-4">📦</div>
+          <p className="text-slate-600 font-semibold text-lg mb-2">
             {busqueda ? 'Sin resultados' : 'Sin registros de entrega'}
           </p>
-          <p className="text-[#737373] text-sm">
+          <p className="text-slate-400 text-sm">
             {busqueda ? `No se encontró ningún resultado para "${busqueda}"` : 'Las entregas registradas desde la app aparecerán aquí.'}
           </p>
         </div>
@@ -997,21 +997,21 @@ export default function EntregasPage() {
       {/* Modal edición completo */}
       {editando && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-[24px] shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0a0a0a] rounded-t-2xl shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-[18px] bg-[#0a0a0a]/20 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                   </svg>
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white">Editar entrega</h2>
-                  <p className="text-[#171717] text-xs">{s(editando.no_activo) || s(editando.nombre_colaborador)}</p>
+                  <p className="text-green-300 text-xs">{s(editando.no_activo) || s(editando.nombre_colaborador)}</p>
                 </div>
               </div>
-              <button onClick={() => setEditando(null)} className="w-8 h-8 rounded-[18px] flex items-center justify-center text-[#e5e5e5] hover:text-white hover:bg-white/10">
+              <button onClick={() => setEditando(null)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -1024,12 +1024,12 @@ export default function EntregasPage() {
 
                 {/* ── Foto del Equipo ── */}
                 <section>
-                  <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">Foto del Equipo</h3>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Foto del Equipo</h3>
 
                   {/* Modelos personalizados */}
                   {modelosCustom.length > 0 && (
                     <div className="mb-3">
-                      <p className="text-[10px] font-bold text-[#f5f5f5] uppercase tracking-wider mb-2">Personalizados</p>
+                      <p className="text-[10px] font-bold text-purple-600 uppercase tracking-wider mb-2">Personalizados</p>
                       <div className="grid grid-cols-4 gap-2">
                         {modelosCustom.map(m => {
                           const sel = editDatos.foto_imagen === m.imagen;
@@ -1041,17 +1041,17 @@ export default function EntregasPage() {
                                 foto_imagen: sel ? null : m.imagen,
                                 foto_label:  sel ? null : m.label,
                               }))}
-                              className={`flex flex-col items-center gap-1.5 p-2 rounded-[18px] border-2 transition-all ${
-                                sel ? 'border-[#f5f5f5] bg-[#f5f5f5] shadow-md' : 'border-[#e5e5e5] bg-white hover:border-[#f5f5f5] hover:bg-[#f5f5f5]/50'
+                              className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                                sel ? 'border-purple-500 bg-purple-50 shadow-md' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50/50'
                               }`}>
-                              <div className="w-14 h-14 rounded-[24px] overflow-hidden bg-white flex items-center justify-center">
+                              <div className="w-14 h-14 rounded-lg overflow-hidden bg-white flex items-center justify-center">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={m.imagen} alt={m.label} className="w-full h-full object-contain p-1" />
                               </div>
-                              <span className={`text-[10px] font-medium text-center leading-tight ${sel ? 'text-[#0a0a0a]' : 'text-[#737373]'}`}>
+                              <span className={`text-[10px] font-medium text-center leading-tight ${sel ? 'text-purple-700' : 'text-slate-500'}`}>
                                 {m.label}
                               </span>
-                              {sel && <span className="text-[9px] font-bold text-[#0a0a0a] bg-[#f5f5f5] rounded-full px-1.5 py-0.5">✓</span>}
+                              {sel && <span className="text-[9px] font-bold text-white bg-purple-600 rounded-full px-1.5 py-0.5">✓</span>}
                             </button>
                           );
                         })}
@@ -1062,7 +1062,7 @@ export default function EntregasPage() {
                   {/* Modelos predefinidos */}
                   <div>
                     {modelosCustom.length > 0 && (
-                      <p className="text-[10px] font-bold text-[#737373] uppercase tracking-wider mb-2">Predefinidos</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Predefinidos</p>
                     )}
                     <div className="grid grid-cols-4 gap-2">
                       {FOTOS_WEB.map(f => {
@@ -1075,17 +1075,17 @@ export default function EntregasPage() {
                               foto_imagen: null,
                               foto_label:  seleccionada ? null : f.label,
                             }))}
-                            className={`flex flex-col items-center gap-1.5 p-2 rounded-[18px] border-2 transition-all ${
-                              seleccionada ? 'border-[#0a0a0a] bg-[#f5f5f5] shadow-md' : 'border-[#e5e5e5] bg-white hover:border-[#171717] hover:bg-[#f5f5f5]/50'
+                            className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                              seleccionada ? 'border-[#1A6B35] bg-green-50 shadow-md' : 'border-slate-200 bg-white hover:border-green-300 hover:bg-green-50/50'
                             }`}>
-                            <div className="w-14 h-14 rounded-[24px] flex items-center justify-center overflow-hidden">
+                            <div className="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={f.src} alt={f.label} className="w-full h-full object-contain p-1" />
                             </div>
-                            <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#0a0a0a]' : 'text-[#737373]'}`}>
+                            <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#1A6B35]' : 'text-slate-500'}`}>
                               {f.label}
                             </span>
-                            {seleccionada && <span className="text-[9px] font-bold text-[#0a0a0a] bg-[#0a0a0a] rounded-full px-1.5 py-0.5">✓</span>}
+                            {seleccionada && <span className="text-[9px] font-bold text-white bg-[#1A6B35] rounded-full px-1.5 py-0.5">✓</span>}
                           </button>
                         );
                       })}
@@ -1093,7 +1093,7 @@ export default function EntregasPage() {
                   </div>
 
                   {(editDatos.foto_key || editDatos.foto_imagen) && (
-                    <p className="mt-2 text-xs text-[#0a0a0a] font-medium">
+                    <p className="mt-2 text-xs text-green-700 font-medium">
                       ✓ Seleccionado: {editDatos.foto_label || FOTOS_WEB.find(f => f.key === editDatos.foto_key)?.label}
                     </p>
                   )}
@@ -1101,29 +1101,29 @@ export default function EntregasPage() {
 
                 {/* Colaborador */}
                 <section>
-                  <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">Datos del Colaborador</h3>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos del Colaborador</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Nombre del colaborador</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Nombre del colaborador</label>
                       <input type="text" value={editDatos.nombre_colaborador || ''} onChange={e => setEditDatos(d => ({...d, nombre_colaborador: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Lugar y fecha</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Lugar y fecha</label>
                       <input type="text" value={editDatos.lugar_fecha || ''} onChange={e => setEditDatos(d => ({...d, lugar_fecha: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Localidad</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Localidad</label>
                       <input type="text" value={editDatos.localidad || ''} onChange={e => setEditDatos(d => ({...d, localidad: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                     </div>
                   </div>
                 </section>
 
                 {/* Equipo */}
                 <section>
-                  <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">Descripción del Equipo</h3>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Descripción del Equipo</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       ['marca',     'Marca'],
@@ -1132,9 +1132,9 @@ export default function EntregasPage() {
                       ['no_activo', 'No. Activo'],
                     ].map(([k, lbl]) => (
                       <div key={k}>
-                        <label className="block text-xs font-medium text-[#171717] mb-1.5">{lbl}</label>
+                        <label className="block text-xs font-medium text-slate-600 mb-1.5">{lbl}</label>
                         <input type="text" value={editDatos[k] || ''} onChange={e => setEditDatos(d => ({...d, [k]: e.target.value}))}
-                          className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                       </div>
                     ))}
                   </div>
@@ -1142,7 +1142,7 @@ export default function EntregasPage() {
 
                 {/* Hardware */}
                 <section>
-                  <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">Hardware</h3>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Hardware</h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {[
                       ['procesador_arquitectura', 'Arquitectura'],
@@ -1153,22 +1153,22 @@ export default function EntregasPage() {
                       ['memoria_ram',             'RAM (GB)'],
                     ].map(([k, lbl]) => (
                       <div key={k}>
-                        <label className="block text-xs font-medium text-[#171717] mb-1.5">{lbl}</label>
+                        <label className="block text-xs font-medium text-slate-600 mb-1.5">{lbl}</label>
                         <input type="text" value={editDatos[k] || ''} onChange={e => setEditDatos(d => ({...d, [k]: e.target.value}))}
-                          className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                       </div>
                     ))}
                     <div className="col-span-2 sm:col-span-3">
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">S.O. / Software base</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">S.O. / Software base</label>
                       <input type="text" value={editDatos.software_so || ''} onChange={e => setEditDatos(d => ({...d, software_so: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                     </div>
                   </div>
                 </section>
 
                 {/* Checklist */}
                 <section>
-                  <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">Configuración (SI / NO)</h3>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Configuración (SI / NO)</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       ['dominio',             'Equipo en Dominio'],
@@ -1187,13 +1187,13 @@ export default function EntregasPage() {
                       ['team_mate',           'Team Mate'],
                       ['office',              'Office 365 / Standard'],
                     ].map(([k, lbl]) => (
-                      <label key={k} className="flex items-center justify-between gap-3 bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-4 py-2.5 cursor-pointer hover:border-[#171717] transition-colors">
-                        <span className="text-xs font-medium text-[#0a0a0a]">{lbl}</span>
+                      <label key={k} className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 cursor-pointer hover:border-green-300 transition-colors">
+                        <span className="text-xs font-medium text-slate-700">{lbl}</span>
                         <div className="relative shrink-0">
                           <input type="checkbox" className="sr-only peer"
                             checked={!!editDatos[k]}
                             onChange={e => setEditDatos(d => ({...d, [k]: e.target.checked}))} />
-                          <div className="w-10 h-5 bg-[#e5e5e5] peer-checked:bg-[#0a0a0a] rounded-full transition-colors" />
+                          <div className="w-10 h-5 bg-slate-200 peer-checked:bg-[#1A6B35] rounded-full transition-colors" />
                           <div className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5" />
                         </div>
                       </label>
@@ -1203,52 +1203,52 @@ export default function EntregasPage() {
 
                 {/* Datos de entrega */}
                 <section>
-                  <h3 className="text-xs font-bold text-[#0a0a0a] uppercase tracking-wider border-l-2 border-[#0a0a0a] pl-2 mb-3">Datos de Entrega</h3>
+                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos de Entrega</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">No. Orden de Compra</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">No. Orden de Compra</label>
                       <input type="text" value={editDatos.no_orden_compra || ''} onChange={e => setEditDatos(d => ({...d, no_orden_compra: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Empresa</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Empresa</label>
                       <input type="text" value={editDatos.empresa || ''} onChange={e => setEditDatos(d => ({...d, empresa: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5]" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Estado físico recibido</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
                       <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] bg-white focus:border-[#0a0a0a] focus:outline-none">
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none">
                         {['EQUIPO NUEVO', 'SEMINUEVO', 'REACONDICIONADO', 'USADO'].map(op => (
                           <option key={op}>{op}</option>
                         ))}
                       </select>
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Estado físico en que se entregó</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico en que se entregó</label>
                       <textarea rows={2} value={editDatos.estado_fisico_entrega || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico_entrega: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5] resize-none" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-xs font-medium text-[#171717] mb-1.5">Observaciones</label>
+                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Observaciones</label>
                       <textarea rows={3} value={editDatos.observaciones || ''} onChange={e => setEditDatos(d => ({...d, observaciones: e.target.value}))}
-                        className="w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] focus:border-[#0a0a0a] focus:outline-none focus:ring-2 focus:ring-[#f5f5f5] resize-none" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
                     </div>
                   </div>
                 </section>
 
                 {errEdit && (
-                  <p className="text-sm text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-4 py-2">{errEdit}</p>
+                  <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2">{errEdit}</p>
                 )}
               </div>
 
-              <div className="flex gap-3 px-6 py-4 border-t border-[#e5e5e5] bg-[#f5f5f5] rounded-b-2xl shrink-0">
+              <div className="flex gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl shrink-0">
                 <button type="button" onClick={() => setEditando(null)}
-                  className="flex-1 border border-[#e5e5e5] text-[#0a0a0a] rounded-[18px] py-2.5 text-sm font-semibold hover:bg-[#e5e5e5]">
+                  className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
                   Cancelar
                 </button>
                 <button type="submit" disabled={guardandoEdit}
-                  className="flex-1 bg-[#0a0a0a] hover:bg-[#171717] disabled:opacity-60 text-[#0a0a0a] rounded-[18px] py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                  className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
                   {guardandoEdit ? (
                     <>
                       <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
