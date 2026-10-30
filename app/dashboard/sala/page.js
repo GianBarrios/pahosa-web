@@ -163,15 +163,15 @@ export default function SalaPage() {
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-5 pb-10">
       <div>
-        <h1 className="text-xl font-black text-[#261b07]">Sala de Reuniones</h1>
-        <p className="text-sm text-[#aca89f] mt-0.5">Check list de revisión de equipos de la sala</p>
+        <h1 className="text-xl font-black text-[#0a0a0a]">Sala de Reuniones</h1>
+        <p className="text-sm text-[#737373] mt-0.5">Check list de revisión de equipos de la sala</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-[#e3dfd5] p-1 rounded-lg w-fit">
+      <div className="flex gap-1 bg-[#e5e5e5] p-1 rounded-[18px] w-fit">
         {[['nuevo','Nuevo Informe'],['historial','Historial']].map(([k,l])=>(
           <button key={k} onClick={()=>{ setTab(k); setDetalle(null); }}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab===k?'bg-white text-[#f9a600] shadow-sm':'text-[#8f897e] hover:text-[#261b07]'}`}>
+            className={`px-5 py-2 rounded-[18px] text-sm font-semibold transition-all ${tab===k?'bg-white text-[#0a0a0a] shadow-sm':'text-[#737373] hover:text-[#0a0a0a]'}`}>
             {l}
           </button>
         ))}
@@ -179,7 +179,7 @@ export default function SalaPage() {
 
       {/* ── TAB: Nuevo Informe ── */}
       {tab === 'nuevo' && (<>
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
           <SectionHeader>Datos Generales</SectionHeader>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
             <div>
@@ -197,28 +197,28 @@ export default function SalaPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
           <SectionHeader>Items a Revisar</SectionHeader>
           <div className="mt-4">
-            <div className="grid grid-cols-[1fr_64px_64px] text-[10px] font-bold text-[#aca89f] uppercase tracking-widest pb-2 border-b border-[#e3dfd5] px-2">
+            <div className="grid grid-cols-[1fr_64px_64px] text-[10px] font-bold text-[#737373] uppercase tracking-widest pb-2 border-b border-[#e5e5e5] px-2">
               <span>Ítem</span><span className="text-center">SI</span><span className="text-center">NO</span>
             </div>
-            <div className="divide-y divide-[#f8f7f5]">
+            <div className="divide-y divide-[#f5f5f5]">
               {ITEMS.map((item,i) => (
-                <div key={item.key} className="grid grid-cols-[1fr_64px_64px] items-center py-2 px-2 hover:bg-[#f8f7f5] rounded-lg transition-colors">
-                  <span className="text-sm text-[#261b07] flex items-center gap-2">
-                    <span className="text-[11px] text-[#aca89f] w-5 shrink-0 font-medium">{i+1}</span>
+                <div key={item.key} className="grid grid-cols-[1fr_64px_64px] items-center py-2 px-2 hover:bg-[#f5f5f5] rounded-[18px] transition-colors">
+                  <span className="text-sm text-[#0a0a0a] flex items-center gap-2">
+                    <span className="text-[11px] text-[#737373] w-5 shrink-0 font-medium">{i+1}</span>
                     {item.label}
                   </span>
                   <div className="flex justify-center">
                     <button type="button" onClick={()=>setItem(item.key,true)}
-                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key]===true?'bg-[#f9a600] border-[#f9a600] text-[#261b07]':'border-[#d5d2cd] hover:border-[#f9a600]/60'}`}>
+                      className={`w-7 h-7 rounded-[18px] border-2 flex items-center justify-center transition-all ${checklist[item.key]===true?'bg-[#0a0a0a] border-[#0a0a0a] text-[#0a0a0a]':'border-[#e5e5e5] hover:border-[#0a0a0a]/60'}`}>
                       {checklist[item.key]===true && <CheckIco />}
                     </button>
                   </div>
                   <div className="flex justify-center">
                     <button type="button" onClick={()=>setItem(item.key,false)}
-                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key]===false?'bg-[#f0624f] border-[#f0624f] text-white':'border-[#d5d2cd] hover:border-[#f0624f]'}`}>
+                      className={`w-7 h-7 rounded-[18px] border-2 flex items-center justify-center transition-all ${checklist[item.key]===false?'bg-[#e7000b] border-[#e7000b] text-white':'border-[#e5e5e5] hover:border-[#e7000b]'}`}>
                       {checklist[item.key]===false && <XIco />}
                     </button>
                   </div>
@@ -228,13 +228,13 @@ export default function SalaPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
           <SectionHeader>Observaciones</SectionHeader>
           <textarea value={observaciones} onChange={e=>setObservaciones(e.target.value.toUpperCase())}
             rows={3} placeholder="NOTAS ADICIONALES..." className={`${INPUT} mt-4 resize-none uppercase`} />
         </div>
 
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
           <SectionHeader>Persona que Atendió la Visita</SectionHeader>
           <div className="mt-4">
             <label className={LBL}>Nombre</label>
@@ -242,9 +242,9 @@ export default function SalaPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5">
           <SectionHeader>Fotografías</SectionHeader>
-          <p className="text-xs text-[#aca89f] mt-1 mb-4">Las 3 fotos se organizarán verticalmente en una hoja adicional dentro del PDF</p>
+          <p className="text-xs text-[#737373] mt-1 mb-4">Las 3 fotos se organizarán verticalmente en una hoja adicional dentro del PDF</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[0,1,2].map(i=>(
               <div key={i}>
@@ -252,18 +252,18 @@ export default function SalaPage() {
                 <label className="block cursor-pointer">
                   <input type="file" accept="image/*" capture="environment" className="hidden" onChange={e=>handleFoto(i,e.target.files?.[0])} />
                   {previews[i] ? (
-                    <div className="relative rounded-lg overflow-hidden border border-[#e3dfd5] aspect-video group">
+                    <div className="relative rounded-[24px] overflow-hidden border border-[#e5e5e5] aspect-video group">
                       <img src={previews[i]} alt={`Foto ${i+1}`} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center">
                         <span className="text-white text-xs font-medium bg-black/50 px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">Cambiar</span>
                       </div>
                     </div>
                   ) : (
-                    <div className="border-2 border-dashed border-[#d5d2cd] rounded-lg aspect-video flex flex-col items-center justify-center gap-2 hover:border-[#f9a600] hover:bg-[#f8da9d] transition-colors">
-                      <svg className="w-8 h-8 text-[#d5d2cd]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <div className="border-2 border-dashed border-[#e5e5e5] rounded-[18px] aspect-video flex flex-col items-center justify-center gap-2 hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-colors">
+                      <svg className="w-8 h-8 text-[#e5e5e5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                       </svg>
-                      <span className="text-xs text-[#aca89f]">Seleccionar foto</span>
+                      <span className="text-xs text-[#737373]">Seleccionar foto</span>
                     </div>
                   )}
                 </label>
@@ -272,11 +272,11 @@ export default function SalaPage() {
           </div>
         </div>
 
-        {error && <div className="bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-4 py-3 text-[#f0624f] text-sm">{error}</div>}
+        {error && <div className="bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-4 py-3 text-[#e7000b] text-sm">{error}</div>}
 
         <div className="flex justify-end">
           <button onClick={handleGenerar} disabled={generando}
-            className="bg-[#f9a600] hover:bg-[#261b07] disabled:opacity-50 disabled:cursor-not-allowed text-[#261b07] font-semibold rounded-lg px-7 py-3 text-sm flex items-center gap-2 transition-colors shadow-sm">
+            className="bg-[#0a0a0a] hover:bg-[#0a0a0a] disabled:opacity-50 disabled:cursor-not-allowed text-[#0a0a0a] font-semibold rounded-[18px] px-7 py-3 text-sm flex items-center gap-2 transition-colors shadow-sm">
             {generando
               ? <><svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Generando PDF...</>
               : <><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>Generar PDF</>
@@ -289,12 +289,12 @@ export default function SalaPage() {
       {tab === 'historial' && (
         <div className="space-y-4">
           {cargandoHist ? (
-            <div className="flex items-center justify-center py-16 text-[#aca89f] text-sm gap-2">
+            <div className="flex items-center justify-center py-16 text-[#737373] text-sm gap-2">
               <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
               Cargando historial...
             </div>
           ) : historial.length === 0 ? (
-            <div className="text-center py-16 text-[#aca89f]">
+            <div className="text-center py-16 text-[#737373]">
               <p className="text-4xl mb-3">📋</p>
               <p className="text-sm font-medium">No hay informes registrados aún</p>
               <p className="text-xs mt-1">Los informes generados aparecerán aquí</p>
@@ -303,13 +303,13 @@ export default function SalaPage() {
             <>
               {/* Panel de detalle */}
               {detalle && (
-                <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm p-5 space-y-4">
+                <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm p-5 space-y-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h2 className="font-bold text-[#261b07]">{detalle.finca || '—'}</h2>
-                      <p className="text-xs text-[#aca89f] mt-0.5">{fmtTs(detalle.created_at)}</p>
+                      <h2 className="font-bold text-[#0a0a0a]">{detalle.finca || '—'}</h2>
+                      <p className="text-xs text-[#737373] mt-0.5">{fmtTs(detalle.created_at)}</p>
                     </div>
-                    <button onClick={()=>setDetalle(null)} className="text-[#aca89f] hover:text-[#61594a] text-xl leading-none">×</button>
+                    <button onClick={()=>setDetalle(null)} className="text-[#737373] hover:text-[#171717] text-xl leading-none">×</button>
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <InfoFila label="Técnico"   valor={detalle.tecnico} />
@@ -319,19 +319,19 @@ export default function SalaPage() {
                   </div>
                   {detalle.checklist && (
                     <div>
-                      <p className="text-xs font-semibold text-[#8f897e] mb-2">CHECKLIST</p>
-                      <div className="divide-y divide-[#f8f7f5] border border-[#e3dfd5] rounded-lg overflow-hidden">
+                      <p className="text-xs font-semibold text-[#737373] mb-2">CHECKLIST</p>
+                      <div className="divide-y divide-[#f5f5f5] border border-[#e5e5e5] rounded-[24px] overflow-hidden">
                         {ITEMS.map((item,i)=>{
                           const v = detalle.checklist[item.key];
                           return (
                             <div key={item.key} className="flex items-center justify-between px-3 py-2 text-sm">
-                              <span className="text-[#61594a] flex items-center gap-2">
-                                <span className="text-[11px] text-[#aca89f] w-4">{i+1}</span>
+                              <span className="text-[#171717] flex items-center gap-2">
+                                <span className="text-[11px] text-[#737373] w-4">{i+1}</span>
                                 {item.label}
                               </span>
-                              {v === true  && <span className="text-xs font-bold text-[#f9a600] bg-[#f8da9d] px-2 py-0.5 rounded-md">SI</span>}
-                              {v === false && <span className="text-xs font-bold text-[#f0624f] bg-[#fbe4e0] px-2 py-0.5 rounded-md">NO</span>}
-                              {v == null   && <span className="text-xs text-[#d5d2cd]">—</span>}
+                              {v === true  && <span className="text-xs font-bold text-[#0a0a0a] bg-[#f5f5f5] px-2 py-0.5 rounded-md">SI</span>}
+                              {v === false && <span className="text-xs font-bold text-[#e7000b] bg-[#fee2e2] px-2 py-0.5 rounded-md">NO</span>}
+                              {v == null   && <span className="text-xs text-[#e5e5e5]">—</span>}
                             </div>
                           );
                         })}
@@ -345,18 +345,18 @@ export default function SalaPage() {
               <div className="space-y-2">
                 {historial.map(inf => (
                   <button key={inf.id} onClick={()=>setDetalle(detalle?.id===inf.id ? null : inf)}
-                    className={`w-full text-left bg-white rounded-lg border shadow-sm p-4 hover:border-[#f9a600]/40 transition-all ${detalle?.id===inf.id?'border-[#f9a600]':'border-[#e3dfd5]'}`}>
+                    className={`w-full text-left bg-white rounded-[24px] border shadow-sm p-4 hover:border-[#0a0a0a]/40 transition-all ${detalle?.id===inf.id?'border-[#0a0a0a]':'border-[#e5e5e5]'}`}>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-semibold text-[#261b07] text-sm truncate">{inf.finca || 'Sin finca'}</p>
-                        <p className="text-xs text-[#aca89f] mt-0.5">{fmtTs(inf.created_at)} · {inf.tecnico || '—'}</p>
+                        <p className="font-semibold text-[#0a0a0a] text-sm truncate">{inf.finca || 'Sin finca'}</p>
+                        <p className="text-xs text-[#737373] mt-0.5">{fmtTs(inf.created_at)} · {inf.tecnico || '—'}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {inf.checklist && <>
-                          <span className="text-xs font-semibold text-[#f9a600] bg-[#f8da9d] px-2 py-1 rounded-lg">✓ {siCount(inf.checklist)}</span>
-                          <span className="text-xs font-semibold text-[#f0624f] bg-[#fbe4e0] px-2 py-1 rounded-lg">✗ {noCount(inf.checklist)}</span>
+                          <span className="text-xs font-semibold text-[#0a0a0a] bg-[#f5f5f5] px-2 py-1 rounded-[18px]">✓ {siCount(inf.checklist)}</span>
+                          <span className="text-xs font-semibold text-[#e7000b] bg-[#fee2e2] px-2 py-1 rounded-[18px]">✗ {noCount(inf.checklist)}</span>
                         </>}
-                        <svg className={`w-4 h-4 text-[#aca89f] transition-transform ${detalle?.id===inf.id?'rotate-180':''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        <svg className={`w-4 h-4 text-[#737373] transition-transform ${detalle?.id===inf.id?'rotate-180':''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/></svg>
                       </div>
                     </div>
                   </button>
@@ -370,17 +370,17 @@ export default function SalaPage() {
   );
 }
 
-const INPUT = 'w-full px-3 py-2.5 border border-[#d5d2cd] rounded-lg text-sm text-[#261b07] bg-[#f8f7f5] focus:bg-white focus:border-[#f9a600] focus:outline-none placeholder-[#aca89f]';
-const LBL   = 'block text-xs font-semibold text-[#8f897e] mb-1.5';
+const INPUT = 'w-full px-3 py-2.5 border border-[#e5e5e5] rounded-[18px] text-sm text-[#0a0a0a] bg-[#f5f5f5] focus:bg-white focus:border-[#0a0a0a] focus:outline-none placeholder-[#737373]';
+const LBL   = 'block text-xs font-semibold text-[#737373] mb-1.5';
 
 function SectionHeader({children}) {
-  return <div className="flex items-center gap-2"><span className="w-1 h-4 bg-[#f9a600] rounded-full shrink-0"/><h2 className="text-sm font-bold text-[#261b07]">{children}</h2></div>;
+  return <div className="flex items-center gap-2"><span className="w-1 h-4 bg-[#0a0a0a] rounded-full shrink-0"/><h2 className="text-sm font-bold text-[#0a0a0a]">{children}</h2></div>;
 }
 function InfoFila({ label, valor }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold text-[#aca89f] uppercase tracking-wide">{label}</p>
-      <p className="text-[#261b07] font-medium mt-0.5">{valor || '—'}</p>
+      <p className="text-[11px] font-semibold text-[#737373] uppercase tracking-wide">{label}</p>
+      <p className="text-[#0a0a0a] font-medium mt-0.5">{valor || '—'}</p>
     </div>
   );
 }

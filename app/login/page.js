@@ -70,14 +70,14 @@ export default function LoginPage() {
         {/* Logo */}
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-16">
-            <div className="w-11 h-11 rounded-lg bg-white/15 flex items-center justify-center backdrop-blur-sm">
+            <div className="w-11 h-11 rounded-[18px] bg-white/15 flex items-center justify-center backdrop-blur-sm">
               <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
               </svg>
             </div>
             <div>
               <h1 className="text-white font-bold text-xl tracking-wide">Soporte Tecnico</h1>
-              <p className="text-[#e89b01] text-xs">Gestión de Activos Fijos</p>
+              <p className="text-[#171717] text-xs">Gestión de Activos Fijos</p>
             </div>
           </div>
 
@@ -85,7 +85,7 @@ export default function LoginPage() {
             <h2 className="text-white text-3xl font-bold leading-tight mb-4">
               Control total de<br />tus activos fijos
             </h2>
-            <p className="text-[#f8da9d]/80 text-sm leading-relaxed max-w-xs">
+            <p className="text-[#f5f5f5]/80 text-sm leading-relaxed max-w-xs">
               Sistema integrado para el registro, seguimiento y gestión de bajas de activos fijos empresariales.
             </p>
           </div>
@@ -97,7 +97,7 @@ export default function LoginPage() {
       <div className="flex-1 flex flex-col items-center justify-center bg-white px-6 py-12">
         {/* Header móvil */}
         <div className="lg:hidden mb-8 text-center">
-          <div className="inline-flex w-12 h-12 rounded-lg bg-[#261b07] items-center justify-center mb-3">
+          <div className="inline-flex w-12 h-12 rounded-[18px] bg-[#0a0a0a] items-center justify-center mb-3">
             <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
             </svg>
@@ -129,7 +129,7 @@ export default function LoginPage() {
                   placeholder="nombre de usuario"
                   required
                   autoComplete="username"
-                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-[#f9a600] focus:outline-none"
+                  className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-[18px] text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-[#0a0a0a] focus:outline-none"
                 />
               </div>
               {/* Selector de empresa */}
@@ -137,7 +137,7 @@ export default function LoginPage() {
                 <select
                   value={dominio}
                   onChange={e => setDominio(e.target.value)}
-                  className="w-full appearance-none pl-3 pr-8 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-[#f9a600] focus:outline-none cursor-pointer"
+                  className="w-full appearance-none pl-3 pr-8 py-2.5 border border-gray-300 rounded-[18px] text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-[#0a0a0a] focus:outline-none cursor-pointer"
                 >
                   <option value="@pahosa.com">Pahosa</option>
                   <option value="@alamo.com">Alamo</option>
@@ -166,7 +166,7 @@ export default function LoginPage() {
                   placeholder="••••••••"
                   required
                   autoComplete="current-password"
-                  className="w-full pl-10 pr-11 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-[#f9a600] focus:outline-none"
+                  className="w-full pl-10 pr-11 py-2.5 border border-gray-300 rounded-[18px] text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-[#0a0a0a] focus:outline-none"
                 />
                 <button type="button" onClick={() => setVerPass(v => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5">
@@ -186,21 +186,21 @@ export default function LoginPage() {
 
             {/* Aviso inactividad */}
             {aviso && (
-              <div className="flex items-start gap-2.5 bg-[#f8da9d] border border-[#e89b01] rounded-lg px-4 py-3">
-                <svg className="w-4 h-4 text-[#f9a600] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <div className="flex items-start gap-2.5 bg-[#f5f5f5] border border-[#171717] rounded-[18px] px-4 py-3">
+                <svg className="w-4 h-4 text-[#0a0a0a] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
-                <p className="text-[#261b07] text-sm">{aviso}</p>
+                <p className="text-[#0a0a0a] text-sm">{aviso}</p>
               </div>
             )}
 
             {/* Error */}
             {error && (
-              <div className="flex items-start gap-2.5 bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-4 py-3">
-                <svg className="w-4 h-4 text-[#f0624f] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <div className="flex items-start gap-2.5 bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-4 py-3">
+                <svg className="w-4 h-4 text-[#e7000b] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
-                <p className="text-[#f0624f] text-sm">{error}</p>
+                <p className="text-[#e7000b] text-sm">{error}</p>
               </div>
             )}
 
@@ -208,7 +208,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={cargando}
-              className="w-full bg-[#261b07] hover:bg-[#f9a600] active:bg-[#261b07] disabled:opacity-60 text-[#261b07] font-semibold rounded-lg py-2.5 text-sm flex items-center justify-center gap-2"
+              className="w-full bg-[#0a0a0a] hover:bg-[#0a0a0a] active:bg-[#0a0a0a] disabled:opacity-60 text-[#0a0a0a] font-semibold rounded-[18px] py-2.5 text-sm flex items-center justify-center gap-2"
             >
               {cargando ? (
                 <>

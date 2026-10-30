@@ -56,27 +56,27 @@ const TIPOS_INCIDENCIA = [
   {
     key: 'energia', label: 'Energía Eléctrica', emoji: '⚡',
     desc: 'Corte de luz y apagado de servidores',
-    color: '#92400E', bg: '#FFFBEB', borde: '#FDE68A',
+    color: '#171717', bg: '#f5f5f5', borde: '#e5e5e5',
   },
   {
     key: 'red', label: 'Caída de Red', emoji: '🌐',
     desc: 'Corte de conectividad Claro o Starlink',
-    color: '#1E40AF', bg: '#EFF6FF', borde: '#BFDBFE',
+    color: '#171717', bg: '#f5f5f5', borde: '#e5e5e5',
   },
   {
     key: 'equipo', label: 'Equipo Dañado', emoji: '🔧',
     desc: 'Laptop, amplificador, UPS, aire acondicionado',
-    color: '#6D28D9', bg: '#F5F3FF', borde: '#DDD6FE',
+    color: '#171717', bg: '#f5f5f5', borde: '#f5f5f5',
   },
   {
     key: 'ac', label: 'Aire Acondicionado', emoji: '❄️',
     desc: 'Incidencias en equipos de A/C',
-    color: '#0891B2', bg: '#ECFEFF', borde: '#A5F3FC',
+    color: '#0a0a0a', bg: '#e5e5e5', borde: '#737373',
   },
   {
     key: 'ups', label: 'UPS', emoji: '🔋',
     desc: 'Incidencias en sistemas de alimentación ininterrumpida',
-    color: '#0F766E', bg: '#F0FDFA', borde: '#99F6E4',
+    color: '#171717', bg: '#f5f5f5', borde: '#e5e5e5',
   },
 ];
 
@@ -86,7 +86,7 @@ const TIPOS_INCIDENCIA = [
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-[#1e3a5f]" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -95,7 +95,7 @@ function Spinner() {
 }
 
 /* Panel lateral (equivalente al bottom-sheet del móvil) */
-function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#1e3a5f', children, footer }) {
+function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#0a0a0a', children, footer }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end">
@@ -108,7 +108,7 @@ function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#1e3
               <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.6)' }}>{subtitulo}</p>
             </div>
             <button onClick={onClose}
-              className="text-white/60 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+              className="text-white/60 hover:text-white p-1.5 rounded-[18px] hover:bg-white/10 transition-colors">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
               </svg>
@@ -117,7 +117,7 @@ function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#1e3
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-4">{children}</div>
         {footer && (
-          <div className="shrink-0 border-t border-[#e3dfd5] px-5 py-4 bg-white">{footer}</div>
+          <div className="shrink-0 border-t border-[#e5e5e5] px-5 py-4 bg-white">{footer}</div>
         )}
       </div>
     </div>
@@ -127,27 +127,27 @@ function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#1e3
 function Campo({ label, children }) {
   return (
     <div>
-      <label className="block text-xs font-semibold text-[#61594a] mb-1.5">{label}</label>
+      <label className="block text-xs font-semibold text-[#171717] mb-1.5">{label}</label>
       {children}
     </div>
   );
 }
-const inputCls = "w-full border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm text-[#261b07] bg-white focus:border-[#e89b01] focus:outline-none placeholder-[#aca89f]";
+const inputCls = "w-full border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm text-[#0a0a0a] bg-white focus:border-[#171717] focus:outline-none placeholder-[#737373]";
 
 function SectionDivider({ label }) {
   return (
     <div className="flex items-center gap-3 my-1">
-      <div className="flex-1 h-px bg-[#e3dfd5]"/>
-      <span className="text-[10px] font-bold text-[#aca89f] uppercase tracking-wider">{label}</span>
-      <div className="flex-1 h-px bg-[#e3dfd5]"/>
+      <div className="flex-1 h-px bg-[#e5e5e5]"/>
+      <span className="text-[10px] font-bold text-[#737373] uppercase tracking-wider">{label}</span>
+      <div className="flex-1 h-px bg-[#e5e5e5]"/>
     </div>
   );
 }
 
-function BtnPrimary({ onClick, disabled, color = '#1e3a5f', children }) {
+function BtnPrimary({ onClick, disabled, color = '#0a0a0a', children }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className="w-full text-white font-bold rounded-lg py-3 text-sm transition-colors disabled:opacity-50"
+      className="w-full text-white font-bold rounded-[18px] py-3 text-sm transition-colors disabled:opacity-50"
       style={{ backgroundColor: color }}>
       {children}
     </button>
@@ -162,28 +162,28 @@ function ModalTipoSelector({ visible, onClose, onSelect }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose}/>
-      <div className="relative bg-white rounded-lg shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-        <div className="px-6 py-4" style={{ backgroundColor: '#1e3a5f' }}>
+      <div className="relative bg-white rounded-[24px] shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
+        <div className="px-6 py-4" style={{ backgroundColor: '#0a0a0a' }}>
           <h2 className="text-base font-bold text-white">Nueva Incidencia</h2>
           <p className="text-xs text-white/60 mt-0.5">Selecciona el tipo de incidencia</p>
         </div>
         <div className="p-4 space-y-3">
           {TIPOS_INCIDENCIA.map(t => (
             <button key={t.key} onClick={() => onSelect(t.key)}
-              className="w-full flex items-center gap-4 p-4 rounded-lg border-2 text-left transition-all hover:shadow-md active:scale-[0.99]"
+              className="w-full flex items-center gap-4 p-4 rounded-[24px] border-2 text-left transition-all hover:shadow-md active:scale-[0.99]"
               style={{ backgroundColor: t.bg, borderColor: t.borde }}>
-              <div className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl shrink-0"
+              <div className="w-12 h-12 rounded-[18px] flex items-center justify-center text-2xl shrink-0"
                 style={{ backgroundColor: t.borde }}>{t.emoji}</div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm" style={{ color: t.color }}>{t.label}</p>
-                <p className="text-xs text-[#8f897e] mt-0.5">{t.desc}</p>
+                <p className="text-xs text-[#737373] mt-0.5">{t.desc}</p>
               </div>
-              <span className="text-[#d5d2cd] text-2xl font-light">›</span>
+              <span className="text-[#e5e5e5] text-2xl font-light">›</span>
             </button>
           ))}
         </div>
         <div className="px-4 pb-4">
-          <button onClick={onClose} className="w-full text-xs text-[#aca89f] hover:text-[#61594a] py-2 transition-colors">
+          <button onClick={onClose} className="w-full text-xs text-[#737373] hover:text-[#171717] py-2 transition-colors">
             Cancelar
           </button>
         </div>
@@ -252,11 +252,11 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`⚡ ${esNuevo ? 'Nueva incidencia' : 'Editar incidencia'}`}
-      subtitulo="Energía Eléctrica" headerColor="#1e3a5f"
+      subtitulo="Energía Eléctrica" headerColor="#0a0a0a"
       footer={
         <div className="space-y-2">
-          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#1e3a5f">
+          {error && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#0a0a0a">
             {guardando ? 'Guardando...' : esNuevo ? '➕  Registrar incidencia' : '💾  Guardar cambios'}
           </BtnPrimary>
         </div>
@@ -282,22 +282,22 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
         </Campo>
       </div>
       {minEnergia !== null && (
-        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-4 py-2.5 flex items-center gap-2">
+        <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] px-4 py-2.5 flex items-center gap-2">
           <span>⚡</span>
-          <span className="text-sm text-[#261b07]">Duración corte energía: <strong>{fmtMin(minEnergia)}</strong></span>
+          <span className="text-sm text-[#0a0a0a]">Duración corte energía: <strong>{fmtMin(minEnergia)}</strong></span>
         </div>
       )}
 
       {/* Toggle servidores */}
-      <div className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg px-4 py-3 flex items-center justify-between">
-        <span className="text-sm font-semibold text-[#261b07]">🖥 ¿Se apagaron los servidores?</span>
+      <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-4 py-3 flex items-center justify-between">
+        <span className="text-sm font-semibold text-[#0a0a0a]">🖥 ¿Se apagaron los servidores?</span>
         <div className="flex gap-2">
           <button onClick={() => set('servidores_apagados')(true)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-bold border-2 transition-all ${form.servidores_apagados ? 'bg-[#261b07] text-white border-[#261b07]' : 'bg-white text-[#8f897e] border-[#d5d2cd]'}`}>
+            className={`px-4 py-1.5 rounded-[18px] text-sm font-bold border-2 transition-all ${form.servidores_apagados ? 'bg-[#0a0a0a] text-white border-[#0a0a0a]' : 'bg-white text-[#737373] border-[#e5e5e5]'}`}>
             Sí
           </button>
           <button onClick={() => set('servidores_apagados')(false)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-bold border-2 transition-all ${!form.servidores_apagados ? 'bg-[#61594a] text-white border-[#61594a]' : 'bg-white text-[#8f897e] border-[#d5d2cd]'}`}>
+            className={`px-4 py-1.5 rounded-[18px] text-sm font-bold border-2 transition-all ${!form.servidores_apagados ? 'bg-[#171717] text-white border-[#171717]' : 'bg-white text-[#737373] border-[#e5e5e5]'}`}>
             No
           </button>
         </div>
@@ -315,17 +315,17 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
             </Campo>
           </div>
           {(minEnergia !== null || minRed !== null) && (
-            <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-4 py-3 space-y-1.5">
+            <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] px-4 py-3 space-y-1.5">
               {minEnergia !== null && (
                 <div className="flex items-center gap-2 text-sm">
-                  <span>⚡</span><span className="flex-1 text-[#261b07]">Corte energía:</span>
-                  <strong className="text-[#261b07]">{fmtMin(minEnergia)}</strong>
+                  <span>⚡</span><span className="flex-1 text-[#0a0a0a]">Corte energía:</span>
+                  <strong className="text-[#0a0a0a]">{fmtMin(minEnergia)}</strong>
                 </div>
               )}
               {minRed !== null && (
                 <div className="flex items-center gap-2 text-sm">
-                  <span>🌐</span><span className="flex-1 text-[#261b07]">Corte red (servidores):</span>
-                  <strong className="text-[#261b07]">{fmtMin(minRed)}</strong>
+                  <span>🌐</span><span className="flex-1 text-[#0a0a0a]">Corte red (servidores):</span>
+                  <strong className="text-[#0a0a0a]">{fmtMin(minRed)}</strong>
                 </div>
               )}
             </div>
@@ -377,11 +377,11 @@ function ModalRed({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="🌐 Caída de Red" subtitulo="Nueva incidencia de conectividad"
-      headerColor="#1E40AF"
+      headerColor="#171717"
       footer={
         <div className="space-y-2">
-          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#1E40AF">
+          {error && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#171717">
             {guardando ? 'Guardando...' : '📋  Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -400,10 +400,10 @@ function ModalRed({ visible, onClose, onGuardado }) {
         <div className="grid grid-cols-2 gap-3">
           {[['claro','📶 Claro'],['starlink','🛰 Starlink']].map(([k,l]) => (
             <button key={k} onClick={() => set('tipo')(k)}
-              className={`py-3 rounded-lg border-2 font-bold text-sm transition-all ${
+              className={`py-3 rounded-[18px] border-2 font-bold text-sm transition-all ${
                 form.tipo === k
-                  ? 'bg-[#261b07] text-white border-[#261b07]'
-                  : 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d] hover:border-[#e89b01]'
+                  ? 'bg-[#0a0a0a] text-white border-[#0a0a0a]'
+                  : 'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5] hover:border-[#171717]'
               }`}>
               {l}
             </button>
@@ -487,31 +487,31 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`🌐 ${abierto ? 'Caída de Red' : 'Incidencia cerrada'}`}
       subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}`}
-      headerColor={abierto ? '#1E40AF' : '#166534'}>
+      headerColor={abierto ? '#171717' : '#0a0a0a'}>
 
       {/* Info del caso */}
-      <div className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-4 space-y-2.5">
+      <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-4 space-y-2.5">
         {registro.numero_ticket && (
-          <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🎫 Ticket</span>
-            <span className="text-sm font-semibold text-[#261b07]">{registro.numero_ticket}</span></div>
+          <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🎫 Ticket</span>
+            <span className="text-sm font-semibold text-[#0a0a0a]">{registro.numero_ticket}</span></div>
         )}
-        <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">📅 Inicio</span>
-          <span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha_inicio)}</span></div>
+        <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">📅 Inicio</span>
+          <span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha_inicio)}</span></div>
         {registro.hora_inicio && (
-          <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🕐 Hora inicio</span>
-            <span className="text-sm font-semibold text-[#261b07]">{fmt12h(registro.hora_inicio)}</span></div>
+          <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🕐 Hora inicio</span>
+            <span className="text-sm font-semibold text-[#0a0a0a]">{fmt12h(registro.hora_inicio)}</span></div>
         )}
       </div>
 
       {/* Avances */}
       <SectionDivider label="💬 Avances" />
       {comentarios.length === 0
-        ? <p className="text-xs text-[#aca89f] italic text-center py-4 bg-[#f8f7f5] rounded-lg border border-[#e3dfd5]">Sin avances registrados aún</p>
+        ? <p className="text-xs text-[#737373] italic text-center py-4 bg-[#f5f5f5] rounded-[18px] border border-[#e5e5e5]">Sin avances registrados aún</p>
         : <div className="space-y-2">
             {comentarios.map((c, i) => (
-              <div key={c.id || i} className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-3">
-                <p className="text-sm text-[#261b07] leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-[#aca89f] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              <div key={c.id || i} className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3">
+                <p className="text-sm text-[#0a0a0a] leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-[#737373] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -524,8 +524,8 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
             placeholder="Agregar avance o comentario..." rows={3}
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
-            className="w-full py-2.5 rounded-lg text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#1E40AF' }}>
+            className="w-full py-2.5 rounded-[18px] text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#171717' }}>
             {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
           </button>
         </div>
@@ -537,7 +537,7 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
           <SectionDivider label="✅ Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
-                className="w-full py-2.5 rounded-lg text-sm font-bold text-[#261b07] bg-[#f8da9d] border-2 border-[#e89b01] hover:bg-[#f8da9d] transition-colors">
+                className="w-full py-2.5 rounded-[18px] text-sm font-bold text-[#0a0a0a] bg-[#f5f5f5] border-2 border-[#171717] hover:bg-[#f5f5f5] transition-colors">
                 ✅ Finalizar incidencia
               </button>
             : <div className="space-y-3">
@@ -547,8 +547,8 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
                 <Campo label="🕐 Hora de cierre">
                   <input type="time" value={formFin.hora_fin} onChange={e => setFormFin(f => ({ ...f, hora_fin: e.target.value }))} className={inputCls}/>
                 </Campo>
-                {errorFin && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{errorFin}</p>}
-                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                {errorFin && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#0a0a0a">
                   {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
                 </BtnPrimary>
               </div>
@@ -560,9 +560,9 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
       {!abierto && (registro.fecha_fin || registro.hora_fin) && (
         <>
           <SectionDivider label="✅ Cierre de la incidencia" />
-          <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 space-y-2">
-            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-[#f9a600] w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha_fin)}</span></div>}
-            {registro.hora_fin  && <div className="flex gap-3"><span className="text-xs font-bold text-[#f9a600] w-24 shrink-0">🕐 Hora cierre</span><span className="text-sm font-semibold text-[#261b07]">{fmt12h(registro.hora_fin)}</span></div>}
+          <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4 space-y-2">
+            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-[#0a0a0a] w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha_fin)}</span></div>}
+            {registro.hora_fin  && <div className="flex gap-3"><span className="text-xs font-bold text-[#0a0a0a] w-24 shrink-0">🕐 Hora cierre</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmt12h(registro.hora_fin)}</span></div>}
           </div>
         </>
       )}
@@ -610,19 +610,19 @@ function ModalEquipo({ visible, onClose, onGuardado }) {
   }
 
   const chipCls = (activo) =>
-    `px-4 py-2 rounded-lg border-2 font-bold text-sm transition-all ${
-      activo ? 'bg-[#261b07] text-white border-[#261b07]'
-             : 'bg-[#d5befa] text-[#261b07] border-[#d5befa] hover:border-[#d5befa]'
+    `px-4 py-2 rounded-[18px] border-2 font-bold text-sm transition-all ${
+      activo ? 'bg-[#0a0a0a] text-white border-[#0a0a0a]'
+             : 'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5] hover:border-[#f5f5f5]'
     }`;
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="🔧 Equipo Dañado" subtitulo="Abrir nuevo caso"
-      headerColor="#6D28D9"
+      headerColor="#171717"
       footer={
         <div className="space-y-2">
-          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#6D28D9">
+          {error && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#171717">
             {guardando ? 'Guardando...' : '🔧  Abrir caso'}
           </BtnPrimary>
         </div>
@@ -735,24 +735,24 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`🔧 ${EQUIPO_LABELS[registro.equipo] || registro.equipo}`}
       subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'}${registro.tipo_dano ? `  ·  ${DANO_LABELS[registro.tipo_dano]}` : ''}`}
-      headerColor={abierto ? '#6D28D9' : '#166534'}>
+      headerColor={abierto ? '#171717' : '#0a0a0a'}>
 
       {/* Info */}
-      <div className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-4 space-y-2.5">
-        <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-28 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha)}</span></div>
-        {registro.numero_activo && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-28 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-[#261b07]">{registro.numero_activo}</span></div>}
-        {registro.detalle_falla && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-28 shrink-0 mt-0.5">📝 Falla</span><span className="text-sm text-[#261b07]">{registro.detalle_falla}</span></div>}
+      <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-4 space-y-2.5">
+        <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-28 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha)}</span></div>
+        {registro.numero_activo && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-28 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-[#0a0a0a]">{registro.numero_activo}</span></div>}
+        {registro.detalle_falla && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-28 shrink-0 mt-0.5">📝 Falla</span><span className="text-sm text-[#0a0a0a]">{registro.detalle_falla}</span></div>}
       </div>
 
       {/* Avances */}
       <SectionDivider label="💬 Avances" />
       {comentarios.length === 0
-        ? <p className="text-xs text-[#aca89f] italic text-center py-4 bg-[#f8f7f5] rounded-lg border border-[#e3dfd5]">Sin avances registrados aún</p>
+        ? <p className="text-xs text-[#737373] italic text-center py-4 bg-[#f5f5f5] rounded-[18px] border border-[#e5e5e5]">Sin avances registrados aún</p>
         : <div className="space-y-2">
             {comentarios.map((c, i) => (
-              <div key={c.id || i} className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-3">
-                <p className="text-sm text-[#261b07] leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-[#aca89f] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              <div key={c.id || i} className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3">
+                <p className="text-sm text-[#0a0a0a] leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-[#737373] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -765,8 +765,8 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
             placeholder="Agregar avance o comentario..." rows={3}
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
-            className="w-full py-2.5 rounded-lg text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#6D28D9' }}>
+            className="w-full py-2.5 rounded-[18px] text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#171717' }}>
             {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
           </button>
         </div>
@@ -778,7 +778,7 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
           <SectionDivider label="✅ Cerrar caso" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
-                className="w-full py-2.5 rounded-lg text-sm font-bold text-[#261b07] bg-[#f8da9d] border-2 border-[#e89b01] hover:bg-[#f8da9d] transition-colors">
+                className="w-full py-2.5 rounded-[18px] text-sm font-bold text-[#0a0a0a] bg-[#f5f5f5] border-2 border-[#171717] hover:bg-[#f5f5f5] transition-colors">
                 ✅ Finalizar caso
               </button>
             : <div className="space-y-3">
@@ -789,8 +789,8 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
                   <textarea value={formFin.comentario_fin} onChange={e => setFormFin(f => ({ ...f, comentario_fin: e.target.value }))}
                     placeholder="Notas sobre la resolución..." rows={3} className={inputCls + ' resize-none'}/>
                 </Campo>
-                {errorFin && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{errorFin}</p>}
-                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                {errorFin && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#0a0a0a">
                   {guardandoFin ? 'Guardando...' : '✅ Cerrar caso'}
                 </BtnPrimary>
               </div>
@@ -802,9 +802,9 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
       {!abierto && (registro.fecha_fin || registro.comentario_fin) && (
         <>
           <SectionDivider label="✅ Cierre del caso" />
-          <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4 space-y-2">
-            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-[#f9a600] w-28 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha_fin)}</span></div>}
-            {registro.comentario_fin && <div className="flex gap-3"><span className="text-xs font-bold text-[#f9a600] w-28 shrink-0 mt-0.5">💬 Resolución</span><span className="text-sm text-[#261b07]">{registro.comentario_fin}</span></div>}
+          <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4 space-y-2">
+            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-[#0a0a0a] w-28 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha_fin)}</span></div>}
+            {registro.comentario_fin && <div className="flex gap-3"><span className="text-xs font-bold text-[#0a0a0a] w-28 shrink-0 mt-0.5">💬 Resolución</span><span className="text-sm text-[#0a0a0a]">{registro.comentario_fin}</span></div>}
           </div>
         </>
       )}
@@ -821,7 +821,7 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
 function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'ABIERTO', textoCerrado = 'CERRADO', onClick, children }) {
   return (
     <div onClick={onClick}
-      className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
+      className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
       <div className="flex items-center justify-between gap-2 pl-3.5 pr-3 py-2.5" style={{ backgroundColor: color }}>
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-base leading-none">{emoji}</span>
@@ -829,9 +829,9 @@ function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'ABIERTO', t
         </div>
         {abierto !== undefined && (
           <span className={`shrink-0 inline-flex items-center gap-1.5 text-[10px] font-black rounded-full pl-1.5 pr-2.5 py-1 text-white ${
-            abierto ? 'bg-[#f0624f]' : 'bg-white/15'
+            abierto ? 'bg-[#e7000b]' : 'bg-white/15'
           }`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-white animate-pulse' : 'bg-[#e89b01]'}`}/>
+            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-white animate-pulse' : 'bg-[#171717]'}`}/>
             {abierto ? textoAbierto : textoCerrado}
           </span>
         )}
@@ -845,27 +845,27 @@ function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'ABIERTO', t
 
 function TarjetaEnergia({ item, onEditar }) {
   return (
-    <TarjetaBase color="#92400E" emoji="⚡" label="Energía Eléctrica" onClick={() => onEditar(item)}>
+    <TarjetaBase color="#171717" emoji="⚡" label="Energía Eléctrica" onClick={() => onEditar(item)}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-black text-[#261b07] truncate">{item.localidad || '—'}</p>
-        <p className="text-[10px] text-[#aca89f] font-semibold shrink-0">{fmtFecha(item.fecha)}</p>
+        <p className="text-sm font-black text-[#0a0a0a] truncate">{item.localidad || '—'}</p>
+        <p className="text-[10px] text-[#737373] font-semibold shrink-0">{fmtFecha(item.fecha)}</p>
       </div>
       <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
         {item.inicio_corte && item.fin_corte && (
-          <span className="text-xs text-[#8f897e]">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
+          <span className="text-xs text-[#737373]">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
         )}
         {item.minutos_corte_energia != null && (
-          <span className="text-[11px] font-bold bg-[#f8da9d] text-[#261b07] border border-[#f8da9d] rounded-lg px-2 py-0.5">
+          <span className="text-[11px] font-bold bg-[#f5f5f5] text-[#0a0a0a] border border-[#f5f5f5] rounded-[18px] px-2 py-0.5">
             ⚡ {fmtMin(item.minutos_corte_energia)}
           </span>
         )}
         {item.minutos_corte_red != null && (
-          <span className="text-[11px] font-bold bg-[#f8da9d] text-[#261b07] border border-[#f8da9d] rounded-lg px-2 py-0.5">
+          <span className="text-[11px] font-bold bg-[#f5f5f5] text-[#0a0a0a] border border-[#f5f5f5] rounded-[18px] px-2 py-0.5">
             🌐 {fmtMin(item.minutos_corte_red)}
           </span>
         )}
         {item.servidores_apagados && (
-          <span className="text-[10px] font-bold bg-[#e3dfd5] text-[#61594a] border border-[#e3dfd5] rounded-full px-2 py-0.5">
+          <span className="text-[10px] font-bold bg-[#e5e5e5] text-[#171717] border border-[#e5e5e5] rounded-full px-2 py-0.5">
             🖥 Servidores
           </span>
         )}
@@ -877,21 +877,21 @@ function TarjetaEnergia({ item, onEditar }) {
 function TarjetaRed({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <TarjetaBase color="#1E40AF" emoji="🌐" label="Caída de Red" abierto={abierto}
+    <TarjetaBase color="#171717" emoji="🌐" label="Caída de Red" abierto={abierto}
       textoAbierto="ABIERTA" textoCerrado="CERRADA" onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-[#261b07] truncate">
+      <p className="text-sm font-black text-[#0a0a0a] truncate">
         {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
       </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-[#8f897e] mt-1.5">
-        <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-[#d5befa]' : 'text-[#f9a600]'}`}>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-[#737373] mt-1.5">
+        <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-[#f5f5f5]' : 'text-[#0a0a0a]'}`}>
           {item.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
         </span>
-        <span className="text-[#d5d2cd]">·</span>
+        <span className="text-[#e5e5e5]">·</span>
         <span>{fmtFecha(item.fecha_inicio)}</span>
-        {item.hora_inicio && <><span className="text-[#d5d2cd]">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
+        {item.hora_inicio && <><span className="text-[#e5e5e5]">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
         {!abierto && item.hora_fin && (
-          <><span className="text-[#d5d2cd]">·</span>
-          <span className="text-[#f9a600] font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
+          <><span className="text-[#e5e5e5]">·</span>
+          <span className="text-[#0a0a0a] font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
         )}
       </div>
     </TarjetaBase>
@@ -901,21 +901,21 @@ function TarjetaRed({ item, onEditar }) {
 function TarjetaEquipo({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <TarjetaBase color="#6D28D9" emoji="🔧" label="Equipo Dañado" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-[#261b07] truncate">
+    <TarjetaBase color="#171717" emoji="🔧" label="Equipo Dañado" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-[#0a0a0a] truncate">
         {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
       </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-[#8f897e] mt-1.5">
+      <div className="flex items-center gap-2 flex-wrap text-xs text-[#737373] mt-1.5">
         {item.tipo_dano && (
-          <span className="font-semibold text-[#d5befa]">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
+          <span className="font-semibold text-[#f5f5f5]">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
         )}
-        {item.tipo_dano && item.numero_activo && <span className="text-[#d5d2cd]">·</span>}
+        {item.tipo_dano && item.numero_activo && <span className="text-[#e5e5e5]">·</span>}
         {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
-        <span className="text-[#d5d2cd]">·</span>
+        <span className="text-[#e5e5e5]">·</span>
         <span>{fmtFecha(item.fecha)}</span>
       </div>
       {item.detalle_falla && (
-        <p className="text-xs text-[#8f897e] mt-2.5 line-clamp-2 leading-relaxed bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg px-2.5 py-1.5">
+        <p className="text-xs text-[#737373] mt-2.5 line-clamp-2 leading-relaxed bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-2.5 py-1.5">
           {item.detalle_falla}
         </p>
       )}
@@ -988,11 +988,11 @@ function ModalAC({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="❄️ Aire Acondicionado" subtitulo="Nueva incidencia"
-      headerColor="#0891B2"
+      headerColor="#0a0a0a"
       footer={
         <div className="space-y-2">
-          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#0891B2">
+          {error && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#0a0a0a">
             {guardando ? 'Guardando...' : '❄️  Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -1012,7 +1012,7 @@ function ModalAC({ visible, onClose, onGuardado }) {
           <input type="text" inputMode="numeric" value={form.codigo_activo} onChange={e => onChangeCodigo(e.target.value)}
             placeholder="Ej: 123456" className={inputCls}/>
           {buscando && (
-            <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[#f9a600]" viewBox="0 0 24 24" fill="none">
+            <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
             </svg>
@@ -1021,11 +1021,11 @@ function ModalAC({ visible, onClose, onGuardado }) {
       </Campo>
 
       {(form.ubicacion || form.area || form.capacidad) && (
-        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-3 space-y-1.5">
-          <p className="text-xs font-bold text-[#261b07] mb-2">❄️ Información del equipo</p>
-          {form.ubicacion && <div className="flex gap-2 text-sm"><span className="text-[#f9a600] font-semibold w-20">📍 Ubicación</span><span className="text-[#261b07]">{form.ubicacion}</span></div>}
-          {form.area      && <div className="flex gap-2 text-sm"><span className="text-[#f9a600] font-semibold w-20">📂 Área</span><span className="text-[#261b07]">{form.area}</span></div>}
-          {form.capacidad && <div className="flex gap-2 text-sm"><span className="text-[#f9a600] font-semibold w-20">🌡 Capacidad</span><span className="text-[#261b07]">{form.capacidad} BTU</span></div>}
+        <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-3 space-y-1.5">
+          <p className="text-xs font-bold text-[#0a0a0a] mb-2">❄️ Información del equipo</p>
+          {form.ubicacion && <div className="flex gap-2 text-sm"><span className="text-[#0a0a0a] font-semibold w-20">📍 Ubicación</span><span className="text-[#0a0a0a]">{form.ubicacion}</span></div>}
+          {form.area      && <div className="flex gap-2 text-sm"><span className="text-[#0a0a0a] font-semibold w-20">📂 Área</span><span className="text-[#0a0a0a]">{form.area}</span></div>}
+          {form.capacidad && <div className="flex gap-2 text-sm"><span className="text-[#0a0a0a] font-semibold w-20">🌡 Capacidad</span><span className="text-[#0a0a0a]">{form.capacidad} BTU</span></div>}
         </div>
       )}
 
@@ -1096,26 +1096,26 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`❄️ Aire Acondicionado`}
       subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · Activo ${registro.codigo_activo}`}
-      headerColor={abierto ? '#0891B2' : '#166534'}>
+      headerColor={abierto ? '#e7000b' : '#0a0a0a'}>
 
-      <div className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-4 space-y-2.5">
-        {registro.numero_ticket && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🎫 Ticket</span><span className="text-sm font-semibold text-[#261b07]">{registro.numero_ticket}</span></div>}
-        <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-[#261b07]">{registro.codigo_activo}</span></div>
-        <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha)}</span></div>
-        {registro.ubicacion && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">📍 Ubicación</span><span className="text-sm text-[#261b07]">{registro.ubicacion}</span></div>}
-        {registro.area      && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">📂 Área</span><span className="text-sm text-[#261b07]">{registro.area}</span></div>}
-        {registro.capacidad && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🌡 Capacidad</span><span className="text-sm text-[#261b07]">{registro.capacidad} BTU</span></div>}
-        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-[#261b07]">{registro.comentarios}</span></div>}
+      <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-4 space-y-2.5">
+        {registro.numero_ticket && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🎫 Ticket</span><span className="text-sm font-semibold text-[#0a0a0a]">{registro.numero_ticket}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-[#0a0a0a]">{registro.codigo_activo}</span></div>
+        <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha)}</span></div>
+        {registro.ubicacion && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">📍 Ubicación</span><span className="text-sm text-[#0a0a0a]">{registro.ubicacion}</span></div>}
+        {registro.area      && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">📂 Área</span><span className="text-sm text-[#0a0a0a]">{registro.area}</span></div>}
+        {registro.capacidad && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🌡 Capacidad</span><span className="text-sm text-[#0a0a0a]">{registro.capacidad} BTU</span></div>}
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-[#0a0a0a]">{registro.comentarios}</span></div>}
       </div>
 
       <SectionDivider label="💬 Avances" />
       {comentarios.length === 0
-        ? <p className="text-xs text-[#aca89f] italic text-center py-4 bg-[#f8f7f5] rounded-lg border border-[#e3dfd5]">Sin avances registrados aún</p>
+        ? <p className="text-xs text-[#737373] italic text-center py-4 bg-[#f5f5f5] rounded-[18px] border border-[#e5e5e5]">Sin avances registrados aún</p>
         : <div className="space-y-2">
             {comentarios.map((c, i) => (
-              <div key={c.id || i} className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-3">
-                <p className="text-sm text-[#261b07] leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-[#aca89f] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              <div key={c.id || i} className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3">
+                <p className="text-sm text-[#0a0a0a] leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-[#737373] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -1127,8 +1127,8 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
             placeholder="Agregar avance o comentario..." rows={3}
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
-            className="w-full py-2.5 rounded-lg text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#0891B2' }}>
+            className="w-full py-2.5 rounded-[18px] text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#0a0a0a' }}>
             {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
           </button>
         </div>
@@ -1139,15 +1139,15 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
           <SectionDivider label="✅ Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
-                className="w-full py-2.5 rounded-lg text-sm font-bold text-[#261b07] bg-[#f8da9d] border-2 border-[#e89b01] hover:bg-[#f8da9d] transition-colors">
+                className="w-full py-2.5 rounded-[18px] text-sm font-bold text-[#0a0a0a] bg-[#f5f5f5] border-2 border-[#171717] hover:bg-[#f5f5f5] transition-colors">
                 ✅ Finalizar incidencia
               </button>
             : <div className="space-y-3">
                 <Campo label="📅 Fecha de cierre">
                   <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
                 </Campo>
-                {errorFin && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{errorFin}</p>}
-                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                {errorFin && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#0a0a0a">
                   {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
                 </BtnPrimary>
               </div>
@@ -1158,8 +1158,8 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
       {!abierto && registro.fecha_fin && (
         <>
           <SectionDivider label="✅ Cierre de la incidencia" />
-          <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4">
-            <div className="flex gap-3"><span className="text-xs font-bold text-[#f9a600] w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha_fin)}</span></div>
+          <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4">
+            <div className="flex gap-3"><span className="text-xs font-bold text-[#0a0a0a] w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha_fin)}</span></div>
           </div>
         </>
       )}
@@ -1170,22 +1170,22 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
 function TarjetaAC({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <TarjetaBase color="#0891B2" emoji="❄️" label="Aire Acondicionado" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-[#261b07] truncate">
+    <TarjetaBase color="#0a0a0a" emoji="❄️" label="Aire Acondicionado" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-[#0a0a0a] truncate">
         Activo: {item.codigo_activo || '—'}
       </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-[#8f897e] mt-1.5">
-        {item.area && <span className="font-semibold text-[#f9a600]">{item.area}</span>}
-        {item.area && item.ubicacion && <span className="text-[#d5d2cd]">·</span>}
+      <div className="flex items-center gap-2 flex-wrap text-xs text-[#737373] mt-1.5">
+        {item.area && <span className="font-semibold text-[#0a0a0a]">{item.area}</span>}
+        {item.area && item.ubicacion && <span className="text-[#e5e5e5]">·</span>}
         {item.ubicacion && <span>{item.ubicacion}</span>}
-        <span className="text-[#d5d2cd]">·</span>
+        <span className="text-[#e5e5e5]">·</span>
         <span>{fmtFecha(item.fecha)}</span>
       </div>
       {item.numero_ticket && (
-        <p className="text-xs text-[#aca89f] mt-1.5">🎫 {item.numero_ticket}</p>
+        <p className="text-xs text-[#737373] mt-1.5">🎫 {item.numero_ticket}</p>
       )}
       {item.comentarios && (
-        <p className="text-xs text-[#8f897e] mt-2.5 line-clamp-2 leading-relaxed bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg px-2.5 py-1.5">
+        <p className="text-xs text-[#737373] mt-2.5 line-clamp-2 leading-relaxed bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-2.5 py-1.5">
           {item.comentarios}
         </p>
       )}
@@ -1252,11 +1252,11 @@ function ModalUPS({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="🔋 UPS" subtitulo="Nueva incidencia"
-      headerColor="#0F766E"
+      headerColor="#171717"
       footer={
         <div className="space-y-2">
-          {error && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#0F766E">
+          {error && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#171717">
             {guardando ? 'Guardando...' : '🔋  Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -1268,14 +1268,14 @@ function ModalUPS({ visible, onClose, onGuardado }) {
       </Campo>
 
       {q && (
-        <div className="max-h-48 overflow-y-auto space-y-1 border border-[#e3dfd5] rounded-lg p-1.5 bg-[#f8f7f5]">
+        <div className="max-h-48 overflow-y-auto space-y-1 border border-[#e5e5e5] rounded-[18px] p-1.5 bg-[#f5f5f5]">
           {resultados.length === 0
-            ? <p className="text-xs text-[#aca89f] italic text-center py-3">Sin resultados</p>
+            ? <p className="text-xs text-[#737373] italic text-center py-3">Sin resultados</p>
             : resultados.map(u => (
                 <button key={u.id} onClick={() => seleccionar(u)}
-                  className="w-full text-left px-3 py-2 rounded-lg bg-white border border-[#e3dfd5] hover:border-[#e89b01] hover:bg-[#f8da9d] transition-colors">
-                  <p className="text-sm font-semibold text-[#261b07]">{u.nombre}</p>
-                  {u.serie && <p className="text-xs text-[#aca89f]">Serie: {u.serie}</p>}
+                  className="w-full text-left px-3 py-2 rounded-[18px] bg-white border border-[#e5e5e5] hover:border-[#171717] hover:bg-[#f5f5f5] transition-colors">
+                  <p className="text-sm font-semibold text-[#0a0a0a]">{u.nombre}</p>
+                  {u.serie && <p className="text-xs text-[#737373]">Serie: {u.serie}</p>}
                 </button>
               ))
           }
@@ -1283,10 +1283,10 @@ function ModalUPS({ visible, onClose, onGuardado }) {
       )}
 
       {form.ups_id && (
-        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-3 space-y-1.5">
-          <p className="text-xs font-bold text-[#261b07] mb-1">🔋 UPS seleccionado</p>
-          <div className="flex gap-2 text-sm"><span className="text-[#f9a600] font-semibold w-16">Nombre</span><span className="text-[#261b07]">{form.ups_nombre}</span></div>
-          {form.ups_serie && <div className="flex gap-2 text-sm"><span className="text-[#f9a600] font-semibold w-16">Serie</span><span className="text-[#261b07]">{form.ups_serie}</span></div>}
+        <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-3 space-y-1.5">
+          <p className="text-xs font-bold text-[#0a0a0a] mb-1">🔋 UPS seleccionado</p>
+          <div className="flex gap-2 text-sm"><span className="text-[#0a0a0a] font-semibold w-16">Nombre</span><span className="text-[#0a0a0a]">{form.ups_nombre}</span></div>
+          {form.ups_serie && <div className="flex gap-2 text-sm"><span className="text-[#0a0a0a] font-semibold w-16">Serie</span><span className="text-[#0a0a0a]">{form.ups_serie}</span></div>}
         </div>
       )}
 
@@ -1361,23 +1361,23 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`🔋 UPS`}
       subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.ups_nombre || ''}`}
-      headerColor={abierto ? '#0F766E' : '#166534'}>
+      headerColor={abierto ? '#171717' : '#0a0a0a'}>
 
-      <div className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-4 space-y-2.5">
-        <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🔋 UPS</span><span className="text-sm font-semibold text-[#261b07]">{registro.ups_nombre}</span></div>
-        {registro.ups_serie && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">🔢 Serie</span><span className="text-sm text-[#261b07]">{registro.ups_serie}</span></div>}
-        <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha)}</span></div>
-        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-[#aca89f] w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-[#261b07]">{registro.comentarios}</span></div>}
+      <div className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-4 space-y-2.5">
+        <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🔋 UPS</span><span className="text-sm font-semibold text-[#0a0a0a]">{registro.ups_nombre}</span></div>
+        {registro.ups_serie && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">🔢 Serie</span><span className="text-sm text-[#0a0a0a]">{registro.ups_serie}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha)}</span></div>
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-[#737373] w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-[#0a0a0a]">{registro.comentarios}</span></div>}
       </div>
 
       <SectionDivider label="💬 Avances" />
       {comentarios.length === 0
-        ? <p className="text-xs text-[#aca89f] italic text-center py-4 bg-[#f8f7f5] rounded-lg border border-[#e3dfd5]">Sin avances registrados aún</p>
+        ? <p className="text-xs text-[#737373] italic text-center py-4 bg-[#f5f5f5] rounded-[18px] border border-[#e5e5e5]">Sin avances registrados aún</p>
         : <div className="space-y-2">
             {comentarios.map((c, i) => (
-              <div key={c.id || i} className="bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg p-3">
-                <p className="text-sm text-[#261b07] leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-[#aca89f] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              <div key={c.id || i} className="bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] p-3">
+                <p className="text-sm text-[#0a0a0a] leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-[#737373] mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -1389,8 +1389,8 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
             placeholder="Agregar avance o comentario..." rows={3}
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
-            className="w-full py-2.5 rounded-lg text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#0F766E' }}>
+            className="w-full py-2.5 rounded-[18px] text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#171717' }}>
             {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
           </button>
         </div>
@@ -1401,15 +1401,15 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
           <SectionDivider label="✅ Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
-                className="w-full py-2.5 rounded-lg text-sm font-bold text-[#261b07] bg-[#f8da9d] border-2 border-[#e89b01] hover:bg-[#f8da9d] transition-colors">
+                className="w-full py-2.5 rounded-[18px] text-sm font-bold text-[#0a0a0a] bg-[#f5f5f5] border-2 border-[#171717] hover:bg-[#f5f5f5] transition-colors">
                 ✅ Finalizar incidencia
               </button>
             : <div className="space-y-3">
                 <Campo label="📅 Fecha de cierre">
                   <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
                 </Campo>
-                {errorFin && <p className="text-xs text-[#f0624f] bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{errorFin}</p>}
-                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                {errorFin && <p className="text-xs text-[#e7000b] bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#0a0a0a">
                   {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
                 </BtnPrimary>
               </div>
@@ -1420,8 +1420,8 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
       {!abierto && registro.fecha_fin && (
         <>
           <SectionDivider label="✅ Cierre de la incidencia" />
-          <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4">
-            <div className="flex gap-3"><span className="text-xs font-bold text-[#f9a600] w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#261b07]">{fmtFecha(registro.fecha_fin)}</span></div>
+          <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4">
+            <div className="flex gap-3"><span className="text-xs font-bold text-[#0a0a0a] w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-[#0a0a0a]">{fmtFecha(registro.fecha_fin)}</span></div>
           </div>
         </>
       )}
@@ -1432,17 +1432,17 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
 function TarjetaUPS({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
-    <TarjetaBase color="#0F766E" emoji="🔋" label="UPS" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-[#261b07] truncate">
+    <TarjetaBase color="#171717" emoji="🔋" label="UPS" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-[#0a0a0a] truncate">
         {item.ups_nombre || '—'}
       </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-[#8f897e] mt-1.5">
-        {item.ups_serie && <span className="font-semibold text-[#f9a600]">Serie: {item.ups_serie}</span>}
-        {item.ups_serie && <span className="text-[#d5d2cd]">·</span>}
+      <div className="flex items-center gap-2 flex-wrap text-xs text-[#737373] mt-1.5">
+        {item.ups_serie && <span className="font-semibold text-[#0a0a0a]">Serie: {item.ups_serie}</span>}
+        {item.ups_serie && <span className="text-[#e5e5e5]">·</span>}
         <span>{fmtFecha(item.fecha)}</span>
       </div>
       {item.comentarios && (
-        <p className="text-xs text-[#8f897e] mt-2.5 line-clamp-2 leading-relaxed bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg px-2.5 py-1.5">
+        <p className="text-xs text-[#737373] mt-2.5 line-clamp-2 leading-relaxed bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-2.5 py-1.5">
           {item.comentarios}
         </p>
       )}
@@ -1546,16 +1546,16 @@ export default function IncidenciasPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-[#f8f7f5] min-h-full">
+    <div className="p-4 sm:p-6 space-y-4 bg-[#f5f5f5] min-h-full">
 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-[#261b07]">Incidencias</h1>
-          <p className="text-xs text-[#aca89f] mt-0.5">Energía · Caídas de Red · Equipos Dañados</p>
+          <h1 className="text-xl font-black text-[#0a0a0a]">Incidencias</h1>
+          <p className="text-xs text-[#737373] mt-0.5">Energía · Caídas de Red · Equipos Dañados</p>
         </div>
         <button onClick={() => setModalTipo(true)}
-          className="flex items-center gap-2 bg-[#1e3a5f] hover:bg-[#162d4a] text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-[#0a0a0a] hover:bg-[#171717] text-white hover:text-[#0a0a0a] text-sm font-bold rounded-[18px] px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -1565,27 +1565,27 @@ export default function IncidenciasPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4">
-          <p className="text-2xl font-black text-[#261b07]">{energiaItems.length}</p>
-          <p className="text-xs text-[#8f897e] mt-0.5">⚡ Cortes energía</p>
+        <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4">
+          <p className="text-2xl font-black text-[#0a0a0a]">{energiaItems.length}</p>
+          <p className="text-xs text-[#737373] mt-0.5">⚡ Cortes energía</p>
         </div>
-        <div className="bg-[#f8da9d] border border-[#f8da9d] rounded-lg p-4">
-          <p className="text-xl font-black text-[#261b07]">{fmtMin(totalMinEnergia)}</p>
-          <p className="text-xs text-[#8f897e] mt-0.5">⏱ Sin energía</p>
+        <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4">
+          <p className="text-xl font-black text-[#0a0a0a]">{fmtMin(totalMinEnergia)}</p>
+          <p className="text-xs text-[#737373] mt-0.5">⏱ Sin energía</p>
         </div>
-        <div className="bg-[#d5befa] border border-[#d5befa] rounded-lg p-4">
-          <p className="text-2xl font-black text-[#261b07]">{equipoItems.length}</p>
-          <p className="text-xs text-[#8f897e] mt-0.5">🔧 Equipos dañados</p>
+        <div className="bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] p-4">
+          <p className="text-2xl font-black text-[#0a0a0a]">{equipoItems.length}</p>
+          <p className="text-xs text-[#737373] mt-0.5">🔧 Equipos dañados</p>
         </div>
-        <div className="bg-[#fbe4e0] border border-[#f0624f] rounded-lg p-4">
-          <p className="text-2xl font-black text-[#f0624f]">{casosAbiertos}</p>
-          <p className="text-xs text-[#8f897e] mt-0.5">🔴 Casos abiertos</p>
+        <div className="bg-[#fee2e2] border border-[#e7000b] rounded-[18px] p-4">
+          <p className="text-2xl font-black text-[#e7000b]">{casosAbiertos}</p>
+          <p className="text-xs text-[#737373] mt-0.5">🔴 Casos abiertos</p>
         </div>
       </div>
 
       {/* Tabs + Búsqueda */}
-      <div className="bg-white border border-[#e3dfd5] rounded-lg p-4 shadow-sm space-y-3">
-        <div className="flex gap-1 bg-[#e3dfd5] rounded-lg p-1">
+      <div className="bg-white border border-[#e5e5e5] rounded-[24px] p-4 shadow-sm space-y-3">
+        <div className="flex gap-1 bg-[#e5e5e5] rounded-[18px] p-1">
           {[
             { key: 'todas',   label: '📋 Todas' },
             { key: 'energia', label: '⚡ Energía' },
@@ -1595,37 +1595,37 @@ export default function IncidenciasPage() {
             { key: 'ups',     label: '🔋 UPS' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                tabActivo === t.key ? 'bg-white text-[#261b07] shadow-sm' : 'text-[#8f897e] hover:text-[#261b07]'
+              className={`flex-1 py-1.5 rounded-[18px] text-xs font-bold transition-all ${
+                tabActivo === t.key ? 'bg-white text-[#0a0a0a] shadow-sm' : 'text-[#737373] hover:text-[#0a0a0a]'
               }`}>
               {t.label}
             </button>
           ))}
         </div>
         <div className="relative">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar por localidad, ticket, equipo, activo..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-9 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#e89b01] focus:outline-none"/>
+            className="w-full pl-10 pr-9 py-2.5 border border-[#e5e5e5] rounded-[18px] text-sm bg-white focus:border-[#171717] focus:outline-none"/>
           {busqueda && (
             <button onClick={() => setBusqueda('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#aca89f] hover:text-[#61594a]">✕</button>
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#171717]">✕</button>
           )}
         </div>
       </div>
 
-      <p className="text-xs text-[#8f897e] font-medium px-1">
+      <p className="text-xs text-[#737373] font-medium px-1">
         {filtrados.length} incidencia{filtrados.length !== 1 ? 's' : ''}
       </p>
 
       {/* Lista */}
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm py-20 text-center">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm py-20 text-center">
           <p className="text-4xl mb-3">⚡</p>
-          <p className="text-[#61594a] font-bold text-sm">Sin incidencias</p>
-          <p className="text-[#aca89f] text-xs mt-1">
+          <p className="text-[#171717] font-bold text-sm">Sin incidencias</p>
+          <p className="text-[#737373] text-xs mt-1">
             {busqueda ? 'Prueba con otros términos' : 'Haz clic en "Nueva incidencia" para registrar'}
           </p>
         </div>

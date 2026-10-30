@@ -4,12 +4,12 @@ import { supabase } from '../../../lib/supabase';
 
 /* ── Tipos (igual que móvil) ─────────────────────────────────────────────── */
 const TIPOS_MANT = [
-  { key: 'Computadoras', emoji: '💻', color: '#f9a600', bg: '#fdf3e0', borde: '#f8da9d' },
-  { key: 'Aires',        emoji: '❄️',  color: '#f0624f', bg: '#fdeae7', borde: '#f6b3a8' },
-  { key: 'UPS',          emoji: '🔋', color: '#e89b01', bg: '#fcefd6', borde: '#f3cd82' },
-  { key: 'Ricoh',        emoji: '🖨️', color: '#8b7fc7', bg: '#f1ecfc', borde: '#d5befa' },
-  { key: 'Canella',      emoji: '🖨️', color: '#61594a', bg: '#ece7df', borde: '#d5d2cd' },
-  { key: 'Xerox',        emoji: '🖨️', color: '#261b07', bg: '#e3dfd5', borde: '#aca89f' },
+  { key: 'Computadoras', emoji: '💻', color: '#0a0a0a', bg: '#f5f5f5', borde: '#f5f5f5' },
+  { key: 'Aires',        emoji: '❄️',  color: '#e7000b', bg: '#f5f5f5', borde: '#e5e5e5' },
+  { key: 'UPS',          emoji: '🔋', color: '#171717', bg: '#f5f5f5', borde: '#e5e5e5' },
+  { key: 'Ricoh',        emoji: '🖨️', color: '#171717', bg: '#f5f5f5', borde: '#f5f5f5' },
+  { key: 'Canella',      emoji: '🖨️', color: '#171717', bg: '#f5f5f5', borde: '#e5e5e5' },
+  { key: 'Xerox',        emoji: '🖨️', color: '#0a0a0a', bg: '#e5e5e5', borde: '#737373' },
 ];
 
 function tipoInfo(key) {
@@ -30,7 +30,7 @@ function fmtFecha(str) {
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-[#f9a600]" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-[#0a0a0a]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -42,7 +42,7 @@ function Spinner() {
 function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
   const [busqueda, setBusqueda] = useState('');
   if (listaUps.length === 0) return (
-    <p className="text-sm text-[#aca89f] italic py-2">No hay UPS registrados en inventario</p>
+    <p className="text-sm text-[#737373] italic py-2">No hay UPS registrados en inventario</p>
   );
 
   // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
@@ -57,33 +57,33 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
   return (
     <div>
       <div className="relative mb-2">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre o serie..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#e89b01] focus:outline-none" />
+          className="w-full pl-10 pr-3.5 py-2.5 border border-[#e5e5e5] rounded-[18px] text-sm bg-white focus:border-[#171717] focus:outline-none" />
       </div>
       {q && (
         resultados.length === 0 ? (
-          <p className="text-sm text-[#aca89f] italic py-2 mb-2">Ningún UPS coincide con &quot;{busqueda}&quot;</p>
+          <p className="text-sm text-[#737373] italic py-2 mb-2">Ningún UPS coincide con &quot;{busqueda}&quot;</p>
         ) : (
           <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
             {resultados.map(u => (
               <button key={u.id} type="button" onClick={() => { onToggle(u.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-[#e3dfd5] rounded-lg bg-white hover:bg-[#f8da9d] hover:border-[#e89b01] transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-[#e5e5e5] rounded-[18px] bg-white hover:bg-[#f5f5f5] hover:border-[#171717] transition-colors">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-[#261b07]">🔋 {u.nombre}</p>
-                  {u.serie && <p className="text-[11px] text-[#aca89f]">Serie: {u.serie}</p>}
+                  <p className="text-sm font-bold text-[#0a0a0a]">🔋 {u.nombre}</p>
+                  {u.serie && <p className="text-[11px] text-[#737373]">Serie: {u.serie}</p>}
                 </div>
-                <span className="text-[#f9a600] text-lg font-black shrink-0">＋</span>
+                <span className="text-[#0a0a0a] text-lg font-black shrink-0">＋</span>
               </button>
             ))}
           </div>
         )
       )}
       {!q && seleccionados.length === 0 && (
-        <p className="text-sm text-[#aca89f] italic py-2">Escribe para buscar un UPS por nombre o serie</p>
+        <p className="text-sm text-[#737373] italic py-2">Escribe para buscar un UPS por nombre o serie</p>
       )}
 
       {seleccionados.length > 0 && (
@@ -91,28 +91,28 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
           {seleccionados.map(u => {
             const datos = upsSel[u.id] || { fecha: '', obs: '' };
             return (
-              <div key={u.id} className="border border-[#e89b01] rounded-lg overflow-hidden">
-                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f8da9d]">
+              <div key={u.id} className="border border-[#171717] rounded-[24px] overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f5f5f5]">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-[#261b07]">🔋 {u.nombre}</p>
-                    {u.serie && <p className="text-[11px] text-[#aca89f]">Serie: {u.serie}</p>}
+                    <p className="text-sm font-bold text-[#0a0a0a]">🔋 {u.nombre}</p>
+                    {u.serie && <p className="text-[11px] text-[#737373]">Serie: {u.serie}</p>}
                   </div>
                   <button type="button" onClick={() => onToggle(u.id)}
-                    className="text-[#aca89f] hover:text-[#f0624f] text-sm font-black shrink-0 px-1">✕</button>
+                    className="text-[#737373] hover:text-[#e7000b] text-sm font-black shrink-0 px-1">✕</button>
                 </div>
-                <div className="border-t border-[#f8da9d] px-3 pb-2.5 pt-2 bg-[#f8da9d] space-y-2">
+                <div className="border-t border-[#f5f5f5] px-3 pb-2.5 pt-2 bg-[#f5f5f5] space-y-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Fecha</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(u.id, 'fecha', e.target.value)}
-                      className="w-full border border-[#f8da9d] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#e89b01] focus:outline-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#171717] focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Observaciones de este UPS</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Observaciones de este UPS</label>
                     <textarea value={datos.obs} onChange={e => onCampo(u.id, 'obs', e.target.value)}
                       placeholder="Trabajo realizado, notas adicionales..."
                       rows={2}
-                      className="w-full border border-[#f8da9d] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#e89b01] focus:outline-none resize-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#171717] focus:outline-none resize-none" />
                   </div>
                 </div>
               </div>
@@ -130,7 +130,7 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
   const equipos = listaImpresoras.filter(p => (p.empresa || '').toUpperCase().includes(tipoKey.toUpperCase()));
 
   if (equipos.length === 0) return (
-    <p className="text-sm text-[#aca89f] italic py-2">No hay impresoras {tipoKey} registradas en inventario</p>
+    <p className="text-sm text-[#737373] italic py-2">No hay impresoras {tipoKey} registradas en inventario</p>
   );
 
   // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
@@ -145,35 +145,35 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
   return (
     <div>
       <div className="relative mb-2">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por modelo, activo o ubicación..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#d5befa] focus:outline-none" />
+          className="w-full pl-10 pr-3.5 py-2.5 border border-[#e5e5e5] rounded-[18px] text-sm bg-white focus:border-[#f5f5f5] focus:outline-none" />
       </div>
       {q && (
         resultados.length === 0 ? (
-          <p className="text-sm text-[#aca89f] italic py-2 mb-2">Ninguna impresora coincide con &quot;{busqueda}&quot;</p>
+          <p className="text-sm text-[#737373] italic py-2 mb-2">Ninguna impresora coincide con &quot;{busqueda}&quot;</p>
         ) : (
           <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
             {resultados.map(p => (
               <button key={p.id} type="button" onClick={() => { onToggle(p.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-[#e3dfd5] rounded-lg bg-white hover:bg-[#d5befa] hover:border-[#d5befa] transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-[#e5e5e5] rounded-[18px] bg-white hover:bg-[#f5f5f5] hover:border-[#f5f5f5] transition-colors">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-[#261b07]">🖨️ {p.modelo || 'SIN MODELO'}</p>
-                  <p className="text-[11px] text-[#aca89f]">
+                  <p className="text-sm font-bold text-[#0a0a0a]">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                  <p className="text-[11px] text-[#737373]">
                     {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
                   </p>
                 </div>
-                <span className="text-[#d5befa] text-lg font-black shrink-0">＋</span>
+                <span className="text-[#f5f5f5] text-lg font-black shrink-0">＋</span>
               </button>
             ))}
           </div>
         )
       )}
       {!q && seleccionados.length === 0 && (
-        <p className="text-sm text-[#aca89f] italic py-2">Escribe para buscar una impresora</p>
+        <p className="text-sm text-[#737373] italic py-2">Escribe para buscar una impresora</p>
       )}
 
       {seleccionados.length > 0 && (
@@ -181,30 +181,30 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           {seleccionados.map(p => {
             const datos = impSel[p.id] || { fecha: '', obs: '' };
             return (
-              <div key={p.id} className="border border-[#d5befa] rounded-lg overflow-hidden">
-                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#d5befa]">
+              <div key={p.id} className="border border-[#f5f5f5] rounded-[24px] overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f5f5f5]">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-[#261b07]">🖨️ {p.modelo || 'SIN MODELO'}</p>
-                    <p className="text-[11px] text-[#aca89f]">
+                    <p className="text-sm font-bold text-[#0a0a0a]">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                    <p className="text-[11px] text-[#737373]">
                       {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
                     </p>
                   </div>
                   <button type="button" onClick={() => onToggle(p.id)}
-                    className="text-[#aca89f] hover:text-[#f0624f] text-sm font-black shrink-0 px-1">✕</button>
+                    className="text-[#737373] hover:text-[#e7000b] text-sm font-black shrink-0 px-1">✕</button>
                 </div>
-                <div className="border-t border-[#d5befa] px-3 pb-2.5 pt-2 bg-[#d5befa] space-y-2">
+                <div className="border-t border-[#f5f5f5] px-3 pb-2.5 pt-2 bg-[#f5f5f5] space-y-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Fecha</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(p.id, 'fecha', e.target.value)}
-                      className="w-full border border-[#d5befa] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#d5befa] focus:outline-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#f5f5f5] focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Observaciones de este equipo</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Observaciones de este equipo</label>
                     <textarea value={datos.obs} onChange={e => onCampo(p.id, 'obs', e.target.value)}
                       placeholder="Trabajo realizado, notas adicionales..."
                       rows={2}
-                      className="w-full border border-[#d5befa] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#d5befa] focus:outline-none resize-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#f5f5f5] focus:outline-none resize-none" />
                   </div>
                 </div>
               </div>
@@ -220,7 +220,7 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
 function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
   const [busqueda, setBusqueda] = useState('');
   if (listaAc.length === 0) return (
-    <p className="text-sm text-[#aca89f] italic py-2">No hay equipos de A/C registrados en inventario</p>
+    <p className="text-sm text-[#737373] italic py-2">No hay equipos de A/C registrados en inventario</p>
   );
 
   // Orden estable: los seleccionados se muestran del más reciente al más antiguo,
@@ -236,37 +236,37 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
   return (
     <div>
       <div className="relative mb-2">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por código de activo..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#e89b01] focus:outline-none" />
+          className="w-full pl-10 pr-3.5 py-2.5 border border-[#e5e5e5] rounded-[18px] text-sm bg-white focus:border-[#171717] focus:outline-none" />
       </div>
       {q && (
         resultados.length === 0 ? (
-          <p className="text-sm text-[#aca89f] italic py-2 mb-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
+          <p className="text-sm text-[#737373] italic py-2 mb-2">Ningún equipo coincide con &quot;{busqueda}&quot;</p>
         ) : (
           <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
             {resultados.map(a => (
               <button key={a.id} type="button" onClick={() => { onToggle(a.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-[#e3dfd5] rounded-lg bg-white hover:bg-[#f8da9d] hover:border-[#e89b01] transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-[#e5e5e5] rounded-[18px] bg-white hover:bg-[#f5f5f5] hover:border-[#171717] transition-colors">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-[#261b07]">
+                  <p className="text-sm font-bold text-[#0a0a0a]">
                     ❄️ {a.activo}
                   </p>
-                  <p className="text-[11px] text-[#aca89f]">
+                  <p className="text-[11px] text-[#737373]">
                     {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
                   </p>
                 </div>
-                <span className="text-[#f9a600] text-lg font-black shrink-0">＋</span>
+                <span className="text-[#0a0a0a] text-lg font-black shrink-0">＋</span>
               </button>
             ))}
           </div>
         )
       )}
       {!q && seleccionados.length === 0 && (
-        <p className="text-sm text-[#aca89f] italic py-2">Escribe para buscar un equipo por código de activo</p>
+        <p className="text-sm text-[#737373] italic py-2">Escribe para buscar un equipo por código de activo</p>
       )}
 
       {seleccionados.length > 0 && (
@@ -274,48 +274,48 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           {seleccionados.map(a => {
             const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
             return (
-              <div key={a.id} className="border border-[#e89b01] rounded-lg overflow-hidden">
-                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f8da9d]">
+              <div key={a.id} className="border border-[#171717] rounded-[24px] overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f5f5f5]">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-[#261b07]">
+                    <p className="text-sm font-bold text-[#0a0a0a]">
                       ❄️ {a.activo}
                     </p>
-                    <p className="text-[11px] text-[#aca89f]">
+                    <p className="text-[11px] text-[#737373]">
                       {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
                     </p>
                   </div>
                   <button type="button" onClick={() => onToggle(a.id)}
-                    className="text-[#aca89f] hover:text-[#f0624f] text-sm font-black shrink-0 px-1">✕</button>
+                    className="text-[#737373] hover:text-[#e7000b] text-sm font-black shrink-0 px-1">✕</button>
                 </div>
-                <div className="border-t border-[#f8da9d] px-3 pb-2.5 pt-2 bg-[#f8da9d] space-y-2">
+                <div className="border-t border-[#f5f5f5] px-3 pb-2.5 pt-2 bg-[#f5f5f5] space-y-2">
                   {a.cultivo && (
-                    <p className="text-[11px] text-[#261b07]">
+                    <p className="text-[11px] text-[#0a0a0a]">
                       <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
                     </p>
                   )}
                   {a.ubicacion && (
-                    <p className="text-[11px] text-[#261b07]">
+                    <p className="text-[11px] text-[#0a0a0a]">
                       <span className="font-bold">📍 Finca/Localidad:</span> {a.ubicacion}
                     </p>
                   )}
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Fecha</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(a.id, 'fecha', e.target.value)}
-                      className="w-full border border-[#f8da9d] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#e89b01] focus:outline-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#171717] focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Costo</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Costo</label>
                     <input type="number" min="0" step="0.01" value={datos.costo}
                       onChange={e => onCampo(a.id, 'costo', e.target.value)}
                       placeholder="Ej: 5000"
-                      className="w-full border border-[#f8da9d] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#e89b01] focus:outline-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#171717] focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#261b07] mb-1">Cantidad en gramos</label>
+                    <label className="block text-[10px] font-bold text-[#0a0a0a] mb-1">Cantidad en gramos</label>
                     <input type="number" min="0" value={datos.gramos}
                       onChange={e => onCampo(a.id, 'gramos', e.target.value)}
-                      className="w-full border border-[#f8da9d] rounded-lg px-2.5 py-2 text-xs bg-white focus:border-[#e89b01] focus:outline-none" />
+                      className="w-full border border-[#f5f5f5] rounded-[18px] px-2.5 py-2 text-xs bg-white focus:border-[#171717] focus:outline-none" />
                   </div>
                 </div>
               </div>
@@ -542,7 +542,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
 
   if (!visible) return null;
 
-  const accentCls = `focus:outline-none border border-[#d5d2cd] rounded-lg px-3.5 py-2.5 text-sm bg-white w-full`;
+  const accentCls = `focus:outline-none border border-[#e5e5e5] rounded-[18px] px-3.5 py-2.5 text-sm bg-white w-full`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
@@ -556,7 +556,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </h2>
             <p className="text-xs text-white/70 mt-0.5">Registro de mantenimiento técnico</p>
           </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-[18px] hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -564,18 +564,18 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
         </div>
 
         <form onSubmit={guardar} className="flex-1 p-6 space-y-5">
-          {error && <p className="text-[#f0624f] text-xs bg-[#fbe4e0] border border-[#f0624f] rounded-lg px-3 py-2">{error}</p>}
+          {error && <p className="text-[#e7000b] text-xs bg-[#fee2e2] border border-[#e7000b] rounded-[18px] px-3 py-2">{error}</p>}
 
           {/* Tipo */}
           <div>
-            <label className="block text-xs font-semibold text-[#61594a] mb-2">🏷 Tipo de mantenimiento</label>
+            <label className="block text-xs font-semibold text-[#171717] mb-2">🏷 Tipo de mantenimiento</label>
             <div className="grid grid-cols-3 gap-2">
               {TIPOS_MANT.map(t => (
                 <button key={t.key} type="button" onClick={() => set('tipo')(t.key)}
-                  className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-bold transition-all ${
+                  className={`flex items-center gap-2 px-2.5 py-2 rounded-[18px] border text-xs font-bold transition-all ${
                     form.tipo === t.key
                       ? 'text-white border-transparent shadow-sm'
-                      : 'text-[#61594a] border-[#e3dfd5] bg-[#f8f7f5] hover:border-[#d5d2cd]'
+                      : 'text-[#171717] border-[#e5e5e5] bg-[#f5f5f5] hover:border-[#e5e5e5]'
                   }`}
                   style={form.tipo === t.key ? { background: t.color } : {}}>
                   <span>{t.emoji}</span>
@@ -588,7 +588,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Fecha (Aires/UPS/impresoras la manejan por equipo, más abajo) */}
           {!esAires && !esUps && !esImpresora && (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-1">📅 Fecha</label>
+              <label className="block text-xs font-semibold text-[#171717] mb-1">📅 Fecha</label>
               <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
             </div>
           )}
@@ -596,7 +596,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Equipos / UPS / Aires / Impresoras */}
           {esUps ? (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-2">
+              <label className="block text-xs font-semibold text-[#171717] mb-2">
                 🔋 UPS{Object.keys(form.ups_sel).length > 0 ? ` (${Object.keys(form.ups_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorUps upsSel={form.ups_sel} listaUps={listaUps}
@@ -604,7 +604,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           ) : esAires ? (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-2">
+              <label className="block text-xs font-semibold text-[#171717] mb-2">
                 ❄️ Equipos de A/C{Object.keys(form.ac_sel).length > 0 ? ` (${Object.keys(form.ac_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorAires acSel={form.ac_sel} listaAc={listaAc}
@@ -612,7 +612,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           ) : esImpresora ? (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-2">
+              <label className="block text-xs font-semibold text-[#171717] mb-2">
                 🖨️ Equipos {tipo.key}{Object.keys(form.imp_sel).length > 0 ? ` (${Object.keys(form.imp_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorImpresoras tipoKey={form.tipo} impSel={form.imp_sel} listaImpresoras={listaImpresoras}
@@ -620,7 +620,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-1">🔢 Cantidad de mantenimientos *</label>
+              <label className="block text-xs font-semibold text-[#171717] mb-1">🔢 Cantidad de mantenimientos *</label>
               <input type="number" min="0" value={form.cantidad}
                 onChange={e => set('cantidad')(e.target.value)}
                 placeholder="Ej: 5" className={accentCls} />
@@ -630,7 +630,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Finca (Computadoras no la usa; Aires la toma automáticamente del inventario por equipo) */}
           {!esComputadoras && !esAires && (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-1">📍 Finca / Localidad</label>
+              <label className="block text-xs font-semibold text-[#171717] mb-1">📍 Finca / Localidad</label>
               <input type="text" value={form.finca}
                 onChange={e => set('finca')(e.target.value.toUpperCase())}
                 placeholder="Nombre de la finca o localidad" className={accentCls} />
@@ -640,7 +640,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Observaciones (Computadoras la usa como campo único; UPS, Aires e impresoras usan observación por equipo) */}
           {esComputadoras && (
             <div>
-              <label className="block text-xs font-semibold text-[#61594a] mb-1">📎 Observaciones</label>
+              <label className="block text-xs font-semibold text-[#171717] mb-1">📎 Observaciones</label>
               <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
                 placeholder="Notas adicionales..." rows={3}
                 className={accentCls + ' resize-none'} />
@@ -648,9 +648,9 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           )}
 
           {/* Footer */}
-          <div className="sticky bottom-0 bg-white border-t border-[#e3dfd5] pt-4 pb-2 -mx-6 px-6 mt-2">
+          <div className="sticky bottom-0 bg-white border-t border-[#e5e5e5] pt-4 pb-2 -mx-6 px-6 mt-2">
             <button type="submit" disabled={guardando}
-              className="w-full text-white font-bold rounded-lg py-3 text-sm transition-colors disabled:opacity-40"
+              className="w-full text-white font-bold rounded-[18px] py-3 text-sm transition-colors disabled:opacity-40"
               style={{ background: tipo.color }}>
               {guardando ? 'Guardando...' : esNuevo ? `${tipo.emoji} Registrar mantenimiento` : '💾 Guardar cambios'}
             </button>
@@ -728,10 +728,10 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = 
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-2xl max-h-[80vh] flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#e3dfd5]">
-          <h3 className="text-sm font-bold text-[#261b07]">{titulo}</h3>
-          <button onClick={onClose} className="text-[#aca89f] hover:text-[#261b07] p-1 rounded-lg hover:bg-[#e3dfd5]">
+      <div className="w-full max-w-md bg-white rounded-[24px] shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#e5e5e5]">
+          <h3 className="text-sm font-bold text-[#0a0a0a]">{titulo}</h3>
+          <button onClick={onClose} className="text-[#737373] hover:text-[#0a0a0a] p-1 rounded-[18px] hover:bg-[#e5e5e5]">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -739,50 +739,50 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = 
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
           {incidencias.map(r => (
-            <div key={`inc_${r.id}`} className="border border-[#f0624f] bg-[#fbe4e0]/60 rounded-lg p-3">
+            <div key={`inc_${r.id}`} className="border border-[#e7000b] bg-[#fee2e2]/60 rounded-[18px] p-3">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] text-[#f0624f] font-bold">⚠️ INCIDENCIA · {fmtFecha(r.fecha)}</p>
+                <p className="text-[10px] text-[#e7000b] font-bold">⚠️ INCIDENCIA · {fmtFecha(r.fecha)}</p>
                 <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 border ${
-                  r.estado === 'abierto' ? 'bg-[#fbe4e0] text-[#f0624f] border-[#f0624f]' : 'bg-[#f8da9d] text-[#261b07] border-[#f8da9d]'
+                  r.estado === 'abierto' ? 'bg-[#fee2e2] text-[#e7000b] border-[#e7000b]' : 'bg-[#f5f5f5] text-[#0a0a0a] border-[#f5f5f5]'
                 }`}>
                   {r.estado === 'abierto' ? '🔴 Abierta' : '✅ Cerrada'}
                 </span>
               </div>
-              {r.comentarios && <p className="text-xs text-[#61594a] bg-white rounded-lg px-2 py-1.5 border border-[#fbe4e0]">{r.comentarios}</p>}
-              <p className="text-[10px] text-[#aca89f] mt-1.5">Gestiónala desde el módulo de Incidencias</p>
+              {r.comentarios && <p className="text-xs text-[#171717] bg-white rounded-[18px] px-2 py-1.5 border border-[#fee2e2]">{r.comentarios}</p>}
+              <p className="text-[10px] text-[#737373] mt-1.5">Gestiónala desde el módulo de Incidencias</p>
             </div>
           ))}
           {registros.map(r => (
-            <div key={r.id} className="border border-[#e3dfd5] rounded-lg p-3">
-              <p className="text-[10px] text-[#aca89f] font-semibold mb-1">{fmtFecha(r.fecha)}</p>
-              {r.descripcion && <p className="text-sm text-[#261b07] mb-1">{r.descripcion}</p>}
-              {equipoTextoDe(r) && <p className="text-xs text-[#8f897e] mb-1">🔧 {equipoTextoDe(r)}</p>}
+            <div key={r.id} className="border border-[#e5e5e5] rounded-[18px] p-3">
+              <p className="text-[10px] text-[#737373] font-semibold mb-1">{fmtFecha(r.fecha)}</p>
+              {r.descripcion && <p className="text-sm text-[#0a0a0a] mb-1">{r.descripcion}</p>}
+              {equipoTextoDe(r) && <p className="text-xs text-[#737373] mb-1">🔧 {equipoTextoDe(r)}</p>}
               <div className="flex flex-wrap gap-1.5 mb-1.5">
                 {r.gramos_refrigerante != null && (
-                  <span className="text-[10px] text-[#261b07] bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-2 py-0.5">
+                  <span className="text-[10px] text-[#0a0a0a] bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] px-2 py-0.5">
                     🧊 {r.gramos_refrigerante} grs
                   </span>
                 )}
                 {r.costo != null && (
-                  <span className="text-[10px] text-[#261b07] bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-2 py-0.5">
+                  <span className="text-[10px] text-[#0a0a0a] bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] px-2 py-0.5">
                     💰 {r.costo}
                   </span>
                 )}
                 {r.cantidad != null && (
-                  <span className="text-[10px] text-[#261b07] bg-[#f8da9d] border border-[#f8da9d] rounded-lg px-2 py-0.5">
+                  <span className="text-[10px] text-[#0a0a0a] bg-[#f5f5f5] border border-[#f5f5f5] rounded-[18px] px-2 py-0.5">
                     🔢 {r.cantidad} mantenimiento{r.cantidad !== 1 ? 's' : ''}
                   </span>
                 )}
                 {r.finca && (
-                  <span className="text-[10px] text-[#61594a] bg-[#f8f7f5] border border-[#e3dfd5] rounded-lg px-2 py-0.5">
+                  <span className="text-[10px] text-[#171717] bg-[#f5f5f5] border border-[#e5e5e5] rounded-[18px] px-2 py-0.5">
                     📍 {r.finca}
                   </span>
                 )}
               </div>
-              {r.observaciones && <p className="text-xs text-[#61594a] bg-[#f8f7f5] rounded-lg px-2 py-1.5 mb-1.5">{r.observaciones}</p>}
+              {r.observaciones && <p className="text-xs text-[#171717] bg-[#f5f5f5] rounded-[18px] px-2 py-1.5 mb-1.5">{r.observaciones}</p>}
               <div className="flex items-center gap-3 pt-1">
-                <button onClick={() => onEditar(r)} className="text-xs text-[#f9a600] hover:text-[#261b07] font-semibold hover:underline">Editar</button>
-                <button onClick={() => onEliminar(r.id)} className="text-xs text-[#f0624f] hover:text-[#f0624f] font-semibold hover:underline">Eliminar</button>
+                <button onClick={() => onEditar(r)} className="text-xs text-[#0a0a0a] hover:text-[#0a0a0a] font-semibold hover:underline">Editar</button>
+                <button onClick={() => onEliminar(r.id)} className="text-xs text-[#e7000b] hover:text-[#e7000b] font-semibold hover:underline">Eliminar</button>
               </div>
             </div>
           ))}
@@ -852,15 +852,15 @@ export default function MantenimientosPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-[#f8f7f5] min-h-full">
+    <div className="p-4 sm:p-6 space-y-4 bg-[#f5f5f5] min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-black text-[#261b07]">🔧 Mantenimientos</h1>
-          <p className="text-xs text-[#aca89f] mt-0.5">Calendario anual de mantenimientos técnicos</p>
+          <h1 className="text-xl font-black text-[#0a0a0a]">🔧 Mantenimientos</h1>
+          <p className="text-xs text-[#737373] mt-0.5">Calendario anual de mantenimientos técnicos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-[#7c2d12] hover:bg-[#9a3412] text-white text-sm font-bold rounded-lg px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-[#0a0a0a] hover:bg-[#171717] text-white hover:text-[#0a0a0a] text-sm font-bold rounded-[18px] px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -872,8 +872,8 @@ export default function MantenimientosPage() {
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {TIPOS_MANT.map(t => (
           <button key={t.key} onClick={() => setTipoActivo(t.key)}
-            className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-lg border text-xs font-bold transition-all ${
-              tipoActivo === t.key ? 'text-white border-transparent shadow-sm' : 'text-[#61594a] border-[#e3dfd5] bg-white hover:border-[#d5d2cd]'
+            className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-[18px] border text-xs font-bold transition-all ${
+              tipoActivo === t.key ? 'text-white border-transparent shadow-sm' : 'text-[#171717] border-[#e5e5e5] bg-white hover:border-[#e5e5e5]'
             }`}
             style={tipoActivo === t.key ? { background: t.color } : {}}>
             <span>{t.emoji}</span>
@@ -883,55 +883,55 @@ export default function MantenimientosPage() {
       </div>
 
       {/* Año + búsqueda */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-[#e3dfd5] rounded-lg p-3 shadow-sm">
+      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-[#e5e5e5] rounded-[24px] p-3 shadow-sm">
         <div className="flex items-center gap-2 shrink-0">
           <button onClick={() => setAnio(a => a - 1)}
-            className="w-8 h-8 rounded-lg border border-[#e3dfd5] text-[#8f897e] hover:bg-[#f8f7f5] flex items-center justify-center">‹</button>
-          <span className="text-sm font-bold text-[#261b07] w-14 text-center">{anio}</span>
+            className="w-8 h-8 rounded-[18px] border border-[#e5e5e5] text-[#737373] hover:bg-[#f5f5f5] flex items-center justify-center">‹</button>
+          <span className="text-sm font-bold text-[#0a0a0a] w-14 text-center">{anio}</span>
           <button onClick={() => setAnio(a => a + 1)}
-            className="w-8 h-8 rounded-lg border border-[#e3dfd5] text-[#8f897e] hover:bg-[#f8f7f5] flex items-center justify-center">›</button>
+            className="w-8 h-8 rounded-[18px] border border-[#e5e5e5] text-[#737373] hover:bg-[#f5f5f5] flex items-center justify-center">›</button>
         </div>
         <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#aca89f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder={`Buscar en ${tipo.key}...`}
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-[#d5d2cd] rounded-lg text-sm bg-white focus:border-[#e89b01] focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2 border border-[#e5e5e5] rounded-[18px] text-sm bg-white focus:border-[#171717] focus:outline-none" />
         </div>
       </div>
 
       {/* Calendario */}
       {cargando ? <Spinner /> : filas.length === 0 ? (
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm py-20 text-center">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm py-20 text-center">
           <p className="text-4xl mb-3">{tipo.emoji}</p>
-          <p className="text-[#61594a] font-bold text-sm">Sin equipos para {tipo.key}</p>
-          <p className="text-[#aca89f] text-xs mt-1">
+          <p className="text-[#171717] font-bold text-sm">Sin equipos para {tipo.key}</p>
+          <p className="text-[#737373] text-xs mt-1">
             {q ? 'Prueba con otra búsqueda' : 'Registra equipos en el inventario correspondiente'}
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-[#e3dfd5] shadow-sm overflow-hidden">
+        <div className="bg-white rounded-[24px] border border-[#e5e5e5] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="bg-[#e3dfd5]">
-                  <th className="sticky left-0 z-10 bg-[#e3dfd5] text-left px-3 py-2.5 font-bold text-[#8f897e] uppercase tracking-wide border-r border-[#e3dfd5] min-w-[160px]">
+                <tr className="bg-[#e5e5e5]">
+                  <th className="sticky left-0 z-10 bg-[#e5e5e5] text-left px-3 py-2.5 font-bold text-[#737373] uppercase tracking-wide border-r border-[#e5e5e5] min-w-[160px]">
                     {tipoActivo === 'Aires' ? 'N° de activo'
                       : tipoActivo === 'Computadoras' ? 'Equipo'
                       : tipoActivo === 'UPS' ? 'Nombre'
                       : 'Ubicación'}
                   </th>
                   {MESES.map(m => (
-                    <th key={m} className="px-2 py-2.5 font-bold text-[#8f897e] uppercase tracking-wide text-center border-l border-[#e3dfd5] min-w-[44px]">{m}</th>
+                    <th key={m} className="px-2 py-2.5 font-bold text-[#737373] uppercase tracking-wide text-center border-l border-[#e5e5e5] min-w-[44px]">{m}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {filas.map((fila, i) => (
-                  <tr key={fila.id} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f8f7f5]/60'}>
-                    <td className="sticky left-0 z-10 px-3 py-2 font-semibold text-[#261b07] border-r border-[#e3dfd5] truncate max-w-[200px]"
-                      style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                  <tr key={fila.id} className={i % 2 === 0 ? 'bg-white' : 'bg-[#f5f5f5]/60'}>
+                    <td className="sticky left-0 z-10 px-3 py-2 font-semibold text-[#0a0a0a] border-r border-[#e5e5e5] truncate max-w-[200px]"
+                      style={{ background: i % 2 === 0 ? '#fff' : '#f5f5f5' }}>
                       {fila.label}
                     </td>
                     {MESES.map((_, mesIdx) => {
@@ -948,29 +948,29 @@ export default function MantenimientosPage() {
                         : hayIncidencia ? `${incs.length} incidencia${incs.length !== 1 ? 's' : ''}`
                         : marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : '';
                       return (
-                        <td key={mesIdx} className="p-0.5 border-l border-[#e3dfd5] text-center">
+                        <td key={mesIdx} className="p-0.5 border-l border-[#e5e5e5] text-center">
                           {esInstalacion || antesInstalacion ? (
                             <div title={titulo}
-                              className={`w-full h-8 rounded-md ${esInstalacion ? 'bg-[#f9a600]' : 'bg-[#261b07]'}`}/>
+                              className={`w-full h-8 rounded-md ${esInstalacion ? 'bg-[#0a0a0a]' : 'bg-[#0a0a0a]'}`}/>
                           ) : marcado && hayIncidencia ? (
                             <div title={titulo} className="w-full h-8 rounded-md overflow-hidden flex gap-px">
                               <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
-                                className="flex-1 h-full bg-[#f9a600] hover:bg-[#f9a600] flex items-center justify-center transition-colors">
+                                className="flex-1 h-full bg-[#0a0a0a] hover:bg-[#0a0a0a] flex items-center justify-center transition-colors">
                                 <span className="text-white text-[10px]">🔧</span>
                               </button>
                               <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)}
-                                className="flex-1 h-full bg-[#f0624f] hover:bg-[#f0624f] flex items-center justify-center transition-colors">
+                                className="flex-1 h-full bg-[#e7000b] hover:bg-[#e7000b] flex items-center justify-center transition-colors">
                                 <span className="text-white text-[10px]">⚠️</span>
                               </button>
                             </div>
                           ) : hayIncidencia ? (
                             <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)} title={titulo}
-                              className="w-full h-8 rounded-md flex items-center justify-center bg-[#f0624f] hover:bg-[#f0624f] transition-colors">
+                              className="w-full h-8 rounded-md flex items-center justify-center bg-[#e7000b] hover:bg-[#e7000b] transition-colors">
                               <span className="text-white text-[11px]">⚠️</span>
                             </button>
                           ) : marcado ? (
                             <button type="button" onClick={() => abrirCelda(fila, mesIdx)} title={titulo}
-                              className="w-full h-8 rounded-md flex items-center justify-center bg-[#f9a600] hover:bg-[#f9a600] transition-colors">
+                              className="w-full h-8 rounded-md flex items-center justify-center bg-[#0a0a0a] hover:bg-[#0a0a0a] transition-colors">
                               <span className="text-white text-[11px]">🔧</span>
                             </button>
                           ) : (

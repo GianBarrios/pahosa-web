@@ -17,7 +17,7 @@ export default function Home() {
   }, [router]);
 
   return (
-    <div className="flex items-center justify-center h-full bg-[#261b07]">
+    <div className="flex items-center justify-center h-full bg-[#0a0a0a]">
       <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin" />
     </div>
   );
