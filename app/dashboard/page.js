@@ -1729,23 +1729,23 @@ export default function DashboardPage() {
 
         {/* Gráfica de líneas — Inventario por categoría */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-800">Inventario por categoría</h3>
               <p className="text-xs text-slate-400 mt-0.5">Equipos nuevos registrados por mes · {etiquetaFiltro(filtro)}</p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {seriesLineas.map(s => (
                 <div key={s.label} className="flex items-center gap-1.5">
-                  <span className="w-3 h-0.5 rounded-full inline-block" style={{background:s.color}}/>
-                  <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
+                  <span className="w-3 h-0.5 rounded-full inline-block shrink-0" style={{background:s.color}}/>
+                  <span className="text-[11px] text-slate-500 font-medium whitespace-nowrap">{s.label}</span>
                 </div>
               ))}
             </div>
           </div>
           <GraficaLineas series={seriesLineas} meses={mesesGraf}/>
           {/* Totales del período */}
-          <div className="grid grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
             <div className="bg-blue-50 rounded-xl p-3 text-center border border-blue-100">
               <p className="text-[10px] text-blue-600 font-semibold uppercase tracking-wide mb-1">Cómputo</p>
               <p className="text-2xl font-black text-blue-700">{invComputoF.length}</p>
@@ -1771,16 +1771,16 @@ export default function DashboardPage() {
 
         {/* Gráfica de barras — Actividad mensual */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-800">Actividad mensual</h3>
               <p className="text-xs text-slate-400 mt-0.5">Inventario · Bajas · Entregas · {etiquetaFiltro(filtro)}</p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {seriesBarras.map(s => (
                 <div key={s.label} className="flex items-center gap-1.5">
-                  <span className="w-3 h-2.5 rounded inline-block" style={{background:s.color, opacity:0.9}}/>
-                  <span className="text-[11px] text-slate-500 font-medium">{s.label}</span>
+                  <span className="w-3 h-2.5 rounded inline-block shrink-0" style={{background:s.color, opacity:0.9}}/>
+                  <span className="text-[11px] text-slate-500 font-medium whitespace-nowrap">{s.label}</span>
                 </div>
               ))}
             </div>
