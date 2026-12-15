@@ -152,6 +152,7 @@ const NAV_GRUPOS = [
   {
     grupo: 'Inventarios',
     color: '#38BDF8',
+    Ico: IcoInventario,
     items: [
       { href: '/dashboard/inventario',     Ico: IcoInventario, label: 'Equipos',         soloSupervisor: false },
       { href: '/dashboard/infraestructura', Ico: IcoInfra,      label: 'Infraestructura', soloSupervisor: false },
@@ -160,6 +161,7 @@ const NAV_GRUPOS = [
   {
     grupo: 'Formatos',
     color: '#4ADE80',
+    Ico: IcoEntrega,
     items: [
       { href: '/dashboard/bajas',    Ico: IcoBajas,    label: 'Bajas',             soloSupervisor: false },
       { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entrega de Equipo', soloSupervisor: false },
@@ -169,6 +171,7 @@ const NAV_GRUPOS = [
   {
     grupo: 'Reciclaje',
     color: '#2DD4BF',
+    Ico: IcoReciclaje,
     items: [
       { href: '/dashboard/reciclaje', Ico: IcoReciclaje, label: 'Envío Desechos Informáticos', soloSupervisor: false },
       { href: '/dashboard/control-desechos', Ico: IcoBasura, label: 'Control de Desechos Ordinarios', soloSupervisor: false },
@@ -177,6 +180,7 @@ const NAV_GRUPOS = [
   {
     grupo: 'Informes',
     color: '#C084FC',
+    Ico: IcoSala,
     items: [
       { href: '/dashboard/sala',     Ico: IcoSala, label: 'Sala de Reuniones',  soloSupervisor: false },
       { href: '/dashboard/limpieza', Ico: IcoSala, label: 'Limpieza Gabinetes', soloSupervisor: false },
@@ -185,6 +189,7 @@ const NAV_GRUPOS = [
   {
     grupo: 'Seguimiento',
     color: '#FBBF24',
+    Ico: IcoMantenimiento,
     items: [
       { href: '/dashboard/incidencias',    Ico: IcoIncidencias,   label: 'Incidencias',    soloSupervisor: false },
       { href: '/dashboard/mantenimientos', Ico: IcoMantenimiento, label: 'Mantenimientos', soloSupervisor: false },
@@ -194,6 +199,7 @@ const NAV_GRUPOS = [
   {
     grupo: 'Administración',
     color: '#FB7185',
+    Ico: IcoUsuarios,
     soloSupervisor: true,
     items: [
       { href: '/dashboard/reporteria', Ico: IcoReporte,  label: 'Reportería', soloSupervisor: true },
@@ -579,41 +585,72 @@ export default function DashboardLayout({ children }) {
             )}
 
             <nav className="px-3 py-3">
-              {gruposVisibles.map((grupo, gi) => (
-                <div key={gi} className={gi > 0 ? 'mt-1.5' : ''}>
-                  {grupo.grupo ? (
-                    <>
-                      <button
-                        onClick={() => toggleGrupo(grupo.grupo)}
-                        className="flex items-center w-full gap-2 px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all hover:bg-white/5 group"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: grupo.color }} />
-                        <span className={`flex-1 text-left transition-colors ${
-                          abiertos[grupo.grupo] ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
-                        }`}>
-                          {grupo.grupo}
-                        </span>
-                        <IcoChevron cls={`w-3 h-3 shrink-0 transition-transform duration-200 ${
-                          abiertos[grupo.grupo] ? 'rotate-180 text-white' : 'text-slate-600 group-hover:text-slate-400'
-                        }`} />
-                      </button>
-                      {abiertos[grupo.grupo] && (
-                        <div className="space-y-0.5 mt-0.5 pl-1 border-l border-white/8 ml-2">
-                          {grupo.items.map(item => (
-                            <NavItem key={item.href} item={item} accent={grupo.color} onClick={() => setMenuOpen(false)} />
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div className="space-y-0.5">
-                      {grupo.items.map(item => (
-                        <NavItem key={item.href} item={item} onClick={() => setMenuOpen(false)} />
-                      ))}
-                    </div>
-                  )}
+              {/* Dashboard (sin grupo) como tile destacado */}
+              {gruposVisibles.filter(g => !g.grupo).map((grupo, gi) => (
+                <div key={gi} className="mb-3">
+                  {grupo.items.map(item => (
+                    <NavItem key={item.href} item={item} onClick={() => setMenuOpen(false)} />
+                  ))}
                 </div>
               ))}
+
+              {/* Módulos agrupados — tarjetas con ícono que despliegan una grilla */}
+              <div className="space-y-2">
+                {gruposVisibles.filter(g => g.grupo).map((grupo, gi) => {
+                  const abierto = !!abiertos[grupo.grupo];
+                  return (
+                    <div key={gi} className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+                      <button
+                        onClick={() => toggleGrupo(grupo.grupo)}
+                        className="flex items-center w-full gap-3 px-3 py-3 transition-colors hover:bg-white/5 group"
+                      >
+                        <div
+                          className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0"
+                          style={{ background: `${grupo.color}26`, color: grupo.color }}
+                        >
+                          {grupo.Ico ? <grupo.Ico cls="w-5 h-5" /> : <span className="w-2 h-2 rounded-full" style={{ background: grupo.color }} />}
+                        </div>
+                        <div className="flex-1 text-left min-w-0">
+                          <p className="text-white text-sm font-bold truncate">{grupo.grupo}</p>
+                          <p className="text-slate-400 text-[11px] mt-0.5">{grupo.items.length} módulo{grupo.items.length !== 1 ? 's' : ''}</p>
+                        </div>
+                        <IcoChevron cls={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          abierto ? 'rotate-180 text-white' : 'text-slate-500 group-hover:text-slate-300'
+                        }`} />
+                      </button>
+                      {abierto && (
+                        <div className="grid grid-cols-2 gap-2 px-3 pb-3 pt-1">
+                          {grupo.items.map(item => {
+                            const activo = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                            return (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setMenuOpen(false)}
+                                className={`flex flex-col items-center gap-2 text-center px-2 py-3.5 rounded-xl border transition-all ${
+                                  activo
+                                    ? 'bg-white/14 border-white/20'
+                                    : 'bg-white/[0.03] border-white/8 hover:bg-white/8 hover:border-white/15'
+                                }`}
+                              >
+                                <div
+                                  className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0"
+                                  style={{ background: `${grupo.color}26`, color: grupo.color }}
+                                >
+                                  <item.Ico cls="w-5 h-5" />
+                                </div>
+                                <span className={`text-[12px] font-semibold leading-tight ${activo ? 'text-white' : 'text-slate-300'}`}>
+                                  {item.label}
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </nav>
 
             <div className="px-3 pb-4">
