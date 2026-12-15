@@ -1749,6 +1749,11 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* 1b. PROYECTOS ACTIVOS — visible en mobile/tablet (en xl aparece en el sidebar derecho) */}
+        <div className="xl:hidden h-80">
+          <ProyectosSidebar />
+        </div>
+
         {/* 2. FILTROS + GRAMOS AGREGADOS EN EL PERÍODO */}
         <div className="flex flex-col lg:flex-row gap-4 items-start">
         <div className="flex-1 min-w-0 w-full bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3">
