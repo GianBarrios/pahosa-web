@@ -78,6 +78,11 @@ const TIPOS_INCIDENCIA = [
     desc: 'Incidencias en sistemas de alimentación ininterrumpida',
     color: '#0F766E', bg: '#F0FDFA', borde: '#99F6E4',
   },
+  {
+    key: 'impresora', label: 'Impresoras', emoji: '🖨️',
+    desc: 'Incidencias en impresoras y multifuncionales',
+    color: '#C2410C', bg: '#FFF7ED', borde: '#FED7AA',
+  },
 ];
 
 /* ─────────────────────────────────────────────
@@ -1451,6 +1456,265 @@ function TarjetaUPS({ item, onEditar }) {
 }
 
 /* ─────────────────────────────────────────────
+   MODAL IMPRESORAS
+───────────────────────────────────────────── */
+const VACIO_IMPRESORA = {
+  fecha: '', impresora_id: '', impresora_modelo: '', impresora_activo: '', comentarios: '',
+};
+
+function ModalImpresora({ visible, onClose, onGuardado }) {
+  const [form,          setForm]          = useState(VACIO_IMPRESORA);
+  const [listaImpresoras, setListaImpresoras] = useState([]);
+  const [busqueda,      setBusqueda]      = useState('');
+  const [guardando,     setGuard]         = useState(false);
+  const [error,         setError]         = useState('');
+
+  useEffect(() => {
+    if (!visible) return;
+    setForm({ ...VACIO_IMPRESORA, fecha: fechaHoy() });
+    setBusqueda('');
+    setError('');
+    supabase.from('impresoras').select('id, activo, modelo, ubicacion').order('modelo')
+      .then(({ data }) => setListaImpresoras(data || []));
+  }, [visible]);
+
+  const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  function seleccionar(i) {
+    setForm(f => ({ ...f, impresora_id: i.id, impresora_modelo: i.modelo, impresora_activo: i.activo || '' }));
+    setBusqueda('');
+  }
+
+  const q = busqueda.trim().toLowerCase();
+  const resultados = q
+    ? listaImpresoras.filter(i => [i.modelo, i.activo, i.ubicacion].some(v => (v || '').toLowerCase().includes(q)))
+    : [];
+
+  async function guardar() {
+    if (!form.fecha)        { setError('Selecciona la fecha.');                return; }
+    if (!form.impresora_id) { setError('Selecciona una impresora del inventario.'); return; }
+    setGuard(true); setError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error: err } = await supabase.from('incidencias_impresoras').insert({
+        tecnico_id:        session?.user?.id ?? null,
+        fecha:             form.fecha,
+        impresora_id:      form.impresora_id,
+        impresora_modelo:  form.impresora_modelo,
+        impresora_activo:  form.impresora_activo || null,
+        comentarios:       form.comentarios.trim().toUpperCase() || null,
+        estado:            'abierto',
+      });
+      if (err) throw err;
+      onGuardado();
+    } catch (e) { setError(e.message); }
+    finally { setGuard(false); }
+  }
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo="🖨️ Impresoras" subtitulo="Nueva incidencia"
+      headerColor="#C2410C"
+      footer={
+        <div className="space-y-2">
+          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#C2410C">
+            {guardando ? 'Guardando...' : '🖨️  Registrar incidencia'}
+          </BtnPrimary>
+        </div>
+      }>
+
+      <Campo label="🔎 Buscar impresora">
+        <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+          placeholder="Modelo, código de activo o ubicación..." className={inputCls}/>
+      </Campo>
+
+      {q && (
+        <div className="max-h-48 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-1.5 bg-slate-50">
+          {resultados.length === 0
+            ? <p className="text-xs text-slate-400 italic text-center py-3">Sin resultados</p>
+            : resultados.map(i => (
+                <button key={i.id} onClick={() => seleccionar(i)}
+                  className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-orange-300 hover:bg-orange-50 transition-colors">
+                  <p className="text-sm font-semibold text-slate-700">{i.modelo}</p>
+                  <p className="text-xs text-slate-400">
+                    {[i.activo ? `Activo: ${i.activo}` : null, i.ubicacion].filter(Boolean).join(' · ')}
+                  </p>
+                </button>
+              ))
+          }
+        </div>
+      )}
+
+      {form.impresora_id && (
+        <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 space-y-1.5">
+          <p className="text-xs font-bold text-orange-700 mb-1">🖨️ Impresora seleccionada</p>
+          <div className="flex gap-2 text-sm"><span className="text-orange-600 font-semibold w-16">Modelo</span><span className="text-slate-700">{form.impresora_modelo}</span></div>
+          {form.impresora_activo && <div className="flex gap-2 text-sm"><span className="text-orange-600 font-semibold w-16">Activo</span><span className="text-slate-700">{form.impresora_activo}</span></div>}
+        </div>
+      )}
+
+      <Campo label="📅 Fecha">
+        <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
+      </Campo>
+
+      <Campo label="💬 Observaciones">
+        <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
+          placeholder="Describe el problema o incidencia..." rows={4}
+          className={inputCls + ' resize-none'}/>
+      </Campo>
+    </PanelLateral>
+  );
+}
+
+function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
+  const [comentarios,     setComentarios]     = useState([]);
+  const [nuevoComentario, setNuevoComentario] = useState('');
+  const [guardandoCom,    setGuardandoCom]    = useState(false);
+  const [modoFinalizar,   setModoFinalizar]   = useState(false);
+  const [fechaFin,        setFechaFin]        = useState('');
+  const [guardandoFin,    setGuardandoFin]    = useState(false);
+  const [errorFin,        setErrorFin]        = useState('');
+
+  const abierto = registro?.estado === 'abierto';
+
+  async function cargarComentarios() {
+    if (!registro?.id) return;
+    const { data } = await supabase.from('comentarios_impresora').select('*')
+      .eq('incidencia_id', registro.id).order('created_at', { ascending: true });
+    setComentarios(data || []);
+  }
+
+  useEffect(() => {
+    if (!visible || !registro) return;
+    setNuevoComentario(''); setModoFinalizar(false); setErrorFin('');
+    setFechaFin(fechaHoy());
+    cargarComentarios();
+  }, [visible, registro]);
+
+  async function agregarComentario() {
+    if (!nuevoComentario.trim()) return;
+    setGuardandoCom(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const { error } = await supabase.from('comentarios_impresora').insert({
+        incidencia_id: registro.id,
+        tecnico_id:    session?.user?.id ?? null,
+        comentario:    nuevoComentario.trim().toUpperCase(),
+      });
+      if (error) throw error;
+      setNuevoComentario(''); cargarComentarios();
+    } catch (e) { alert(e.message); }
+    finally { setGuardandoCom(false); }
+  }
+
+  async function finalizar() {
+    setGuardandoFin(true); setErrorFin('');
+    try {
+      const { error } = await supabase.from('incidencias_impresoras')
+        .update({ estado: 'cerrado', fecha_fin: fechaFin || null }).eq('id', registro.id);
+      if (error) throw error;
+      onGuardado();
+    } catch (e) { setErrorFin(e.message); }
+    finally { setGuardandoFin(false); }
+  }
+
+  if (!registro) return null;
+
+  return (
+    <PanelLateral visible={visible} onClose={onClose}
+      titulo={`🖨️ Impresoras`}
+      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.impresora_modelo || ''}`}
+      headerColor={abierto ? '#C2410C' : '#166534'}>
+
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🖨️ Modelo</span><span className="text-sm font-semibold text-slate-700">{registro.impresora_modelo}</span></div>
+        {registro.impresora_activo && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🏷 Activo</span><span className="text-sm text-slate-700">{registro.impresora_activo}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+      </div>
+
+      <SectionDivider label="💬 Avances" />
+      {comentarios.length === 0
+        ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
+        : <div className="space-y-2">
+            {comentarios.map((c, i) => (
+              <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
+                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+              </div>
+            ))}
+          </div>
+      }
+
+      {abierto && (
+        <div className="space-y-2">
+          <textarea value={nuevoComentario} onChange={e => setNuevoComentario(e.target.value.toUpperCase())}
+            placeholder="Agregar avance o comentario..." rows={3}
+            className={inputCls + ' resize-none'}/>
+          <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
+            className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
+            style={{ backgroundColor: '#C2410C' }}>
+            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+          </button>
+        </div>
+      )}
+
+      {abierto && (
+        <>
+          <SectionDivider label="✅ Cerrar incidencia" />
+          {!modoFinalizar
+            ? <button onClick={() => setModoFinalizar(true)}
+                className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
+                ✅ Finalizar incidencia
+              </button>
+            : <div className="space-y-3">
+                <Campo label="📅 Fecha de cierre">
+                  <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
+                </Campo>
+                {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
+                <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
+                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                </BtnPrimary>
+              </div>
+          }
+        </>
+      )}
+
+      {!abierto && registro.fecha_fin && (
+        <>
+          <SectionDivider label="✅ Cierre de la incidencia" />
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+          </div>
+        </>
+      )}
+    </PanelLateral>
+  );
+}
+
+function TarjetaImpresora({ item, onEditar }) {
+  const abierto = item.estado === 'abierto';
+  return (
+    <TarjetaBase color="#C2410C" emoji="🖨️" label="Impresora" abierto={abierto} onClick={() => onEditar(item)}>
+      <p className="text-sm font-black text-slate-800 truncate">
+        {item.impresora_modelo || '—'}
+      </p>
+      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
+        {item.impresora_activo && <span className="font-semibold text-orange-600">Activo: {item.impresora_activo}</span>}
+        {item.impresora_activo && <span className="text-slate-300">·</span>}
+        <span>{fmtFecha(item.fecha)}</span>
+      </div>
+      {item.comentarios && (
+        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
+          {item.comentarios}
+        </p>
+      )}
+    </TarjetaBase>
+  );
+}
+
+/* ─────────────────────────────────────────────
    PÁGINA PRINCIPAL
 ───────────────────────────────────────────── */
 export default function IncidenciasPage() {
@@ -1469,27 +1733,32 @@ export default function IncidenciasPage() {
   const [modalVerAC,      setModalVerAC]      = useState(false);
   const [modalUPS,        setModalUPS]        = useState(false);
   const [modalVerUPS,     setModalVerUPS]     = useState(false);
+  const [modalImpresora,    setModalImpresora]    = useState(false);
+  const [modalVerImpresora, setModalVerImpresora] = useState(false);
   const [seleccion,       setSeleccion]       = useState(null);
   const [seleccionRed,    setSeleccionRed]    = useState(null);
   const [seleccionEquipo, setSeleccionEquipo] = useState(null);
   const [seleccionAC,     setSeleccionAC]     = useState(null);
   const [seleccionUPS,    setSeleccionUPS]    = useState(null);
+  const [seleccionImpresora, setSeleccionImpresora] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }, { data: upsData }] = await Promise.all([
+    const [{ data: energData }, { data: redData }, { data: equipoData }, { data: acData }, { data: upsData }, { data: impresoraData }] = await Promise.all([
       supabase.from('incidencias_energia').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_red').select('*').order('fecha_inicio',     { ascending: false }),
       supabase.from('incidencias_equipos').select('*').order('fecha',        { ascending: false }),
       supabase.from('incidencias_ac').select('*').order('fecha',             { ascending: false }),
       supabase.from('incidencias_ups').select('*').order('fecha',            { ascending: false }),
+      supabase.from('incidencias_impresoras').select('*').order('fecha',     { ascending: false }),
     ]);
-    const energ  = (energData  || []).map(r => ({ ...r, _tipo: 'energia' }));
-    const red    = (redData    || []).map(r => ({ ...r, _tipo: 'red' }));
-    const equipo = (equipoData || []).map(r => ({ ...r, _tipo: 'equipo' }));
-    const ac     = (acData     || []).map(r => ({ ...r, _tipo: 'ac' }));
-    const ups    = (upsData    || []).map(r => ({ ...r, _tipo: 'ups' }));
-    const todo   = [...energ, ...red, ...equipo, ...ac, ...ups].sort((a, b) => {
+    const energ     = (energData     || []).map(r => ({ ...r, _tipo: 'energia' }));
+    const red       = (redData       || []).map(r => ({ ...r, _tipo: 'red' }));
+    const equipo    = (equipoData    || []).map(r => ({ ...r, _tipo: 'equipo' }));
+    const ac        = (acData        || []).map(r => ({ ...r, _tipo: 'ac' }));
+    const ups       = (upsData       || []).map(r => ({ ...r, _tipo: 'ups' }));
+    const impresora = (impresoraData || []).map(r => ({ ...r, _tipo: 'impresora' }));
+    const todo   = [...energ, ...red, ...equipo, ...ac, ...ups, ...impresora].sort((a, b) => {
       const da = a._tipo === 'red' ? (a.fecha_inicio || '') : (a.fecha || '');
       const db = b._tipo === 'red' ? (b.fecha_inicio || '') : (b.fecha || '');
       return db.localeCompare(da);
@@ -1506,43 +1775,48 @@ export default function IncidenciasPage() {
   const equipoItems     = lista.filter(r => r._tipo === 'equipo');
   const acItems         = lista.filter(r => r._tipo === 'ac');
   const upsItems        = lista.filter(r => r._tipo === 'ups');
+  const impresoraItems  = lista.filter(r => r._tipo === 'impresora');
   const totalMinEnergia = energiaItems.reduce((s, r) => s + (r.minutos_corte_energia || 0), 0);
-  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems, ...upsItems].filter(r => r.estado === 'abierto').length;
+  const casosAbiertos   = [...redItems, ...equipoItems, ...acItems, ...upsItems, ...impresoraItems].filter(r => r.estado === 'abierto').length;
 
   /* Filtros */
   const filtrados = lista.filter(r => {
-    const okTab = tabActivo === 'todas'   ? true
-                : tabActivo === 'energia' ? r._tipo === 'energia'
-                : tabActivo === 'red'     ? r._tipo === 'red'
-                : tabActivo === 'equipo'  ? r._tipo === 'equipo'
-                : tabActivo === 'ac'      ? r._tipo === 'ac'
-                : r._tipo === 'ups';
+    const okTab = tabActivo === 'todas'     ? true
+                : tabActivo === 'energia'   ? r._tipo === 'energia'
+                : tabActivo === 'red'       ? r._tipo === 'red'
+                : tabActivo === 'equipo'    ? r._tipo === 'equipo'
+                : tabActivo === 'ac'        ? r._tipo === 'ac'
+                : tabActivo === 'ups'       ? r._tipo === 'ups'
+                : r._tipo === 'impresora';
     if (!okTab) return false;
     const q = busqueda.toLowerCase();
     if (!q) return true;
-    if (r._tipo === 'energia') return [r.localidad, r.fecha].some(v => (v || '').toLowerCase().includes(q));
-    if (r._tipo === 'red')     return [r.numero_ticket, r.tipo, r.fecha_inicio].some(v => (v || '').toLowerCase().includes(q));
-    if (r._tipo === 'equipo')  return [r.equipo, r.numero_activo, r.detalle_falla, r.fecha].some(v => (v || '').toLowerCase().includes(q));
-    if (r._tipo === 'ac')      return [r.codigo_activo, r.numero_ticket, r.ubicacion, r.area, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
-    if (r._tipo === 'ups')     return [r.ups_nombre, r.ups_serie, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'energia')   return [r.localidad, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'red')       return [r.numero_ticket, r.tipo, r.fecha_inicio].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'equipo')    return [r.equipo, r.numero_activo, r.detalle_falla, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'ac')        return [r.codigo_activo, r.numero_ticket, r.ubicacion, r.area, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'ups')       return [r.ups_nombre, r.ups_serie, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
+    if (r._tipo === 'impresora') return [r.impresora_modelo, r.impresora_activo, r.comentarios, r.fecha].some(v => (v || '').toLowerCase().includes(q));
     return true;
   });
 
   function onSelectTipo(tipo) {
     setModalTipo(false);
-    if (tipo === 'energia')     { setSeleccion(null); setModalEnerg(true); }
-    else if (tipo === 'red')    { setModalRed(true); }
-    else if (tipo === 'equipo') { setModalEquipo(true); }
-    else if (tipo === 'ac')     { setModalAC(true); }
-    else if (tipo === 'ups')    { setModalUPS(true); }
+    if (tipo === 'energia')        { setSeleccion(null); setModalEnerg(true); }
+    else if (tipo === 'red')       { setModalRed(true); }
+    else if (tipo === 'equipo')    { setModalEquipo(true); }
+    else if (tipo === 'ac')        { setModalAC(true); }
+    else if (tipo === 'ups')       { setModalUPS(true); }
+    else if (tipo === 'impresora') { setModalImpresora(true); }
   }
 
   function abrirEditar(item) {
-    if (item._tipo === 'red')         { setSeleccionRed(item);    setModalFinalRed(true); }
-    else if (item._tipo === 'equipo') { setSeleccionEquipo(item); setModalVerEquipo(true); }
-    else if (item._tipo === 'ac')     { setSeleccionAC(item);     setModalVerAC(true); }
-    else if (item._tipo === 'ups')    { setSeleccionUPS(item);    setModalVerUPS(true); }
-    else                              { setSeleccion(item);        setModalEnerg(true); }
+    if (item._tipo === 'red')            { setSeleccionRed(item);       setModalFinalRed(true); }
+    else if (item._tipo === 'equipo')    { setSeleccionEquipo(item);    setModalVerEquipo(true); }
+    else if (item._tipo === 'ac')        { setSeleccionAC(item);        setModalVerAC(true); }
+    else if (item._tipo === 'ups')       { setSeleccionUPS(item);       setModalVerUPS(true); }
+    else if (item._tipo === 'impresora') { setSeleccionImpresora(item); setModalVerImpresora(true); }
+    else                                 { setSeleccion(item);          setModalEnerg(true); }
   }
 
   return (
@@ -1593,6 +1867,7 @@ export default function IncidenciasPage() {
             { key: 'equipo',  label: '🔧 Equipos' },
             { key: 'ac',      label: '❄️ A/C' },
             { key: 'ups',     label: '🔋 UPS' },
+            { key: 'impresora', label: '🖨️ Impresoras' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1636,6 +1911,7 @@ export default function IncidenciasPage() {
             item._tipo === 'equipo' ? <TarjetaEquipo  key={`equipo_${item.id}`}  item={item} onEditar={abrirEditar}/> :
             item._tipo === 'ac'     ? <TarjetaAC      key={`ac_${item.id}`}      item={item} onEditar={abrirEditar}/> :
             item._tipo === 'ups'    ? <TarjetaUPS     key={`ups_${item.id}`}     item={item} onEditar={abrirEditar}/> :
+            item._tipo === 'impresora' ? <TarjetaImpresora key={`impresora_${item.id}`} item={item} onEditar={abrirEditar}/> :
                                       <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
           )}
         </div>
@@ -1661,6 +1937,10 @@ export default function IncidenciasPage() {
         onGuardado={() => { setModalUPS(false); cargar(); }}/>
       <ModalVerUPS       visible={modalVerUPS}       onClose={() => setModalVerUPS(false)}
         registro={seleccionUPS}    onGuardado={() => { setModalVerUPS(false); cargar(); }}/>
+      <ModalImpresora    visible={modalImpresora}    onClose={() => setModalImpresora(false)}
+        onGuardado={() => { setModalImpresora(false); cargar(); }}/>
+      <ModalVerImpresora visible={modalVerImpresora} onClose={() => setModalVerImpresora(false)}
+        registro={seleccionImpresora} onGuardado={() => { setModalVerImpresora(false); cargar(); }}/>
     </div>
   );
 }
