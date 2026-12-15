@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 
 /* ─────────────────────────────────────────────
@@ -989,6 +990,105 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
   );
 }
 
+function fechaHoyISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function proyectoAtrasado(p) {
+  if (!p.fecha_fin || p.estado === 'Finalizado') return false;
+  return p.fecha_fin < fechaHoyISO();
+}
+
+function ProyectosSidebar() {
+  const [proyectos, setProyectos] = useState([]);
+  const [cargando,  setCargando]  = useState(true);
+
+  function cargar() {
+    supabase.from('proyectos').select('*')
+      .neq('estado', 'Finalizado').order('fecha_fin', { ascending: true, nullsFirst: false })
+      .then(({ data }) => { setProyectos(data || []); setCargando(false); });
+  }
+
+  useEffect(() => { cargar(); }, []);
+
+  const ordenados = [...proyectos].sort((a, b) => {
+    const atA = proyectoAtrasado(a), atB = proyectoAtrasado(b);
+    if (atA !== atB) return atA ? -1 : 1;
+    return 0;
+  });
+  const atrasadosCount = proyectos.filter(proyectoAtrasado).length;
+
+  return (
+    <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div className="h-1" style={{ background: 'linear-gradient(90deg,#4F46E5,#818CF8)' }} />
+      {/* Header */}
+      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center text-base shrink-0">📁</span>
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Proyectos</h3>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {atrasadosCount > 0 && (
+              <span className="text-[11px] font-black bg-red-600 text-white rounded-full px-2.5 py-1 shadow-sm shadow-red-200">
+                {atrasadosCount} ⛔
+              </span>
+            )}
+            <span className="text-[11px] font-black bg-indigo-500 text-white rounded-full px-2.5 py-1 shadow-sm shadow-indigo-200">
+              {proyectos.length}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Lista */}
+      <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        {cargando ? (
+          <div className="flex justify-center py-6">
+            <svg className="w-5 h-5 animate-spin text-indigo-500" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+        ) : ordenados.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <span className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-2xl mb-2">✅</span>
+            <p className="text-xs font-bold text-slate-500">Sin proyectos activos</p>
+          </div>
+        ) : (
+          ordenados.map(p => {
+            const atrasado = proyectoAtrasado(p);
+            return (
+              <Link key={p.id} href="/dashboard/proyectos"
+                className={`group block w-full text-left rounded-xl border-l-4 border-y border-r p-3 transition-all cursor-pointer ${
+                  atrasado
+                    ? 'border-l-red-500 border-red-200 bg-red-50 hover:bg-red-100 hover:shadow-sm'
+                    : 'border-l-indigo-400 border-indigo-100 bg-indigo-50/70 hover:bg-indigo-100 hover:shadow-sm'
+                }`}>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className={`text-[10px] font-bold ${atrasado ? 'text-red-700' : 'text-indigo-700'}`}>
+                    {atrasado ? '⛔ ATRASADO' : p.estado}
+                  </span>
+                  <span className="text-[10px] text-slate-400">{p.porcentaje_avance ?? 0}%</span>
+                </div>
+                <p className="text-[12px] font-bold text-slate-700 truncate">{p.nombre}</p>
+                <div className="flex items-center justify-between mt-1.5">
+                  {p.area && <span className="text-[10px] text-slate-500 truncate">🏷 {p.area}</span>}
+                  {p.fecha_fin && (
+                    <span className={`text-[10px] shrink-0 ${atrasado ? 'text-red-600 font-semibold' : 'text-slate-400'}`}>
+                      🏁 {p.fecha_fin}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RequerimientosSidebar() {
   const [pendientes,   setPendientes]   = useState([]);
   const [cargando,     setCargando]     = useState(true);
@@ -1938,6 +2038,9 @@ export default function DashboardPage() {
           SIDEBAR DERECHO — CALENDARIO FILTRO
       ══════════════════════════════════ */}
       <div className="w-72 shrink-0 p-4 gap-4 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col h-full overflow-hidden">
+
+        {/* Proyectos activos (no finalizados / atrasados) */}
+        <ProyectosSidebar />
 
         {/* Requerimientos pendientes */}
         <RequerimientosSidebar />
