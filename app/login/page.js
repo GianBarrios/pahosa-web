@@ -2,6 +2,9 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import { dominioDeArea } from '../../lib/areas';
+
+const AREAS_RESPALDO = [{ nombre: 'Pahosa' }, { nombre: 'Alamo' }];
 
 // Componente separado para leer searchParams (requiere Suspense en Next.js)
 function AvisoInactividad({ onAviso }) {
@@ -26,6 +29,17 @@ export default function LoginPage() {
   const [error,    setError]    = useState('');
   const [aviso,    setAviso]    = useState('');
   const [dominio,  setDominio]  = useState('@pahosa.com');
+  const [areas,    setAreas]    = useState(AREAS_RESPALDO);
+
+  useEffect(() => {
+    supabase.from('areas_atencion').select('nombre').order('nombre')
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setAreas(data);
+          setDominio(dominioDeArea(data[0].nombre));
+        }
+      });
+  }, []);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -139,8 +153,9 @@ export default function LoginPage() {
                   onChange={e => setDominio(e.target.value)}
                   className="w-full appearance-none pl-3 pr-8 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-green-500 focus:outline-none cursor-pointer"
                 >
-                  <option value="@pahosa.com">Pahosa</option>
-                  <option value="@alamo.com">Alamo</option>
+                  {areas.map(a => (
+                    <option key={a.nombre} value={dominioDeArea(a.nombre)}>{a.nombre}</option>
+                  ))}
                 </select>
                 <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
+import { dominioDeArea } from '../../../lib/areas';
+
+const AREAS_RESPALDO = [{ nombre: 'Pahosa' }, { nombre: 'Alamo' }];
 
 function Avatar({ nombre, size = 'md' }) {
   const iniciales = (nombre || 'U').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -27,7 +30,8 @@ export default function UsuariosPage() {
   const [nuevoRol,     setNuevoRol]     = useState('tecnico');
   const [nuevoEmail,   setNuevoEmail]   = useState('');
   const [nuevaPass,    setNuevaPass]    = useState('');
-  const [nuevoDominio, setNuevoDominio] = useState('@pahosa.com');
+  const [areas,        setAreas]        = useState(AREAS_RESPALDO);
+  const [nuevaArea,    setNuevaArea]    = useState('Pahosa');
   const [errorModal,   setErrorModal]   = useState('');
   const [creando,      setCreando]      = useState(false);
   const [verPass,      setVerPass]      = useState(false);
@@ -40,6 +44,8 @@ export default function UsuariosPage() {
       if (p?.rol !== 'supervisor') { router.replace('/dashboard'); return; }
       setPerfil(p);
       await cargar();
+      const { data: a } = await supabase.from('areas_atencion').select('nombre').order('nombre');
+      if (a && a.length > 0) { setAreas(a); setNuevaArea(a[0].nombre); }
     }
     init();
   }, [router]);
@@ -97,16 +103,17 @@ export default function UsuariosPage() {
     setErrorModal('');
     setCreando(true);
     try {
-      const email = nuevoEmail.includes('@') ? nuevoEmail : `${nuevoEmail}${nuevoDominio}`;
+      const dominio = dominioDeArea(nuevaArea);
+      const email = nuevoEmail.includes('@') ? nuevoEmail : `${nuevoEmail}${dominio}`;
       const res = await fetch('/api/crear-usuario', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: nuevaPass, nombre: nuevoNombre, rol: nuevoRol, empresa: nuevoDominio === '@pahosa.com' ? 'Pahosa' : 'Alamo' }),
+        body: JSON.stringify({ email, password: nuevaPass, nombre: nuevoNombre, rol: nuevoRol, empresa: nuevaArea }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Error al crear usuario');
       setModal(false);
-      setNuevoNombre(''); setNuevoRol('tecnico'); setNuevoEmail(''); setNuevaPass(''); setNuevoDominio('@pahosa.com');
+      setNuevoNombre(''); setNuevoRol('tecnico'); setNuevoEmail(''); setNuevaPass(''); setNuevaArea(areas[0]?.nombre || 'Pahosa');
       await cargar();
     } catch (err) {
       setErrorModal(err.message || 'Error al crear usuario');
@@ -323,10 +330,9 @@ export default function UsuariosPage() {
                   <input type="text" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
                     placeholder="nombre.apellido" required
                     className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
-                  <select value={nuevoDominio} onChange={e => setNuevoDominio(e.target.value)}
+                  <select value={nuevaArea} onChange={e => setNuevaArea(e.target.value)}
                     className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700 font-medium">
-                    <option value="@pahosa.com">Pahosa</option>
-                    <option value="@alamo.com">Alamo</option>
+                    {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
                   </select>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">El usuario iniciará sesión con este nombre y la empresa seleccionada</p>
