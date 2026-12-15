@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 
 const ESTADOS = ['Iniciado', 'En proceso', 'Pausado', 'Finalizado'];
+const AREAS_RESPALDO = ['Pahosa', 'Alamo'];
 
 const ESTADO_CFG = {
   'Iniciado':   { bg: 'bg-sky-100',    text: 'text-sky-800',    dot: 'bg-sky-500',    border: 'border-sky-300'    },
@@ -59,6 +60,7 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
   const [notaNueva, setNotaNueva] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [error, setError]         = useState('');
+  const [areas, setAreas]         = useState(AREAS_RESPALDO);
 
   useEffect(() => {
     if (!visible) return;
@@ -66,6 +68,9 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
                       : { ...VACIO_FORM, fecha_inicio: fechaHoyISO() });
     setNotaNueva('');
     setError('');
+    supabase.from('areas_atencion').select('nombre').order('nombre').then(({ data }) => {
+      if (data && data.length > 0) setAreas(data.map(a => a.nombre));
+    });
   }, [visible, registro]);
 
   const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
@@ -173,8 +178,13 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">🏷 Área asignada</label>
-            <input type="text" value={form.area} onChange={e => set('area')(e.target.value.toUpperCase())}
-              placeholder="Ej: SISTEMAS, OPERACIONES..." className={accentCls} />
+            <select value={areas.find(a => a.toUpperCase() === (form.area || '').toUpperCase()) || ''}
+              onChange={e => set('area')(e.target.value.toUpperCase())} className={accentCls}>
+              {form.area && !areas.some(a => a.toUpperCase() === form.area.toUpperCase())
+                ? <option value="" disabled>{form.area}</option>
+                : <option value="">Sin área</option>}
+              {areas.map(a => <option key={a} value={a}>{a}</option>)}
+            </select>
           </div>
 
           <div>
