@@ -57,11 +57,19 @@ export default function UsuariosPage() {
     setCargando(false);
   }
 
+  async function authHeaders() {
+    const { data: { session } } = await supabase.auth.getSession();
+    return {
+      'Content-Type': 'application/json',
+      ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+    };
+  }
+
   async function cambiarRol(id, nuevoRol) {
     setGuardando(id);
     const res = await fetch('/api/admin-perfil', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ id, rol: nuevoRol }),
     });
     if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, rol: nuevoRol } : u));
@@ -72,7 +80,7 @@ export default function UsuariosPage() {
     setGuardando(id);
     const res = await fetch('/api/admin-perfil', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ id, empresa: nuevaEmpresa }),
     });
     if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, empresa: nuevaEmpresa } : u));
@@ -85,7 +93,7 @@ export default function UsuariosPage() {
     try {
       const res = await fetch('/api/eliminar-usuario', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ id }),
       });
       const json = await res.json();
@@ -102,7 +110,7 @@ export default function UsuariosPage() {
     setGuardando(id);
     const res = await fetch('/api/admin-perfil', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await authHeaders(),
       body: JSON.stringify({ id, activo: !activo }),
     });
     if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, activo: !activo } : u));
@@ -118,7 +126,7 @@ export default function UsuariosPage() {
       const email = nuevoEmail.includes('@') ? nuevoEmail : `${nuevoEmail}${dominio}`;
       const res = await fetch('/api/crear-usuario', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders(),
         body: JSON.stringify({ email, password: nuevaPass, nombre: nuevoNombre, rol: nuevoRol, empresa: nuevaArea }),
       });
       const json = await res.json();

@@ -1,13 +1,16 @@
 import { getSupabaseAdmin } from '../../../lib/supabaseAdmin';
+import { verificarSupervisor } from '../../../lib/verificarSupervisor';
 
 export async function POST(req) {
   try {
+    const admin = getSupabaseAdmin();
+    const { error: errAuth, status } = await verificarSupervisor(req, admin);
+    if (errAuth) return Response.json({ error: errAuth }, { status });
+
     const { email, password, nombre, rol, empresa } = await req.json();
     if (!email || !password || !nombre) {
       return Response.json({ error: 'Faltan campos obligatorios' }, { status: 400 });
     }
-
-    const admin = getSupabaseAdmin();
 
     const { data, error } = await admin.auth.admin.createUser({
       email,
