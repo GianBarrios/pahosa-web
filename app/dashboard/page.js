@@ -1750,7 +1750,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 1b. PROYECTOS ACTIVOS — visible en mobile/tablet (en xl aparece en el sidebar derecho) */}
-        <div className="xl:hidden h-80">
+        <div className="xl:hidden">
           <ProyectosSidebar />
         </div>
 
