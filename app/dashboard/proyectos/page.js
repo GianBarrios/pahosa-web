@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { filtrarPorArea } from '../../../lib/acceso';
 
 const ESTADOS = ['Iniciado', 'En proceso', 'Pausado', 'Finalizado'];
 const AREAS_RESPALDO = ['Pahosa', 'Alamo'];
@@ -298,8 +299,14 @@ export default function ProyectosPage() {
 
   const cargar = useCallback(async () => {
     setCargando(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    let perfil = null;
+    if (session) {
+      const { data: perf } = await supabase.from('profiles').select('rol, areas_permitidas').eq('id', session.user.id).single();
+      perfil = perf;
+    }
     const { data } = await supabase.from('proyectos').select('*').order('created_at', { ascending: false });
-    setRegistros(data || []);
+    setRegistros(filtrarPorArea(data || [], perfil, 'area'));
     setCargando(false);
   }, []);
 

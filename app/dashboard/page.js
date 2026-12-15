@@ -2,6 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
+import { filtrarPorArea } from '../../lib/acceso';
 
 /* ─────────────────────────────────────────────
    CONSTANTES
@@ -1004,9 +1005,19 @@ function ProyectosSidebar() {
   const [cargando,  setCargando]  = useState(true);
 
   function cargar() {
-    supabase.from('proyectos').select('*')
-      .neq('estado', 'Finalizado').order('fecha_fin', { ascending: true, nullsFirst: false })
-      .then(({ data }) => { setProyectos(data || []); setCargando(false); });
+    Promise.all([
+      supabase.from('proyectos').select('*')
+        .neq('estado', 'Finalizado').order('fecha_fin', { ascending: true, nullsFirst: false }),
+      supabase.auth.getSession(),
+    ]).then(async ([{ data }, { data: { session } }]) => {
+      let perfil = null;
+      if (session) {
+        const { data: perf } = await supabase.from('profiles').select('rol, areas_permitidas').eq('id', session.user.id).single();
+        perfil = perf;
+      }
+      setProyectos(filtrarPorArea(data || [], perfil, 'area'));
+      setCargando(false);
+    });
   }
 
   useEffect(() => { cargar(); }, []);
