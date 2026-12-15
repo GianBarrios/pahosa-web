@@ -26,6 +26,12 @@ function fmtFecha(str) {
   if (isNaN(y)) return str;
   return new Date(y, mo - 1, d).toLocaleDateString('es-CR', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-CR', { day: 'numeric', month: 'short' }) +
+    '  ' + d.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
+}
 
 function Spinner() {
   return (
@@ -732,8 +738,30 @@ function incidenciasDeCelda(tipoKey, fila, mes, anio, incidencias) {
   });
 }
 
+function tablaComentariosPara(tipo) {
+  if (tipo === 'UPS')   return 'comentarios_ups';
+  if (tipo === 'Aires') return 'comentarios_ac';
+  return 'comentarios_impresora'; // Ricoh / Canella / Xerox
+}
+
 /* ── Modal de detalle de una celda ──────────────────────────────────────── */
-function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = [], onEditar, onEliminar }) {
+function ModalDetalleCelda({ visible, onClose, titulo, tipo, registros, incidencias = [], onEditar, onEliminar }) {
+  const [avances, setAvances] = useState({}); // { [incidencia_id]: [...comentarios] }
+
+  useEffect(() => {
+    if (!visible || incidencias.length === 0) { setAvances({}); return; }
+    const tabla = tablaComentariosPara(tipo);
+    const ids = incidencias.map(r => r.id);
+    supabase.from(tabla).select('*').in('incidencia_id', ids).order('created_at', { ascending: true })
+      .then(({ data }) => {
+        const porIncidencia = {};
+        (data || []).forEach(c => {
+          (porIncidencia[c.incidencia_id] ??= []).push(c);
+        });
+        setAvances(porIncidencia);
+      });
+  }, [visible, incidencias, tipo]);
+
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
@@ -758,6 +786,17 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = 
                 </span>
               </div>
               {r.comentarios && <p className="text-xs text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-red-100">{r.comentarios}</p>}
+              {(avances[r.id] || []).length > 0 && (
+                <div className="mt-2 space-y-1.5">
+                  <p className="text-[10px] font-bold text-red-400 uppercase tracking-wide">💬 Avances</p>
+                  {avances[r.id].map((c, i) => (
+                    <div key={c.id || i} className="bg-white rounded-lg px-2 py-1.5 border border-red-100">
+                      <p className="text-xs text-slate-600">{c.comentario}</p>
+                      <p className="text-[10px] text-slate-400 mt-1 text-right">{fmtDateTime(c.created_at)}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
               <p className="text-[10px] text-slate-400 mt-1.5">Gestiónala desde el módulo de Incidencias</p>
             </div>
           ))}
@@ -863,13 +902,13 @@ export default function MantenimientosPage() {
     const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
     const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
     if (regs.length === 0 && incs.length === 0) return;
-    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: regs, incidencias: incs });
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, tipo: tipoActivo, registros: regs, incidencias: incs });
   }
 
   function abrirCeldaIncidencias(fila, mesIdx) {
     const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
     if (incs.length === 0) return;
-    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: [], incidencias: incs });
+    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, tipo: tipoActivo, registros: [], incidencias: incs });
   }
 
   return (
@@ -1012,7 +1051,7 @@ export default function MantenimientosPage() {
         registro={seleccion} onGuardado={() => { setModal(false); cargar(); }} />
 
       <ModalDetalleCelda visible={!!celda} onClose={() => setCelda(null)}
-        titulo={celda?.titulo || ''} registros={celda?.registros || []} incidencias={celda?.incidencias || []}
+        titulo={celda?.titulo || ''} tipo={celda?.tipo} registros={celda?.registros || []} incidencias={celda?.incidencias || []}
         onEditar={r => { setCelda(null); setSeleccion(r); setModal(true); }}
         onEliminar={eliminar} />
     </div>
