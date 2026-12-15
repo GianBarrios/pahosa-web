@@ -714,10 +714,19 @@ function registrosDeCelda(tipoKey, fila, mes, anio, registros) {
   });
 }
 
-/* Incidencias de UPS que caen en una fila+mes+año dados */
-function incidenciasUpsDeCelda(fila, mes, anio, incidencias) {
+/* Incidencias (UPS, Aires o impresoras) que caen en una fila+mes+año dados */
+function incidenciasDeCelda(tipoKey, fila, mes, anio, incidencias) {
   return incidencias.filter(r => {
-    if (!r.fecha || r.ups_id !== fila.id) return false;
+    if (!r.fecha) return false;
+    if (tipoKey === 'UPS') {
+      if (r.ups_id !== fila.id) return false;
+    } else if (tipoKey === 'Aires') {
+      const activo = (fila.ac?.activo || '').toUpperCase();
+      if (!activo || (r.codigo_activo || '').toUpperCase() !== activo) return false;
+    } else {
+      // Ricoh / Canella / Xerox
+      if (r.impresora_id !== fila.id) return false;
+    }
     const [y, m] = r.fecha.split('-').map(Number);
     return y === anio && (m - 1) === mes;
   });
@@ -796,6 +805,8 @@ function ModalDetalleCelda({ visible, onClose, titulo, registros, incidencias = 
 export default function MantenimientosPage() {
   const [registros,       setRegistros]       = useState([]);
   const [incidenciasUps,  setIncidenciasUps]  = useState([]);
+  const [incidenciasAc,   setIncidenciasAc]   = useState([]);
+  const [incidenciasImp,  setIncidenciasImp]  = useState([]);
   const [listaAc,         setListaAc]         = useState([]);
   const [listaUps,        setListaUps]        = useState([]);
   const [listaImpresoras, setListaImpresoras] = useState([]);
@@ -809,18 +820,22 @@ export default function MantenimientosPage() {
 
   const cargar = useCallback(async () => {
     setCargando(true);
-    const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }, { data: incUps }] = await Promise.all([
+    const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }, { data: incUps }, { data: incAc }, { data: incImp }] = await Promise.all([
       supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
       supabase.from('inventario_ac').select('id, activo, anio_servicio, estado').order('activo'),
       supabase.from('ups').select('id, nombre').order('nombre'),
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
       supabase.from('incidencias_ups').select('id, ups_id, fecha, estado, comentarios').order('fecha', { ascending: false }),
+      supabase.from('incidencias_ac').select('id, codigo_activo, fecha, estado, comentarios').order('fecha', { ascending: false }),
+      supabase.from('incidencias_impresoras').select('id, impresora_id, fecha, estado, comentarios').order('fecha', { ascending: false }),
     ]);
     setRegistros(mants || []);
     setListaAc(acs || []);
     setListaUps(upss || []);
     setListaImpresoras(imps || []);
     setIncidenciasUps(incUps || []);
+    setIncidenciasAc(incAc || []);
+    setIncidenciasImp(incImp || []);
     setCargando(false);
   }, []);
 
@@ -838,15 +853,21 @@ export default function MantenimientosPage() {
   const filas = filasParaTipo(tipoActivo, { listaAc, listaUps, listaImpresoras })
     .filter(f => !q || f.label.toLowerCase().includes(q));
 
+  // Computadoras no tiene incidencias propias asociadas; los demás tipos sí.
+  const incidenciasActivas = tipoActivo === 'UPS'   ? incidenciasUps
+                            : tipoActivo === 'Aires' ? incidenciasAc
+                            : tipoActivo === 'Computadoras' ? []
+                            : incidenciasImp; // Ricoh / Canella / Xerox
+
   function abrirCelda(fila, mesIdx) {
     const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
-    const incs = tipoActivo === 'UPS' ? incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps) : [];
+    const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
     if (regs.length === 0 && incs.length === 0) return;
     setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: regs, incidencias: incs });
   }
 
   function abrirCeldaIncidencias(fila, mesIdx) {
-    const incs = incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps);
+    const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
     if (incs.length === 0) return;
     setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, registros: [], incidencias: incs });
   }
@@ -937,7 +958,7 @@ export default function MantenimientosPage() {
                     {MESES.map((_, mesIdx) => {
                       const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
                       const marcado = regs.length > 0;
-                      const incs = tipoActivo === 'UPS' ? incidenciasUpsDeCelda(fila, mesIdx, anio, incidenciasUps) : [];
+                      const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
                       const hayIncidencia = incs.length > 0;
                       const instalacion = tipoActivo === 'Aires' ? parseAnioServicio(fila.ac?.anio_servicio) : null;
                       const esInstalacion = instalacion && instalacion.anio === anio && instalacion.mes === mesIdx + 1;
