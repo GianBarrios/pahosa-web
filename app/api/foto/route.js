@@ -3,8 +3,13 @@
 // Uso: /api/foto?url=https://...supabase.co/...
 
 import { NextResponse } from 'next/server';
+import { getSupabaseAdmin } from '../../../lib/supabaseAdmin';
+import { verificarSesion } from '../../../lib/verificarSesion';
 
 export async function GET(request) {
+  const { error: errAuth, status } = await verificarSesion(request, getSupabaseAdmin());
+  if (errAuth) return NextResponse.json({ error: errAuth }, { status });
+
   const { searchParams } = new URL(request.url);
   const url = searchParams.get('url');
 
@@ -12,9 +17,17 @@ export async function GET(request) {
     return NextResponse.json({ error: 'url requerida' }, { status: 400 });
   }
 
-  // Solo permitir URLs de nuestro Supabase
-  const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!url.startsWith(SUPABASE_URL)) {
+  // Solo permitir URLs de nuestro propio proyecto de Supabase (comparar el
+  // hostname exacto, no con startsWith: "supabase.co.atacante.com" también
+  // "empieza" con nuestra URL como texto, aunque sea un dominio distinto).
+  let destino, origen;
+  try {
+    destino = new URL(url);
+    origen  = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  } catch {
+    return NextResponse.json({ error: 'URL inválida' }, { status: 400 });
+  }
+  if (destino.hostname !== origen.hostname) {
     return NextResponse.json({ error: 'URL no permitida' }, { status: 403 });
   }
 

@@ -3,11 +3,13 @@
 // y la devuelve al navegador o a la app móvil.
 
 import { google } from 'googleapis';
+import { getSupabaseAdmin } from '../../../lib/supabaseAdmin';
+import { verificarSesion } from '../../../lib/verificarSesion';
 
 const CORS = {
   'Access-Control-Allow-Origin':  '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
 export async function OPTIONS() {
@@ -29,11 +31,14 @@ function getDriveClient() {
 }
 
 export async function GET(req) {
+  const { error: errAuth, status } = await verificarSesion(req, getSupabaseAdmin());
+  if (errAuth) return new Response(errAuth, { status, headers: CORS });
+
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
 
   if (!id || !/^[\w-]{10,}$/.test(id)) {
-    return new Response('ID inválido', { status: 400 });
+    return new Response('ID inválido', { status: 400, headers: CORS });
   }
 
   try {

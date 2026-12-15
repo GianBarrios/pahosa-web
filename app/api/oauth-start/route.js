@@ -1,9 +1,15 @@
 // RUTA TEMPORAL — Solo para obtener el refresh token de Google OAuth
 // Después de completar el proceso, puedes eliminar esta carpeta.
+// Protegida por ALLOW_OAUTH_SETUP: solo responde si esa variable está en
+// "true" en el entorno donde corre (actívala solo localmente, nunca en Vercel).
 
 import { google } from 'googleapis';
 
 export async function GET() {
+  if (process.env.ALLOW_OAUTH_SETUP !== 'true') {
+    return new Response('No disponible.', { status: 404 });
+  }
+
   const clientId     = process.env.GOOGLE_OAUTH_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
 

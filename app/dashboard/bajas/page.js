@@ -301,7 +301,12 @@ function FotoInput({ label, valor, onChange }) {
       try {
         const form = new FormData();
         form.append('file', file);
-        const res  = await fetch('/api/upload-foto', { method: 'POST', body: form });
+        const { data: { session } } = await supabase.auth.getSession();
+        const res  = await fetch('/api/upload-foto', {
+          method: 'POST',
+          headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+          body: form,
+        });
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || 'Error al subir foto');
         onChange({ preview: previewUrl, driveId: data.driveId, uploading: false });
@@ -705,12 +710,14 @@ export default function BajasPage() {
   const [seleccion,    setSeleccion]    = useState(null);
   const [mesDescarga,  setMesDescarga]  = useState('');
   const [descargando,  setDescargando]  = useState(false);
+  const [accessToken,  setAccessToken]  = useState(null);
 
   useEffect(() => {
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       let p = null;
       if (session) {
+        setAccessToken(session.access_token);
         const { data: perfData } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
         p = perfData;
         setPerfil(p);
@@ -718,6 +725,10 @@ export default function BajasPage() {
       await cargarRegistros(p);
     }
     init();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      setAccessToken(session?.access_token || null);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -946,7 +957,7 @@ export default function BajasPage() {
     // driveId  → proxy autenticado /api/drive-foto
     // url      → Supabase Storage (registros del móvil) → proxy /api/foto
     // dataUrl  → base64 inline (registros viejos / respaldo)
-    if (f.driveId)  return `/api/drive-foto?id=${encodeURIComponent(f.driveId)}`;
+    if (f.driveId)  return `/api/drive-foto?id=${encodeURIComponent(f.driveId)}${accessToken ? `&token=${encodeURIComponent(accessToken)}` : ''}`;
     if (f.url)      return f.url;
     if (f.dataUrl)  return f.dataUrl;
     return null;

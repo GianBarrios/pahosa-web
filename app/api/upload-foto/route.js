@@ -6,11 +6,13 @@
 
 import { google } from 'googleapis';
 import { Readable } from 'stream';
+import { getSupabaseAdmin } from '../../../lib/supabaseAdmin';
+import { verificarSesion } from '../../../lib/verificarSesion';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin':  '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
 // Preflight CORS
@@ -37,6 +39,9 @@ function getDriveClient() {
 
 export async function POST(req) {
   try {
+    const { error: errAuth, status } = await verificarSesion(req, getSupabaseAdmin());
+    if (errAuth) return Response.json({ error: errAuth }, { status, headers: CORS_HEADERS });
+
     const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
     if (!folderId) {
       return Response.json(

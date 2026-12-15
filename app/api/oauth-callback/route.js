@@ -1,9 +1,14 @@
 // RUTA TEMPORAL — Recibe el código de Google y devuelve el refresh token
 // Después de copiar el refresh token, puedes eliminar esta carpeta.
+// Protegida por ALLOW_OAUTH_SETUP: ver app/api/oauth-start/route.js.
 
 import { google } from 'googleapis';
 
 export async function GET(req) {
+  if (process.env.ALLOW_OAUTH_SETUP !== 'true') {
+    return new Response('No disponible.', { status: 404 });
+  }
+
   const { searchParams } = new URL(req.url);
   const code  = searchParams.get('code');
   const error = searchParams.get('error');
