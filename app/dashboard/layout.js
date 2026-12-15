@@ -3,6 +3,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
+import { moduloPermitido } from '../../lib/acceso';
 
 const INACTIVIDAD_MS  = 10 * 60 * 1000; // 10 minutos → cerrar sesión
 const ADVERTENCIA_MS  = 30 * 1000;       // avisar 30 s antes
@@ -343,6 +344,20 @@ export default function DashboardLayout({ children }) {
     };
   }, [cargando, marcarActividad, verificarInactividad, verificarSesion]);
 
+  // Bloquea el acceso directo (por URL) a un módulo que el supervisor no le asignó
+  // al técnico. Es la misma capa de protección que ya tiene el resto del panel
+  // (solo interfaz), no reemplaza una regla de seguridad en el servidor.
+  useEffect(() => {
+    if (cargando || !perfil || perfil.rol === 'supervisor') return;
+    const lista = perfil.modulos_permitidos;
+    if (!Array.isArray(lista) || lista.length === 0) return;
+    const rutaPermitida =
+      pathname === '/dashboard' ||
+      pathname.startsWith('/dashboard/perfil') ||
+      lista.some(href => pathname === href || pathname.startsWith(`${href}/`));
+    if (!rutaPermitida) router.replace('/dashboard');
+  }, [cargando, perfil, pathname, router]);
+
   // Abre automáticamente el grupo que contiene la página activa
   useEffect(() => {
     const grupoActivo = NAV_GRUPOS.find(g =>
@@ -476,7 +491,7 @@ export default function DashboardLayout({ children }) {
   const gruposVisibles = NAV_GRUPOS
     .map(g => ({
       ...g,
-      items: g.items.filter(i => !i.soloSupervisor || esSupervisor),
+      items: g.items.filter(i => (!i.soloSupervisor || esSupervisor) && (esSupervisor || moduloPermitido(perfil, i.href))),
     }))
     .filter(g => g.items.length > 0 && (!g.soloSupervisor || esSupervisor));
 

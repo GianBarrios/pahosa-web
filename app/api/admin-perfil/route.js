@@ -3,7 +3,7 @@ import { verificarSupervisor } from '../../../lib/verificarSupervisor';
 
 // Único conjunto de columnas que esta ruta puede tocar — nunca aceptar campos arbitrarios
 // del body, o cualquier autenticado podría escalar su propio rol a supervisor.
-const CAMPOS_PERMITIDOS = ['rol', 'activo', 'empresa'];
+const CAMPOS_PERMITIDOS = ['rol', 'activo', 'empresa', 'areas_permitidas', 'modulos_permitidos'];
 
 export async function POST(req) {
   try {
@@ -23,6 +23,11 @@ export async function POST(req) {
     }
     if (id === user.id && ('rol' in campos || 'activo' in campos)) {
       return Response.json({ error: 'No puedes cambiar tu propio rol o estado' }, { status: 400 });
+    }
+    for (const campo of ['areas_permitidas', 'modulos_permitidos']) {
+      if (campo in campos && campos[campo] !== null && !Array.isArray(campos[campo])) {
+        return Response.json({ error: `${campo} debe ser un arreglo o null` }, { status: 400 });
+      }
     }
 
     const { error } = await admin.from('profiles').update(campos).eq('id', id);

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { dominioDeArea } from '../../../lib/areas';
+import { MODULOS_ASIGNABLES } from '../../../lib/modulos';
 
 const AREAS_RESPALDO = [{ nombre: 'Pahosa' }, { nombre: 'Alamo' }];
 
@@ -35,6 +36,9 @@ export default function UsuariosPage() {
   const [errorModal,   setErrorModal]   = useState('');
   const [creando,      setCreando]      = useState(false);
   const [verPass,      setVerPass]      = useState(false);
+  const [permisoUsuario,   setPermisoUsuario]   = useState(null); // usuario del que se editan permisos
+  const [permisoSeleccion, setPermisoSeleccion] = useState([]);   // módulos o áreas marcadas
+  const [permisoTodo,      setPermisoTodo]      = useState(true); // true = sin restricción
 
   useEffect(() => {
     async function init() {
@@ -85,6 +89,46 @@ export default function UsuariosPage() {
     });
     if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, empresa: nuevaEmpresa } : u));
     setGuardando(null);
+  }
+
+  function abrirPermisos(u) {
+    const esSup = u.rol === 'supervisor';
+    const lista = esSup ? u.areas_permitidas : u.modulos_permitidos;
+    setPermisoUsuario(u);
+    if (Array.isArray(lista) && lista.length > 0) {
+      setPermisoTodo(false);
+      setPermisoSeleccion(lista);
+    } else {
+      setPermisoTodo(true);
+      setPermisoSeleccion([]);
+    }
+  }
+
+  function toggleSeleccionPermiso(valor) {
+    setPermisoSeleccion(prev => prev.includes(valor) ? prev.filter(v => v !== valor) : [...prev, valor]);
+  }
+
+  async function guardarPermisos() {
+    if (!permisoUsuario) return;
+    const esSup  = permisoUsuario.rol === 'supervisor';
+    const campo  = esSup ? 'areas_permitidas' : 'modulos_permitidos';
+    const valor  = permisoTodo ? null : permisoSeleccion;
+    setGuardando(permisoUsuario.id);
+    const res = await fetch('/api/admin-perfil', {
+      method: 'POST',
+      headers: await authHeaders(),
+      body: JSON.stringify({ id: permisoUsuario.id, [campo]: valor }),
+    });
+    if (res.ok) setUsuarios(prev => prev.map(u => u.id === permisoUsuario.id ? { ...u, [campo]: valor } : u));
+    setGuardando(null);
+    setPermisoUsuario(null);
+  }
+
+  function resumenPermiso(u) {
+    const esSup = u.rol === 'supervisor';
+    const lista = esSup ? u.areas_permitidas : u.modulos_permitidos;
+    if (!Array.isArray(lista) || lista.length === 0) return esSup ? 'Todas las áreas' : 'Todos los módulos';
+    return esSup ? `${lista.length} área${lista.length !== 1 ? 's' : ''}` : `${lista.length} módulo${lista.length !== 1 ? 's' : ''}`;
   }
 
   async function eliminarUsuario(id, nombre) {
@@ -152,6 +196,12 @@ export default function UsuariosPage() {
   const supervisores = filtrados.filter(u => u.rol === 'supervisor');
   const tecnicos     = filtrados.filter(u => u.rol !== 'supervisor');
 
+  const opcionesPermiso = permisoUsuario
+    ? (permisoUsuario.rol === 'supervisor'
+        ? areas.map(a => ({ valor: a.nombre, label: a.nombre }))
+        : MODULOS_ASIGNABLES.map(m => ({ valor: m.href, label: m.label })))
+    : [];
+
   function UserCard({ u }) {
     const esMiPerfil = u.id === perfil?.id;
     const esSup      = u.rol === 'supervisor';
@@ -214,6 +264,18 @@ export default function UsuariosPage() {
                 {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
               </select>
             </div>
+
+            {/* Módulos (técnico) o áreas (supervisor) asignados */}
+            <button
+              onClick={() => abrirPermisos(u)}
+              disabled={guardando === u.id}
+              className="text-xs rounded-xl px-3 py-1.5 font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M8.25 6.108c0-1.135.845-2.098 1.976-2.192a48.424 48.424 0 011.548-.08m0 0V2.25m0 1.586c.17-.01.339-.018.509-.023M12 3.836c-.17-.01-.339-.018-.509-.023M4.875 9.75h.008v.008h-.008V9.75zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
+              </svg>
+              {resumenPermiso(u)}
+            </button>
 
             {/* Botones activar/desactivar y eliminar */}
             {!esMiPerfil && (
@@ -434,6 +496,70 @@ export default function UsuariosPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal de permisos (módulos para técnico / áreas para supervisor) ── */}
+      {permisoUsuario && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" onClick={() => setPermisoUsuario(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter border border-slate-300 max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl shrink-0">
+              <h2 className="text-base font-bold text-white">
+                {permisoUsuario.rol === 'supervisor' ? 'Áreas asignadas' : 'Módulos permitidos'}
+              </h2>
+              <button onClick={() => setPermisoUsuario(null)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="px-6 py-4 overflow-y-auto flex-1 space-y-3">
+              <p className="text-xs text-slate-500">
+                {permisoUsuario.rol === 'supervisor'
+                  ? `${permisoUsuario.nombre || 'Este supervisor'} verá únicamente la información de las áreas marcadas, en todos los módulos.`
+                  : `${permisoUsuario.nombre || 'Este técnico'} solo podrá abrir los módulos marcados.`}
+              </p>
+
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer">
+                <input type="checkbox" checked={permisoTodo} onChange={e => setPermisoTodo(e.target.checked)}
+                  className="w-4 h-4 accent-green-600" />
+                <span className="text-sm font-semibold text-slate-700">
+                  {permisoUsuario.rol === 'supervisor' ? 'Sin restricción (ve todas las áreas)' : 'Sin restricción (ve todos los módulos)'}
+                </span>
+              </label>
+
+              {!permisoTodo && (
+                <div className="space-y-1.5 pt-1">
+                  {opcionesPermiso.map(({ valor, label }) => {
+                    const checked = permisoSeleccion.includes(valor);
+                    return (
+                      <label key={valor}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-all ${
+                          checked ? 'border-green-500 bg-green-50' : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}>
+                        <input type="checkbox" checked={checked} onChange={() => toggleSeleccionPermiso(valor)}
+                          className="w-4 h-4 accent-green-600" />
+                        <span className="text-sm text-slate-700">{label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-3 px-6 py-4 border-t border-slate-200 shrink-0">
+              <button onClick={() => setPermisoUsuario(null)}
+                className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
+                Cancelar
+              </button>
+              <button onClick={guardarPermisos} disabled={guardando === permisoUsuario.id}
+                className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                Guardar
+              </button>
+            </div>
           </div>
         </div>
       )}
