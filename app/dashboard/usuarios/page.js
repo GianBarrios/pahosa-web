@@ -326,12 +326,12 @@ export default function UsuariosPage() {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Usuario</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input type="text" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
                     placeholder="nombre.apellido" required
-                    className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
+                    className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none" />
                   <select value={nuevaArea} onChange={e => setNuevaArea(e.target.value)}
-                    className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700 font-medium">
+                    className="w-full sm:w-auto sm:max-w-[160px] border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700 font-medium">
                     {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
                   </select>
                 </div>
