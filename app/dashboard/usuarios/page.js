@@ -68,6 +68,17 @@ export default function UsuariosPage() {
     setGuardando(null);
   }
 
+  async function cambiarEmpresa(id, nuevaEmpresa) {
+    setGuardando(id);
+    const res = await fetch('/api/admin-perfil', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, empresa: nuevaEmpresa }),
+    });
+    if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, empresa: nuevaEmpresa } : u));
+    setGuardando(null);
+  }
+
   async function eliminarUsuario(id, nombre) {
     if (!confirm(`¿Eliminar permanentemente a "${nombre}"? Esta acción no se puede deshacer.`)) return;
     setGuardando(id);
@@ -175,6 +186,24 @@ export default function UsuariosPage() {
               >
                 <option value="tecnico">Técnico</option>
                 <option value="supervisor">Supervisor</option>
+              </select>
+            </div>
+
+            {/* Selector de área de atención */}
+            <div className="flex items-center gap-1.5">
+              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-19.5 0v6a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25v-6m-19.5 0h19.5M6 15h.008v.008H6V15zm3 0h.008v.008H9V15z" />
+              </svg>
+              <select
+                value={areas.find(a => a.nombre.toUpperCase() === (u.empresa || '').toUpperCase())?.nombre || ''}
+                disabled={guardando === u.id}
+                onChange={e => cambiarEmpresa(u.id, e.target.value)}
+                className="text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-green-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-slate-700"
+              >
+                {!areas.some(a => a.nombre.toUpperCase() === (u.empresa || '').toUpperCase()) && (
+                  <option value="" disabled>{u.empresa || 'Sin empresa'}</option>
+                )}
+                {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
               </select>
             </div>
 
