@@ -211,7 +211,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
-      <div className="w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0" style={{ background: ACCENT }}>
           <div>
             <p className="text-white font-black text-sm">📋 Nueva Solicitud de Equipo</p>
@@ -348,7 +348,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
-      <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Cabecera */}
         <div className="p-4 flex items-start justify-between shrink-0"
           style={{ background: completado ? '#166534' : ACCENT }}>
@@ -581,7 +581,7 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
-      <div className="w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0" style={{ background: TONER_ACCENT }}>
           <div>
             <p className="text-white font-black text-sm">🖨 Nueva Solicitud de Toner</p>
@@ -691,7 +691,7 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
   return (
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       <div className="flex-1 bg-black/40 backdrop-blur-sm" />
-      <div className="w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-[440px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0"
           style={{ background: completado ? '#166534' : TONER_ACCENT }}>
           <div className="flex-1 min-w-0 pr-2">
@@ -1069,9 +1069,9 @@ export default function RequerimientosPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 mt-4 border border-slate-200 rounded-xl p-1 bg-slate-50 w-fit">
+        <div className="flex gap-1 mt-4 border border-slate-200 rounded-xl p-1 bg-slate-50 overflow-x-auto">
           <button onClick={() => setTab('equipo')}
-            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'equipo'
                 ? 'bg-white text-amber-700 shadow-sm border border-amber-200'
                 : 'text-slate-500 hover:text-slate-700'
@@ -1084,7 +1084,7 @@ export default function RequerimientosPage() {
             )}
           </button>
           <button onClick={() => setTab('toner')}
-            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'toner'
                 ? 'bg-white text-violet-700 shadow-sm border border-violet-200'
                 : 'text-slate-500 hover:text-slate-700'
@@ -1097,7 +1097,7 @@ export default function RequerimientosPage() {
             )}
           </button>
           <button onClick={() => setTab('catalogo')}
-            className={`px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+            className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'catalogo'
                 ? 'bg-white text-teal-700 shadow-sm border border-teal-200'
                 : 'text-slate-500 hover:text-slate-700'
