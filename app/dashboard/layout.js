@@ -141,6 +141,13 @@ function IcoRequerimiento({ cls }) {
     </svg>
   );
 }
+function IcoProyectos({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.653v-6.1c0-1.1-.9-2-2-2h-15c-1.1 0-2 .9-2 2v6.1c0 .648.278 1.231.75 1.653m16.5 0c-.09.12-.2.223-.325.312-1.46 1.023-3.96 1.688-6.675 1.688s-5.215-.665-6.675-1.688a1.99 1.99 0 01-.325-.312m14.25-6.112c-1.602.364-3.818.6-6.75.6s-5.148-.236-6.75-.6M9 6h6v-.75A2.25 2.25 0 0012.75 3h-1.5A2.25 2.25 0 009 5.25V6z" />
+    </svg>
+  );
+}
 
 const NAV_GRUPOS = [
   {
@@ -194,6 +201,7 @@ const NAV_GRUPOS = [
       { href: '/dashboard/incidencias',    Ico: IcoIncidencias,   label: 'Incidencias',    soloSupervisor: false },
       { href: '/dashboard/mantenimientos', Ico: IcoMantenimiento, label: 'Mantenimientos', soloSupervisor: false },
       { href: '/dashboard/requerimientos', Ico: IcoRequerimiento, label: 'Requerimientos', soloSupervisor: false },
+      { href: '/dashboard/proyectos',      Ico: IcoProyectos,     label: 'Proyectos',      soloSupervisor: false },
     ],
   },
   {
