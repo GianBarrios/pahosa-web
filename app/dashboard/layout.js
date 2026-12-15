@@ -71,6 +71,20 @@ function IcoEntrega({ cls }) {
     </svg>
   );
 }
+function IcoReciclaje({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+    </svg>
+  );
+}
+function IcoBasura({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+    </svg>
+  );
+}
 function IcoUps({ cls }) {
   return (
     <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -137,6 +151,7 @@ const NAV_GRUPOS = [
   },
   {
     grupo: 'Inventarios',
+    color: '#38BDF8',
     items: [
       { href: '/dashboard/inventario',     Ico: IcoInventario, label: 'Equipos',         soloSupervisor: false },
       { href: '/dashboard/infraestructura', Ico: IcoInfra,      label: 'Infraestructura', soloSupervisor: false },
@@ -144,6 +159,7 @@ const NAV_GRUPOS = [
   },
   {
     grupo: 'Formatos',
+    color: '#4ADE80',
     items: [
       { href: '/dashboard/bajas',    Ico: IcoBajas,    label: 'Bajas',             soloSupervisor: false },
       { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entrega de Equipo', soloSupervisor: false },
@@ -151,7 +167,16 @@ const NAV_GRUPOS = [
     ],
   },
   {
+    grupo: 'Reciclaje',
+    color: '#2DD4BF',
+    items: [
+      { href: '/dashboard/reciclaje', Ico: IcoReciclaje, label: 'Envío Desechos Informáticos', soloSupervisor: false },
+      { href: '/dashboard/control-desechos', Ico: IcoBasura, label: 'Control de Desechos Ordinarios', soloSupervisor: false },
+    ],
+  },
+  {
     grupo: 'Informes',
+    color: '#C084FC',
     items: [
       { href: '/dashboard/sala',     Ico: IcoSala, label: 'Sala de Reuniones',  soloSupervisor: false },
       { href: '/dashboard/limpieza', Ico: IcoSala, label: 'Limpieza Gabinetes', soloSupervisor: false },
@@ -159,6 +184,7 @@ const NAV_GRUPOS = [
   },
   {
     grupo: 'Seguimiento',
+    color: '#FBBF24',
     items: [
       { href: '/dashboard/incidencias',    Ico: IcoIncidencias,   label: 'Incidencias',    soloSupervisor: false },
       { href: '/dashboard/mantenimientos', Ico: IcoMantenimiento, label: 'Mantenimientos', soloSupervisor: false },
@@ -167,6 +193,7 @@ const NAV_GRUPOS = [
   },
   {
     grupo: 'Administración',
+    color: '#FB7185',
     soloSupervisor: true,
     items: [
       { href: '/dashboard/reporteria', Ico: IcoReporte,  label: 'Reportería', soloSupervisor: true },
@@ -174,6 +201,14 @@ const NAV_GRUPOS = [
     ],
   },
 ];
+
+function IcoChevron({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+    </svg>
+  );
+}
 
 function Avatar({ nombre, size = 'md' }) {
   const iniciales = (nombre || 'U').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
@@ -195,10 +230,13 @@ export default function DashboardLayout({ children }) {
   const [menuOpen,    setMenuOpen]    = useState(false);
   const [advertencia, setAdvertencia] = useState(false); // banner "30s para cerrar"
   const [segundos,    setSegundos]    = useState(30);    // cuenta regresiva
-  const [abiertos,    setAbiertos]    = useState({});    // grupos del sidebar abiertos/cerrados
-  const timerPrincipal = useRef(null);
-  const timerAviso     = useRef(null);
-  const timerCuenta    = useRef(null);
+  const [abiertos,    setAbiertos]    = useState({});    // grupos del menú móvil abiertos/cerrados
+  const [openGroup,   setOpenGroup]   = useState(null);  // dropdown de escritorio abierto
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const navRef   = useRef(null);
+  const timerCuenta     = useRef(null);
+  const timerSesion     = useRef(null);
+  const ultimaActividad = useRef(Date.now());
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
@@ -215,50 +253,72 @@ export default function DashboardLayout({ children }) {
   }, [router]);
 
   // ── Auto-bloqueo por inactividad ──────────────────────────────────────────
+  // Se mide con marcas de tiempo (Date.now) en vez de depender de un único
+  // setTimeout largo: los navegadores pausan los timers cuando la pestaña
+  // queda en segundo plano o el equipo se suspende, así que ese setTimeout
+  // puede no disparar nunca al volver. Un intervalo corto que recalcula el
+  // tiempo transcurrido real se autocorrige apenas la pestaña vuelve a
+  // primer plano.
   const cerrarPorInactividad = useCallback(async () => {
-    clearTimeout(timerPrincipal.current);
-    clearTimeout(timerAviso.current);
     clearInterval(timerCuenta.current);
+    clearInterval(timerSesion.current);
     setAdvertencia(false);
     await supabase.auth.signOut();
     router.replace('/login?razon=inactividad');
   }, [router]);
 
-  const reiniciarTimer = useCallback(() => {
-    clearTimeout(timerPrincipal.current);
-    clearTimeout(timerAviso.current);
-    clearInterval(timerCuenta.current);
-    setAdvertencia(false);
-    setSegundos(30);
+  const marcarActividad = useCallback(() => {
+    ultimaActividad.current = Date.now();
+  }, []);
 
-    // A los (INACTIVIDAD_MS - ADVERTENCIA_MS) mostrar aviso
-    timerAviso.current = setTimeout(() => {
+  const verificarInactividad = useCallback(() => {
+    const restante = INACTIVIDAD_MS - (Date.now() - ultimaActividad.current);
+    if (restante <= 0) { cerrarPorInactividad(); return; }
+    if (restante <= ADVERTENCIA_MS) {
       setAdvertencia(true);
-      setSegundos(30);
-      let s = 30;
-      timerCuenta.current = setInterval(() => {
-        s -= 1;
-        setSegundos(s);
-        if (s <= 0) clearInterval(timerCuenta.current);
-      }, 1000);
-    }, INACTIVIDAD_MS - ADVERTENCIA_MS);
-
-    // A los INACTIVIDAD_MS cerrar sesión
-    timerPrincipal.current = setTimeout(cerrarPorInactividad, INACTIVIDAD_MS);
+      setSegundos(Math.max(1, Math.ceil(restante / 1000)));
+    } else {
+      setAdvertencia(false);
+    }
   }, [cerrarPorInactividad]);
+
+  // ── Verificación de sesión válida ──────────────────────────────────────────
+  // Si el token expiró y no pudo refrescarse (p. ej. el equipo estuvo
+  // suspendido más tiempo del que dura la sesión), detectarlo aquí evita que
+  // el usuario siga trabajando con una sesión muerta y pierda lo que intente
+  // guardar sin darse cuenta.
+  const verificarSesion = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      clearInterval(timerCuenta.current);
+      clearInterval(timerSesion.current);
+      router.replace('/login?razon=sesion');
+    }
+  }, [router]);
 
   useEffect(() => {
     if (cargando) return;
     const eventos = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
-    eventos.forEach(e => document.addEventListener(e, reiniciarTimer, true));
-    reiniciarTimer();
-    return () => {
-      clearTimeout(timerPrincipal.current);
-      clearTimeout(timerAviso.current);
-      clearInterval(timerCuenta.current);
-      eventos.forEach(e => document.removeEventListener(e, reiniciarTimer, true));
+    eventos.forEach(e => document.addEventListener(e, marcarActividad, true));
+
+    const alVolverVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      verificarInactividad();
+      verificarSesion();
     };
-  }, [cargando, reiniciarTimer]);
+    document.addEventListener('visibilitychange', alVolverVisible);
+
+    verificarInactividad();
+    timerCuenta.current = setInterval(verificarInactividad, 1000);
+    timerSesion.current  = setInterval(verificarSesion, 60 * 1000);
+
+    return () => {
+      clearInterval(timerCuenta.current);
+      clearInterval(timerSesion.current);
+      eventos.forEach(e => document.removeEventListener(e, marcarActividad, true));
+      document.removeEventListener('visibilitychange', alVolverVisible);
+    };
+  }, [cargando, marcarActividad, verificarInactividad, verificarSesion]);
 
   // Abre automáticamente el grupo que contiene la página activa
   useEffect(() => {
@@ -272,13 +332,31 @@ export default function DashboardLayout({ children }) {
     }
   }, [pathname]);
 
+  // Cierra los dropdowns de escritorio y el menú móvil al cambiar de página
+  useEffect(() => {
+    setOpenGroup(null);
+    setUserMenuOpen(false);
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // Cierra los dropdowns del navbar al hacer clic fuera de ellos
+  useEffect(() => {
+    function alClicFuera(e) {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setOpenGroup(null);
+        setUserMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', alClicFuera);
+    return () => document.removeEventListener('mousedown', alClicFuera);
+  }, []);
+
   const toggleGrupo = (nombre) =>
     setAbiertos(prev => ({ ...prev, [nombre]: !prev[nombre] }));
 
   async function cerrarSesion() {
-    clearTimeout(timerPrincipal.current);
-    clearTimeout(timerAviso.current);
     clearInterval(timerCuenta.current);
+    clearInterval(timerSesion.current);
     await supabase.auth.signOut();
     router.replace('/login');
   }
@@ -299,7 +377,8 @@ export default function DashboardLayout({ children }) {
 
   const esSupervisor = perfil?.rol === 'supervisor';
 
-  function NavItem({ item, onClick }) {
+  /* NavItem vertical — usado solo en el panel móvil (acordeón) */
+  function NavItem({ item, onClick, accent }) {
     const activo = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
     return (
       <Link
@@ -307,169 +386,256 @@ export default function DashboardLayout({ children }) {
         onClick={onClick}
         className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all ${
           activo
-            ? 'bg-green-600/20 text-white border border-green-500/30'
+            ? 'bg-white/12 text-white border border-white/15'
             : 'text-slate-400 hover:bg-white/8 hover:text-white border border-transparent'
         }`}
       >
-        <div className={`flex items-center justify-center w-7 h-7 rounded-lg transition-colors shrink-0 ${
-          activo ? 'bg-green-500/25 text-green-300' : 'text-slate-400 group-hover:text-white'
-        }`}>
-          <item.Ico cls="w-[16px] h-[16px]" />
+        <div
+          className="flex items-center justify-center w-7 h-7 rounded-lg transition-colors shrink-0"
+          style={activo ? { background: `${accent || '#4ADE80'}30`, color: accent || '#4ADE80' } : undefined}
+        >
+          <item.Ico cls={`w-[16px] h-[16px] ${!activo ? 'text-slate-400 group-hover:text-white' : ''}`} />
         </div>
         <span className="truncate">{item.label}</span>
-        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-green-400 shrink-0" />}
+        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full shrink-0" style={{ background: accent || '#4ADE80' }} />}
       </Link>
     );
   }
 
-  const SidebarContent = ({ onClose }) => {
-    const gruposVisibles = NAV_GRUPOS
-      .map(g => ({
-        ...g,
-        items: g.items.filter(i => !i.soloSupervisor || esSupervisor),
-      }))
-      .filter(g => g.items.length > 0 && (!g.soloSupervisor || esSupervisor));
-
+  /* Dropdown horizontal — un botón pill por grupo, abre un panel flotante */
+  function GroupDropdown({ grupo }) {
+    const isOpen = openGroup === grupo.grupo;
+    const activo = grupo.items.some(i =>
+      pathname === i.href || (i.href !== '/dashboard' && pathname.startsWith(i.href))
+    );
     return (
-    <>
-      {/* Logo */}
-      <div className="px-4 pt-5 pb-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center shrink-0">
-            <IcoDashboard cls="w-[16px] h-[16px] text-green-300" />
+      <div className="relative">
+        <button
+          onClick={() => setOpenGroup(isOpen ? null : grupo.grupo)}
+          className={`flex items-center gap-1.5 pl-3 pr-2.5 py-2 rounded-full text-[13px] font-semibold transition-all ${
+            isOpen || activo ? 'bg-white/14 text-white' : 'text-emerald-50/70 hover:text-white hover:bg-white/8'
+          }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: grupo.color }} />
+          {grupo.grupo}
+          <IcoChevron cls={`w-3 h-3 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+
+        {isOpen && (
+          <div className="absolute left-0 top-full mt-2 w-60 rounded-2xl bg-[#0f3621]/97 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/50 p-1.5 z-50 origin-top animate-[fadeInScale_0.15s_ease-out]">
+            {grupo.items.map(item => {
+              const act = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all ${
+                    act ? 'bg-white/12 text-white' : 'text-slate-300 hover:bg-white/8 hover:text-white'
+                  }`}
+                >
+                  <div
+                    className="flex items-center justify-center w-7 h-7 rounded-lg shrink-0"
+                    style={{ background: `${grupo.color}26`, color: grupo.color }}
+                  >
+                    <item.Ico cls="w-[15px] h-[15px]" />
+                  </div>
+                  <span className="truncate">{item.label}</span>
+                  {act && <div className="ml-auto w-1.5 h-1.5 rounded-full shrink-0" style={{ background: grupo.color }} />}
+                </Link>
+              );
+            })}
           </div>
-          <div>
-            <p className="text-white font-bold text-sm tracking-wide leading-none">Soporte Tecnico</p>
-            <p className="text-slate-400 text-[10px] mt-0.5 leading-none">Activos Fijos</p>
-          </div>
-        </div>
-        {onClose && (
-          <button onClick={onClose} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 shrink-0">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
         )}
       </div>
-
-      {/* Perfil usuario — compacto */}
-      {perfil && (
-        <div className="mx-3 mb-3 px-3 py-2.5 rounded-xl bg-white/6 border border-white/10 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <Avatar nombre={perfil.nombre} size="sm" />
-            <div className="flex-1 min-w-0">
-              <p className="text-white text-xs font-semibold truncate leading-tight">{perfil.nombre || 'Usuario'}</p>
-              <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-1.5 py-0.5 mt-0.5 ${
-                esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
-              }`}>
-                {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Nav agrupada — ocupa el espacio disponible con scroll si hace falta */}
-      <nav className="flex-1 overflow-y-auto px-3 pb-2">
-        {gruposVisibles.map((grupo, gi) => (
-          <div key={gi} className={gi > 0 ? 'mt-1.5' : ''}>
-            {grupo.grupo ? (
-              /* ── Grupo colapsable ── */
-              <>
-                <button
-                  onClick={() => toggleGrupo(grupo.grupo)}
-                  className="flex items-center w-full gap-2 px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all hover:bg-white/5 group"
-                >
-                  <span className={`flex-1 text-left transition-colors ${
-                    abiertos[grupo.grupo] ? 'text-green-400' : 'text-slate-500 group-hover:text-slate-300'
-                  }`}>
-                    {grupo.grupo}
-                  </span>
-                  <svg
-                    className={`w-3 h-3 shrink-0 transition-transform duration-200 ${
-                      abiertos[grupo.grupo] ? 'rotate-180 text-green-400' : 'text-slate-600 group-hover:text-slate-400'
-                    }`}
-                    fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                  </svg>
-                </button>
-                {abiertos[grupo.grupo] && (
-                  <div className="space-y-0.5 mt-0.5 pl-1 border-l border-white/8 ml-2">
-                    {grupo.items.map(item => (
-                      <NavItem key={item.href} item={item} onClick={onClose} />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              /* ── Grupo sin etiqueta (Dashboard) — siempre visible ── */
-              <div className="space-y-0.5">
-                {grupo.items.map(item => (
-                  <NavItem key={item.href} item={item} onClick={onClose} />
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-      </nav>
-
-      {/* Footer — siempre visible al fondo */}
-      <div className="px-3 pb-4 shrink-0">
-        <div className="h-px bg-white/10 mb-2" />
-        <NavItem item={{ href: '/dashboard/perfil', Ico: IcoPerfil, label: 'Mi Perfil' }} onClick={onClose} />
-        <button
-          onClick={cerrarSesion}
-          className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all mt-0.5"
-        >
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
-            <IcoSalir cls="w-[16px] h-[16px]" />
-          </div>
-          Cerrar sesión
-        </button>
-        <p className="text-slate-600 text-[10px] text-center mt-3">v2.0.0 — GCTS-F-722 / F-726</p>
-      </div>
-    </>
     );
-  };
+  }
+
+  const gruposVisibles = NAV_GRUPOS
+    .map(g => ({
+      ...g,
+      items: g.items.filter(i => !i.soloSupervisor || esSupervisor),
+    }))
+    .filter(g => g.items.length > 0 && (!g.soloSupervisor || esSupervisor));
 
   return (
-    <div className="flex min-h-screen dash-bg">
-      {/* ── Sidebar desktop ── */}
-      <aside className="hidden md:flex flex-col w-60 sidebar-bg shrink-0 sticky top-0 h-screen overflow-y-auto">
-        <SidebarContent />
-      </aside>
+    <div className="min-h-screen dash-bg">
+      {/* ── Navbar superior ── */}
+      <header ref={navRef} className="sticky top-0 z-40 sidebar-bg border-b border-white/10 shadow-lg shadow-black/10">
+        <div className="h-16 flex items-center justify-between gap-3 px-4 md:px-6">
 
-      {/* ── Mobile top bar ── */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 sidebar-bg border-b border-white/10">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-green-600/30 flex items-center justify-center">
-            <IcoDashboard cls="w-3.5 h-3.5 text-green-300" />
-          </div>
-          <span className="text-white font-bold text-base">Soporte Tecnico</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {perfil && <Avatar nombre={perfil.nombre} size="sm" />}
-          <button onClick={() => setMenuOpen(true)} className="text-slate-300 hover:text-white p-1">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-            </svg>
-          </button>
-        </div>
-      </div>
+          {/* Logo */}
+          <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center shrink-0">
+              <IcoDashboard cls="w-[18px] h-[18px] text-green-300" />
+            </div>
+            <div className="hidden sm:block leading-none">
+              <p className="text-white font-bold text-sm tracking-wide">Soporte Tecnico</p>
+              <p className="text-slate-400 text-[10px] mt-0.5">Activos Fijos</p>
+            </div>
+          </Link>
 
-      {/* ── Mobile drawer ── */}
-      {menuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
-          <div className="sidebar-bg w-64 flex flex-col h-full shadow-2xl">
-            <SidebarContent onClose={() => setMenuOpen(false)} />
+          {/* Nav horizontal — escritorio */}
+          <nav className="hidden md:flex items-center gap-1 flex-1 justify-center overflow-visible">
+            {gruposVisibles.map((grupo, gi) =>
+              grupo.grupo ? (
+                <GroupDropdown key={gi} grupo={grupo} />
+              ) : (
+                grupo.items.map(item => {
+                  const act = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13px] font-semibold transition-all ${
+                        act ? 'bg-white/14 text-white' : 'text-emerald-50/70 hover:text-white hover:bg-white/8'
+                      }`}
+                    >
+                      <item.Ico cls="w-[15px] h-[15px]" />
+                      {item.label}
+                    </Link>
+                  );
+                })
+              )
+            )}
+          </nav>
+
+          {/* Usuario + hamburguesa */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative hidden md:block">
+              <button
+                onClick={() => setUserMenuOpen(o => !o)}
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-full bg-white/8 hover:bg-white/14 border border-white/10 transition-all"
+              >
+                {perfil && <Avatar nombre={perfil.nombre} size="sm" />}
+                <div className="hidden lg:block text-left leading-tight">
+                  <p className="text-white text-xs font-semibold truncate max-w-[120px]">{perfil?.nombre || 'Usuario'}</p>
+                  <p className="text-[10px] text-emerald-200/60">{esSupervisor ? 'Supervisor' : 'Técnico'}</p>
+                </div>
+                <IcoChevron cls={`w-3 h-3 text-emerald-100/60 shrink-0 transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {userMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-[#0f3621]/97 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/50 p-1.5 z-50">
+                  <div className="px-3 py-2.5 mb-1 border-b border-white/10">
+                    <p className="text-white text-sm font-semibold truncate">{perfil?.nombre || 'Usuario'}</p>
+                    <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-1.5 py-0.5 mt-1 ${
+                      esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
+                    }`}>
+                      {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
+                    </span>
+                  </div>
+                  <Link
+                    href="/dashboard/perfil"
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-300 hover:bg-white/8 hover:text-white transition-all"
+                  >
+                    <IcoPerfil cls="w-4 h-4" /> Mi Perfil
+                  </Link>
+                  <button
+                    onClick={cerrarSesion}
+                    className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-300 hover:bg-red-500/15 hover:text-red-300 transition-all"
+                  >
+                    <IcoSalir cls="w-4 h-4" /> Cerrar sesión
+                  </button>
+                  <p className="text-slate-600 text-[10px] text-center mt-1 pt-1.5 border-t border-white/5">v2.0.0 — GCTS-F-722 / F-726</p>
+                </div>
+              )}
+            </div>
+
+            {perfil && (
+              <span className="md:hidden">
+                <Avatar nombre={perfil.nombre} size="sm" />
+              </span>
+            )}
+            <button
+              onClick={() => setMenuOpen(o => !o)}
+              className="md:hidden text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-all"
+            >
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                {menuOpen
+                  ? <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  : <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />}
+              </svg>
+            </button>
           </div>
-          <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
         </div>
-      )}
+
+        {/* ── Menú móvil — panel desplegable bajo el navbar ── */}
+        {menuOpen && (
+          <div className="md:hidden border-t border-white/10 max-h-[calc(100vh-4rem)] overflow-y-auto">
+            {perfil && (
+              <div className="mx-3 mt-3 px-3 py-2.5 rounded-xl bg-white/6 border border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <Avatar nombre={perfil.nombre} size="sm" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white text-xs font-semibold truncate leading-tight">{perfil.nombre || 'Usuario'}</p>
+                    <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-1.5 py-0.5 mt-0.5 ${
+                      esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
+                    }`}>
+                      {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <nav className="px-3 py-3">
+              {gruposVisibles.map((grupo, gi) => (
+                <div key={gi} className={gi > 0 ? 'mt-1.5' : ''}>
+                  {grupo.grupo ? (
+                    <>
+                      <button
+                        onClick={() => toggleGrupo(grupo.grupo)}
+                        className="flex items-center w-full gap-2 px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all hover:bg-white/5 group"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: grupo.color }} />
+                        <span className={`flex-1 text-left transition-colors ${
+                          abiertos[grupo.grupo] ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
+                        }`}>
+                          {grupo.grupo}
+                        </span>
+                        <IcoChevron cls={`w-3 h-3 shrink-0 transition-transform duration-200 ${
+                          abiertos[grupo.grupo] ? 'rotate-180 text-white' : 'text-slate-600 group-hover:text-slate-400'
+                        }`} />
+                      </button>
+                      {abiertos[grupo.grupo] && (
+                        <div className="space-y-0.5 mt-0.5 pl-1 border-l border-white/8 ml-2">
+                          {grupo.items.map(item => (
+                            <NavItem key={item.href} item={item} accent={grupo.color} onClick={() => setMenuOpen(false)} />
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="space-y-0.5">
+                      {grupo.items.map(item => (
+                        <NavItem key={item.href} item={item} onClick={() => setMenuOpen(false)} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </nav>
+
+            <div className="px-3 pb-4">
+              <div className="h-px bg-white/10 mb-2" />
+              <NavItem item={{ href: '/dashboard/perfil', Ico: IcoPerfil, label: 'Mi Perfil' }} onClick={() => setMenuOpen(false)} />
+              <button
+                onClick={cerrarSesion}
+                className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-xl text-[13px] font-medium text-slate-400 hover:bg-red-500/15 hover:text-red-300 border border-transparent hover:border-red-500/20 transition-all mt-0.5"
+              >
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
+                  <IcoSalir cls="w-[16px] h-[16px]" />
+                </div>
+                Cerrar sesión
+              </button>
+              <p className="text-slate-600 text-[10px] text-center mt-3">v2.0.0 — GCTS-F-722 / F-726</p>
+            </div>
+          </div>
+        )}
+      </header>
 
       {/* ── Contenido principal ── */}
-      <main className="flex-1 overflow-auto md:pt-0 pt-14">
+      <main className="overflow-auto">
         {children}
       </main>
 
@@ -483,7 +649,7 @@ export default function DashboardLayout({ children }) {
           </svg>
           <span>Sesión cerrará por inactividad en <strong>{segundos}s</strong></span>
           <button
-            onClick={reiniciarTimer}
+            onClick={() => { marcarActividad(); setAdvertencia(false); }}
             className="ml-2 bg-amber-500 hover:bg-amber-400 text-amber-900 font-bold text-xs rounded-lg px-3 py-1.5 transition-colors">
             Seguir conectado
           </button>
