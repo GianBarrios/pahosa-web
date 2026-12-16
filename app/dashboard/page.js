@@ -170,14 +170,15 @@ function BadgeEstado({ estado }) {
 /* ─────────────────────────────────────────────
    KPI CARD
 ───────────────────────────────────────────── */
-function StatCard({ titulo, valor, sub, icono, bg, onClick }) {
+function StatCard({ titulo, valor, sub, icono, bg, gradient, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick} type={onClick ? 'button' : undefined}
-      className={`w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center gap-4 text-left ${
-        onClick ? 'hover:border-slate-300 hover:shadow-md transition-all cursor-pointer' : ''
+      className={`w-full glass-card rounded-2xl p-4 flex items-center gap-4 text-left ${
+        onClick ? 'glass-card-hover cursor-pointer' : ''
       }`}>
-      <div className={`w-11 h-11 rounded-xl ${bg} flex items-center justify-center shrink-0`}>
+      <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${gradient ? '' : bg}`}
+        style={gradient ? { background: `linear-gradient(135deg, ${gradient[0]}, ${gradient[1]})` } : undefined}>
         {icono}
       </div>
       <div className="flex-1 min-w-0">
@@ -1030,13 +1031,13 @@ function ProyectosSidebar() {
   const atrasadosCount = proyectos.filter(proyectoAtrasado).length;
 
   return (
-    <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+    <div className="flex-1 min-h-0 glass-card rounded-2xl flex flex-col overflow-hidden">
       <div className="h-1" style={{ background: 'linear-gradient(90deg,#4F46E5,#818CF8)' }} />
       {/* Header */}
-      <div className="px-4 pt-3.5 pb-3 border-b border-slate-100 shrink-0">
+      <div className="px-4 pt-3.5 pb-3 border-b border-white/50 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center text-base shrink-0">📁</span>
+            <span className="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0" style={{ background: 'linear-gradient(135deg,#4F46E5,#818CF8)' }}>📁</span>
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wide">Proyectos</h3>
           </div>
           <div className="flex items-center gap-1.5">
@@ -1745,14 +1746,14 @@ export default function DashboardPage() {
       <div className="flex-1 overflow-auto p-6 space-y-5 min-w-0">
 
         {/* 1. BANNER BIENVENIDA */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-6 py-4 flex items-center justify-between">
+        <div className="glass-card rounded-2xl px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="text-xs text-slate-400 font-medium mb-0.5">Panel de Control</p>
+            <p className="text-xs text-slate-500 font-medium mb-0.5">Panel de Control</p>
             <h1 className="text-xl font-black text-slate-800">
               Bienvenido, <span className="text-[#1A6B35]">{nombreUsuario}</span>
             </h1>
           </div>
-          <div className="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div className="hidden sm:flex items-center gap-2 bg-white/70 border border-white/80 rounded-xl px-3 py-2">
             <svg className="w-4 h-4 text-[#1A6B35] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
             </svg>
@@ -1830,9 +1831,9 @@ export default function DashboardPage() {
             titulo={`Gramos agregados · ${etiquetaFiltro(filtro)}`}
             valor={`${gramosAgregados.toLocaleString('es-CR')} grs`}
             sub={`En ${mantenimientosF.length} mantenimiento${mantenimientosF.length !== 1 ? 's' : ''} de Aires A/C`}
-            bg="bg-cyan-50"
+            gradient={['#0EA5E9', '#38BDF8']}
             icono={
-              <svg className="w-5 h-5 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v18m0-18c-2.5 2.5-4 5-4 7.5a4 4 0 008 0c0-2.5-1.5-5-4-7.5z"/>
               </svg>
             }

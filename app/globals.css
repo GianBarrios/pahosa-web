@@ -41,6 +41,25 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 /* ── Fondo principal del dashboard ── */
 .dash-bg {
   background-color: #e4e9f0;
+  background-image:
+    radial-gradient(640px circle at 12% -8%, rgba(26,107,53,0.10), transparent 60%),
+    radial-gradient(560px circle at 102% 24%, rgba(56,189,248,0.10), transparent 60%),
+    radial-gradient(520px circle at 45% 115%, rgba(251,191,36,0.07), transparent 60%);
+}
+
+/* ── Tarjeta estilo "glass": translúcida con desenfoque, para que se note
+   el fondo con manchas de color de .dash-bg por detrás ── */
+.glass-card {
+  background: rgba(255,255,255,0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.7);
+  box-shadow: 0 6px 20px rgba(15,54,33,0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.glass-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgba(15,54,33,0.14);
 }
 
 /* ── Card hover lift ── */
