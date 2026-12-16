@@ -194,6 +194,23 @@ function Chips({ label, opciones, valor, onChange }) {
   );
 }
 
+function SelectorCatalogo({ label, value, onChange, opciones }) {
+  const val = (value || '').toUpperCase();
+  const coincide = opciones.includes(val);
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
+      <select value={coincide ? val : ''} onChange={e => onChange(e.target.value)}
+        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:border-cyan-500 focus:outline-none">
+        {coincide
+          ? <option value="">Sin ubicación</option>
+          : <option value="" disabled>{value || 'Sin ubicación'}</option>}
+        {opciones.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+    </div>
+  );
+}
+
 function SecLabel({ titulo }) {
   return <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-4 mb-2">{titulo}</p>;
 }
@@ -308,16 +325,22 @@ const COLS_COMPUTO = [
 ];
 
 function TabComputo({ perfil }) {
-  const [items,     setItems]     = useState([]);
-  const [cargando,  setCargando]  = useState(true);
-  const [busqueda,  setBusqueda]  = useState('');
-  const [filtros,   setFiltros]   = useState({});
-  const [modal,     setModal]     = useState(false);
-  const [seleccion, setSeleccion] = useState(null);
-  const [form,      setForm]      = useState(COMPUTO_VACIO);
-  const [guardando, setGuardando] = useState(false);
-  const [err,       setErr]       = useState('');
+  const [items,       setItems]       = useState([]);
+  const [cargando,    setCargando]    = useState(true);
+  const [busqueda,    setBusqueda]    = useState('');
+  const [filtros,     setFiltros]     = useState({});
+  const [modal,       setModal]       = useState(false);
+  const [seleccion,   setSeleccion]   = useState(null);
+  const [form,        setForm]        = useState(COMPUTO_VACIO);
+  const [guardando,   setGuardando]   = useState(false);
+  const [err,         setErr]         = useState('');
+  const [ubicaciones, setUbicaciones] = useState([]);
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
+
+  useEffect(() => {
+    supabase.from('ubicaciones_finca').select('nombre').order('nombre')
+      .then(({ data }) => setUbicaciones((data || []).map(u => u.nombre)));
+  }, []);
 
   const cargar = useCallback(async () => {
     // Promover Nuevo → Activo si han pasado 30 días
@@ -436,7 +459,7 @@ function TabComputo({ perfil }) {
           <Campo label="Código de Activo *" value={form.activo} onChange={set('activo')} placeholder="ej: ACT-001" upper />
           <Campo label="Localidad" value={form.localidad} onChange={set('localidad')} upper />
           <Campo label="Fecha" value={form.fecha} onChange={set('fecha')} placeholder="DD/MM/AAAA" />
-          <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
+          <SelectorCatalogo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} opciones={ubicaciones} />
           <Campo label="Responsable del activo" value={form.responsableActivo} onChange={set('responsableActivo')} upper />
           <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} upper />
           <Campo label="Orden C" value={form.ordenC} onChange={set('ordenC')} />
