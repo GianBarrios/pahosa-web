@@ -14,10 +14,14 @@ function Spinner() {
 }
 
 /* ── Gestor de catálogo genérico (lista simple: agregar / eliminar) ────────── */
-function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder }) {
+// conArea: si viene en true, cada elemento pertenece a un área de atención
+// (ej. una finca pertenece a un área) — se pide al agregar y se agrupa al listar.
+function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder, conArea }) {
   const [items,     setItems]     = useState([]);
+  const [areas,     setAreas]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [nuevo,     setNuevo]     = useState('');
+  const [areaNueva, setAreaNueva] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [error,     setError]     = useState('');
 
@@ -25,8 +29,13 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder 
     setCargando(true);
     const { data } = await supabase.from(tabla).select('*').order('nombre', { ascending: true });
     setItems(data || []);
+    if (conArea) {
+      const { data: a } = await supabase.from('areas_atencion').select('nombre').order('nombre');
+      setAreas(a || []);
+      setAreaNueva(prev => prev || a?.[0]?.nombre || '');
+    }
     setCargando(false);
-  }, [tabla]);
+  }, [tabla, conArea]);
 
   useEffect(() => { cargar(); }, [cargar]);
 
@@ -35,9 +44,11 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder 
     const nombre = nuevo.trim().toUpperCase();
     if (!nombre) return;
     if (items.some(i => i.nombre === nombre)) { setError('Ya existe en la lista.'); return; }
+    if (conArea && !areaNueva) { setError('Selecciona a qué área de atención pertenece.'); return; }
     setGuardando(true); setError('');
     try {
-      const { error: err } = await supabase.from(tabla).insert({ nombre });
+      const fila = conArea ? { nombre, area_atencion: areaNueva } : { nombre };
+      const { error: err } = await supabase.from(tabla).insert(fila);
       if (err) throw err;
       setNuevo('');
       cargar();
@@ -51,6 +62,17 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder 
     cargar();
   }
 
+  const grupos = conArea
+    ? items.reduce((acc, i) => {
+        const key = i.area_atencion || 'Sin área asignada';
+        (acc[key] = acc[key] || []).push(i);
+        return acc;
+      }, {})
+    : null;
+  const clavesGrupos = grupos
+    ? Object.keys(grupos).sort((a, b) => a === 'Sin área asignada' ? 1 : b === 'Sin área asignada' ? -1 : a.localeCompare(b))
+    : [];
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div className="h-1.5" style={{ background: color }} />
@@ -63,10 +85,17 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder 
           </div>
         </div>
 
-        <form onSubmit={agregar} className="flex gap-2 mt-4">
+        <form onSubmit={agregar} className="flex flex-col sm:flex-row gap-2 mt-4">
+          {conArea && (
+            <select value={areaNueva} onChange={e => setAreaNueva(e.target.value)}
+              className="sm:w-48 shrink-0 border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none font-semibold text-slate-700">
+              {areas.length === 0 && <option value="">Sin áreas registradas</option>}
+              {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
+            </select>
+          )}
           <input type="text" value={nuevo} onChange={e => setNuevo(e.target.value.toUpperCase())}
             placeholder={placeholder}
-            className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none" />
+            className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none" />
           <button type="submit" disabled={guardando}
             className="px-4 py-2.5 rounded-xl text-sm font-bold text-white shrink-0 disabled:opacity-50"
             style={{ background: color }}>
@@ -78,6 +107,23 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder 
         <div className="mt-4">
           {cargando ? <Spinner /> : items.length === 0 ? (
             <p className="text-sm text-slate-400 italic py-4 text-center">Sin elementos registrados</p>
+          ) : conArea ? (
+            clavesGrupos.map(area => (
+              <div key={area} className="mb-3 last:mb-0">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5">{area}</p>
+                <div className="flex flex-wrap gap-2">
+                  {grupos[area].map(i => (
+                    <span key={i.id}
+                      className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full text-xs font-bold border"
+                      style={{ color, borderColor: `${color}55`, background: `${color}15` }}>
+                      {i.nombre}
+                      <button type="button" onClick={() => eliminar(i.id)}
+                        className="w-4 h-4 rounded-full flex items-center justify-center text-sm leading-none opacity-60 hover:opacity-100 hover:bg-black/10 font-black">×</button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))
           ) : (
             <div className="flex flex-wrap gap-2">
               {items.map(i => (
@@ -121,6 +167,7 @@ export default function ConfiguracionPage() {
           emoji="📍"
           color="#059669"
           placeholder="Ej: FINCA SAN JUAN..."
+          conArea
         />
       </div>
     </div>
