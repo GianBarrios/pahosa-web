@@ -388,6 +388,13 @@ function TabComputo({ perfil }) {
           Nuevo equipo
         </button>
       </div>
+
+      {/* Resumen rápido */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <TarjetaDesglose titulo="Por tipo" emoji="🖥️" campo="tipo" etiquetaVacio="Sin tipo" items={items} />
+        <TarjetaDesglose titulo="Por ubicación" emoji="📍" campo="ubicacion" etiquetaVacio="Sin ubicación" items={items} />
+      </div>
+
       <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, marca, modelo, serie, host, IP..." />
       <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
@@ -1067,6 +1074,15 @@ function TabImpresoras() {
           Nueva impresora
         </button>
       </div>
+
+      {/* Resumen rápido */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <TarjetaDesglose titulo="Por empresa" emoji="🏭" campo="empresa" etiquetaVacio="Sin empresa"
+          items={items.filter(r => (r.estado || 'Activo') !== 'Baja')} />
+        <TarjetaDesglose titulo="Por modelo" emoji="🏷️" campo="modelo" etiquetaVacio="Sin modelo"
+          items={items.filter(r => (r.estado || 'Activo') !== 'Baja')} />
+      </div>
+
       <SearchBar busqueda={busqueda} setBusqueda={setBusqueda} placeholder="Buscar activo, modelo, empresa, IP..." />
       <FiltrosActivosBanner filtros={filtros} onChange={cambiarFiltro} />
 
