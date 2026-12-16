@@ -934,42 +934,40 @@ function TarjetaEquipo({ item, onEditar }) {
 const VACIO_AC = { fecha: '', numero_ticket: '', codigo_activo: '', ubicacion: '', area: '', capacidad: '', comentarios: '' };
 
 function ModalAC({ visible, onClose, onGuardado }) {
-  const [form,       setForm]       = useState(VACIO_AC);
-  const [guardando,  setGuard]      = useState(false);
-  const [buscando,   setBuscando]   = useState(false);
-  const [error,      setError]      = useState('');
-  const timerRef = useRef(null);
+  const [form,            setForm]            = useState(VACIO_AC);
+  const [guardando,       setGuard]           = useState(false);
+  const [equipos,         setEquipos]         = useState([]);
+  const [cargandoEquipos, setCargandoEquipos] = useState(false);
+  const [error,           setError]           = useState('');
 
   useEffect(() => {
     if (!visible) return;
     setForm({ ...VACIO_AC, fecha: fechaHoy() });
     setError('');
+    setCargandoEquipos(true);
+    supabase.from('inventario_ac').select('activo, ubicacion, area, capacidad')
+      .order('ubicacion', { ascending: true })
+      .then(({ data }) => { setEquipos(data || []); setCargandoEquipos(false); });
   }, [visible]);
 
   const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
 
-  async function buscarActivo(codigo) {
-    if (!codigo?.trim()) { setForm(f => ({ ...f, ubicacion: '', area: '', capacidad: '' })); return; }
-    setBuscando(true);
-    try {
-      const { data } = await supabase.from('inventario_ac')
-        .select('ubicacion, area, capacidad').eq('activo', codigo.trim()).maybeSingle();
-      if (data) setForm(f => ({ ...f, ubicacion: data.ubicacion || '', area: data.area || '', capacidad: data.capacidad || '' }));
-      else      setForm(f => ({ ...f, ubicacion: '', area: '', capacidad: '' }));
-    } catch { /* ignorar */ }
-    finally { setBuscando(false); }
+  const ubicaciones = [...new Set(equipos.map(e => (e.ubicacion || '').trim()).filter(Boolean))].sort();
+  const equiposDeUbicacion = equipos.filter(e => (e.ubicacion || '').trim() === form.ubicacion);
+
+  function elegirUbicacion(ubicacion) {
+    setForm(f => ({ ...f, ubicacion, codigo_activo: '', area: '', capacidad: '' }));
   }
 
-  function onChangeCodigo(val) {
-    const codigo = val.replace(/[^0-9]/g, '');
-    setForm(f => ({ ...f, codigo_activo: codigo }));
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => buscarActivo(codigo), 600);
+  function elegirEquipo(codigo) {
+    const eq = equipos.find(e => e.activo === codigo);
+    setForm(f => ({ ...f, codigo_activo: codigo, area: eq?.area || '', capacidad: eq?.capacidad || '' }));
   }
 
   async function guardar() {
     if (!form.fecha)              { setError('Selecciona la fecha.');              return; }
-    if (!form.codigo_activo.trim()) { setError('Ingresa el código de activo.'); return; }
+    if (!form.ubicacion)          { setError('Selecciona la ubicación.');          return; }
+    if (!form.codigo_activo.trim()) { setError('Selecciona el equipo.'); return; }
     setGuard(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -1012,23 +1010,25 @@ function ModalAC({ visible, onClose, onGuardado }) {
           placeholder="Ej: TKT-001" className={inputCls}/>
       </Campo>
 
-      <Campo label="🏷 Código de Activo">
-        <div className="relative">
-          <input type="text" inputMode="numeric" value={form.codigo_activo} onChange={e => onChangeCodigo(e.target.value)}
-            placeholder="Ej: 123456" className={inputCls}/>
-          {buscando && (
-            <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-cyan-600" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-            </svg>
-          )}
-        </div>
+      <Campo label="📍 Ubicación">
+        <select value={form.ubicacion} onChange={e => elegirUbicacion(e.target.value)} className={inputCls}>
+          <option value="">{cargandoEquipos ? 'Cargando ubicaciones...' : 'Selecciona la ubicación'}</option>
+          {ubicaciones.map(u => <option key={u} value={u}>{u}</option>)}
+        </select>
       </Campo>
 
-      {(form.ubicacion || form.area || form.capacidad) && (
+      <Campo label="🏷 Equipo (código de activo)">
+        <select value={form.codigo_activo} onChange={e => elegirEquipo(e.target.value)} className={inputCls} disabled={!form.ubicacion}>
+          <option value="">{!form.ubicacion ? 'Primero elige la ubicación' : 'Selecciona el equipo'}</option>
+          {equiposDeUbicacion.map(e => (
+            <option key={e.activo} value={e.activo}>{e.activo}{e.capacidad ? ` — ${e.capacidad} BTU` : ''}</option>
+          ))}
+        </select>
+      </Campo>
+
+      {form.codigo_activo && (form.area || form.capacidad) && (
         <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-3 space-y-1.5">
           <p className="text-xs font-bold text-cyan-700 mb-2">❄️ Información del equipo</p>
-          {form.ubicacion && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">📍 Ubicación</span><span className="text-slate-700">{form.ubicacion}</span></div>}
           {form.area      && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">📂 Área</span><span className="text-slate-700">{form.area}</span></div>}
           {form.capacidad && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">🌡 Capacidad</span><span className="text-slate-700">{form.capacidad} BTU</span></div>}
         </div>
