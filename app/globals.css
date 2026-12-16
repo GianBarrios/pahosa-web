@@ -42,15 +42,16 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 .dash-bg {
   background-color: #e4e9f0;
   background-image:
-    radial-gradient(640px circle at 12% -8%, rgba(26,107,53,0.10), transparent 60%),
-    radial-gradient(560px circle at 102% 24%, rgba(56,189,248,0.10), transparent 60%),
-    radial-gradient(520px circle at 45% 115%, rgba(251,191,36,0.07), transparent 60%);
+    radial-gradient(520px circle at 8% 0%, rgba(26,107,53,0.26), transparent 62%),
+    radial-gradient(480px circle at 100% 18%, rgba(56,189,248,0.24), transparent 62%),
+    radial-gradient(460px circle at 30% 55%, rgba(251,191,36,0.16), transparent 62%);
+  background-attachment: fixed;
 }
 
 /* ── Tarjeta estilo "glass": translúcida con desenfoque, para que se note
    el fondo con manchas de color de .dash-bg por detrás ── */
 .glass-card {
-  background: rgba(255,255,255,0.62);
+  background: rgba(255,255,255,0.52);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255,255,255,0.7);
