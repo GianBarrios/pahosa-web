@@ -63,6 +63,24 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
   box-shadow: 0 16px 36px rgba(15,54,33,0.14);
 }
 
+/* ── Aplica el mismo look "glass" a TODAS las tarjetas blancas del sitio,
+   sin tener que tocar cada módulo uno por uno: cualquier elemento con
+   bg-white + border-slate-200/300 + rounded-2xl (el patrón de tarjeta que
+   ya se usa en todo el dashboard) se vuelve translúcida con desenfoque.
+   Los modales (marcados con .modal-enter) quedan fuera para que el
+   formulario siga siendo legible. ── */
+.bg-white.border-slate-200.rounded-2xl:not(.modal-enter),
+.bg-white.border-slate-300.rounded-2xl:not(.modal-enter) {
+  background-color: rgba(255,255,255,0.52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.bg-white.border-slate-200.rounded-2xl:not(.modal-enter):hover,
+.bg-white.border-slate-300.rounded-2xl:not(.modal-enter):hover {
+  transform: translateY(-2px);
+}
+
 /* ── Card hover lift ── */
 .card-hover {
   transition: transform 180ms ease, box-shadow 180ms ease;
