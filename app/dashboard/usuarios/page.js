@@ -39,6 +39,11 @@ export default function UsuariosPage() {
   const [permisoUsuario,   setPermisoUsuario]   = useState(null); // usuario del que se editan permisos
   const [permisoSeleccion, setPermisoSeleccion] = useState([]);   // módulos o áreas marcadas
   const [permisoTodo,      setPermisoTodo]      = useState(true); // true = sin restricción
+  const [passUsuario,      setPassUsuario]      = useState(null); // usuario al que se le resetea la contraseña
+  const [passNueva,        setPassNueva]        = useState('');
+  const [passVer,          setPassVer]          = useState(false);
+  const [passError,        setPassError]        = useState('');
+  const [passGuardando,    setPassGuardando]    = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -89,6 +94,33 @@ export default function UsuariosPage() {
     });
     if (res.ok) setUsuarios(prev => prev.map(u => u.id === id ? { ...u, empresa: nuevaEmpresa } : u));
     setGuardando(null);
+  }
+
+  function abrirResetPass(u) {
+    setPassUsuario(u);
+    setPassNueva('');
+    setPassVer(false);
+    setPassError('');
+  }
+
+  async function guardarResetPass(e) {
+    e.preventDefault();
+    if (passNueva.length < 6) { setPassError('La contraseña debe tener al menos 6 caracteres.'); return; }
+    setPassGuardando(true); setPassError('');
+    try {
+      const res = await fetch('/api/resetear-password', {
+        method: 'POST',
+        headers: await authHeaders(),
+        body: JSON.stringify({ id: passUsuario.id, password: passNueva }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Error al restablecer la contraseña');
+      setPassUsuario(null);
+    } catch (err) {
+      setPassError(err.message || 'Error al restablecer la contraseña');
+    } finally {
+      setPassGuardando(false);
+    }
   }
 
   function abrirPermisos(u) {
@@ -276,6 +308,20 @@ export default function UsuariosPage() {
               </svg>
               {resumenPermiso(u)}
             </button>
+
+            {/* Restablecer contraseña */}
+            {!esMiPerfil && (
+              <button
+                onClick={() => abrirResetPass(u)}
+                disabled={guardando === u.id}
+                className="text-xs rounded-xl px-3 py-1.5 font-semibold border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+                Contraseña
+              </button>
+            )}
 
             {/* Botones activar/desactivar y eliminar */}
             {!esMiPerfil && (
@@ -560,6 +606,67 @@ export default function UsuariosPage() {
                 Guardar
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Modal de restablecer contraseña ── */}
+      {passUsuario && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" onClick={() => setPassUsuario(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm modal-enter border border-slate-300" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+              <h2 className="text-base font-bold text-white">Restablecer contraseña</h2>
+              <button onClick={() => setPassUsuario(null)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={guardarResetPass} className="px-6 py-5 space-y-4">
+              <p className="text-xs text-slate-500">
+                Vas a asignarle una nueva contraseña a <strong>{passUsuario.nombre || 'este usuario'}</strong>. La tendrá que
+                cambiar por una propia la próxima vez que ingrese.
+              </p>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">Nueva contraseña</label>
+                <div className="relative">
+                  <input type={passVer ? 'text' : 'password'} value={passNueva} onChange={e => setPassNueva(e.target.value)}
+                    required minLength={6} autoFocus
+                    className="w-full pr-10 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:border-green-500 focus:outline-none" />
+                  <button type="button" onClick={() => setPassVer(v => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      {passVer
+                        ? <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        : <><path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></>
+                      }
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {passError && (
+                <div className="flex items-center gap-2 text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
+                  <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                  {passError}
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-2 border-t border-slate-200 mt-2">
+                <button type="button" onClick={() => setPassUsuario(null)}
+                  className="flex-1 border border-slate-300 text-slate-700 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-100">
+                  Cancelar
+                </button>
+                <button type="submit" disabled={passGuardando}
+                  className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                  {passGuardando ? 'Guardando...' : 'Restablecer'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
