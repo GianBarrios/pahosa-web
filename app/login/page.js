@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { dominioDeArea } from '../../lib/areas';
+import Desplegable from '../components/Desplegable';
 
 const AREAS_RESPALDO = [{ nombre: 'Pahosa' }, { nombre: 'Alamo' }];
 
@@ -80,7 +81,7 @@ export default function LoginPage() {
 
 
       {/* ── Acceso ── */}
-      <div className="w-full max-w-sm bg-white border border-slate-700 rounded-2xl overflow-hidden">
+      <div className="w-full max-w-sm bg-white border border-slate-700 rounded-2xl">
 
         <div className="px-6 py-4 border-b border-slate-200">
           <h1 className="text-base font-semibold text-slate-900">Soporte Tecnico</h1>
@@ -112,24 +113,11 @@ export default function LoginPage() {
                     className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
-                {/* Área de atención: botones en la página, sin lista desplegable del sistema */}
-                <fieldset className="mt-3">
-                  <legend className="block text-sm font-medium text-slate-700 mb-1.5">Área de atención</legend>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {areas.map(a => {
-                      const valor = dominioDeArea(a.nombre);
-                      const activa = valor === dominio;
-                      return (
-                        <label key={a.nombre}
-                          className={`flex items-center gap-2 px-2.5 py-1.5 border rounded text-sm cursor-pointer ${activa ? 'border-indigo-600 bg-indigo-50 text-indigo-700 font-medium' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
-                          <input type="radio" name="area" value={valor} checked={activa}
-                            onChange={() => { eligioArea.current = true; setDominio(valor); }} className="accent-indigo-600 shrink-0" />
-                          <span className="truncate">{a.nombre}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
+                <div className="mt-3">
+                  <Desplegable label="Área de atención" value={dominio}
+                    opciones={areas.map(a => ({ value: dominioDeArea(a.nombre), label: a.nombre }))}
+                    onChange={valor => { eligioArea.current = true; setDominio(valor); }} />
+                </div>
               </div>
 
               {/* Contraseña */}
