@@ -96,7 +96,7 @@ export default function CambiarPasswordPage() {
                   placeholder="Mínimo 8 caracteres"
                   required
                   minLength={8}
-                  className="w-full pr-11 pl-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100"
+                  className="w-full pr-11 pl-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                 />
                 <button type="button" onClick={() => setVerPass(v => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
@@ -114,7 +114,7 @@ export default function CambiarPasswordPage() {
                   {[1,2,3,4].map(i => (
                     <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
                       nuevaPass.length >= i * 2
-                        ? nuevaPass.length >= 12 ? 'bg-green-500'
+                        ? nuevaPass.length >= 12 ? 'bg-indigo-500'
                           : nuevaPass.length >= 8  ? 'bg-amber-400'
                           : 'bg-red-400'
                         : 'bg-slate-200'
@@ -140,12 +140,12 @@ export default function CambiarPasswordPage() {
                   confirmaPass && nuevaPass !== confirmaPass
                     ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
                     : confirmaPass && nuevaPass === confirmaPass
-                    ? 'border-green-400 focus:border-green-500 focus:ring-green-100'
-                    : 'border-slate-300 focus:border-green-500 focus:ring-green-100'
+                    ? 'border-indigo-400 focus:border-indigo-500 focus:ring-indigo-100'
+                    : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-100'
                 }`}
               />
               {confirmaPass && nuevaPass === confirmaPass && (
-                <p className="text-green-600 text-xs mt-1 flex items-center gap-1">
+                <p className="text-indigo-600 text-xs mt-1 flex items-center gap-1">
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                   </svg>
@@ -168,7 +168,7 @@ export default function CambiarPasswordPage() {
             <button
               type="submit"
               disabled={guardando || nuevaPass !== confirmaPass || nuevaPass.length < 8}
-              className="w-full bg-green-700 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors"
+              className="w-full bg-indigo-700 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors"
             >
               {guardando ? (
                 <>

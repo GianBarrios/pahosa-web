@@ -1,0 +1,65 @@
+// Ícono de línea equivalente a un emoji (los mismos Ionicons que usa la app móvil).
+// Toma el tamaño y el color del texto. Si no conoce el emoji, lo muestra tal cual.
+import {
+  IoAlbumsOutline, IoArrowUpCircleOutline, IoBanOutline, IoBarcodeOutline,
+  IoBatteryChargingOutline, IoBookmarkOutline, IoBusinessOutline, IoCalendarOutline,
+  IoCashOutline, IoCellularOutline, IoCheckbox, IoCheckmarkCircle, IoClipboardOutline,
+  IoConstructOutline, IoCubeOutline, IoDesktopOutline, IoEllipse, IoEyeOffOutline, IoEyeOutline,
+  IoFileTrayOutline, IoFlagOutline, IoFlashOutline, IoFolderOutline, IoGlobeOutline,
+  IoHourglassOutline, IoImageOutline, IoLaptopOutline, IoLeafOutline, IoLocationOutline,
+  IoMailOutline, IoPersonOutline, IoPlanetOutline, IoPricetagOutline, IoPrintOutline,
+  IoRadioOutline, IoSnowOutline, IoSquareOutline, IoTicketOutline, IoTimeOutline, IoTrashOutline,
+  IoWarningOutline,
+} from 'react-icons/io5';
+
+const ICONOS = {
+  '❄': IoSnowOutline,
+  '⚠': IoWarningOutline,
+  '🖥': IoDesktopOutline,
+  '📋': IoClipboardOutline,
+  '⏳': IoHourglassOutline,
+  '✅': IoCheckmarkCircle,
+  '📨': IoMailOutline,
+  '📤': IoArrowUpCircleOutline,
+  '🔴': IoEllipse,
+  '🗂': IoAlbumsOutline,
+  '📍': IoLocationOutline,
+  '🗑': IoTrashOutline,
+  '📦': IoCubeOutline,
+  '💻': IoLaptopOutline,
+  '🖨': IoPrintOutline,
+  '⚡': IoFlashOutline,
+  '🌐': IoGlobeOutline,
+  '🔧': IoConstructOutline,
+  '🔋': IoBatteryChargingOutline,
+  '🎫': IoTicketOutline,
+  '🗼': IoRadioOutline,
+  '📡': IoRadioOutline,
+  '🙈': IoEyeOffOutline,
+  '👁': IoEyeOutline,
+  '📭': IoFileTrayOutline,
+  '🏭': IoBusinessOutline,
+  '🏷': IoPricetagOutline,
+  '🧊': IoSnowOutline,
+  '💰': IoCashOutline,
+  '🔢': IoBarcodeOutline,
+  '🖼': IoImageOutline,
+  '👤': IoPersonOutline,
+  '📁': IoFolderOutline,
+  '⛔': IoBanOutline,
+  '🏁': IoFlagOutline,
+  '🛰': IoPlanetOutline,
+  '📶': IoCellularOutline,
+  '📅': IoCalendarOutline,
+  '🕐': IoTimeOutline,
+  '♻': IoLeafOutline,
+  '☑': IoCheckbox,
+  '☐': IoSquareOutline,
+  '🏢': IoBusinessOutline,
+  '🔖': IoBookmarkOutline,
+};
+
+export default function Ico({ e }) {
+  const Icono = ICONOS[String(e || '').replace(/\uFE0F/g, '')];
+  return Icono ? <Icono aria-hidden="true" className="inline-block align-[-0.125em]" /> : <>{e}</>;
+}

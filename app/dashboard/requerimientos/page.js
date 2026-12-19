@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
-const ACCENT       = '#B45309';
-const TONER_ACCENT = '#7C3AED';
+const ACCENT       = '#4F46E5';
+const TONER_ACCENT = '#4F46E5';
 const CATALOGO_ACCENT = '#0F766E';
 
 /* ── Helpers ──────────────────────────────────────────────────────────────── */
@@ -54,8 +55,8 @@ function Label({ children, optional }) {
   );
 }
 
-const inputCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-amber-400 focus:outline-none';
-const inputPurpleCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-violet-400 focus:outline-none';
+const inputCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none';
+const inputPurpleCls = 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none';
 
 /* ── Combobox de artículos del catálogo ───────────────────────────────────── */
 function ArticuloCombobox({ articulos, value, onChange }) {
@@ -127,7 +128,7 @@ function ImpressoraCombobox({ impresoras, value, onChange }) {
 
   return (
     <div className="relative" ref={ref}>
-      <input className={inputPurpleCls + (value ? ' border-violet-400' : '')}
+      <input className={inputPurpleCls + (value ? ' border-indigo-400' : '')}
         value={texto} placeholder="Buscar por modelo o código de activo..."
         onChange={e => { setTexto(e.target.value); if (value) onChange(null); setOpen(true); }}
         onFocus={() => setOpen(true)} />
@@ -136,8 +137,8 @@ function ImpressoraCombobox({ impresoras, value, onChange }) {
           {filtrados.map(a => (
             <button key={a.id} type="button"
               onClick={() => { onChange(a); setTexto(`${a.modelo || 'Sin modelo'} — Activo: ${a.activo || '—'}`); setOpen(false); }}
-              className="w-full text-left px-3 py-2.5 text-sm hover:bg-violet-50 border-b border-slate-100 last:border-0">
-              <span className="font-bold text-violet-700 mr-2">#{a.activo || '—'}</span>
+              className="w-full text-left px-3 py-2.5 text-sm hover:bg-indigo-50 border-b border-slate-100 last:border-0">
+              <span className="font-bold text-indigo-700 mr-2">#{a.activo || '—'}</span>
               <span className="text-slate-700">{a.modelo || 'Sin modelo'}</span>
               {a.empresa && <span className="text-slate-400 text-xs ml-2">{a.empresa}</span>}
             </button>
@@ -214,7 +215,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
       <div className="w-full max-w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0" style={{ background: ACCENT }}>
           <div>
-            <p className="text-white font-black text-sm">📋 Nueva Solicitud de Equipo</p>
+            <p className="text-white font-black text-sm">Nueva Solicitud de Equipo</p>
             <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Requerimiento de artículos</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -226,11 +227,11 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           <div>
-            <Label>📅 Fecha de solicitud</Label>
+            <Label>Fecha de solicitud</Label>
             <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <Label optional>✅ Nombre de quien autoriza</Label>
+            <Label optional>Nombre de quien autoriza</Label>
             <input type="text" value={nombreAutoriza} onChange={e => setNombreAutoriza(e.target.value.toUpperCase())}
               placeholder="Nombre del autorizante" className={inputCls} />
           </div>
@@ -242,7 +243,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
             <div className="space-y-4">
               {items.map((item, idx) => (
                 <div key={item._id} className="border border-slate-200 rounded-xl overflow-hidden">
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100" style={{ background: '#FEF9F0' }}>
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-100" style={{ background: '#F4F6FB' }}>
                     <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
                       style={{ background: ACCENT }}>{idx+1}</span>
                     <span className="text-xs font-bold text-slate-700 flex-1">Artículo {idx+1}</span>
@@ -252,21 +253,21 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
                     )}
                   </div>
                   <div className="p-3 space-y-3">
-                    <div><Label>📦 Artículo</Label>
+                    <div><Label>Artículo</Label>
                       <ArticuloCombobox articulos={articulos} value={item.articulo}
                         onChange={art => setItems(prev => prev.map(i => i._id === item._id ? { ...i, articulo: art } : i))} />
                     </div>
-                    <div><Label>👤 Nombre del responsable</Label>
+                    <div><Label>Nombre del responsable</Label>
                       <input className={inputCls} value={item.nombre_responsable}
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, nombre_responsable: e.target.value.toUpperCase() } : i))}
                         placeholder="Nombre completo" />
                     </div>
-                    <div><Label optional>🔢 Código del responsable</Label>
+                    <div><Label optional>Código del responsable</Label>
                       <input className={inputCls} value={item.codigo_responsable}
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, codigo_responsable: e.target.value } : i))}
                         placeholder="Código del empleado" />
                     </div>
-                    <div><Label optional>🏢 Unidad de negocio</Label>
+                    <div><Label optional>Unidad de negocio</Label>
                       <input className={inputCls} value={item.unidad_negocio}
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, unidad_negocio: e.target.value.toUpperCase() } : i))}
                         placeholder="Ej: TECNOLOGÍA, CONTABILIDAD..." />
@@ -287,7 +288,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
           <button onClick={guardar} disabled={guardando}
             className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
             style={{ background: ACCENT }}>
-            {guardando ? 'Guardando...' : '📋 Guardar requerimiento'}
+            {guardando ? 'Guardando...' : 'Guardar requerimiento'}
           </button>
         </div>
       </div>
@@ -354,10 +355,10 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
           style={{ background: completado ? '#166534' : ACCENT }}>
           <div className="flex-1 min-w-0 pr-2">
             <p className="text-white font-black text-sm">
-              📋 Requerimiento · {items.length} artículo{items.length !== 1 ? 's' : ''}
+              Requerimiento · {items.length} artículo{items.length !== 1 ? 's' : ''}
             </p>
             <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
-              {completado ? '✅ Completado' : '🕐 Pendiente'}
+              {completado ? 'Completado' : 'Pendiente'}
               {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
             </p>
           </div>
@@ -375,13 +376,13 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
           {!completado && (
             <div className="border-2 border-emerald-400 rounded-xl overflow-hidden">
               <div className="px-4 py-3" style={{ background: '#166534' }}>
-                <p className="text-white font-black text-sm">🏷 Activos Fijos — Completar requerimiento</p>
+                <p className="text-white font-black text-sm">Activos Fijos — Completar requerimiento</p>
                 <p className="text-emerald-200 text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
               </div>
               <div className="p-4 space-y-4 bg-white">
                 {/* Número de requerimiento arriba del todo */}
                 <div>
-                  <Label optional>📝 Número de requerimiento</Label>
+                  <Label optional>Número de requerimiento</Label>
                   <input className={inputCls} value={numReq}
                     onChange={e => setNumReq(e.target.value.toUpperCase())}
                     placeholder="Ej: REQ-2026-0042" />
@@ -394,18 +395,18 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                     </div>
                     {item.nombre_responsable && (
                       <div className="text-xs text-slate-500">
-                        👤 {item.nombre_responsable}
-                        {item.unidad_negocio && ` · 🏢 ${item.unidad_negocio}`}
+                        <Ico e="👤" /> {item.nombre_responsable}
+                        {item.unidad_negocio && ` · ${item.unidad_negocio}`}
                       </div>
                     )}
                     <div>
-                      <Label optional>🏷 Código de activo principal</Label>
+                      <Label optional>Código de activo principal</Label>
                       <input className={inputCls} value={item.principal}
                         onChange={e => setItemField(idx, 'principal', e.target.value.toUpperCase())}
                         placeholder="Ej: 00123" />
                     </div>
                     <div>
-                      <Label optional>🏷 Código de activo secundario</Label>
+                      <Label optional>Código de activo secundario</Label>
                       <input className={inputCls} value={item.secundario}
                         onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
                         placeholder="Ej: 00456" />
@@ -416,7 +417,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                 <button onClick={guardarActivos} disabled={guardando}
                   className="w-full py-3 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
                   style={{ background: '#16a34a' }}>
-                  {guardando ? 'Guardando...' : '✅ Marcar como completado'}
+                  {guardando ? 'Guardando...' : 'Marcar como completado'}
                 </button>
               </div>
             </div>
@@ -424,24 +425,24 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
 
           {/* Info de la solicitud */}
           <div>
-            <SecPanel titulo="📋 Solicitud" />
+            <SecPanel titulo="Solicitud" />
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <Fila label="📅 Fecha"    valor={fmtFecha(req.fecha)} />
-              <Fila label="✅ Autoriza" valor={req.nombre_autoriza} />
-              {req.numero_requerimiento && <Fila label="📝 N.º req." valor={req.numero_requerimiento} />}
+              <Fila label="Fecha"    valor={fmtFecha(req.fecha)} />
+              <Fila label="Autoriza" valor={req.nombre_autoriza} />
+              {req.numero_requerimiento && <Fila label="N.º req." valor={req.numero_requerimiento} />}
             </div>
           </div>
 
           {/* Artículos */}
           <div>
-            <SecPanel titulo={`📦 Artículos (${items.length})`} />
+            <SecPanel titulo={`Artículos (${items.length})`} />
             <div className="space-y-3">
               {items.map((item, idx) => {
                 const princip = item.codigo_principal ?? (idx === 0 ? req.codigo_activo_principal : null);
                 const secund  = item.codigo_secundario ?? (idx === 0 ? req.codigo_activo_secundario : null);
                 return (
                   <div key={idx} className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100" style={{ background: '#FEF9F0' }}>
+                    <div className="flex items-center gap-3 px-3 py-2.5 border-b border-slate-100" style={{ background: '#F4F6FB' }}>
                       <span className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-black shrink-0"
                         style={{ background: ACCENT }}>{idx + 1}</span>
                       <div className="flex-1 min-w-0">
@@ -452,11 +453,11 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                       </div>
                     </div>
                     <div className="px-3 py-2 space-y-1.5">
-                      {item.nombre_responsable && <Fila label="👤 Responsable" valor={item.nombre_responsable} />}
-                      {item.codigo_responsable && <Fila label="🔢 Código"      valor={item.codigo_responsable} />}
-                      {item.unidad_negocio     && <Fila label="🏢 Unidad"      valor={item.unidad_negocio} />}
-                      {completado && princip   && <Fila label="🏷 Activo princ."  valor={princip} />}
-                      {completado && secund    && <Fila label="🏷 Activo secund." valor={secund} />}
+                      {item.nombre_responsable && <Fila label="Responsable" valor={item.nombre_responsable} />}
+                      {item.codigo_responsable && <Fila label="Código"      valor={item.codigo_responsable} />}
+                      {item.unidad_negocio     && <Fila label="Unidad"      valor={item.unidad_negocio} />}
+                      {completado && princip   && <Fila label="Activo princ."  valor={princip} />}
+                      {completado && secund    && <Fila label="Activo secund." valor={secund} />}
                       {!item.nombre_responsable && !princip && !secund && (
                         <p className="text-[11px] text-slate-400 italic">Sin responsable asignado</p>
                       )}
@@ -480,19 +481,19 @@ function TarjetaReq({ req, onClick }) {
   return (
     <button onClick={() => onClick(req)}
       className="w-full text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-amber-300 hover:shadow-md transition-all group">
-      <div className="h-1" style={{ background: completado ? '#22C55E' : '#F59E0B' }} />
+      
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-bold mb-1.5" style={{ color: ACCENT }}>
-              📋 {items.length} artículo{items.length !== 1 ? 's' : ''}
+              <Ico e="📋" /> {items.length} artículo{items.length !== 1 ? 's' : ''}
             </p>
             <div className="space-y-1 mb-2">
               {items.slice(0, 3).map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   {item.codigo_articulo && (
                     <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md border shrink-0"
-                      style={{ color: ACCENT, borderColor: '#FDE68A', background: '#FEF9F0' }}>
+                      style={{ color: ACCENT, borderColor: '#FDE68A', background: '#F4F6FB' }}>
                       #{item.codigo_articulo}
                     </span>
                   )}
@@ -504,7 +505,7 @@ function TarjetaReq({ req, onClick }) {
               {items.length > 3 && <p className="text-[11px] text-slate-400 italic">+{items.length - 3} más...</p>}
             </div>
             {responsables.length > 0 && (
-              <p className="text-[11px] text-slate-500 truncate">👤 {responsables.join(' · ')}</p>
+              <p className="text-[11px] text-slate-500 truncate"><Ico e="👤" /> {responsables.join(' · ')}</p>
             )}
             {req.numero_requerimiento && (
               <p className="text-[11px] font-semibold mt-1" style={{ color: ACCENT }}>Req: {req.numero_requerimiento}</p>
@@ -514,7 +515,7 @@ function TarjetaReq({ req, onClick }) {
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
               completado ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
             }`}>
-              {completado ? '✅ Completado' : '🕐 Pendiente'}
+              {completado ? 'Completado' : 'Pendiente'}
             </span>
             <span className="text-[11px] text-slate-400">{fmtFecha(req.fecha)}</span>
           </div>
@@ -584,7 +585,7 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
       <div className="w-full max-w-[480px] bg-white h-full shadow-2xl flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex items-start justify-between shrink-0" style={{ background: TONER_ACCENT }}>
           <div>
-            <p className="text-white font-black text-sm">🖨 Nueva Solicitud de Toner</p>
+            <p className="text-white font-black text-sm">Nueva Solicitud de Toner</p>
             <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Toner de impresora</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -596,7 +597,7 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           <div>
-            <Label>📅 Fecha de solicitud</Label>
+            <Label>Fecha de solicitud</Label>
             <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className={inputPurpleCls} />
           </div>
 
@@ -606,27 +607,27 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
             </p>
             <div className="space-y-4">
               {items.map((item, idx) => (
-                <div key={item._id} className="border border-violet-200 rounded-xl overflow-hidden">
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-violet-100" style={{ background: '#FAF5FF' }}>
+                <div key={item._id} className="border border-indigo-200 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-indigo-100" style={{ background: '#FAF5FF' }}>
                     <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
                       style={{ background: TONER_ACCENT }}>{idx+1}</span>
-                    <span className="text-xs font-bold text-violet-700 flex-1">Toner {idx+1}</span>
+                    <span className="text-xs font-bold text-indigo-700 flex-1">Toner {idx+1}</span>
                     {items.length > 1 && (
                       <button onClick={() => setItems(prev => prev.filter(i => i._id !== item._id))}
                         className="text-slate-400 hover:text-red-500 text-sm">✕</button>
                     )}
                   </div>
                   <div className="p-3 space-y-3">
-                    <div><Label>🖨 Modelo de impresora</Label>
+                    <div><Label>Modelo de impresora</Label>
                       <ImpressoraCombobox impresoras={impresoras} value={item.impresora}
                         onChange={imp => setItems(prev => prev.map(i => i._id === item._id ? { ...i, impresora: imp } : i))} />
                     </div>
-                    <div><Label>🔢 Cantidad solicitada</Label>
+                    <div><Label>Cantidad solicitada</Label>
                       <input type="number" min="1" className={inputPurpleCls} value={item.cantidad}
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, cantidad: e.target.value } : i))}
                         placeholder="Ej: 2" />
                     </div>
-                    <div><Label optional>🎫 Número de caso</Label>
+                    <div><Label optional>Número de caso</Label>
                       <input className={inputPurpleCls} value={item.numero_caso}
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, numero_caso: e.target.value.toUpperCase() } : i))}
                         placeholder="Ej: CASO-2026-0042" />
@@ -636,7 +637,7 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
               ))}
             </div>
             <button onClick={() => setItems(prev => [...prev, tonerVacio()])}
-              className="mt-3 w-full py-2 border-2 border-dashed border-violet-300 text-violet-700 hover:border-violet-400 hover:bg-violet-50 rounded-xl text-sm font-bold transition-colors">
+              className="mt-3 w-full py-2 border-2 border-dashed border-indigo-300 text-indigo-700 hover:border-indigo-400 hover:bg-indigo-50 rounded-xl text-sm font-bold transition-colors">
               ＋ Agregar otro toner
             </button>
           </div>
@@ -647,7 +648,7 @@ function PanelNuevoToner({ visible, onClose, onGuardado }) {
           <button onClick={guardar} disabled={guardando}
             className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors"
             style={{ background: TONER_ACCENT }}>
-            {guardando ? 'Guardando...' : '🖨 Guardar solicitud de toner'}
+            {guardando ? 'Guardando...' : 'Guardar solicitud de toner'}
           </button>
         </div>
       </div>
@@ -695,9 +696,9 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
         <div className="p-4 flex items-start justify-between shrink-0"
           style={{ background: completado ? '#166534' : TONER_ACCENT }}>
           <div className="flex-1 min-w-0 pr-2">
-            <p className="text-white font-black text-sm">🖨 Toner de Impresora</p>
+            <p className="text-white font-black text-sm">Toner de Impresora</p>
             <p className="text-[11px] mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>
-              {completado ? '✅ Completado' : '🕐 Pendiente de recibir'}
+              {completado ? 'Completado' : 'Pendiente de recibir'}
               {' · '}{items.length} toner{items.length !== 1 ? 's' : ''}
               {req.fecha ? ` · ${fmtFecha(req.fecha)}` : ''}
             </p>
@@ -711,30 +712,30 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           <div>
-            <SecPanel titulo="📋 Solicitud" />
+            <SecPanel titulo="Solicitud" />
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-              <Fila label="📅 Fecha" valor={fmtFecha(req.fecha)} />
+              <Fila label="Fecha" valor={fmtFecha(req.fecha)} />
             </div>
           </div>
 
           <div>
-            <SecPanel titulo={`🖨 Toners (${items.length})`} />
+            <SecPanel titulo={`Toners (${items.length})`} />
             <div className="space-y-3">
               {items.map((item, idx) => (
-                <div key={idx} className="border border-violet-200 rounded-xl overflow-hidden">
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-violet-100" style={{ background: '#FAF5FF' }}>
+                <div key={idx} className="border border-indigo-200 rounded-xl overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 border-b border-indigo-100" style={{ background: '#FAF5FF' }}>
                     <span className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-black shrink-0"
                       style={{ background: item.fecha_recepcion ? '#166534' : TONER_ACCENT }}>
                       {item.fecha_recepcion ? '✓' : idx+1}
                     </span>
-                    <span className="text-xs font-bold text-violet-800 flex-1">{item.modelo || 'Sin modelo'}</span>
+                    <span className="text-xs font-bold text-indigo-800 flex-1">{item.modelo || 'Sin modelo'}</span>
                   </div>
                   <div className="px-3 py-2 space-y-1.5">
-                    {item.empresa      && <Fila label="🏢 Empresa"     valor={item.empresa} />}
-                    {item.modelo_toner && <Fila label="🔖 Toner"       valor={item.modelo_toner} />}
-                    <Fila label="🔢 Cantidad"   valor={String(item.cantidad || 1)} />
-                    {item.numero_caso  && <Fila label="🎫 N.º caso"    valor={item.numero_caso} />}
-                    {item.fecha_recepcion && <Fila label="📦 Recibido" valor={fmtFecha(item.fecha_recepcion)} />}
+                    {item.empresa      && <Fila label="Empresa"     valor={item.empresa} />}
+                    {item.modelo_toner && <Fila label="Toner"       valor={item.modelo_toner} />}
+                    <Fila label="Cantidad"   valor={String(item.cantidad || 1)} />
+                    {item.numero_caso  && <Fila label="N.º caso"    valor={item.numero_caso} />}
+                    {item.fecha_recepcion && <Fila label="Recibido" valor={fmtFecha(item.fecha_recepcion)} />}
                   </div>
                 </div>
               ))}
@@ -747,28 +748,28 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
               {!modoRecibir ? (
                 <button onClick={() => setModoRecibir(true)}
                   className="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors">
-                  📦 Registrar recepción de toner
+                  Registrar recepción de toner
                 </button>
               ) : (
                 <div className="border border-emerald-200 rounded-xl overflow-hidden">
                   <div className="bg-emerald-700 px-4 py-3 flex items-center justify-between">
                     <div>
-                      <p className="text-white font-black text-sm">📦 Recepción de Toner</p>
+                      <p className="text-white font-black text-sm">Recepción de Toner</p>
                       <p className="text-emerald-200 text-[11px] mt-0.5">{recibidos}/{itemsLocal.length} recibido{recibidos !== 1 ? 's' : ''}</p>
                     </div>
                   </div>
                   <div className="p-4 space-y-4 bg-white">
                     {itemsLocal.map((item, idx) => (
                       <div key={idx} className="space-y-2">
-                        <div className="bg-violet-50 border border-violet-200 rounded-lg p-2.5">
-                          <p className="text-xs font-bold text-violet-800">🖨 {item.modelo || 'Sin modelo'}</p>
-                          {item.empresa      && <p className="text-[11px] text-violet-600 mt-0.5">🏢 {item.empresa}</p>}
-                          {item.modelo_toner && <p className="text-[11px] text-violet-600">🔖 {item.modelo_toner}</p>}
-                          <p className="text-[11px] text-violet-600">🔢 Cantidad: {item.cantidad}</p>
-                          {item.numero_caso  && <p className="text-[11px] text-violet-600">🎫 {item.numero_caso}</p>}
+                        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-2.5">
+                          <p className="text-xs font-bold text-indigo-800"><Ico e="🖨" /> {item.modelo || 'Sin modelo'}</p>
+                          {item.empresa      && <p className="text-[11px] text-indigo-600 mt-0.5"><Ico e="🏢" /> {item.empresa}</p>}
+                          {item.modelo_toner && <p className="text-[11px] text-indigo-600"><Ico e="🔖" /> {item.modelo_toner}</p>}
+                          <p className="text-[11px] text-indigo-600">Cantidad: {item.cantidad}</p>
+                          {item.numero_caso  && <p className="text-[11px] text-indigo-600"><Ico e="🎫" /> {item.numero_caso}</p>}
                         </div>
                         <div>
-                          <Label optional>📅 Fecha de recepción</Label>
+                          <Label optional>Fecha de recepción</Label>
                           <input type="date"
                             value={itemsLocal[idx]?.fecha_recepcion || ''}
                             onChange={e => setItemsLocal(arr => arr.map((it, i) => i === idx ? { ...it, fecha_recepcion: e.target.value || null } : it))}
@@ -784,7 +785,7 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
                       </button>
                       <button onClick={guardarRecepcion} disabled={guardando}
                         className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40">
-                        {guardando ? 'Guardando...' : '✅ Guardar recepción'}
+                        {guardando ? 'Guardando...' : 'Guardar recepción'}
                       </button>
                     </div>
                   </div>
@@ -805,19 +806,19 @@ function TarjetaToner({ req, onClick }) {
   const recibidos = items.filter(i => i.fecha_recepcion).length;
   return (
     <button onClick={() => onClick(req)}
-      className="w-full text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-violet-300 hover:shadow-md transition-all group">
-      <div className="h-1" style={{ background: completado ? '#22C55E' : TONER_ACCENT }} />
+      className="w-full text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-indigo-300 hover:shadow-md transition-all group">
+      
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-bold mb-1.5" style={{ color: TONER_ACCENT }}>
-              🖨 {items.length} toner{items.length !== 1 ? 's' : ''}
+              <Ico e="🖨" /> {items.length} toner{items.length !== 1 ? 's' : ''}
             </p>
             <div className="space-y-1 mb-2">
               {items.slice(0, 3).map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.fecha_recepcion ? 'bg-emerald-500' : 'bg-violet-400'}`} />
-                  <span className="text-sm font-bold text-slate-800 truncate group-hover:text-violet-700">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.fecha_recepcion ? 'bg-emerald-500' : 'bg-indigo-400'}`} />
+                  <span className="text-sm font-bold text-slate-800 truncate group-hover:text-indigo-700">
                     {item.modelo || 'Sin modelo'}
                     {item.cantidad ? ` × ${item.cantidad}` : ''}
                   </span>
@@ -833,9 +834,9 @@ function TarjetaToner({ req, onClick }) {
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border ${
               completado
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-violet-50 text-violet-700 border-violet-200'
+                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
             }`}>
-              {completado ? '✅ Completado' : '🕐 Pendiente de recibir'}
+              {completado ? 'Completado' : 'Pendiente de recibir'}
             </span>
             <span className="text-[11px] text-slate-400">{fmtFecha(req.fecha)}</span>
           </div>
@@ -887,7 +888,7 @@ function ModalArticulo({ visible, onClose, registro, onGuardado }) {
       <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
         <div className="p-4 flex items-start justify-between" style={{ background: CATALOGO_ACCENT }}>
           <div>
-            <p className="text-white font-black text-sm">📦 {esNuevo ? 'Nuevo Artículo' : 'Editar Artículo'}</p>
+            <p className="text-white font-black text-sm"><Ico e="📦" /> {esNuevo ? 'Nuevo Artículo' : 'Editar Artículo'}</p>
             <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Catálogo de artículos</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -899,12 +900,12 @@ function ModalArticulo({ visible, onClose, registro, onGuardado }) {
         <div className="p-4 space-y-3">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
           <div>
-            <Label>🔢 Código *</Label>
+            <Label>Código *</Label>
             <input className={inputCls} value={codigo} onChange={e => setCodigo(e.target.value.toUpperCase())}
               placeholder="Ej: ART-001" />
           </div>
           <div>
-            <Label>📦 Nombre *</Label>
+            <Label>Nombre *</Label>
             <input className={inputCls} value={nombre} onChange={e => setNombre(e.target.value.toUpperCase())}
               placeholder="Ej: MOUSE INALÁMBRICO" />
           </div>
@@ -925,7 +926,7 @@ function ModalArticulo({ visible, onClose, registro, onGuardado }) {
           <button onClick={guardar} disabled={guardando}
             className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors mt-2"
             style={{ background: CATALOGO_ACCENT }}>
-            {guardando ? 'Guardando...' : esNuevo ? '➕ Guardar artículo' : '💾 Guardar cambios'}
+            {guardando ? 'Guardando...' : esNuevo ? 'Guardar artículo' : 'Guardar cambios'}
           </button>
         </div>
       </div>
@@ -1034,7 +1035,7 @@ export default function RequerimientosPage() {
       <div className="bg-white border-b border-slate-200 px-6 py-5">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-black text-slate-800">📋 Requerimientos</h1>
+            <h1 className="text-xl font-black text-slate-800">Requerimientos</h1>
             <p className="text-sm text-slate-500 mt-0.5">Solicitudes de equipos, toner y catálogo de artículos</p>
           </div>
           <div className="flex gap-2">
@@ -1076,7 +1077,7 @@ export default function RequerimientosPage() {
                 ? 'bg-white text-amber-700 shadow-sm border border-amber-200'
                 : 'text-slate-500 hover:text-slate-700'
             }`}>
-            📋 Equipo de Computación
+            Equipo de Computación
             {pendientesEquipo > 0 && (
               <span className="ml-2 bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
                 {pendientesEquipo}
@@ -1086,12 +1087,12 @@ export default function RequerimientosPage() {
           <button onClick={() => setTab('toner')}
             className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all ${
               tab === 'toner'
-                ? 'bg-white text-violet-700 shadow-sm border border-violet-200'
+                ? 'bg-white text-indigo-700 shadow-sm border border-indigo-200'
                 : 'text-slate-500 hover:text-slate-700'
             }`}>
-            🖨 Toner de Impresora
+            Toner de Impresora
             {pendientesToner > 0 && (
-              <span className="ml-2 bg-violet-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
+              <span className="ml-2 bg-indigo-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
                 {pendientesToner}
               </span>
             )}
@@ -1102,7 +1103,7 @@ export default function RequerimientosPage() {
                 ? 'bg-white text-teal-700 shadow-sm border border-teal-200'
                 : 'text-slate-500 hover:text-slate-700'
             }`}>
-            📦 Catálogo de Artículos
+            Catálogo de Artículos
           </button>
         </div>
       </div>
@@ -1136,10 +1137,10 @@ export default function RequerimientosPage() {
                 </svg>
                 <input type="text" placeholder="Buscar por artículo, responsable, número de req..."
                   value={busquedaEquipo} onChange={e => setBusquedaEquipo(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-amber-400 focus:outline-none" />
+                  className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
               </div>
               <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-amber-400 focus:outline-none min-w-[150px]">
+                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none min-w-[150px]">
                 <option>Todos</option>
                 <option>Pendiente</option>
                 <option>Completado</option>
@@ -1152,7 +1153,7 @@ export default function RequerimientosPage() {
 
             {cargandoEquipo ? <Spinner /> : filtradosEquipo.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-5xl mb-4">📋</p>
+                <p className="text-5xl mb-4"><Ico e="📋" /></p>
                 <p className="text-lg font-bold text-slate-600">Sin requerimientos</p>
                 <p className="text-sm text-slate-400 mt-1">
                   {busquedaEquipo || filtroEstado !== 'Todos' ? 'Prueba con otros filtros' : 'Toca "+ Nueva solicitud" para registrar'}
@@ -1176,9 +1177,9 @@ export default function RequerimientosPage() {
                 <p className="text-3xl font-black text-slate-800">{listaToner.length}</p>
                 <p className="text-xs text-slate-500 font-semibold mt-1">Total</p>
               </div>
-              <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-center shadow-sm">
-                <p className="text-3xl font-black text-violet-700">{pendientesToner}</p>
-                <p className="text-xs text-violet-600 font-semibold mt-1">Pendiente de recibir</p>
+              <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-center shadow-sm">
+                <p className="text-3xl font-black text-indigo-700">{pendientesToner}</p>
+                <p className="text-xs text-indigo-600 font-semibold mt-1">Pendiente de recibir</p>
               </div>
               <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center shadow-sm">
                 <p className="text-3xl font-black text-emerald-700">{completadosToner}</p>
@@ -1194,12 +1195,12 @@ export default function RequerimientosPage() {
               </svg>
               <input type="text" placeholder="Buscar por modelo de impresora, número de caso..."
                 value={busquedaToner} onChange={e => setBusquedaToner(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
+                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
             </div>
 
             {cargandoToner ? <Spinner /> : filtradosToner.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-5xl mb-4">🖨</p>
+                <p className="text-5xl mb-4"><Ico e="🖨" /></p>
                 <p className="text-lg font-bold text-slate-600">Sin solicitudes de toner</p>
                 <p className="text-sm text-slate-400 mt-1">
                   {busquedaToner ? 'Prueba con otros términos' : 'Toca "+ Nueva solicitud" para registrar'}
@@ -1226,12 +1227,12 @@ export default function RequerimientosPage() {
               </svg>
               <input type="text" placeholder="Buscar por código o nombre..."
                 value={busquedaCatalogo} onChange={e => setBusquedaCatalogo(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-teal-400 focus:outline-none" />
+                className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
             </div>
 
             {cargandoCatalogo ? <Spinner /> : filtradosCatalogo.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-5xl mb-4">📦</p>
+                <p className="text-5xl mb-4"><Ico e="📦" /></p>
                 <p className="text-lg font-bold text-slate-600">Sin artículos en el catálogo</p>
                 <p className="text-sm text-slate-400 mt-1">
                   {busquedaCatalogo ? 'Prueba con otros términos' : 'Toca "+ Nuevo artículo" para registrar'}

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--fuente-texto), "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--fuente-datos), Consolas, monospace;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -9,7 +14,7 @@ html, body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--fuente-texto), "Segoe UI", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -30,56 +35,35 @@ button, a, input, select, textarea {
 /* ── Focus ring mejorado ── */
 input:focus, select:focus, textarea:focus, button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
 }
 
 /* ── Sidebar gradient ── */
 .sidebar-bg {
-  background: linear-gradient(180deg, #0d2818 0%, #14432a 50%, #0f3621 100%);
+  background: linear-gradient(180deg, #0B1020 0%, #141B34 60%, #1B1F4B 100%);
 }
 
 /* ── Fondo principal del dashboard ── */
 .dash-bg {
-  background-color: #e4e9f0;
-  background-image:
-    radial-gradient(520px circle at 8% 0%, rgba(26,107,53,0.26), transparent 62%),
-    radial-gradient(480px circle at 100% 18%, rgba(56,189,248,0.24), transparent 62%),
-    radial-gradient(460px circle at 30% 55%, rgba(251,191,36,0.16), transparent 62%);
-  background-attachment: fixed;
+  background-color: #F4F6FB;
 }
 
-/* ── Tarjeta estilo "glass": translúcida con desenfoque, para que se note
-   el fondo con manchas de color de .dash-bg por detrás ── */
+/* ── Tarjetas: sólidas, con borde fino, igual que en la app móvil ── */
 .glass-card {
-  background: rgba(255,255,255,0.52);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255,255,255,0.7);
-  box-shadow: 0 6px 20px rgba(15,54,33,0.06);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  box-shadow: none;
 }
-.glass-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(15,54,33,0.14);
-}
+.glass-card-hover:hover { border-color: #A5B4FC; }
 
-/* ── Aplica el mismo look "glass" a TODAS las tarjetas blancas del sitio,
-   sin tener que tocar cada módulo uno por uno: cualquier elemento con
-   bg-white + border-slate-200/300 + rounded-2xl (el patrón de tarjeta que
-   ya se usa en todo el dashboard) se vuelve translúcida con desenfoque.
-   Los modales (marcados con .modal-enter) quedan fuera para que el
-   formulario siga siendo legible. ── */
 .bg-white.border-slate-200.rounded-2xl:not(.modal-enter),
 .bg-white.border-slate-300.rounded-2xl:not(.modal-enter) {
-  background-color: rgba(255,255,255,0.52);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  border-radius: 12px;
+  box-shadow: none;
 }
-.bg-white.border-slate-200.rounded-2xl:not(.modal-enter):hover,
-.bg-white.border-slate-300.rounded-2xl:not(.modal-enter):hover {
-  transform: translateY(-2px);
-}
+
+/* ── Tablas: cifras alineadas ── */
+table { font-variant-numeric: tabular-nums; }
 
 /* ── Card hover lift ── */
 .card-hover {
@@ -92,7 +76,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 
 /* ── Fila de tabla ── */
 .table-row:hover {
-  background-color: #f0faf4;
+  background-color: #F5F6FF;
 }
 
 /* ── Animación de entrada de modal ── */
@@ -104,10 +88,10 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 
 /* ── Gradiente login con patrón de puntos superpuesto ── */
 .login-gradient {
-  background-color: #052e16;
+  background-color: #0B1020;
   background-image:
     radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px),
-    linear-gradient(135deg, #052e16 0%, #14532d 40%, #166534 70%, #15803d 100%);
+    linear-gradient(135deg, #0B1020 0%, #232A6B 60%, #4F46E5 100%);
   background-size: 24px 24px, 100% 100%;
 }
 
@@ -116,8 +100,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 
 /* ── Tabla: cabecera oscura ── */
 .thead-dark th {
-  background-color: #0d2818;
-  color: #d1fae5;
+  background-color: #0B1020;
+  color: #E0E7FF;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -132,9 +116,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #f1f5f9;
-  border-left: 4px solid #16a34a;
-  border-radius: 0 8px 8px 0;
+  background: #EEF0FF;
+  border-radius: 8px;
   padding: 6px 12px;
   margin-top: 16px;
   margin-bottom: 12px;
@@ -143,7 +126,6 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
 .sec-form span {
   font-size: 11px;
   font-weight: 700;
-  color: #374151;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: #4F46E5;
+  letter-spacing: 0.03em;
 }

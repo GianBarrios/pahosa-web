@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
 /* ─────────────────────────────────────────────
    HELPERS
@@ -91,7 +92,7 @@ const TIPOS_INCIDENCIA = [
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-[#1e3a5f]" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-[#0B1020]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -100,7 +101,7 @@ function Spinner() {
 }
 
 /* Panel lateral (equivalente al bottom-sheet del móvil) */
-function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#1e3a5f', children, footer }) {
+function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#0B1020', children, footer }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end">
@@ -149,7 +150,7 @@ function SectionDivider({ label }) {
   );
 }
 
-function BtnPrimary({ onClick, disabled, color = '#1e3a5f', children }) {
+function BtnPrimary({ onClick, disabled, color = '#0B1020', children }) {
   return (
     <button onClick={onClick} disabled={disabled}
       className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-50"
@@ -168,7 +169,7 @@ function ModalTipoSelector({ visible, onClose, onSelect }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose}/>
       <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-        <div className="px-6 py-4" style={{ backgroundColor: '#1e3a5f' }}>
+        <div className="px-6 py-4" style={{ backgroundColor: '#0B1020' }}>
           <h2 className="text-base font-bold text-white">Nueva Incidencia</h2>
           <p className="text-xs text-white/60 mt-0.5">Selecciona el tipo de incidencia</p>
         </div>
@@ -178,7 +179,7 @@ function ModalTipoSelector({ visible, onClose, onSelect }) {
               className="w-full flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all hover:shadow-md active:scale-[0.99]"
               style={{ backgroundColor: t.bg, borderColor: t.borde }}>
               <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"
-                style={{ backgroundColor: t.borde }}>{t.emoji}</div>
+                style={{ backgroundColor: t.borde }}><Ico e={t.emoji} /></div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm" style={{ color: t.color }}>{t.label}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{t.desc}</p>
@@ -256,28 +257,28 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`⚡ ${esNuevo ? 'Nueva incidencia' : 'Editar incidencia'}`}
-      subtitulo="Energía Eléctrica" headerColor="#1e3a5f"
+      titulo={`${esNuevo ? 'Nueva incidencia' : 'Editar incidencia'}`}
+      subtitulo="Energía Eléctrica" headerColor="#0B1020"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#1e3a5f">
-            {guardando ? 'Guardando...' : esNuevo ? '➕  Registrar incidencia' : '💾  Guardar cambios'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+            {guardando ? 'Guardando...' : esNuevo ? 'Registrar incidencia' : 'Guardar cambios'}
           </BtnPrimary>
         </div>
       }>
 
       <div className="grid grid-cols-2 gap-3">
-        <Campo label="📅 Fecha">
+        <Campo label="Fecha">
           <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
         </Campo>
-        <Campo label="📍 Localidad / Finca">
+        <Campo label="Localidad / Finca">
           <input type="text" value={form.localidad} onChange={e => set('localidad')(e.target.value)}
             placeholder="Ej: Finca Central" className={inputCls}/>
         </Campo>
       </div>
 
-      <SectionDivider label="⚡ Corte de energía" />
+      <SectionDivider label="Corte de energía" />
       <div className="grid grid-cols-2 gap-3">
         <Campo label="Hora inicio corte">
           <input type="time" value={form.inicio_corte} onChange={e => set('inicio_corte')(e.target.value)} className={inputCls}/>
@@ -288,17 +289,17 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
       </div>
       {minEnergia !== null && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
-          <span>⚡</span>
+          <span><Ico e="⚡" /></span>
           <span className="text-sm text-amber-800">Duración corte energía: <strong>{fmtMin(minEnergia)}</strong></span>
         </div>
       )}
 
       {/* Toggle servidores */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-700">🖥 ¿Se apagaron los servidores?</span>
+        <span className="text-sm font-semibold text-slate-700">¿Se apagaron los servidores?</span>
         <div className="flex gap-2">
           <button onClick={() => set('servidores_apagados')(true)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-bold border-2 transition-all ${form.servidores_apagados ? 'bg-green-700 text-white border-green-700' : 'bg-white text-slate-500 border-slate-300'}`}>
+            className={`px-4 py-1.5 rounded-lg text-sm font-bold border-2 transition-all ${form.servidores_apagados ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-500 border-slate-300'}`}>
             Sí
           </button>
           <button onClick={() => set('servidores_apagados')(false)}
@@ -310,7 +311,7 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
 
       {form.servidores_apagados && (
         <>
-          <SectionDivider label="🖥 Apagado de servidores" />
+          <SectionDivider label="Apagado de servidores" />
           <div className="grid grid-cols-2 gap-3">
             <Campo label="Inicio apagado">
               <input type="time" value={form.inicio_apagado} onChange={e => set('inicio_apagado')(e.target.value)} className={inputCls}/>
@@ -323,13 +324,13 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 space-y-1.5">
               {minEnergia !== null && (
                 <div className="flex items-center gap-2 text-sm">
-                  <span>⚡</span><span className="flex-1 text-amber-800">Corte energía:</span>
+                  <span><Ico e="⚡" /></span><span className="flex-1 text-amber-800">Corte energía:</span>
                   <strong className="text-amber-900">{fmtMin(minEnergia)}</strong>
                 </div>
               )}
               {minRed !== null && (
                 <div className="flex items-center gap-2 text-sm">
-                  <span>🌐</span><span className="flex-1 text-blue-800">Corte red (servidores):</span>
+                  <span><Ico e="🌐" /></span><span className="flex-1 text-blue-800">Corte red (servidores):</span>
                   <strong className="text-blue-900">{fmtMin(minRed)}</strong>
                 </div>
               )}
@@ -381,29 +382,29 @@ function ModalRed({ visible, onClose, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo="🌐 Caída de Red" subtitulo="Nueva incidencia de conectividad"
-      headerColor="#1E40AF"
+      titulo="Caída de Red" subtitulo="Nueva incidencia de conectividad"
+      headerColor="#0B1020"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#1E40AF">
-            {guardando ? 'Guardando...' : '📋  Registrar incidencia'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+            {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
       }>
 
-      <Campo label="📅 Fecha de inicio">
+      <Campo label="Fecha de inicio">
         <input type="date" value={form.fecha_inicio} onChange={e => set('fecha_inicio')(e.target.value)} className={inputCls}/>
       </Campo>
 
-      <Campo label="🎫 Número de ticket">
+      <Campo label="Número de ticket">
         <input type="text" value={form.numero_ticket} onChange={e => set('numero_ticket')(e.target.value)}
           placeholder="Ej: TKT-12345" className={inputCls}/>
       </Campo>
 
-      <Campo label="📡 Tipo de caída">
+      <Campo label="Tipo de caída">
         <div className="grid grid-cols-2 gap-3">
-          {[['claro','📶 Claro'],['starlink','🛰 Starlink']].map(([k,l]) => (
+          {[['claro','Claro'],['starlink','Starlink']].map(([k,l]) => (
             <button key={k} onClick={() => set('tipo')(k)}
               className={`py-3 rounded-xl border-2 font-bold text-sm transition-all ${
                 form.tipo === k
@@ -416,7 +417,7 @@ function ModalRed({ visible, onClose, onGuardado }) {
         </div>
       </Campo>
 
-      <Campo label="🕐 Hora de inicio">
+      <Campo label="Hora de inicio">
         <input type="time" value={form.hora_inicio} onChange={e => set('hora_inicio')(e.target.value)} className={inputCls}/>
       </Campo>
     </PanelLateral>
@@ -490,26 +491,26 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`🌐 ${abierto ? 'Caída de Red' : 'Incidencia cerrada'}`}
-      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}`}
-      headerColor={abierto ? '#1E40AF' : '#166534'}>
+      titulo={`${abierto ? 'Caída de Red' : 'Incidencia cerrada'}`}
+      subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · ${registro.tipo === 'starlink' ? 'Starlink' : 'Claro'}`}
+      headerColor={abierto ? '#0B1020' : '#166534'}>
 
       {/* Info del caso */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
         {registro.numero_ticket && (
-          <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🎫 Ticket</span>
+          <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Ticket</span>
             <span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span></div>
         )}
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Inicio</span>
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Inicio</span>
           <span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_inicio)}</span></div>
         {registro.hora_inicio && (
-          <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🕐 Hora inicio</span>
+          <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Hora inicio</span>
             <span className="text-sm font-semibold text-slate-700">{fmt12h(registro.hora_inicio)}</span></div>
         )}
       </div>
 
       {/* Avances */}
-      <SectionDivider label="💬 Avances" />
+      <SectionDivider label="Avances" />
       {comentarios.length === 0
         ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
         : <div className="space-y-2">
@@ -531,7 +532,7 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
             style={{ backgroundColor: '#1E40AF' }}>
-            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+            {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
       )}
@@ -539,22 +540,22 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
       {/* Cerrar caso */}
       {abierto && (
         <>
-          <SectionDivider label="✅ Cerrar incidencia" />
+          <SectionDivider label="Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
                 className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
-                ✅ Finalizar incidencia
+                Finalizar incidencia
               </button>
             : <div className="space-y-3">
-                <Campo label="📅 Fecha de cierre">
+                <Campo label="Fecha de cierre">
                   <input type="date" value={formFin.fecha_fin} onChange={e => setFormFin(f => ({ ...f, fecha_fin: e.target.value }))} className={inputCls}/>
                 </Campo>
-                <Campo label="🕐 Hora de cierre">
+                <Campo label="Hora de cierre">
                   <input type="time" value={formFin.hora_fin} onChange={e => setFormFin(f => ({ ...f, hora_fin: e.target.value }))} className={inputCls}/>
                 </Campo>
                 {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
                 <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
-                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                  {guardandoFin ? 'Guardando...' : 'Cerrar incidencia'}
                 </BtnPrimary>
               </div>
           }
@@ -564,10 +565,10 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
       {/* Info cierre (si ya cerrado) */}
       {!abierto && (registro.fecha_fin || registro.hora_fin) && (
         <>
-          <SectionDivider label="✅ Cierre de la incidencia" />
+          <SectionDivider label="Cierre de la incidencia" />
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
-            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>}
-            {registro.hora_fin  && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">🕐 Hora cierre</span><span className="text-sm font-semibold text-slate-700">{fmt12h(registro.hora_fin)}</span></div>}
+            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>}
+            {registro.hora_fin  && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">Hora cierre</span><span className="text-sm font-semibold text-slate-700">{fmt12h(registro.hora_fin)}</span></div>}
           </div>
         </>
       )}
@@ -616,28 +617,28 @@ function ModalEquipo({ visible, onClose, onGuardado }) {
 
   const chipCls = (activo) =>
     `px-4 py-2 rounded-xl border-2 font-bold text-sm transition-all ${
-      activo ? 'bg-violet-700 text-white border-violet-700'
-             : 'bg-violet-50 text-violet-700 border-violet-200 hover:border-violet-400'
+      activo ? 'bg-indigo-700 text-white border-indigo-700'
+             : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:border-indigo-400'
     }`;
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo="🔧 Equipo Dañado" subtitulo="Abrir nuevo caso"
-      headerColor="#6D28D9"
+      titulo="Equipo Dañado" subtitulo="Abrir nuevo caso"
+      headerColor="#0B1020"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#6D28D9">
-            {guardando ? 'Guardando...' : '🔧  Abrir caso'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+            {guardando ? 'Guardando...' : 'Abrir caso'}
           </BtnPrimary>
         </div>
       }>
 
-      <Campo label="📅 Fecha">
+      <Campo label="Fecha">
         <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
       </Campo>
 
-      <Campo label="🖥 Equipo">
+      <Campo label="Equipo">
         <div className="flex flex-wrap gap-2">
           {['laptop','amplificador','ups','aire'].map(op => (
             <button key={op} onClick={() => set('equipo')(op)} className={chipCls(form.equipo === op)}>
@@ -647,7 +648,7 @@ function ModalEquipo({ visible, onClose, onGuardado }) {
         </div>
       </Campo>
 
-      <Campo label="⚠️ Tipo de daño">
+      <Campo label="Tipo de daño">
         <div className="flex flex-wrap gap-2">
           {['garantia','equipo_quemado'].map(op => (
             <button key={op} onClick={() => set('tipo_dano')(op)} className={chipCls(form.tipo_dano === op)}>
@@ -657,12 +658,12 @@ function ModalEquipo({ visible, onClose, onGuardado }) {
         </div>
       </Campo>
 
-      <Campo label="🏷 Número de activo">
+      <Campo label="Número de activo">
         <input type="text" value={form.numero_activo} onChange={e => set('numero_activo')(e.target.value)}
           placeholder="Ej: ACT-0012345" className={inputCls}/>
       </Campo>
 
-      <Campo label="📝 Detalle de la falla">
+      <Campo label="Detalle de la falla">
         <textarea value={form.detalle_falla} onChange={e => set('detalle_falla')(e.target.value)}
           placeholder="Describe el problema con detalle..." rows={4}
           className={inputCls + ' resize-none'}/>
@@ -738,19 +739,19 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`🔧 ${EQUIPO_LABELS[registro.equipo] || registro.equipo}`}
-      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'}${registro.tipo_dano ? `  ·  ${DANO_LABELS[registro.tipo_dano]}` : ''}`}
-      headerColor={abierto ? '#6D28D9' : '#166534'}>
+      titulo={`${EQUIPO_LABELS[registro.equipo] || registro.equipo}`}
+      subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'}${registro.tipo_dano ? `  ·  ${DANO_LABELS[registro.tipo_dano]}` : ''}`}
+      headerColor={abierto ? '#0B1020' : '#166534'}>
 
       {/* Info */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
-        {registro.numero_activo && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-slate-700">{registro.numero_activo}</span></div>}
-        {registro.detalle_falla && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0 mt-0.5">📝 Falla</span><span className="text-sm text-slate-700">{registro.detalle_falla}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0">Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.numero_activo && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0">Activo</span><span className="text-sm font-semibold text-slate-700">{registro.numero_activo}</span></div>}
+        {registro.detalle_falla && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-28 shrink-0 mt-0.5">Falla</span><span className="text-sm text-slate-700">{registro.detalle_falla}</span></div>}
       </div>
 
       {/* Avances */}
-      <SectionDivider label="💬 Avances" />
+      <SectionDivider label="Avances" />
       {comentarios.length === 0
         ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
         : <div className="space-y-2">
@@ -772,7 +773,7 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
             style={{ backgroundColor: '#6D28D9' }}>
-            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+            {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
       )}
@@ -780,23 +781,23 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
       {/* Cerrar caso */}
       {abierto && (
         <>
-          <SectionDivider label="✅ Cerrar caso" />
+          <SectionDivider label="Cerrar caso" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
                 className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
-                ✅ Finalizar caso
+                Finalizar caso
               </button>
             : <div className="space-y-3">
-                <Campo label="📅 Fecha de cierre">
+                <Campo label="Fecha de cierre">
                   <input type="date" value={formFin.fecha_fin} onChange={e => setFormFin(f => ({ ...f, fecha_fin: e.target.value }))} className={inputCls}/>
                 </Campo>
-                <Campo label="💬 Comentario de cierre (opcional)">
+                <Campo label="Comentario de cierre (opcional)">
                   <textarea value={formFin.comentario_fin} onChange={e => setFormFin(f => ({ ...f, comentario_fin: e.target.value }))}
                     placeholder="Notas sobre la resolución..." rows={3} className={inputCls + ' resize-none'}/>
                 </Campo>
                 {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
                 <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
-                  {guardandoFin ? 'Guardando...' : '✅ Cerrar caso'}
+                  {guardandoFin ? 'Guardando...' : 'Cerrar caso'}
                 </BtnPrimary>
               </div>
           }
@@ -806,10 +807,10 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
       {/* Info cierre (si ya cerrado) */}
       {!abierto && (registro.fecha_fin || registro.comentario_fin) && (
         <>
-          <SectionDivider label="✅ Cierre del caso" />
+          <SectionDivider label="Cierre del caso" />
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
-            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-28 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>}
-            {registro.comentario_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-28 shrink-0 mt-0.5">💬 Resolución</span><span className="text-sm text-slate-700">{registro.comentario_fin}</span></div>}
+            {registro.fecha_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-28 shrink-0">Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>}
+            {registro.comentario_fin && <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-28 shrink-0 mt-0.5">Resolución</span><span className="text-sm text-slate-700">{registro.comentario_fin}</span></div>}
           </div>
         </>
       )}
@@ -820,30 +821,28 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
 /* ─────────────────────────────────────────────
    TARJETAS
 ───────────────────────────────────────────── */
-/* Cuadro base tipo "ticket": franja de color sólida arriba con ícono+categoría
-   y chip de estado, cuerpo blanco debajo. Da identidad fuerte a cada tipo de
-   incidencia sin depender del estado abierto/cerrado. */
-function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'ABIERTO', textoCerrado = 'CERRADO', onClick, children }) {
+/* Ficha base: ícono y categoría arriba, estado a la derecha y datos debajo.
+   Mismo formato que las tarjetas de la app móvil. */
+function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'Abierto', textoCerrado = 'Cerrado', onClick, children }) {
   return (
     <div onClick={onClick}
-      className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
-      <div className="flex items-center justify-between gap-2 pl-3.5 pr-3 py-2.5" style={{ backgroundColor: color }}>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-base leading-none">{emoji}</span>
-          <span className="text-[11px] font-black text-white uppercase tracking-wider truncate">{label}</span>
+      className="bg-white rounded-xl border border-slate-200 p-4 hover:border-indigo-300 transition-colors cursor-pointer">
+      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0"
+            style={{ backgroundColor: `${color}14`, color }}><Ico e={emoji} /></span>
+          <span className="text-[13px] font-semibold text-slate-600 truncate">{label}</span>
         </div>
         {abierto !== undefined && (
-          <span className={`shrink-0 inline-flex items-center gap-1.5 text-[10px] font-black rounded-full pl-1.5 pr-2.5 py-1 text-white ${
-            abierto ? 'bg-red-600' : 'bg-white/15'
+          <span className={`shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold rounded-md px-2 py-0.5 ${
+            abierto ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
           }`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-white animate-pulse' : 'bg-emerald-300'}`}/>
+            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-red-500' : 'bg-emerald-500'}`}/>
             {abierto ? textoAbierto : textoCerrado}
           </span>
         )}
       </div>
-      <div className="p-4 border-l-4 rounded-bl-2xl" style={{ borderColor: color }}>
-        {children}
-      </div>
+      {children}
     </div>
   );
 }
@@ -861,17 +860,17 @@ function TarjetaEnergia({ item, onEditar }) {
         )}
         {item.minutos_corte_energia != null && (
           <span className="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-2 py-0.5">
-            ⚡ {fmtMin(item.minutos_corte_energia)}
+            <Ico e="⚡" /> {fmtMin(item.minutos_corte_energia)}
           </span>
         )}
         {item.minutos_corte_red != null && (
           <span className="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-2 py-0.5">
-            🌐 {fmtMin(item.minutos_corte_red)}
+            <Ico e="🌐" /> {fmtMin(item.minutos_corte_red)}
           </span>
         )}
         {item.servidores_apagados && (
           <span className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5">
-            🖥 Servidores
+            Servidores
           </span>
         )}
       </div>
@@ -883,13 +882,13 @@ function TarjetaRed({ item, onEditar }) {
   const abierto = item.estado === 'abierto';
   return (
     <TarjetaBase color="#1E40AF" emoji="🌐" label="Caída de Red" abierto={abierto}
-      textoAbierto="ABIERTA" textoCerrado="CERRADA" onClick={() => onEditar(item)}>
+      textoAbierto="Abierta" textoCerrado="Cerrada" onClick={() => onEditar(item)}>
       <p className="text-sm font-black text-slate-800 truncate">
         {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
       </p>
       <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
         <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-indigo-600' : 'text-sky-600'}`}>
-          {item.tipo === 'starlink' ? '🛰 Starlink' : '📶 Claro'}
+          {item.tipo === 'starlink' ? 'Starlink' : 'Claro'}
         </span>
         <span className="text-slate-300">·</span>
         <span>{fmtFecha(item.fecha_inicio)}</span>
@@ -912,7 +911,7 @@ function TarjetaEquipo({ item, onEditar }) {
       </p>
       <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
         {item.tipo_dano && (
-          <span className="font-semibold text-violet-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
+          <span className="font-semibold text-indigo-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
         )}
         {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
         {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
@@ -990,34 +989,34 @@ function ModalAC({ visible, onClose, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo="❄️ Aire Acondicionado" subtitulo="Nueva incidencia"
-      headerColor="#0891B2"
+      titulo="Aire Acondicionado" subtitulo="Nueva incidencia"
+      headerColor="#0B1020"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#0891B2">
-            {guardando ? 'Guardando...' : '❄️  Registrar incidencia'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+            {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
       }>
 
-      <Campo label="📅 Fecha">
+      <Campo label="Fecha">
         <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
       </Campo>
 
-      <Campo label="🎫 N° de Ticket (opcional)">
+      <Campo label="N° de Ticket (opcional)">
         <input type="text" value={form.numero_ticket} onChange={e => set('numero_ticket')(e.target.value)}
           placeholder="Ej: TKT-001" className={inputCls}/>
       </Campo>
 
-      <Campo label="📍 Ubicación">
+      <Campo label="Ubicación">
         <select value={form.ubicacion} onChange={e => elegirUbicacion(e.target.value)} className={inputCls}>
           <option value="">{cargandoEquipos ? 'Cargando ubicaciones...' : 'Selecciona la ubicación'}</option>
           {ubicaciones.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
       </Campo>
 
-      <Campo label="🏷 Equipo (código de activo)">
+      <Campo label="Equipo (código de activo)">
         <select value={form.codigo_activo} onChange={e => elegirEquipo(e.target.value)} className={inputCls} disabled={!form.ubicacion}>
           <option value="">{!form.ubicacion ? 'Primero elige la ubicación' : 'Selecciona el equipo'}</option>
           {equiposDeUbicacion.map(e => (
@@ -1027,14 +1026,14 @@ function ModalAC({ visible, onClose, onGuardado }) {
       </Campo>
 
       {form.codigo_activo && (form.area || form.capacidad) && (
-        <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-3 space-y-1.5">
-          <p className="text-xs font-bold text-cyan-700 mb-2">❄️ Información del equipo</p>
-          {form.area      && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">📂 Área</span><span className="text-slate-700">{form.area}</span></div>}
-          {form.capacidad && <div className="flex gap-2 text-sm"><span className="text-cyan-600 font-semibold w-20">🌡 Capacidad</span><span className="text-slate-700">{form.capacidad} BTU</span></div>}
+        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-1.5">
+          <p className="text-xs font-bold text-indigo-700 mb-2">Información del equipo</p>
+          {form.area      && <div className="flex gap-2 text-sm"><span className="text-indigo-600 font-semibold w-20">Área</span><span className="text-slate-700">{form.area}</span></div>}
+          {form.capacidad && <div className="flex gap-2 text-sm"><span className="text-indigo-600 font-semibold w-20">Capacidad</span><span className="text-slate-700">{form.capacidad} BTU</span></div>}
         </div>
       )}
 
-      <Campo label="💬 Comentarios">
+      <Campo label="Comentarios">
         <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
           placeholder="Describe el problema o incidencia..." rows={4}
           className={inputCls + ' resize-none'}/>
@@ -1099,21 +1098,21 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`❄️ Aire Acondicionado`}
-      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · Activo ${registro.codigo_activo}`}
-      headerColor={abierto ? '#0891B2' : '#166534'}>
+      titulo={`Aire Acondicionado`}
+      subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · Activo ${registro.codigo_activo}`}
+      headerColor={abierto ? '#0B1020' : '#166534'}>
 
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-        {registro.numero_ticket && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🎫 Ticket</span><span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span></div>}
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🏷 Activo</span><span className="text-sm font-semibold text-slate-700">{registro.codigo_activo}</span></div>
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
-        {registro.ubicacion && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📍 Ubicación</span><span className="text-sm text-slate-700">{registro.ubicacion}</span></div>}
-        {registro.area      && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📂 Área</span><span className="text-sm text-slate-700">{registro.area}</span></div>}
-        {registro.capacidad && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🌡 Capacidad</span><span className="text-sm text-slate-700">{registro.capacidad} BTU</span></div>}
-        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+        {registro.numero_ticket && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Ticket</span><span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Activo</span><span className="text-sm font-semibold text-slate-700">{registro.codigo_activo}</span></div>
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.ubicacion && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Ubicación</span><span className="text-sm text-slate-700">{registro.ubicacion}</span></div>}
+        {registro.area      && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Área</span><span className="text-sm text-slate-700">{registro.area}</span></div>}
+        {registro.capacidad && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Capacidad</span><span className="text-sm text-slate-700">{registro.capacidad} BTU</span></div>}
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
       </div>
 
-      <SectionDivider label="💬 Avances" />
+      <SectionDivider label="Avances" />
       {comentarios.length === 0
         ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
         : <div className="space-y-2">
@@ -1134,26 +1133,26 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
             style={{ backgroundColor: '#0891B2' }}>
-            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+            {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
       )}
 
       {abierto && (
         <>
-          <SectionDivider label="✅ Cerrar incidencia" />
+          <SectionDivider label="Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
                 className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
-                ✅ Finalizar incidencia
+                Finalizar incidencia
               </button>
             : <div className="space-y-3">
-                <Campo label="📅 Fecha de cierre">
+                <Campo label="Fecha de cierre">
                   <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
                 </Campo>
                 {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
                 <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
-                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                  {guardandoFin ? 'Guardando...' : 'Cerrar incidencia'}
                 </BtnPrimary>
               </div>
           }
@@ -1162,9 +1161,9 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
 
       {!abierto && registro.fecha_fin && (
         <>
-          <SectionDivider label="✅ Cierre de la incidencia" />
+          <SectionDivider label="Cierre de la incidencia" />
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
           </div>
         </>
       )}
@@ -1180,14 +1179,14 @@ function TarjetaAC({ item, onEditar }) {
         Activo: {item.codigo_activo || '—'}
       </p>
       <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-        {item.area && <span className="font-semibold text-cyan-600">{item.area}</span>}
+        {item.area && <span className="font-semibold text-indigo-600">{item.area}</span>}
         {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
         {item.ubicacion && <span>{item.ubicacion}</span>}
         <span className="text-slate-300">·</span>
         <span>{fmtFecha(item.fecha)}</span>
       </div>
       {item.numero_ticket && (
-        <p className="text-xs text-slate-400 mt-1.5">🎫 {item.numero_ticket}</p>
+        <p className="text-xs text-slate-400 mt-1.5"><Ico e="🎫" /> {item.numero_ticket}</p>
       )}
       {item.comentarios && (
         <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
@@ -1256,18 +1255,18 @@ function ModalUPS({ visible, onClose, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo="🔋 UPS" subtitulo="Nueva incidencia"
-      headerColor="#0F766E"
+      titulo="UPS" subtitulo="Nueva incidencia"
+      headerColor="#0B1020"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#0F766E">
-            {guardando ? 'Guardando...' : '🔋  Registrar incidencia'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+            {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
       }>
 
-      <Campo label="🔎 Buscar UPS">
+      <Campo label="Buscar UPS">
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Nombre o serie del UPS..." className={inputCls}/>
       </Campo>
@@ -1289,17 +1288,17 @@ function ModalUPS({ visible, onClose, onGuardado }) {
 
       {form.ups_id && (
         <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-1.5">
-          <p className="text-xs font-bold text-teal-700 mb-1">🔋 UPS seleccionado</p>
+          <p className="text-xs font-bold text-teal-700 mb-1">UPS seleccionado</p>
           <div className="flex gap-2 text-sm"><span className="text-teal-600 font-semibold w-16">Nombre</span><span className="text-slate-700">{form.ups_nombre}</span></div>
           {form.ups_serie && <div className="flex gap-2 text-sm"><span className="text-teal-600 font-semibold w-16">Serie</span><span className="text-slate-700">{form.ups_serie}</span></div>}
         </div>
       )}
 
-      <Campo label="📅 Fecha">
+      <Campo label="Fecha">
         <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
       </Campo>
 
-      <Campo label="💬 Observaciones">
+      <Campo label="Observaciones">
         <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
           placeholder="Describe el problema o incidencia..." rows={4}
           className={inputCls + ' resize-none'}/>
@@ -1364,18 +1363,18 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`🔋 UPS`}
-      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.ups_nombre || ''}`}
-      headerColor={abierto ? '#0F766E' : '#166534'}>
+      titulo={`UPS`}
+      subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · ${registro.ups_nombre || ''}`}
+      headerColor={abierto ? '#0B1020' : '#166534'}>
 
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🔋 UPS</span><span className="text-sm font-semibold text-slate-700">{registro.ups_nombre}</span></div>
-        {registro.ups_serie && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🔢 Serie</span><span className="text-sm text-slate-700">{registro.ups_serie}</span></div>}
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
-        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">UPS</span><span className="text-sm font-semibold text-slate-700">{registro.ups_nombre}</span></div>
+        {registro.ups_serie && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Serie</span><span className="text-sm text-slate-700">{registro.ups_serie}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
       </div>
 
-      <SectionDivider label="💬 Avances" />
+      <SectionDivider label="Avances" />
       {comentarios.length === 0
         ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
         : <div className="space-y-2">
@@ -1396,26 +1395,26 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
             style={{ backgroundColor: '#0F766E' }}>
-            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+            {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
       )}
 
       {abierto && (
         <>
-          <SectionDivider label="✅ Cerrar incidencia" />
+          <SectionDivider label="Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
                 className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
-                ✅ Finalizar incidencia
+                Finalizar incidencia
               </button>
             : <div className="space-y-3">
-                <Campo label="📅 Fecha de cierre">
+                <Campo label="Fecha de cierre">
                   <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
                 </Campo>
                 {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
                 <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
-                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                  {guardandoFin ? 'Guardando...' : 'Cerrar incidencia'}
                 </BtnPrimary>
               </div>
           }
@@ -1424,9 +1423,9 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
 
       {!abierto && registro.fecha_fin && (
         <>
-          <SectionDivider label="✅ Cierre de la incidencia" />
+          <SectionDivider label="Cierre de la incidencia" />
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
           </div>
         </>
       )}
@@ -1513,18 +1512,18 @@ function ModalImpresora({ visible, onClose, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo="🖨️ Impresoras" subtitulo="Nueva incidencia"
-      headerColor="#C2410C"
+      titulo="Impresoras" subtitulo="Nueva incidencia"
+      headerColor="#0B1020"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#C2410C">
-            {guardando ? 'Guardando...' : '🖨️  Registrar incidencia'}
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+            {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
       }>
 
-      <Campo label="🔎 Buscar impresora">
+      <Campo label="Buscar impresora">
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Modelo, código de activo o ubicación..." className={inputCls}/>
       </Campo>
@@ -1548,17 +1547,17 @@ function ModalImpresora({ visible, onClose, onGuardado }) {
 
       {form.impresora_id && (
         <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 space-y-1.5">
-          <p className="text-xs font-bold text-orange-700 mb-1">🖨️ Impresora seleccionada</p>
+          <p className="text-xs font-bold text-orange-700 mb-1">Impresora seleccionada</p>
           <div className="flex gap-2 text-sm"><span className="text-orange-600 font-semibold w-16">Modelo</span><span className="text-slate-700">{form.impresora_modelo}</span></div>
           {form.impresora_activo && <div className="flex gap-2 text-sm"><span className="text-orange-600 font-semibold w-16">Activo</span><span className="text-slate-700">{form.impresora_activo}</span></div>}
         </div>
       )}
 
-      <Campo label="📅 Fecha">
+      <Campo label="Fecha">
         <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={inputCls}/>
       </Campo>
 
-      <Campo label="💬 Observaciones">
+      <Campo label="Observaciones">
         <textarea value={form.comentarios} onChange={e => set('comentarios')(e.target.value.toUpperCase())}
           placeholder="Describe el problema o incidencia..." rows={4}
           className={inputCls + ' resize-none'}/>
@@ -1623,18 +1622,18 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
 
   return (
     <PanelLateral visible={visible} onClose={onClose}
-      titulo={`🖨️ Impresoras`}
-      subtitulo={`${abierto ? '🔴 Caso abierto' : '✅ Caso cerrado'} · ${registro.impresora_modelo || ''}`}
-      headerColor={abierto ? '#C2410C' : '#166534'}>
+      titulo={`Impresoras`}
+      subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · ${registro.impresora_modelo || ''}`}
+      headerColor={abierto ? '#0B1020' : '#166534'}>
 
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🖨️ Modelo</span><span className="text-sm font-semibold text-slate-700">{registro.impresora_modelo}</span></div>
-        {registro.impresora_activo && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">🏷 Activo</span><span className="text-sm text-slate-700">{registro.impresora_activo}</span></div>}
-        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">📅 Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
-        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">💬 Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Modelo</span><span className="text-sm font-semibold text-slate-700">{registro.impresora_modelo}</span></div>
+        {registro.impresora_activo && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Activo</span><span className="text-sm text-slate-700">{registro.impresora_activo}</span></div>}
+        <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Fecha</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha)}</span></div>
+        {registro.comentarios && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0 mt-0.5">Detalle</span><span className="text-sm text-slate-700">{registro.comentarios}</span></div>}
       </div>
 
-      <SectionDivider label="💬 Avances" />
+      <SectionDivider label="Avances" />
       {comentarios.length === 0
         ? <p className="text-xs text-slate-400 italic text-center py-4 bg-slate-50 rounded-xl border border-slate-200">Sin avances registrados aún</p>
         : <div className="space-y-2">
@@ -1655,26 +1654,26 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
             style={{ backgroundColor: '#C2410C' }}>
-            {guardandoCom ? 'Guardando...' : '➕ Agregar avance'}
+            {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
       )}
 
       {abierto && (
         <>
-          <SectionDivider label="✅ Cerrar incidencia" />
+          <SectionDivider label="Cerrar incidencia" />
           {!modoFinalizar
             ? <button onClick={() => setModoFinalizar(true)}
                 className="w-full py-2.5 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 border-2 border-emerald-300 hover:bg-emerald-100 transition-colors">
-                ✅ Finalizar incidencia
+                Finalizar incidencia
               </button>
             : <div className="space-y-3">
-                <Campo label="📅 Fecha de cierre">
+                <Campo label="Fecha de cierre">
                   <input type="date" value={fechaFin} onChange={e => setFechaFin(e.target.value)} className={inputCls}/>
                 </Campo>
                 {errorFin && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{errorFin}</p>}
                 <BtnPrimary onClick={finalizar} disabled={guardandoFin} color="#166534">
-                  {guardandoFin ? 'Guardando...' : '✅ Cerrar incidencia'}
+                  {guardandoFin ? 'Guardando...' : 'Cerrar incidencia'}
                 </BtnPrimary>
               </div>
           }
@@ -1683,9 +1682,9 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
 
       {!abierto && registro.fecha_fin && (
         <>
-          <SectionDivider label="✅ Cierre de la incidencia" />
+          <SectionDivider label="Cierre de la incidencia" />
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">📅 Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
+            <div className="flex gap-3"><span className="text-xs font-bold text-emerald-600 w-24 shrink-0">Fecha cierre</span><span className="text-sm font-semibold text-slate-700">{fmtFecha(registro.fecha_fin)}</span></div>
           </div>
         </>
       )}
@@ -1829,7 +1828,7 @@ export default function IncidenciasPage() {
           <p className="text-xs text-slate-400 mt-0.5">Energía · Caídas de Red · Equipos Dañados</p>
         </div>
         <button onClick={() => setModalTipo(true)}
-          className="flex items-center gap-2 bg-[#1e3a5f] hover:bg-[#162d4a] text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -1841,19 +1840,19 @@ export default function IncidenciasPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
           <p className="text-2xl font-black text-amber-700">{energiaItems.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">⚡ Cortes energía</p>
+          <p className="text-xs text-slate-500 mt-0.5">Cortes energía</p>
         </div>
         <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4">
           <p className="text-xl font-black text-yellow-700">{fmtMin(totalMinEnergia)}</p>
-          <p className="text-xs text-slate-500 mt-0.5">⏱ Sin energía</p>
+          <p className="text-xs text-slate-500 mt-0.5">Sin energía</p>
         </div>
-        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-violet-700">{equipoItems.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">🔧 Equipos dañados</p>
+        <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <p className="text-2xl font-black text-indigo-700">{equipoItems.length}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Equipos dañados</p>
         </div>
         <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
           <p className="text-2xl font-black text-red-600">{casosAbiertos}</p>
-          <p className="text-xs text-slate-500 mt-0.5">🔴 Casos abiertos</p>
+          <p className="text-xs text-slate-500 mt-0.5">Casos abiertos</p>
         </div>
       </div>
 
@@ -1861,13 +1860,13 @@ export default function IncidenciasPage() {
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
           {[
-            { key: 'todas',   label: '📋 Todas' },
-            { key: 'energia', label: '⚡ Energía' },
-            { key: 'red',     label: '🌐 Red' },
-            { key: 'equipo',  label: '🔧 Equipos' },
-            { key: 'ac',      label: '❄️ A/C' },
-            { key: 'ups',     label: '🔋 UPS' },
-            { key: 'impresora', label: '🖨️ Impresoras' },
+            { key: 'todas',   label: 'Todas' },
+            { key: 'energia', label: 'Energía' },
+            { key: 'red',     label: 'Red' },
+            { key: 'equipo',  label: 'Equipos' },
+            { key: 'ac',      label: 'A/C' },
+            { key: 'ups',     label: 'UPS' },
+            { key: 'impresora', label: 'Impresoras' },
           ].map(t => (
             <button key={t.key} onClick={() => setTabActivo(t.key)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -1898,7 +1897,7 @@ export default function IncidenciasPage() {
       {/* Lista */}
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">⚡</p>
+          <p className="text-4xl mb-3"><Ico e="⚡" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin incidencias</p>
           <p className="text-slate-400 text-xs mt-1">
             {busqueda ? 'Prueba con otros términos' : 'Haz clic en "Nueva incidencia" para registrar'}

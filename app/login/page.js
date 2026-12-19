@@ -94,7 +94,7 @@ export default function LoginPage() {
             </div>
             <div>
               <h1 className="text-white font-bold text-lg sm:text-xl tracking-wide">Soporte Tecnico</h1>
-              <p className="text-green-300 text-xs">Gestión de Activos Fijos</p>
+              <p className="text-indigo-300 text-xs">Gestión de Activos Fijos</p>
             </div>
           </div>
 
@@ -102,7 +102,7 @@ export default function LoginPage() {
             <h2 className="text-white text-2xl sm:text-3xl font-bold leading-tight mb-3">
               Control total de<br />tus activos fijos
             </h2>
-            <p className="text-green-100/80 text-sm leading-relaxed max-w-xs">
+            <p className="text-indigo-100/80 text-sm leading-relaxed max-w-xs">
               Sistema integrado para el registro, seguimiento y gestión de bajas de activos fijos empresariales.
             </p>
           </div>
@@ -133,7 +133,7 @@ export default function LoginPage() {
                     placeholder="nombre de usuario"
                     required
                     autoComplete="username"
-                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-green-500 focus:outline-none"
+                    className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
                 {/* Selector de empresa */}
@@ -141,7 +141,7 @@ export default function LoginPage() {
                   <select
                     value={dominio}
                     onChange={e => setDominio(e.target.value)}
-                    className="w-full appearance-none pl-3 pr-8 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-green-500 focus:outline-none cursor-pointer"
+                    className="w-full appearance-none pl-3 pr-8 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:outline-none cursor-pointer"
                   >
                     {areas.map(a => (
                       <option key={a.nombre} value={dominioDeArea(a.nombre)}>{a.nombre}</option>
@@ -171,7 +171,7 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     required
                     autoComplete="current-password"
-                    className="w-full pl-10 pr-11 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-green-500 focus:outline-none"
+                    className="w-full pl-10 pr-11 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder-gray-400 bg-gray-50 focus:bg-white focus:border-indigo-500 focus:outline-none"
                   />
                   <button type="button" onClick={() => setVerPass(v => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5">
@@ -213,7 +213,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={cargando}
-                className="w-full bg-green-700 hover:bg-green-600 active:bg-green-800 disabled:opacity-60 text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2"
+                className="w-full bg-indigo-700 hover:bg-indigo-600 active:bg-indigo-800 disabled:opacity-60 text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2"
               >
                 {cargando ? (
                   <>

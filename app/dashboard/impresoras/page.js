@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
-const ACCENT  = '#6D28D9';
+const ACCENT  = '#4F46E5';
 const ESTADOS = ['Activo', 'En mantenimiento', 'Fuera de servicio', 'Baja'];
 const VACIO   = {
   activo: '', empresa: '', modelo: '', serie: '',
@@ -10,7 +11,7 @@ const VACIO   = {
 };
 
 const BADGE = {
-  'Activo':             'bg-violet-50 text-violet-700 border-violet-200',
+  'Activo':             'bg-indigo-50 text-indigo-700 border-indigo-200',
   'En mantenimiento':   'bg-amber-50 text-amber-700 border-amber-200',
   'Fuera de servicio':  'bg-red-50 text-red-600 border-red-200',
   'Baja':               'bg-slate-100 text-slate-500 border-slate-300',
@@ -36,7 +37,7 @@ function Campo({ label, value, onChange, placeholder = '', upper = true, optiona
       <input type="text" value={value}
         onChange={e => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         placeholder={placeholder}
-        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-violet-400 focus:outline-none" />
+        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
     </div>
   );
 }
@@ -88,7 +89,7 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
           <div>
-            <h2 className="text-base font-bold text-white">🖨️ {esNuevo ? 'Nueva Impresora' : 'Editar Impresora'}</h2>
+            <h2 className="text-base font-bold text-white"><Ico e="🖨" /> {esNuevo ? 'Nueva Impresora' : 'Editar Impresora'}</h2>
             <p className="text-xs text-white/70 mt-0.5">Registro de equipo de impresión</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -101,29 +102,29 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
         <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
 
-          <Campo label="🔢 Código de activo" value={form.activo} onChange={set('activo')}
+          <Campo label="Código de activo" value={form.activo} onChange={set('activo')}
             placeholder="Ej: 00456" optional />
 
-          <Campo label="🏢 Empresa *" value={form.empresa} onChange={set('empresa')}
+          <Campo label="Empresa *" value={form.empresa} onChange={set('empresa')}
             placeholder="Ej: RICOH, XEROX, CANELLA..." />
 
-          <Campo label="📋 Modelo *" value={form.modelo} onChange={set('modelo')}
+          <Campo label="Modelo *" value={form.modelo} onChange={set('modelo')}
             placeholder="Ej: MP C307" />
 
-          <Campo label="🔖 Serie" value={form.serie} onChange={set('serie')}
+          <Campo label="Serie" value={form.serie} onChange={set('serie')}
             placeholder="Número de serie" optional />
 
-          <Campo label="🖨️ Modelo de tóner" value={form.modelo_toner} onChange={set('modelo_toner')}
+          <Campo label="Modelo de tóner" value={form.modelo_toner} onChange={set('modelo_toner')}
             placeholder="Ej: SP C250DN" optional />
 
-          <Campo label="📍 Ubicación" value={form.ubicacion} onChange={set('ubicacion')}
+          <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')}
             placeholder="Ej: OFICINA CENTRAL, PISO 2" optional />
 
-          <Campo label="🌐 Dirección IP" value={form.ip} onChange={set('ip')}
+          <Campo label="Dirección IP" value={form.ip} onChange={set('ip')}
             placeholder="Ej: 192.168.1.100" upper={false} optional />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">📊 Estado</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">Estado</label>
             <div className="flex flex-wrap gap-2">
               {ESTADOS.map(e => (
                 <button key={e} type="button" onClick={() => set('estado')(e)}
@@ -141,7 +142,7 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
             <button type="submit" disabled={guardando}
               className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-40"
               style={{ background: ACCENT }}>
-              {guardando ? 'Guardando...' : esNuevo ? '🖨️ Registrar impresora' : '💾 Guardar cambios'}
+              {guardando ? 'Guardando...' : esNuevo ? 'Registrar impresora' : 'Guardar cambios'}
             </button>
           </div>
         </form>
@@ -154,14 +155,14 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
 function TarjetaImpresora({ imp, onEditar, onEliminar }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      <div className="h-1.5" style={{ background: ACCENT }} />
+      
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight">🖨️ {imp.modelo || '—'}</p>
+            <p className="font-bold text-slate-800 text-sm leading-tight"><Ico e="🖨" /> {imp.modelo || '—'}</p>
             <p className="text-xs text-slate-500 mt-0.5">{imp.empresa || '—'}</p>
             {imp.activo && (
-              <p className="text-xs font-mono text-violet-700 mt-0.5">#{imp.activo}</p>
+              <p className="text-xs font-mono text-indigo-700 mt-0.5">#{imp.activo}</p>
             )}
           </div>
           <span className={`text-[10px] font-bold border rounded-full px-2.5 py-1 shrink-0 ${BADGE[imp.estado] || BADGE['Baja']}`}>
@@ -170,10 +171,10 @@ function TarjetaImpresora({ imp, onEditar, onEliminar }) {
         </div>
 
         <div className="space-y-1 text-xs text-slate-500 mb-3">
-          {imp.ubicacion    && <p>📍 <span className="font-medium text-slate-700">{imp.ubicacion}</span></p>}
-          {imp.serie        && <p>🔖 Serie: <span className="font-medium text-slate-700">{imp.serie}</span></p>}
-          {imp.modelo_toner && <p>🖨️ Tóner: <span className="font-medium text-slate-700">{imp.modelo_toner}</span></p>}
-          {imp.ip           && <p>🌐 IP: <span className="font-mono font-medium text-slate-700">{imp.ip}</span></p>}
+          {imp.ubicacion    && <p><Ico e="📍" /> <span className="font-medium text-slate-700">{imp.ubicacion}</span></p>}
+          {imp.serie        && <p>Serie: <span className="font-medium text-slate-700">{imp.serie}</span></p>}
+          {imp.modelo_toner && <p>Tóner: <span className="font-medium text-slate-700">{imp.modelo_toner}</span></p>}
+          {imp.ip           && <p>IP: <span className="font-mono font-medium text-slate-700">{imp.ip}</span></p>}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-2.5">
@@ -229,7 +230,7 @@ export default function ImprimorasPage() {
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">🖨️ Inventario de Impresoras</h1>
+          <h1 className="text-xl font-black text-slate-800">Inventario de Impresoras</h1>
           <p className="text-xs text-slate-400 mt-0.5">Equipos de impresión registrados</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
@@ -248,9 +249,9 @@ export default function ImprimorasPage() {
           <p className="text-2xl font-black text-slate-800">{lista.length}</p>
           <p className="text-xs text-slate-500 mt-0.5">Total</p>
         </div>
-        <div className="bg-violet-50 border border-violet-200 rounded-2xl p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-violet-700">{activas}</p>
-          <p className="text-xs text-violet-600 mt-0.5">Activas</p>
+        <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center shadow-sm">
+          <p className="text-2xl font-black text-indigo-700">{activas}</p>
+          <p className="text-xs text-indigo-600 mt-0.5">Activas</p>
         </div>
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center shadow-sm">
           <p className="text-2xl font-black text-blue-700">{conIp}</p>
@@ -294,7 +295,7 @@ export default function ImprimorasPage() {
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">🖨️</p>
+          <p className="text-4xl mb-3"><Ico e="🖨" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin registros de impresoras</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda || filtroEstado || filtroEmp ? 'Prueba con otros filtros' : 'Registra la primera impresora'}</p>
         </div>

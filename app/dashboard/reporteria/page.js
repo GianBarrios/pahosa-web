@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { descargarReporteExcel, descargarReporteMultiHoja } from '../../../lib/generarReporteExcel';
+import Ico from '../../components/Ico';
 
 // ── Encabezados de cada reporte ───────────────────────────────────────────────
 
@@ -207,11 +208,11 @@ function energiaAFila(r, seq) {
 function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando, onDescargar, descargando, breakdown }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className={`h-1.5 ${colorBand}`} />
+      
 
       <div className="p-6">
         <div className="flex items-center gap-3 mb-1">
-          <span className="text-2xl">{icono}</span>
+          <span className="text-2xl"><Ico e={icono} /></span>
           <h2 className="text-lg font-bold text-slate-900">{titulo}</h2>
         </div>
         <p className="text-sm text-slate-500 mb-5 ml-10">{descripcion}</p>
@@ -233,7 +234,7 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
           <div className="flex flex-wrap gap-2 mb-5">
             {breakdown.map(b => (
               <span key={b.label} className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600">
-                <span>{b.emoji}</span>
+                <span><Ico e={b.emoji} /></span>
                 <span>{b.label}</span>
                 <span className="text-slate-400 font-normal">({b.n})</span>
               </span>
@@ -247,7 +248,7 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
         <button
           onClick={onDescargar}
           disabled={cargando || descargando || datos.length === 0}
-          className="w-full flex items-center justify-center gap-2.5 bg-green-700 hover:bg-green-600 active:bg-green-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl py-3 transition-colors shadow-sm"
+          className="w-full flex items-center justify-center gap-2.5 bg-indigo-700 hover:bg-indigo-600 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl py-3 transition-colors shadow-sm"
         >
           {descargando ? (
             <>
@@ -399,7 +400,7 @@ export default function ReporteriaPage() {
   if (verificando) {
     return (
       <div className="flex items-center justify-center h-full">
-        <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+        <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
         </svg>
@@ -410,7 +411,7 @@ export default function ReporteriaPage() {
   return (
     <div className="space-y-0">
       {/* ── Banner ── */}
-      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 py-5">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -420,7 +421,7 @@ export default function ReporteriaPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">Reportería</h1>
-              <p className="text-green-200 text-sm">Exportar registros a Excel</p>
+              <p className="text-indigo-200 text-sm">Exportar registros a Excel</p>
             </div>
           </div>
 
@@ -442,7 +443,7 @@ export default function ReporteriaPage() {
             titulo="Bajas de Activos"
             descripcion="Todos los registros de bajas con diagnóstico, motivo, documentación y estado."
             icono="📋"
-            colorBand="bg-green-600"
+            colorBand="bg-indigo-600"
             datos={bajas}
             cargando={cargandoB}
             onDescargar={descargarBajas}

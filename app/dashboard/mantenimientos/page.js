@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
 /* ── Tipos (igual que móvil) ─────────────────────────────────────────────── */
 const TIPOS_MANT = [
@@ -68,7 +69,7 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
         </svg>
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre o serie..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-emerald-400 focus:outline-none" />
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
       </div>
       {q && (
         resultados.length === 0 ? (
@@ -79,7 +80,7 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
               <button key={u.id} type="button" onClick={() => { onToggle(u.id); setBusqueda(''); }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-emerald-50 hover:border-emerald-300 transition-colors">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-700">🔋 {u.nombre}</p>
+                  <p className="text-sm font-bold text-slate-700"><Ico e="🔋" /> {u.nombre}</p>
                   {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
                 </div>
                 <span className="text-emerald-600 text-lg font-black shrink-0">＋</span>
@@ -100,7 +101,7 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
               <div key={u.id} className="border border-emerald-300 rounded-xl overflow-hidden">
                 <div className="flex items-center gap-3 px-3 py-2.5 bg-emerald-50">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-emerald-700">🔋 {u.nombre}</p>
+                    <p className="text-sm font-bold text-emerald-700"><Ico e="🔋" /> {u.nombre}</p>
                     {u.serie && <p className="text-[11px] text-slate-400">Serie: {u.serie}</p>}
                   </div>
                   <button type="button" onClick={() => onToggle(u.id)}
@@ -111,14 +112,14 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
                     <label className="block text-[10px] font-bold text-emerald-700 mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(u.id, 'fecha', e.target.value)}
-                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none" />
+                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observaciones de este UPS</label>
                     <textarea value={datos.obs} onChange={e => onCampo(u.id, 'obs', e.target.value)}
                       placeholder="Trabajo realizado, notas adicionales..."
                       rows={2}
-                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-emerald-400 focus:outline-none resize-none" />
+                      className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none resize-none" />
                   </div>
                 </div>
               </div>
@@ -156,7 +157,7 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
         </svg>
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por modelo, activo o ubicación..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-violet-400 focus:outline-none" />
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
       </div>
       {q && (
         resultados.length === 0 ? (
@@ -165,14 +166,14 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
             {resultados.map(p => (
               <button key={p.id} type="button" onClick={() => { onToggle(p.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-violet-50 hover:border-violet-300 transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                  <p className="text-sm font-bold text-slate-700"><Ico e="🖨" /> {p.modelo || 'SIN MODELO'}</p>
                   <p className="text-[11px] text-slate-400">
                     {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
                   </p>
                 </div>
-                <span className="text-violet-600 text-lg font-black shrink-0">＋</span>
+                <span className="text-indigo-600 text-lg font-black shrink-0">＋</span>
               </button>
             ))}
           </div>
@@ -187,10 +188,10 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
           {seleccionados.map(p => {
             const datos = impSel[p.id] || { fecha: '', obs: '' };
             return (
-              <div key={p.id} className="border border-violet-300 rounded-xl overflow-hidden">
-                <div className="flex items-center gap-3 px-3 py-2.5 bg-violet-50">
+              <div key={p.id} className="border border-indigo-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-indigo-50">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-violet-700">🖨️ {p.modelo || 'SIN MODELO'}</p>
+                    <p className="text-sm font-bold text-indigo-700"><Ico e="🖨" /> {p.modelo || 'SIN MODELO'}</p>
                     <p className="text-[11px] text-slate-400">
                       {[p.activo ? `Activo: ${p.activo}` : null, p.ubicacion].filter(Boolean).join(' · ') || '—'}
                     </p>
@@ -198,19 +199,19 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
                   <button type="button" onClick={() => onToggle(p.id)}
                     className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
                 </div>
-                <div className="border-t border-violet-200 px-3 pb-2.5 pt-2 bg-violet-50 space-y-2">
+                <div className="border-t border-indigo-200 px-3 pb-2.5 pt-2 bg-indigo-50 space-y-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-violet-700 mb-1">Fecha</label>
+                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(p.id, 'fecha', e.target.value)}
-                      className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none" />
+                      className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-violet-700 mb-1">Observaciones de este equipo</label>
+                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Observaciones de este equipo</label>
                     <textarea value={datos.obs} onChange={e => onCampo(p.id, 'obs', e.target.value)}
                       placeholder="Trabajo realizado, notas adicionales..."
                       rows={2}
-                      className="w-full border border-violet-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-violet-400 focus:outline-none resize-none" />
+                      className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none resize-none" />
                   </div>
                 </div>
               </div>
@@ -247,7 +248,7 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
         </svg>
         <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
           placeholder="Buscar por código de activo..."
-          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-400 focus:outline-none" />
+          className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
       </div>
       {q && (
         resultados.length === 0 ? (
@@ -256,16 +257,16 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1 mb-3">
             {resultados.map(a => (
               <button key={a.id} type="button" onClick={() => { onToggle(a.id); setBusqueda(''); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-cyan-50 hover:border-cyan-300 transition-colors">
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-left border border-slate-200 rounded-xl bg-white hover:bg-indigo-50 hover:border-indigo-300 transition-colors">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-700">
-                    ❄️ {a.activo}
+                    <Ico e="❄" /> {a.activo}
                   </p>
                   <p className="text-[11px] text-slate-400">
                     {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
                   </p>
                 </div>
-                <span className="text-cyan-600 text-lg font-black shrink-0">＋</span>
+                <span className="text-indigo-600 text-lg font-black shrink-0">＋</span>
               </button>
             ))}
           </div>
@@ -280,11 +281,11 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
           {seleccionados.map(a => {
             const datos = acSel[a.id] || { fecha: '', costo: '', gramos: 0 };
             return (
-              <div key={a.id} className="border border-cyan-300 rounded-xl overflow-hidden">
-                <div className="flex items-center gap-3 px-3 py-2.5 bg-cyan-50">
+              <div key={a.id} className="border border-indigo-300 rounded-xl overflow-hidden">
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-indigo-50">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-cyan-700">
-                      ❄️ {a.activo}
+                    <p className="text-sm font-bold text-indigo-700">
+                      <Ico e="❄" /> {a.activo}
                     </p>
                     <p className="text-[11px] text-slate-400">
                       {[a.marca, a.capacidad ? `${a.capacidad} BTU` : null, a.ubicacion].filter(Boolean).join(' · ') || '—'}
@@ -293,35 +294,35 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
                   <button type="button" onClick={() => onToggle(a.id)}
                     className="text-slate-400 hover:text-red-500 text-sm font-black shrink-0 px-1">✕</button>
                 </div>
-                <div className="border-t border-cyan-200 px-3 pb-2.5 pt-2 bg-cyan-50 space-y-2">
+                <div className="border-t border-indigo-200 px-3 pb-2.5 pt-2 bg-indigo-50 space-y-2">
                   {a.cultivo && (
-                    <p className="text-[11px] text-cyan-800">
-                      <span className="font-bold">🌱 Cultivo:</span> {a.cultivo}
+                    <p className="text-[11px] text-indigo-800">
+                      <span className="font-bold">Cultivo:</span> {a.cultivo}
                     </p>
                   )}
                   {a.ubicacion && (
-                    <p className="text-[11px] text-cyan-800">
-                      <span className="font-bold">📍 Finca/Localidad:</span> {a.ubicacion}
+                    <p className="text-[11px] text-indigo-800">
+                      <span className="font-bold">Finca/Localidad:</span> {a.ubicacion}
                     </p>
                   )}
                   <div>
-                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Fecha</label>
+                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(a.id, 'fecha', e.target.value)}
-                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                      className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Costo</label>
+                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Costo</label>
                     <input type="number" min="0" step="0.01" value={datos.costo}
                       onChange={e => onCampo(a.id, 'costo', e.target.value)}
                       placeholder="Ej: 5000"
-                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                      className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-cyan-700 mb-1">Cantidad en gramos</label>
+                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Cantidad en gramos</label>
                     <input type="number" min="0" value={datos.gramos}
                       onChange={e => onCampo(a.id, 'gramos', e.target.value)}
-                      className="w-full border border-cyan-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-cyan-400 focus:outline-none" />
+                      className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                 </div>
               </div>
@@ -558,7 +559,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           style={{ background: tipo.color }}>
           <div>
             <h2 className="text-base font-bold text-white">
-              {tipo.emoji} {esNuevo ? `Nuevo — ${tipo.key}` : `Editar — ${tipo.key}`}
+              <Ico e={tipo.emoji} /> {esNuevo ? `Nuevo — ${tipo.key}` : `Editar — ${tipo.key}`}
             </h2>
             <p className="text-xs text-white/70 mt-0.5">Registro de mantenimiento técnico</p>
           </div>
@@ -574,7 +575,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
 
           {/* Tipo */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">🏷 Tipo de mantenimiento</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">Tipo de mantenimiento</label>
             <div className="grid grid-cols-3 gap-2">
               {TIPOS_MANT.map(t => (
                 <button key={t.key} type="button" onClick={() => set('tipo')(t.key)}
@@ -584,7 +585,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
                       : 'text-slate-600 border-slate-200 bg-slate-50 hover:border-slate-300'
                   }`}
                   style={form.tipo === t.key ? { background: t.color } : {}}>
-                  <span>{t.emoji}</span>
+                  <span><Ico e={t.emoji} /></span>
                   <span>{t.key}</span>
                 </button>
               ))}
@@ -594,7 +595,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Fecha (Aires/UPS/impresoras la manejan por equipo, más abajo) */}
           {!esAires && !esUps && !esImpresora && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
               <input type="date" value={form.fecha} onChange={e => set('fecha')(e.target.value)} className={accentCls} />
             </div>
           )}
@@ -603,7 +604,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {esUps ? (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-2">
-                🔋 UPS{Object.keys(form.ups_sel).length > 0 ? ` (${Object.keys(form.ups_sel).length} seleccionados)` : ' *'}
+                UPS{Object.keys(form.ups_sel).length > 0 ? ` (${Object.keys(form.ups_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorUps upsSel={form.ups_sel} listaUps={listaUps}
                 onToggle={toggleUps} onCampo={setCampoUps} />
@@ -611,7 +612,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           ) : esAires ? (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-2">
-                ❄️ Equipos de A/C{Object.keys(form.ac_sel).length > 0 ? ` (${Object.keys(form.ac_sel).length} seleccionados)` : ' *'}
+                Equipos de A/C{Object.keys(form.ac_sel).length > 0 ? ` (${Object.keys(form.ac_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorAires acSel={form.ac_sel} listaAc={listaAc}
                 onToggle={toggleAc} onCampo={setCampoAc} />
@@ -619,14 +620,14 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           ) : esImpresora ? (
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-2">
-                🖨️ Equipos {tipo.key}{Object.keys(form.imp_sel).length > 0 ? ` (${Object.keys(form.imp_sel).length} seleccionados)` : ' *'}
+                Equipos {tipo.key}{Object.keys(form.imp_sel).length > 0 ? ` (${Object.keys(form.imp_sel).length} seleccionados)` : ' *'}
               </label>
               <MultiSelectorImpresoras tipoKey={form.tipo} impSel={form.imp_sel} listaImpresoras={listaImpresoras}
                 onToggle={toggleImp} onCampo={setCampoImp} />
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">🔢 Cantidad de mantenimientos *</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Cantidad de mantenimientos *</label>
               <input type="number" min="0" value={form.cantidad}
                 onChange={e => set('cantidad')(e.target.value)}
                 placeholder="Ej: 5" className={accentCls} />
@@ -636,7 +637,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Finca (Computadoras no la usa; Aires la toma automáticamente del inventario por equipo) */}
           {!esComputadoras && !esAires && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📍 Finca / Localidad</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Finca / Localidad</label>
               <input type="text" value={form.finca}
                 onChange={e => set('finca')(e.target.value.toUpperCase())}
                 placeholder="Nombre de la finca o localidad" className={accentCls} />
@@ -646,7 +647,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           {/* Observaciones (Computadoras la usa como campo único; UPS, Aires e impresoras usan observación por equipo) */}
           {esComputadoras && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📎 Observaciones</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Observaciones</label>
               <textarea value={form.observaciones} onChange={e => set('observaciones')(e.target.value.toUpperCase())}
                 placeholder="Notas adicionales..." rows={3}
                 className={accentCls + ' resize-none'} />
@@ -658,7 +659,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
             <button type="submit" disabled={guardando}
               className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-40"
               style={{ background: tipo.color }}>
-              {guardando ? 'Guardando...' : esNuevo ? `${tipo.emoji} Registrar mantenimiento` : '💾 Guardar cambios'}
+              {guardando ? 'Guardando...' : esNuevo ? `${tipo.emoji} Registrar mantenimiento` : 'Guardar cambios'}
             </button>
           </div>
         </form>
@@ -778,17 +779,17 @@ function ModalDetalleCelda({ visible, onClose, titulo, tipo, registros, incidenc
           {incidencias.map(r => (
             <div key={`inc_${r.id}`} className="border border-red-200 bg-red-50/60 rounded-xl p-3">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] text-red-500 font-bold">⚠️ INCIDENCIA · {fmtFecha(r.fecha)}</p>
+                <p className="text-[10px] text-red-500 font-bold">INCIDENCIA · {fmtFecha(r.fecha)}</p>
                 <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 border ${
                   r.estado === 'abierto' ? 'bg-red-100 text-red-700 border-red-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 }`}>
-                  {r.estado === 'abierto' ? '🔴 Abierta' : '✅ Cerrada'}
+                  {r.estado === 'abierto' ? 'Abierta' : 'Cerrada'}
                 </span>
               </div>
               {r.comentarios && <p className="text-xs text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-red-100">{r.comentarios}</p>}
               {(avances[r.id] || []).length > 0 && (
                 <div className="mt-2 space-y-1.5">
-                  <p className="text-[10px] font-bold text-red-400 uppercase tracking-wide">💬 Avances</p>
+                  <p className="text-[10px] font-bold text-red-400 uppercase tracking-wide">Avances</p>
                   {avances[r.id].map((c, i) => (
                     <div key={c.id || i} className="bg-white rounded-lg px-2 py-1.5 border border-red-100">
                       <p className="text-xs text-slate-600">{c.comentario}</p>
@@ -804,26 +805,26 @@ function ModalDetalleCelda({ visible, onClose, titulo, tipo, registros, incidenc
             <div key={r.id} className="border border-slate-200 rounded-xl p-3">
               <p className="text-[10px] text-slate-400 font-semibold mb-1">{fmtFecha(r.fecha)}</p>
               {r.descripcion && <p className="text-sm text-slate-700 mb-1">{r.descripcion}</p>}
-              {equipoTextoDe(r) && <p className="text-xs text-slate-500 mb-1">🔧 {equipoTextoDe(r)}</p>}
+              {equipoTextoDe(r) && <p className="text-xs text-slate-500 mb-1"><Ico e="🔧" /> {equipoTextoDe(r)}</p>}
               <div className="flex flex-wrap gap-1.5 mb-1.5">
                 {r.gramos_refrigerante != null && (
-                  <span className="text-[10px] text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5">
-                    🧊 {r.gramos_refrigerante} grs
+                  <span className="text-[10px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5">
+                    <Ico e="🧊" /> {r.gramos_refrigerante} grs
                   </span>
                 )}
                 {r.costo != null && (
                   <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
-                    💰 {r.costo}
+                    <Ico e="💰" /> {r.costo}
                   </span>
                 )}
                 {r.cantidad != null && (
                   <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2 py-0.5">
-                    🔢 {r.cantidad} mantenimiento{r.cantidad !== 1 ? 's' : ''}
+                    <Ico e="🔢" /> {r.cantidad} mantenimiento{r.cantidad !== 1 ? 's' : ''}
                   </span>
                 )}
                 {r.finca && (
                   <span className="text-[10px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
-                    📍 {r.finca}
+                    <Ico e="📍" /> {r.finca}
                   </span>
                 )}
               </div>
@@ -916,7 +917,7 @@ export default function MantenimientosPage() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-black text-slate-800">🔧 Mantenimientos</h1>
+          <h1 className="text-xl font-black text-slate-800">Mantenimientos</h1>
           <p className="text-xs text-slate-400 mt-0.5">Calendario anual de mantenimientos técnicos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
@@ -936,7 +937,7 @@ export default function MantenimientosPage() {
               tipoActivo === t.key ? 'text-white border-transparent shadow-sm' : 'text-slate-600 border-slate-200 bg-white hover:border-slate-300'
             }`}
             style={tipoActivo === t.key ? { background: t.color } : {}}>
-            <span>{t.emoji}</span>
+            <span><Ico e={t.emoji} /></span>
             <span>{t.key}</span>
           </button>
         ))}
@@ -964,7 +965,7 @@ export default function MantenimientosPage() {
       {/* Calendario */}
       {cargando ? <Spinner /> : filas.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">{tipo.emoji}</p>
+          <p className="text-4xl mb-3"><Ico e={tipo.emoji} /></p>
           <p className="text-slate-600 font-bold text-sm">Sin equipos para {tipo.key}</p>
           <p className="text-slate-400 text-xs mt-1">
             {q ? 'Prueba con otra búsqueda' : 'Registra equipos en el inventario correspondiente'}
@@ -1016,22 +1017,22 @@ export default function MantenimientosPage() {
                             <div title={titulo} className="w-full h-8 rounded-md overflow-hidden flex gap-px">
                               <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
                                 className="flex-1 h-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
-                                <span className="text-white text-[10px]">🔧</span>
+                                <span className="text-white text-[10px]"><Ico e="🔧" /></span>
                               </button>
                               <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)}
                                 className="flex-1 h-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors">
-                                <span className="text-white text-[10px]">⚠️</span>
+                                <span className="text-white text-[10px]"><Ico e="⚠" /></span>
                               </button>
                             </div>
                           ) : hayIncidencia ? (
                             <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)} title={titulo}
                               className="w-full h-8 rounded-md flex items-center justify-center bg-red-500 hover:bg-red-600 transition-colors">
-                              <span className="text-white text-[11px]">⚠️</span>
+                              <span className="text-white text-[11px]"><Ico e="⚠" /></span>
                             </button>
                           ) : marcado ? (
                             <button type="button" onClick={() => abrirCelda(fila, mesIdx)} title={titulo}
                               className="w-full h-8 rounded-md flex items-center justify-center bg-blue-500 hover:bg-blue-600 transition-colors">
-                              <span className="text-white text-[11px]">🔧</span>
+                              <span className="text-white text-[11px]"><Ico e="🔧" /></span>
                             </button>
                           ) : (
                             <div className="w-full h-8"/>

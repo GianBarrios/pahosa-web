@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -13,8 +14,8 @@ function s(v) { return v ? String(v).trim() : ''; }
 
 function siNo(val) {
   return val
-    ? '<span style="font-weight:bold;color:#1a5e20;">✓ SI</span>&nbsp;&nbsp;&nbsp;NO'
-    : 'SI&nbsp;&nbsp;&nbsp;<span style="font-weight:bold;color:#1a5e20;">✓ NO</span>';
+    ? '<span style="font-weight:bold;color:#4338CA;">✓ SI</span>&nbsp;&nbsp;&nbsp;NO'
+    : 'SI&nbsp;&nbsp;&nbsp;<span style="font-weight:bold;color:#4338CA;">✓ NO</span>';
 }
 
 // ─── Catálogo de fotos de equipo (mismo catálogo que la app móvil) ────────────
@@ -432,16 +433,16 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
-              <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+              <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" />
               </svg>
             </div>
             <div>
               <h2 className="text-base font-bold text-white">Entrega de Equipo</h2>
-              <p className="text-green-300 text-xs">{fmtFecha(entrega.created_at)}</p>
+              <p className="text-indigo-300 text-xs">{fmtFecha(entrega.created_at)}</p>
             </div>
           </div>
           <button onClick={onCerrar} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
@@ -456,7 +457,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* Datos colaborador */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">
               Datos del Colaborador
             </h3>
             <div className="grid grid-cols-2 gap-3">
@@ -477,7 +478,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* Equipo */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">
               Descripción del Equipo
             </h3>
             <div className="grid grid-cols-2 gap-3">
@@ -534,7 +535,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* Checklist */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">
               Configuración (SI / NO)
             </h3>
             <div className="grid grid-cols-2 gap-1.5">
@@ -549,7 +550,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* OC + Entrega */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">
               Datos de Entrega
             </h3>
             <div className="grid grid-cols-2 gap-3">
@@ -567,7 +568,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
               )}
               <div className="bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">Estado Físico</p>
-                <p className="text-sm font-semibold text-green-700">{s(entrega.estado_fisico) || '—'}</p>
+                <p className="text-sm font-semibold text-indigo-700">{s(entrega.estado_fisico) || '—'}</p>
               </div>
               <div className="bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">Técnico</p>
@@ -590,7 +591,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
 
           {/* Firma */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">
               Firma del Colaborador
             </h3>
             {firmaLocal ? (
@@ -600,13 +601,13 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
                   alt="Firma"
                   className="max-h-24 max-w-full object-contain border border-slate-200 rounded-lg bg-white p-1"
                 />
-                <label className="cursor-pointer text-xs text-green-600 hover:text-green-700 font-medium underline underline-offset-2">
+                <label className="cursor-pointer text-xs text-indigo-600 hover:text-indigo-700 font-medium underline underline-offset-2">
                   {guardandoFirma ? 'Guardando...' : 'Cambiar firma'}
                   <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
                 </label>
               </div>
             ) : (
-              <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-green-400 rounded-xl p-5 transition-colors">
+              <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-5 transition-colors">
                 <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.338-2.32 5.75 5.75 0 011.076 11.095" />
                 </svg>
@@ -652,7 +653,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
                   Cerrar
                 </button>
                 <button onClick={() => onEditar(entrega)}
-                  className="flex items-center gap-2 text-sm font-semibold text-white bg-[#1A6B35] hover:bg-[#145929] px-4 py-2 rounded-xl transition-colors">
+                  className="flex items-center gap-2 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] px-4 py-2 rounded-xl transition-colors">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                   </svg>
@@ -684,16 +685,16 @@ function TarjetaEntrega({ e, onClick }) {
 
   return (
     <div
-      className="bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md hover:border-green-200 transition-all cursor-pointer group"
+      className="bg-white border border-slate-200 rounded-2xl p-4 hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer group"
       onClick={() => onClick(e)}
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-xl shrink-0 group-hover:bg-green-50 group-hover:border-green-200 transition-colors">
-            💻
+          <div className="w-10 h-10 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-xl shrink-0 group-hover:bg-indigo-50 group-hover:border-indigo-200 transition-colors">
+            <Ico e="💻" />
           </div>
           <div>
-            <p className="font-semibold text-slate-800 text-sm leading-tight group-hover:text-green-700 transition-colors">
+            <p className="font-semibold text-slate-800 text-sm leading-tight group-hover:text-indigo-700 transition-colors">
               {s(e.nombre_colaborador) || 'Sin nombre'}
             </p>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -701,7 +702,7 @@ function TarjetaEntrega({ e, onClick }) {
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 rounded-full px-2.5 py-1">
+        <span className="text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-2.5 py-1">
           {s(e.estado_fisico).replace('EQUIPO ', '') || 'NUEVO'}
         </span>
       </div>
@@ -729,11 +730,11 @@ function TarjetaEntrega({ e, onClick }) {
       <div>
         <div className="flex items-center justify-between mb-1">
           <p className="text-[10px] text-slate-400">Configuración</p>
-          <p className="text-[10px] text-green-700 font-semibold">{configurados}/{checklist.length}</p>
+          <p className="text-[10px] text-indigo-700 font-semibold">{configurados}/{checklist.length}</p>
         </div>
         <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className="h-full bg-green-500 rounded-full transition-all"
+            className="h-full bg-indigo-500 rounded-full transition-all"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -914,10 +915,10 @@ export default function EntregasPage() {
   return (
     <div className="min-h-full">
       {/* ── Banner de página ── */}
-      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 py-5">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Entrega de Equipos</h1>
-          <p className="text-green-300 text-sm mt-0.5">Historial de entregas de equipo de cómputo — GAFS-F-236</p>
+          <p className="text-indigo-300 text-sm mt-0.5">Historial de entregas de equipo de cómputo — GAFS-F-236</p>
         </div>
       </div>
 
@@ -934,16 +935,16 @@ export default function EntregasPage() {
             placeholder="Buscar por nombre, equipo, activo, técnico..."
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
           />
         </div>
         <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
-          <span className="text-green-700 font-bold">{filtradas.length}</span>
+          <span className="text-indigo-700 font-bold">{filtradas.length}</span>
           <span>registro{filtradas.length !== 1 ? 's' : ''}</span>
         </div>
         <button
           onClick={cargar}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0"
+          className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-700 rounded-xl text-sm font-medium transition-colors shrink-0"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -965,7 +966,7 @@ export default function EntregasPage() {
         </div>
       ) : filtradas.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-3xl mb-4">📦</div>
+          <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-3xl mb-4"><Ico e="📦" /></div>
           <p className="text-slate-600 font-semibold text-lg mb-2">
             {busqueda ? 'Sin resultados' : 'Sin registros de entrega'}
           </p>
@@ -999,16 +1000,16 @@ export default function EntregasPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                   </svg>
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white">Editar entrega</h2>
-                  <p className="text-green-300 text-xs">{s(editando.no_activo) || s(editando.nombre_colaborador)}</p>
+                  <p className="text-indigo-300 text-xs">{s(editando.no_activo) || s(editando.nombre_colaborador)}</p>
                 </div>
               </div>
               <button onClick={() => setEditando(null)} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
@@ -1024,7 +1025,7 @@ export default function EntregasPage() {
 
                 {/* ── Foto del Equipo ── */}
                 <section>
-                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Foto del Equipo</h3>
+                  <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Foto del Equipo</h3>
 
                   {/* Modelos personalizados */}
                   {modelosCustom.length > 0 && (
@@ -1076,16 +1077,16 @@ export default function EntregasPage() {
                               foto_label:  seleccionada ? null : f.label,
                             }))}
                             className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
-                              seleccionada ? 'border-[#1A6B35] bg-green-50 shadow-md' : 'border-slate-200 bg-white hover:border-green-300 hover:bg-green-50/50'
+                              seleccionada ? 'border-[#4F46E5] bg-indigo-50 shadow-md' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/50'
                             }`}>
                             <div className="w-14 h-14 rounded-lg flex items-center justify-center overflow-hidden">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={f.src} alt={f.label} className="w-full h-full object-contain p-1" />
                             </div>
-                            <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#1A6B35]' : 'text-slate-500'}`}>
+                            <span className={`text-[10px] font-medium text-center leading-tight ${seleccionada ? 'text-[#4F46E5]' : 'text-slate-500'}`}>
                               {f.label}
                             </span>
-                            {seleccionada && <span className="text-[9px] font-bold text-white bg-[#1A6B35] rounded-full px-1.5 py-0.5">✓</span>}
+                            {seleccionada && <span className="text-[9px] font-bold text-white bg-[#4F46E5] rounded-full px-1.5 py-0.5">✓</span>}
                           </button>
                         );
                       })}
@@ -1093,7 +1094,7 @@ export default function EntregasPage() {
                   </div>
 
                   {(editDatos.foto_key || editDatos.foto_imagen) && (
-                    <p className="mt-2 text-xs text-green-700 font-medium">
+                    <p className="mt-2 text-xs text-indigo-700 font-medium">
                       ✓ Seleccionado: {editDatos.foto_label || FOTOS_WEB.find(f => f.key === editDatos.foto_key)?.label}
                     </p>
                   )}
@@ -1101,29 +1102,29 @@ export default function EntregasPage() {
 
                 {/* Colaborador */}
                 <section>
-                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos del Colaborador</h3>
+                  <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Datos del Colaborador</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Nombre del colaborador</label>
                       <input type="text" value={editDatos.nombre_colaborador || ''} onChange={e => setEditDatos(d => ({...d, nombre_colaborador: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Lugar y fecha</label>
                       <input type="text" value={editDatos.lugar_fecha || ''} onChange={e => setEditDatos(d => ({...d, lugar_fecha: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Localidad</label>
                       <input type="text" value={editDatos.localidad || ''} onChange={e => setEditDatos(d => ({...d, localidad: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
                   </div>
                 </section>
 
                 {/* Equipo */}
                 <section>
-                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Descripción del Equipo</h3>
+                  <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Descripción del Equipo</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       ['marca',     'Marca'],
@@ -1134,7 +1135,7 @@ export default function EntregasPage() {
                       <div key={k}>
                         <label className="block text-xs font-medium text-slate-600 mb-1.5">{lbl}</label>
                         <input type="text" value={editDatos[k] || ''} onChange={e => setEditDatos(d => ({...d, [k]: e.target.value}))}
-                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                       </div>
                     ))}
                   </div>
@@ -1142,7 +1143,7 @@ export default function EntregasPage() {
 
                 {/* Hardware */}
                 <section>
-                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Hardware</h3>
+                  <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Hardware</h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {[
                       ['procesador_arquitectura', 'Arquitectura'],
@@ -1155,20 +1156,20 @@ export default function EntregasPage() {
                       <div key={k}>
                         <label className="block text-xs font-medium text-slate-600 mb-1.5">{lbl}</label>
                         <input type="text" value={editDatos[k] || ''} onChange={e => setEditDatos(d => ({...d, [k]: e.target.value}))}
-                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                       </div>
                     ))}
                     <div className="col-span-2 sm:col-span-3">
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">S.O. / Software base</label>
                       <input type="text" value={editDatos.software_so || ''} onChange={e => setEditDatos(d => ({...d, software_so: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
                   </div>
                 </section>
 
                 {/* Checklist */}
                 <section>
-                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Configuración (SI / NO)</h3>
+                  <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-wider border-l-2 border-emerald-500 pl-2 mb-3">Configuración (SI / NO)</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       ['dominio',             'Equipo en Dominio'],
@@ -1187,13 +1188,13 @@ export default function EntregasPage() {
                       ['team_mate',           'Team Mate'],
                       ['office',              'Office 365 / Standard'],
                     ].map(([k, lbl]) => (
-                      <label key={k} className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 cursor-pointer hover:border-green-300 transition-colors">
+                      <label key={k} className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 cursor-pointer hover:border-indigo-300 transition-colors">
                         <span className="text-xs font-medium text-slate-700">{lbl}</span>
                         <div className="relative shrink-0">
                           <input type="checkbox" className="sr-only peer"
                             checked={!!editDatos[k]}
                             onChange={e => setEditDatos(d => ({...d, [k]: e.target.checked}))} />
-                          <div className="w-10 h-5 bg-slate-200 peer-checked:bg-[#1A6B35] rounded-full transition-colors" />
+                          <div className="w-10 h-5 bg-slate-200 peer-checked:bg-[#4F46E5] rounded-full transition-colors" />
                           <div className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5" />
                         </div>
                       </label>
@@ -1203,22 +1204,22 @@ export default function EntregasPage() {
 
                 {/* Datos de entrega */}
                 <section>
-                  <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos de Entrega</h3>
+                  <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Datos de Entrega</h3>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">No. Orden de Compra</label>
                       <input type="text" value={editDatos.no_orden_compra || ''} onChange={e => setEditDatos(d => ({...d, no_orden_compra: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Empresa</label>
                       <input type="text" value={editDatos.empresa || ''} onChange={e => setEditDatos(d => ({...d, empresa: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
                     <div className="col-span-2">
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
                       <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-green-600 focus:outline-none">
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:border-indigo-600 focus:outline-none">
                         {['EQUIPO NUEVO', 'SEMINUEVO', 'REACONDICIONADO', 'USADO'].map(op => (
                           <option key={op}>{op}</option>
                         ))}
@@ -1227,12 +1228,12 @@ export default function EntregasPage() {
                     <div className="col-span-2">
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico en que se entregó</label>
                       <textarea rows={2} value={editDatos.estado_fisico_entrega || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico_entrega: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100 resize-none" />
                     </div>
                     <div className="col-span-2">
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Observaciones</label>
                       <textarea rows={3} value={editDatos.observaciones || ''} onChange={e => setEditDatos(d => ({...d, observaciones: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100 resize-none" />
+                        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100 resize-none" />
                     </div>
                   </div>
                 </section>
@@ -1248,7 +1249,7 @@ export default function EntregasPage() {
                   Cancelar
                 </button>
                 <button type="submit" disabled={guardandoEdit}
-                  className="flex-1 bg-[#1A6B35] hover:bg-[#145929] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                  className="flex-1 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
                   {guardandoEdit ? (
                     <>
                       <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -1257,7 +1258,7 @@ export default function EntregasPage() {
                       </svg>
                       Guardando...
                     </>
-                  ) : '💾  Guardar cambios'}
+                  ) : 'Guardar cambios'}
                 </button>
               </div>
             </form>

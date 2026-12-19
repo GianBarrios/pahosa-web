@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
-const ACCENT = '#0D9488';
+const ACCENT = '#4F46E5';
 const MAX_REGISTROS = 20; // la plantilla solo tiene espacio para 20 filas (13-32)
 
 function registroVacio() {
@@ -137,10 +138,10 @@ function Campo({ label, value, onChange, placeholder = '', textarea, optional })
       </label>
       {textarea ? (
         <textarea value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} rows={3}
-          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-teal-400 focus:outline-none resize-none" />
+          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none resize-none" />
       ) : (
         <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-teal-400 focus:outline-none" />
+          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
       )}
     </div>
   );
@@ -172,7 +173,7 @@ function FilaRegistro({ item, index, onChange, onEliminar, permiteEliminar }) {
             <div key={campo}>
               <p className="text-[10px] text-slate-500 mb-0.5">{label}</p>
               <input type="text" value={item[campo]} onChange={e => set(campo)(e.target.value)}
-                placeholder="0" className="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center bg-white focus:border-teal-400 focus:outline-none" />
+                placeholder="0" className="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center bg-white focus:border-indigo-400 focus:outline-none" />
             </div>
           ))}
         </div>
@@ -247,7 +248,7 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10" style={{ background: ACCENT }}>
           <div>
-            <h2 className="text-base font-bold text-white">🗑️ {esNuevo ? 'Nueva Ficha de Desechos' : 'Editar Ficha de Desechos'}</h2>
+            <h2 className="text-base font-bold text-white"><Ico e="🗑" /> {esNuevo ? 'Nueva Ficha de Desechos' : 'Editar Ficha de Desechos'}</h2>
             <p className="text-xs text-white/70 mt-0.5">Control de Desechos Ordinarios</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -262,8 +263,8 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
 
           <div className="space-y-3">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Datos generales</p>
-            <Campo label="🏢 Empresa *" value={form.empresa} onChange={set('empresa')} placeholder="Ej: Agroservicios el Triunfo" />
-            <Campo label="📍 Área" value={form.area} onChange={set('area')} optional />
+            <Campo label="Empresa *" value={form.empresa} onChange={set('empresa')} placeholder="Ej: Agroservicios el Triunfo" />
+            <Campo label="Área" value={form.area} onChange={set('area')} optional />
           </div>
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
@@ -278,19 +279,19 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
             </button>
           </div>
 
-          <Campo label="🗒️ Observaciones" value={form.observaciones} onChange={set('observaciones')} textarea optional />
+          <Campo label="Observaciones" value={form.observaciones} onChange={set('observaciones')} textarea optional />
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Firmas</p>
-            <Campo label="✍️ Responsable" value={form.responsable} onChange={set('responsable')} optional />
-            <Campo label="✍️ Revisó" value={form.reviso} onChange={set('reviso')} optional />
+            <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} optional />
+            <Campo label="Revisó" value={form.reviso} onChange={set('reviso')} optional />
           </div>
 
           <div className="sticky bottom-0 bg-white border-t border-slate-100 pt-4 pb-2 -mx-6 px-6 mt-4">
             <button type="submit" disabled={guardando}
               className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-40"
               style={{ background: ACCENT }}>
-              {guardando ? 'Guardando...' : esNuevo ? '🗑️ Guardar Ficha' : '💾 Guardar cambios'}
+              {guardando ? 'Guardando...' : esNuevo ? 'Guardar Ficha' : 'Guardar cambios'}
             </button>
           </div>
         </form>
@@ -303,17 +304,17 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
 function TarjetaFicha({ f, onEditar, onEliminar, onDescargar }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      <div className="h-1.5" style={{ background: ACCENT }} />
+      
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight">🗑️ {f.empresa || '—'}</p>
-            {f.area && <p className="text-xs text-slate-500 mt-0.5">📍 {f.area}</p>}
+            <p className="font-bold text-slate-800 text-sm leading-tight"><Ico e="🗑" /> {f.empresa || '—'}</p>
+            {f.area && <p className="text-xs text-slate-500 mt-0.5"><Ico e="📍" /> {f.area}</p>}
           </div>
         </div>
 
         <div className="space-y-1 text-xs text-slate-500 mb-3">
-          <p>📦 {f.registros?.length || 0} registro(s)</p>
+          <p><Ico e="📦" /> {f.registros?.length || 0} registro(s)</p>
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-2.5">
@@ -360,7 +361,7 @@ export default function ControlDesechosPage() {
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">🗑️ Control de Desechos Ordinarios</h1>
+          <h1 className="text-xl font-black text-slate-800">Control de Desechos Ordinarios</h1>
           <p className="text-xs text-slate-400 mt-0.5">Fichas de registro de desechos (GAMS-F-213)</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
@@ -394,7 +395,7 @@ export default function ControlDesechosPage() {
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">🗑️</p>
+          <p className="text-4xl mb-3"><Ico e="🗑" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin fichas de desechos</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda ? 'Prueba con otra búsqueda' : 'Registra la primera ficha'}</p>
         </div>

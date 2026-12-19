@@ -176,7 +176,7 @@ const NAV_GRUPOS = [
   },
   {
     grupo: 'Formatos',
-    color: '#4ADE80',
+    color: '#38BDF8',
     Ico: IcoEntrega,
     items: [
       { href: '/dashboard/bajas',    Ico: IcoBajas,    label: 'Bajas',             soloSupervisor: false },
@@ -250,7 +250,7 @@ function IcoChevronRight({ cls }) {
 
 function Avatar({ nombre, size = 'md' }) {
   const iniciales = (nombre || 'U').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
-  const colores = ['bg-emerald-500','bg-teal-500','bg-cyan-600','bg-sky-600','bg-indigo-500','bg-violet-500'];
+  const colores = ['bg-emerald-500','bg-teal-500','bg-indigo-600','bg-sky-600','bg-indigo-500','bg-indigo-500'];
   const color   = colores[(nombre || 'U').charCodeAt(0) % colores.length];
   const sz      = size === 'sm' ? 'w-8 h-8 text-xs' : 'w-10 h-10 text-sm';
   return (
@@ -408,11 +408,11 @@ export default function DashboardLayout({ children }) {
     return (
       <div className="flex items-center justify-center h-full bg-slate-900">
         <div className="flex flex-col items-center gap-3">
-          <svg className="w-8 h-8 animate-spin text-green-400" viewBox="0 0 24 24" fill="none">
+          <svg className="w-8 h-8 animate-spin text-indigo-400" viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
           </svg>
-          <p className="text-green-400 text-sm font-medium">Cargando...</p>
+          <p className="text-indigo-400 text-sm font-medium">Cargando...</p>
         </div>
       </div>
     );
@@ -435,12 +435,12 @@ export default function DashboardLayout({ children }) {
       >
         <div
           className="flex items-center justify-center w-7 h-7 rounded-lg transition-colors shrink-0"
-          style={activo ? { background: `${accent || '#4ADE80'}30`, color: accent || '#4ADE80' } : undefined}
+          style={activo ? { background: `${accent || '#38BDF8'}30`, color: accent || '#38BDF8' } : undefined}
         >
           <item.Ico cls={`w-[16px] h-[16px] ${!activo ? 'text-slate-400 group-hover:text-white' : ''}`} />
         </div>
         <span className="truncate">{item.label}</span>
-        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full shrink-0" style={{ background: accent || '#4ADE80' }} />}
+        {activo && <div className="ml-auto w-1.5 h-1.5 rounded-full shrink-0" style={{ background: accent || '#38BDF8' }} />}
       </Link>
     );
   }
@@ -458,7 +458,7 @@ export default function DashboardLayout({ children }) {
       >
         <div
           className="flex items-center justify-center w-7 h-7 rounded-lg transition-colors shrink-0"
-          style={activo ? { background: `${accent || '#4ADE80'}30`, color: accent || '#4ADE80' } : undefined}
+          style={activo ? { background: `${accent || '#38BDF8'}30`, color: accent || '#38BDF8' } : undefined}
         >
           <item.Ico cls={`w-[16px] h-[16px] ${!activo ? 'text-slate-400 group-hover:text-white' : ''}`} />
         </div>
@@ -484,8 +484,8 @@ export default function DashboardLayout({ children }) {
         {/* Logo + botón contraer */}
         <div className={`flex items-center h-16 shrink-0 border-b border-white/10 ${sidebarAbierto ? 'justify-between px-4' : 'justify-center px-0'}`}>
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center shrink-0">
-              <IcoDashboard cls="w-[18px] h-[18px] text-green-300" />
+            <div className="w-9 h-9 rounded-xl bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center shrink-0">
+              <IcoDashboard cls="w-[18px] h-[18px] text-indigo-300" />
             </div>
             {sidebarAbierto && (
               <div className="leading-none min-w-0">
@@ -561,8 +561,8 @@ export default function DashboardLayout({ children }) {
         <header className="md:hidden sticky top-0 z-40 sidebar-bg border-b border-white/10 shadow-lg shadow-black/10">
           <div className="h-16 flex items-center justify-between gap-3 px-4">
             <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-green-600/30 border border-green-500/30 flex items-center justify-center shrink-0">
-                <IcoDashboard cls="w-[18px] h-[18px] text-green-300" />
+              <div className="w-9 h-9 rounded-xl bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center shrink-0">
+                <IcoDashboard cls="w-[18px] h-[18px] text-indigo-300" />
               </div>
               <div className="leading-none">
                 <p className="text-white font-bold text-sm tracking-wide">Soporte Tecnico</p>
@@ -597,7 +597,7 @@ export default function DashboardLayout({ children }) {
                       <span className={`inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-1.5 py-0.5 mt-0.5 ${
                         esSupervisor ? 'bg-amber-500/25 text-amber-300 border border-amber-500/30' : 'bg-slate-600/50 text-slate-300 border border-slate-500/30'
                       }`}>
-                        {esSupervisor ? '★ Supervisor' : '⚙ Técnico'}
+                        {esSupervisor ? '★ Supervisor' : 'Técnico'}
                       </span>
                     </div>
                   </div>

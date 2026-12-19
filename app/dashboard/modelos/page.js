@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
-const ACCENT = '#7C3AED';
+const ACCENT = '#4F46E5';
 // Display canvas a 4× el cuadro del PDF (130×100 pt → 520×400 px)
 const CVS_W = 520;
 const CVS_H = 400;
@@ -114,7 +115,7 @@ function Recortador({ onExportado }) {
 
   if (!imgCargada) {
     return (
-      <label className="flex flex-col items-center justify-center w-full border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-violet-400 transition-colors bg-slate-50"
+      <label className="flex flex-col items-center justify-center w-full border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-indigo-400 transition-colors bg-slate-50"
         style={{ aspectRatio: '13/10' }}>
         <input type="file" accept="image/*" className="sr-only"
           onChange={e => cargarImagen(e.target.files?.[0])} />
@@ -156,7 +157,7 @@ function Recortador({ onExportado }) {
         <input type="range" min={minScale} max="10" step="0.01"
           value={scale}
           onChange={e => setScale(parseFloat(e.target.value))}
-          className="flex-1 accent-violet-600" />
+          className="flex-1 accent-indigo-600" />
         <span className="text-xs font-mono text-slate-600 w-12 text-right shrink-0">
           {(scale * 100).toFixed(0)}%
         </span>
@@ -169,7 +170,7 @@ function Recortador({ onExportado }) {
         </button>
         <label className="flex-1 text-center text-xs font-semibold border rounded-xl py-2 cursor-pointer transition-colors"
           style={{ borderColor: ACCENT + '66', color: ACCENT }}>
-          📂 Cambiar imagen
+          Cambiar imagen
           <input type="file" accept="image/*" className="sr-only"
             onChange={e => { setImgCargada(false); setTimeout(() => cargarImagen(e.target.files?.[0]), 50); }} />
         </label>
@@ -221,7 +222,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
           <div>
-            <h2 className="text-base font-bold text-white">🖼 Nuevo modelo de equipo</h2>
+            <h2 className="text-base font-bold text-white">Nuevo modelo de equipo</h2>
             <p className="text-xs text-white/70 mt-0.5">Imagen para el PDF de entrega (130×100 pt)</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -238,30 +239,30 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
 
           {/* Nombre */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">📛 Nombre del modelo *</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5">Nombre del modelo *</label>
             <input
               type="text"
               value={label}
               onChange={e => setLabel(e.target.value.toUpperCase())}
               autoCapitalize="characters"
               placeholder="Ej: DELL LATITUDE 5540"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-violet-500 focus:outline-none"
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
           {/* Imagen */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-semibold text-slate-600">🖼 Imagen del equipo *</label>
+              <label className="block text-xs font-semibold text-slate-600">Imagen del equipo *</label>
               {imagenB64 && (
-                <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">✓ Imagen lista</span>
+                <span className="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-full">✓ Imagen lista</span>
               )}
             </div>
 
             {imagenB64 ? (
               <div className="space-y-2">
-                <div className="border-2 border-green-400 rounded-xl overflow-hidden">
-                  <div className="bg-green-700 px-3 py-1.5">
+                <div className="border-2 border-indigo-400 rounded-xl overflow-hidden">
+                  <div className="bg-indigo-700 px-3 py-1.5">
                     <p className="text-white text-[10px] font-bold">Vista previa — así se verá en el PDF de entrega</p>
                   </div>
                   <div className="p-4 bg-white flex justify-center items-center">
@@ -273,7 +274,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
                 <button type="button" onClick={() => setImagenB64(null)}
                   className="w-full text-xs font-semibold border rounded-xl py-2 transition-colors"
                   style={{ borderColor: ACCENT + '66', color: ACCENT }}>
-                  ✏️ Volver a ajustar imagen
+                  Volver a ajustar imagen
                 </button>
               </div>
             ) : (
@@ -290,7 +291,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
             onClick={guardar}
             className="w-full text-white font-bold rounded-xl py-3 text-sm disabled:opacity-40 transition-opacity"
             style={{ background: ACCENT }}>
-            {guardando ? 'Guardando...' : '🖼 Guardar modelo'}
+            {guardando ? 'Guardando...' : 'Guardar modelo'}
           </button>
         </div>
       </div>
@@ -305,9 +306,9 @@ function TarjetaModelo({ modelo, onEliminar, predefinido }) {
 
   return (
     <div className={`bg-white rounded-2xl border overflow-hidden hover:shadow-md transition-shadow ${
-      predefinido ? 'border-slate-200' : 'border-violet-200 shadow-sm'
+      predefinido ? 'border-slate-200' : 'border-indigo-200 shadow-sm'
     }`}>
-      <div className="h-1" style={{ background: predefinido ? '#cbd5e1' : ACCENT }} />
+      
       <div className="p-3">
         <div className="relative mb-2 rounded-xl overflow-hidden bg-white flex items-center justify-center"
           style={{ aspectRatio: '13/10' }}>
@@ -377,7 +378,7 @@ export default function ModelosPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">🖼 Modelos de Equipo</h1>
+          <h1 className="text-xl font-black text-slate-800">Modelos de Equipo</h1>
           <p className="text-xs text-slate-400 mt-0.5">Catálogo de imágenes para el PDF de entrega</p>
         </div>
         <button onClick={() => setModal(true)}
@@ -407,11 +408,11 @@ export default function ModelosPage() {
       </div>
 
       {/* Info */}
-      <div className="bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3 flex gap-3 items-start">
-        <span className="text-violet-500 text-base mt-0.5">ℹ</span>
+      <div className="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex gap-3 items-start">
+        <span className="text-indigo-500 text-base mt-0.5">ℹ</span>
         <div>
-          <p className="text-xs font-bold text-violet-800">¿Cómo funciona?</p>
-          <p className="text-xs text-violet-700 mt-0.5">
+          <p className="text-xs font-bold text-indigo-800">¿Cómo funciona?</p>
+          <p className="text-xs text-indigo-700 mt-0.5">
             Agrega modelos con sus imágenes recortadas. Al crear una entrega podrás seleccionar el modelo
             y la imagen aparecerá en el cuadro del PDF (<strong>130×100 pt</strong>).
             La herramienta de recorte muestra exactamente esa proporción para que ajustes la imagen perfectamente.
@@ -479,7 +480,7 @@ export default function ModelosPage() {
 
           {predFiltrados.length === 0 && customFiltrados.length === 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-              <p className="text-4xl mb-3">🖼</p>
+              <p className="text-4xl mb-3"><Ico e="🖼" /></p>
               <p className="text-slate-600 font-bold text-sm">Sin modelos</p>
               <p className="text-slate-400 text-xs mt-1">
                 {busqueda ? 'Prueba con otro término' : 'Agrega el primer modelo personalizado'}

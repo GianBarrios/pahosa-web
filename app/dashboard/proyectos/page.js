@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { filtrarPorArea } from '../../../lib/acceso';
+import Ico from '../../components/Ico';
 
 const ESTADOS = ['Iniciado', 'En proceso', 'Pausado', 'Finalizado'];
 const AREAS_RESPALDO = ['Pahosa', 'Alamo'];
@@ -122,9 +123,9 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10 bg-[#312e81]">
+        <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10 bg-[#0B1020]">
           <div>
-            <h2 className="text-base font-bold text-white">📁 {esNuevo ? 'Nuevo proyecto' : 'Editar proyecto'}</h2>
+            <h2 className="text-base font-bold text-white"><Ico e="📁" /> {esNuevo ? 'Nuevo proyecto' : 'Editar proyecto'}</h2>
             <p className="text-xs text-white/70 mt-0.5">Seguimiento de proyectos</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
@@ -138,24 +139,24 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
           {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📌 Nombre del proyecto *</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Nombre del proyecto *</label>
             <input type="text" value={form.nombre} onChange={e => set('nombre')(e.target.value.toUpperCase())}
               placeholder="Nombre del proyecto" className={accentCls} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">📅 Fecha de inicio</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Fecha de inicio</label>
               <input type="date" value={form.fecha_inicio} onChange={e => set('fecha_inicio')(e.target.value)} className={accentCls} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">🏁 Fecha de finalización</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Fecha de finalización</label>
               <input type="date" value={form.fecha_fin} onChange={e => set('fecha_fin')(e.target.value)} className={accentCls} />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">📊 Estado de avance</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">Estado de avance</label>
             <div className="flex flex-wrap gap-2">
               {ESTADOS.map(e => (
                 <button key={e} type="button" onClick={() => set('estado')(e)}
@@ -170,7 +171,7 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">
-              📈 Porcentaje de avance — <span className="font-black text-indigo-600">{form.porcentaje_avance}%</span>
+              Porcentaje de avance — <span className="font-black text-indigo-600">{form.porcentaje_avance}%</span>
             </label>
             <input type="range" min="0" max="100" step="5" value={form.porcentaje_avance}
               onChange={e => set('porcentaje_avance')(e.target.value)}
@@ -178,7 +179,7 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🏷 Área asignada</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Área asignada</label>
             <select value={areas.find(a => a.toUpperCase() === (form.area || '').toUpperCase()) || ''}
               onChange={e => set('area')(e.target.value.toUpperCase())} className={accentCls}>
               {form.area && !areas.some(a => a.toUpperCase() === form.area.toUpperCase())
@@ -189,7 +190,7 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">📝 Notas</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">Notas</label>
             {form.notas.length > 0 && (
               <div className="space-y-2 mb-3">
                 {form.notas.map((n, i) => (
@@ -217,7 +218,7 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
           <div className="sticky bottom-0 bg-white border-t border-slate-100 pt-4 pb-2 -mx-6 px-6 mt-2">
             <button type="submit" disabled={guardando}
               className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-40 bg-indigo-600 hover:bg-indigo-700">
-              {guardando ? 'Guardando...' : esNuevo ? '📁 Registrar proyecto' : '💾 Guardar cambios'}
+              {guardando ? 'Guardando...' : esNuevo ? 'Registrar proyecto' : 'Guardar cambios'}
             </button>
           </div>
         </form>
@@ -234,7 +235,7 @@ function TarjetaProyecto({ proyecto, onEditar, onEliminar }) {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      <div className="h-1.5 bg-indigo-500" />
+      
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-2">
           <p className="font-bold text-slate-800 text-sm leading-tight flex-1 min-w-0">{proyecto.nombre}</p>
@@ -243,12 +244,12 @@ function TarjetaProyecto({ proyecto, onEditar, onEliminar }) {
 
         {atrasado && (
           <p className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-300 rounded-lg px-2.5 py-1 mb-2 inline-flex items-center gap-1">
-            ⛔ ATRASADO
+            ATRASADO
           </p>
         )}
 
         {proyecto.area && (
-          <p className="text-xs text-slate-500 mb-2">🏷 {proyecto.area}</p>
+          <p className="text-xs text-slate-500 mb-2"><Ico e="🏷" /> {proyecto.area}</p>
         )}
 
         {/* Barra de avance */}
@@ -263,8 +264,8 @@ function TarjetaProyecto({ proyecto, onEditar, onEliminar }) {
         </div>
 
         <div className="flex flex-wrap gap-x-3 text-xs text-slate-500 mb-2">
-          <span>📅 Inicio: {fmtFecha(proyecto.fecha_inicio)}</span>
-          <span>🏁 Fin: {fmtFecha(proyecto.fecha_fin)}</span>
+          <span>Inicio: {fmtFecha(proyecto.fecha_inicio)}</span>
+          <span>Fin: {fmtFecha(proyecto.fecha_fin)}</span>
         </div>
 
         {ultimaNota && (
@@ -339,7 +340,7 @@ export default function ProyectosPage() {
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">📁 Proyectos</h1>
+          <h1 className="text-xl font-black text-slate-800">Proyectos</h1>
           <p className="text-xs text-slate-400 mt-0.5">Seguimiento de proyectos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
@@ -390,7 +391,7 @@ export default function ProyectosPage() {
           className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-colors whitespace-nowrap ${
             soloAtrasados ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200 hover:border-red-400'
           }`}>
-          ⛔ Solo atrasados
+          Solo atrasados
         </button>
         {hayFiltro && (
           <button onClick={() => { setBusqueda(''); setFiltroEstado(''); setSoloAtrasados(false); }}
@@ -406,7 +407,7 @@ export default function ProyectosPage() {
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">📁</p>
+          <p className="text-4xl mb-3"><Ico e="📁" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin proyectos</p>
           <p className="text-slate-400 text-xs mt-1">
             {hayFiltro ? 'Prueba con otros filtros' : 'Registra el primer proyecto'}

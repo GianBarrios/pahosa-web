@@ -2,8 +2,10 @@
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { abrirPDF } from '../../../lib/generarPdf';
+import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../../lib/textoEnLineas';
 import { descargarExcel } from '../../../lib/generarExcel';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
+import Ico from '../../components/Ico';
 
 const ESTADOS = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Enviado a Gerencia', 'Entregadas a AF', 'De baja'];
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -98,7 +100,7 @@ const BAJAS_VACIO = {
 
 /* ── Componentes de formulario ── */
 function Campo({ label, value, onChange, multiline, type = 'text', placeholder = '' }) {
-  const base = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-100";
+  const base = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100";
   return (
     <div className="mb-3">
       <label className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
@@ -110,11 +112,43 @@ function Campo({ label, value, onChange, multiline, type = 'text', placeholder =
   );
 }
 
+/* Texto que el formato imprime en renglones: un campo por renglón, con su límite.
+   Guarda el mismo texto de siempre, con un salto de línea entre renglones. */
+function CampoLineas({ label, value, onChange }) {
+  const refs   = useRef([]);
+  const lineas = aLineas(value);
+
+  function cambiar(i, texto) {
+    const { lineas: nuevas, foco } = cambiarLinea(lineas, i, texto);
+    onChange(aTexto(nuevas));
+    if (foco !== i) refs.current[foco]?.focus();
+  }
+
+  return (
+    <div className="mb-3">
+      <p className="block text-xs font-medium text-slate-600 mb-1.5">{label}</p>
+      <div className="border border-slate-300 rounded-xl overflow-hidden divide-y divide-slate-200 bg-white focus-within:border-indigo-600">
+        {lineas.map((linea, i) => (
+          <div key={i} className="flex items-center gap-2 px-3.5">
+            <span className="font-mono text-xs text-slate-400">{i + 1}</span>
+            <input type="text" value={linea} ref={el => { refs.current[i] = el; }}
+              aria-label={`${label}, línea ${i + 1}`}
+              onChange={e => cambiar(i, e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); refs.current[i + 1]?.focus(); } }}
+              className="flex-1 min-w-0 py-2.5 text-sm text-slate-900 bg-transparent focus:outline-none" style={{ boxShadow: 'none' }} />
+            <span className={`font-mono text-[11px] ${linea.length >= MAX_POR_LINEA ? 'text-amber-600' : 'text-slate-400'}`}>{linea.length}/{MAX_POR_LINEA}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Check({ label, value, onChange }) {
   return (
     <label className="flex items-center gap-2.5 mb-2.5 cursor-pointer select-none group">
       <div className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded border-2 flex items-center justify-center transition-colors ${
-        value ? 'bg-green-600 border-green-600' : 'border-slate-300 bg-white group-hover:border-green-400'
+        value ? 'bg-indigo-600 border-indigo-600' : 'border-slate-300 bg-white group-hover:border-indigo-400'
       }`}>
         {value && <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -162,7 +196,7 @@ function FirmaCanvas({ firma, onChange }) {
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, c.width, c.height);
     dibujarGuia(ctx, c.width, c.height);
-    ctx.strokeStyle = '#1a1a2e';
+    ctx.strokeStyle = '#0B1020';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -187,7 +221,7 @@ function FirmaCanvas({ firma, onChange }) {
     const p = getPos(e);
     trazoAct.current = { pts: [p] };
     const ctx = canvasRef.current.getContext('2d');
-    ctx.strokeStyle = '#1a1a2e';
+    ctx.strokeStyle = '#0B1020';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -217,7 +251,7 @@ function FirmaCanvas({ firma, onChange }) {
     off.width  = c.width;
     off.height = c.height;
     const ctx = off.getContext('2d');
-    ctx.strokeStyle = '#1a1a2e';
+    ctx.strokeStyle = '#0B1020';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -254,7 +288,7 @@ function FirmaCanvas({ firma, onChange }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-slate-500 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2.5">
-        ✍️ Firme en el recuadro con el ratón o con el dedo (pantallas táctiles).
+        Firme en el recuadro con el ratón o con el dedo (pantallas táctiles).
       </p>
       <div className="relative border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden bg-white" style={{ height: 200 }}>
         <canvas ref={canvasRef}
@@ -265,11 +299,11 @@ function FirmaCanvas({ firma, onChange }) {
       <div className="flex items-center gap-3">
         <button type="button" onClick={limpiar}
           className="flex-1 py-2 border border-red-200 bg-red-50 text-red-700 rounded-xl text-sm font-bold hover:bg-red-100 transition-colors">
-          🗑 Limpiar
+          Limpiar
         </button>
         {firma && (
           <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-            ✅ Firma capturada
+            Firma capturada
           </span>
         )}
       </div>
@@ -324,21 +358,21 @@ function FotoInput({ label, valor, onChange }) {
   const previewSrc = valor?.preview || valor?.dataUrl || null;
 
   return (
-    <div className="border-2 border-dashed border-slate-200 rounded-2xl p-5 text-center hover:border-green-400 hover:bg-green-50/50 transition-all cursor-pointer group">
+    <div className="border-2 border-dashed border-slate-200 rounded-2xl p-5 text-center hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group">
       <p className="text-xs font-semibold text-slate-500 mb-3">{label}</p>
       {previewSrc ? (
         <div className="relative">
           <img src={previewSrc} alt={label} className="max-h-44 mx-auto rounded-xl object-contain" />
           {subiendo && (
             <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-xl">
-              <svg className="w-6 h-6 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+              <svg className="w-6 h-6 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
               </svg>
             </div>
           )}
           {valor?.driveId && !subiendo && (
-            <span className="absolute top-1 left-1 bg-green-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 shadow">
+            <span className="absolute top-1 left-1 bg-indigo-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 shadow">
               ✓ Drive
             </span>
           )}
@@ -346,17 +380,17 @@ function FotoInput({ label, valor, onChange }) {
             className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold flex items-center justify-center shadow-md">
             ✕
           </button>
-          {errUpload && <p className="text-xs text-amber-600 mt-1">⚠ {errUpload} (guardado como base64)</p>}
+          {errUpload && <p className="text-xs text-amber-600 mt-1"><Ico e="⚠" /> {errUpload} (guardado como base64)</p>}
         </div>
       ) : (
         <label className="cursor-pointer block">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 group-hover:bg-green-100 flex items-center justify-center mx-auto mb-2 transition-colors">
-            <svg className="w-6 h-6 text-slate-400 group-hover:text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <div className="w-12 h-12 rounded-xl bg-slate-100 group-hover:bg-indigo-100 flex items-center justify-center mx-auto mb-2 transition-colors">
+            <svg className="w-6 h-6 text-slate-400 group-hover:text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
             </svg>
           </div>
-          <p className="text-xs text-slate-400 group-hover:text-green-600">Haz clic para seleccionar imagen</p>
+          <p className="text-xs text-slate-400 group-hover:text-indigo-600">Haz clic para seleccionar imagen</p>
           <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
         </label>
       )}
@@ -383,20 +417,20 @@ function TarjetaBaja({ r, onClick }) {
 
   return (
     <div
-      className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-green-200 transition-all cursor-pointer group"
+      className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer group"
       onClick={() => onClick(r)}
     >
       {/* Franja de color superior según estado */}
-      <div className={`h-1 w-full ${cfg.dot}`} />
+      
 
       <div className="p-4">
         {/* Cabecera: ícono + nombre + badge */}
         <div className="flex items-start gap-3 mb-3">
-          <div className="w-9 h-9 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-lg shrink-0 group-hover:bg-green-50 group-hover:border-green-200 transition-colors">
-            🖥️
+          <div className="w-9 h-9 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-lg shrink-0 group-hover:bg-indigo-50 group-hover:border-indigo-200 transition-colors">
+            <Ico e="🖥" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight truncate group-hover:text-green-700 transition-colors">
+            <p className="font-bold text-slate-800 text-sm leading-tight truncate group-hover:text-indigo-700 transition-colors">
               {d.marcaModelo || d.equipo || 'Sin equipo'}
             </p>
             <p className="text-[11px] text-slate-400 mt-0.5">{fecha}</p>
@@ -454,16 +488,16 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
         onClick={e => e.stopPropagation()}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
-              <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+              <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
               </svg>
             </div>
             <div>
               <h2 className="text-base font-bold text-white">Detalle de Baja</h2>
-              <p className="text-green-300 text-xs">{new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'long', year:'numeric' })}</p>
+              <p className="text-indigo-300 text-xs">{new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'long', year:'numeric' })}</p>
             </div>
           </div>
           <button onClick={onCerrar} className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10">
@@ -481,14 +515,14 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
             <BadgeEstado estado={r.estado} />
             {motivoBaja(b) && (
               <span className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-full px-2.5 py-1 font-medium">
-                📋 {motivoBaja(b)}
+                <Ico e="📋" /> {motivoBaja(b)}
               </span>
             )}
           </div>
 
           {/* Responsable */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Responsable del activo</h3>
+            <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-wider border-l-2 border-emerald-500 pl-2 mb-3">Responsable del activo</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2 bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">Nombre</p>
@@ -515,7 +549,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Equipo */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Descripción del equipo</h3>
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Descripción del equipo</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">Código de activo</p>
@@ -554,7 +588,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Diagnóstico */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Diagnóstico técnico</h3>
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Diagnóstico técnico</h3>
             <div className="space-y-2">
               {[
                 ['Descripción de la falla', d.descripcionFalla],
@@ -572,7 +606,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Datos de baja */}
           <section>
-            <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Datos de baja</h3>
+            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Datos de baja</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">N° Compañía</p>
@@ -598,7 +632,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
                 <p className="text-xs text-slate-500 mb-2">Documentos que acompañan</p>
                 <div className="flex flex-wrap gap-1.5">
                   {DOCS_BAJA.filter(([k]) => b[k]).map(([k, lbl]) => (
-                    <span key={k} className="text-[10px] bg-green-100 text-green-800 border border-green-200 rounded-full px-2 py-0.5 font-semibold">✓ {lbl}</span>
+                    <span key={k} className="text-[10px] bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-full px-2 py-0.5 font-semibold">✓ {lbl}</span>
                   ))}
                 </div>
               </div>
@@ -608,7 +642,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           {/* Fotos */}
           {(foto1 || foto2) && (
             <section>
-              <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Fotografías</h3>
+              <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Fotografías</h3>
               <div className="grid grid-cols-2 gap-3">
                 {foto1 && (
                   <div>
@@ -629,7 +663,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           {/* Firma */}
           {b.firma && (
             <section>
-              <h3 className="text-xs font-bold text-green-700 uppercase tracking-wider border-l-2 border-green-500 pl-2 mb-3">Firma</h3>
+              <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Firma</h3>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <img src={b.firma} alt="Firma" className="w-full max-h-32 object-contain p-2 bg-white" />
               </div>
@@ -648,13 +682,13 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           {esSupervisor && (
             <select value={r.estado || 'Pendiente de firmar'} disabled={actualizando === r.id}
               onChange={e => onCambiarEstado(r.id, e.target.value)}
-              className="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:border-green-500 focus:outline-none font-semibold text-slate-700 disabled:opacity-50">
+              className="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:border-indigo-500 focus:outline-none font-semibold text-slate-700 disabled:opacity-50">
               {ESTADOS.filter(e => e !== 'Todos').map(e => <option key={e}>{e}</option>)}
             </select>
           )}
           <div className="flex items-center gap-2 sm:ml-auto">
             <button onClick={() => onEditar(r)}
-              className="flex items-center gap-1.5 bg-[#1A6B35] hover:bg-[#145929] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="flex items-center gap-1.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
               </svg>
@@ -1018,14 +1052,14 @@ export default function BajasPage() {
   return (
     <div className="space-y-0">
       {/* ── Banner de página ── */}
-      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 py-5">
+      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 py-5">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-white">Bajas</h1>
-            <p className="text-green-300 text-sm mt-0.5">Gestión de reportes de baja de activos</p>
+            <p className="text-indigo-300 text-sm mt-0.5">Gestión de reportes de baja de activos</p>
           </div>
           <button onClick={abrirModal}
-            className="flex items-center gap-2 bg-white hover:bg-green-50 text-green-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
+            className="flex items-center gap-2 bg-white hover:bg-indigo-50 text-indigo-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
@@ -1049,20 +1083,19 @@ export default function BajasPage() {
           { emoji:'⏳', titulo:'Pendiente de firmar',valor: pendientes, color:'bg-gradient-to-r from-amber-400 to-orange-500',    bg:'bg-amber-100'   },
           { emoji:'✅', titulo:'Firmadas',            valor: firmadas,   color:'bg-gradient-to-r from-blue-500 to-indigo-600',     bg:'bg-blue-100'    },
           { emoji:'📨', titulo:'Enviado a Gerencia', valor: enGerencia, color:'bg-gradient-to-r from-indigo-500 to-blue-700',     bg:'bg-indigo-100'  },
-          { emoji:'📤', titulo:'Entregadas a AF',     valor: entregadas, color:'bg-gradient-to-r from-purple-500 to-violet-600',   bg:'bg-purple-100'  },
+          { emoji:'📤', titulo:'Entregadas a AF',     valor: entregadas, color:'bg-gradient-to-r from-purple-500 to-indigo-600',   bg:'bg-purple-100'  },
           { emoji:'🔴', titulo:'De baja',             valor: deBaja,     color:'bg-gradient-to-r from-rose-500 to-red-600',        bg:'bg-rose-100'    },
         ];
         return (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {cards.map(c => (
               <div key={c.titulo} className="bg-white rounded-2xl border border-slate-200 shadow p-4 relative overflow-hidden">
-                <div className={`absolute inset-x-0 top-0 h-1.5 ${c.color}`} />
                 <div className="pt-1 flex items-start justify-between">
                   <div>
                     <p className="text-slate-500 text-[10px] font-semibold uppercase tracking-wide leading-tight">{c.titulo}</p>
                     <p className="text-3xl font-bold text-slate-900 mt-1.5">{c.valor}</p>
                   </div>
-                  <div className={`w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center text-xl`}>{c.emoji}</div>
+                  <div className={`w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center text-slate-600 text-xl`}><Ico e={c.emoji} /></div>
                 </div>
               </div>
             ))}
@@ -1080,18 +1113,18 @@ export default function BajasPage() {
             </svg>
             <input type="text" placeholder="Buscar por código, equipo, empresa, técnico..."
               value={busqueda} onChange={e => setBusqueda(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-100" />
+              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
           </div>
           <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-green-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
+            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
             {ESTADOS.map(e => <option key={e}>{e}</option>)}
           </select>
           <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
-            <span className="text-green-700 font-bold">{filtrados.length}</span>
+            <span className="text-indigo-700 font-bold">{filtrados.length}</span>
             <span>registro{filtrados.length !== 1 ? 's' : ''}</span>
           </div>
           <button onClick={cargarRegistros}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0">
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-700 rounded-xl text-sm font-medium transition-colors shrink-0">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
             </svg>
@@ -1104,15 +1137,15 @@ export default function BajasPage() {
           <div className="flex items-center gap-2 flex-1">
             <label className="text-xs font-semibold text-slate-500 shrink-0">Desde</label>
             <input type="date" value={filtroDesde} onChange={e => setFiltroDesde(e.target.value)}
-              className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700" />
+              className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none text-slate-700" />
           </div>
           <div className="flex items-center gap-2 flex-1">
             <label className="text-xs font-semibold text-slate-500 shrink-0">Hasta</label>
             <input type="date" value={filtroHasta} onChange={e => setFiltroHasta(e.target.value)}
-              className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-green-500 focus:outline-none text-slate-700" />
+              className="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none text-slate-700" />
           </div>
           <button onClick={() => { const hoy = fechaHoyISO(); setFiltroDesde(hoy); setFiltroHasta(hoy); }}
-            className="px-4 py-2 bg-white border border-slate-200 hover:border-green-300 text-slate-600 hover:text-green-700 rounded-xl text-sm font-medium transition-colors shrink-0">
+            className="px-4 py-2 bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-700 rounded-xl text-sm font-medium transition-colors shrink-0">
             Hoy
           </button>
           {(filtroDesde || filtroHasta) && (
@@ -1134,7 +1167,7 @@ export default function BajasPage() {
           <select
             value={mesDescarga}
             onChange={e => setMesDescarga(e.target.value)}
-            className="flex-1 border border-emerald-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-emerald-500 focus:outline-none text-slate-700 font-medium min-w-[180px]"
+            className="flex-1 border border-emerald-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none text-slate-700 font-medium min-w-[180px]"
           >
             <option value="">Seleccionar mes...</option>
             {mesesDisponibles.map(mk => {
@@ -1179,7 +1212,7 @@ export default function BajasPage() {
       {cargando ? (
         <div className="flex justify-center py-16 bg-white rounded-2xl border border-slate-300 shadow">
           <div className="flex flex-col items-center gap-3">
-            <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+            <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
             </svg>
@@ -1211,10 +1244,10 @@ export default function BajasPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh] modal-enter border border-slate-300">
             {/* Header oscuro */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0d2818] rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-green-500/20 flex items-center justify-center">
-                  <svg className="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                   </svg>
                 </div>
@@ -1233,13 +1266,13 @@ export default function BajasPage() {
               {tabs.map((t) => (
                 <button key={t.key} onClick={() => setTab(t.key)}
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors relative shrink-0 ${
-                    tab === t.key ? 'text-green-700' : 'text-slate-500 hover:text-slate-700'
+                    tab === t.key ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-700'
                   }`}>
                   <span className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                    tab === t.key ? 'bg-green-600 text-white' : 'bg-slate-300 text-slate-600'
+                    tab === t.key ? 'bg-indigo-600 text-white' : 'bg-slate-300 text-slate-600'
                   }`}>{t.num}</span>
                   {t.label}
-                  {tab === t.key && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-green-600 rounded-t-full" />}
+                  {tab === t.key && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-t-full" />}
                 </button>
               ))}
             </div>
@@ -1305,9 +1338,9 @@ export default function BajasPage() {
                     </div>
 
                     <SeccionH titulo="Diagnóstico" />
-                    <Campo label="Descripción de la Falla" value={diag.descripcionFalla} onChange={v => setDiag(d => ({...d, descripcionFalla:v}))} multiline />
-                    <Campo label="Causa de la Falla" value={diag.causaFalla} onChange={v => setDiag(d => ({...d, causaFalla:v}))} multiline />
-                    <Campo label="Solución" value={diag.solucion} onChange={v => setDiag(d => ({...d, solucion:v}))} multiline />
+                    <CampoLineas label="Descripción de la Falla" value={diag.descripcionFalla} onChange={v => setDiag(d => ({...d, descripcionFalla:v}))} />
+                    <CampoLineas label="Causa de la Falla" value={diag.causaFalla} onChange={v => setDiag(d => ({...d, causaFalla:v}))} />
+                    <CampoLineas label="Solución" value={diag.solucion} onChange={v => setDiag(d => ({...d, solucion:v}))} />
                     <Campo label="Observaciones (Listar SW Licenciado)" value={diag.observaciones} onChange={v => setDiag(d => ({...d, observaciones:v}))} multiline />
                   </>
                 )}
@@ -1341,8 +1374,8 @@ export default function BajasPage() {
                           }))}
                           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold border transition-all ${
                             bajas[campo]
-                              ? 'border-green-700 bg-green-700 text-white shadow-sm'
-                              : 'border-slate-300 text-slate-700 hover:border-green-500 hover:text-green-800 bg-white'
+                              ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm'
+                              : 'border-slate-300 text-slate-700 hover:border-indigo-500 hover:text-indigo-800 bg-white'
                           }`}>
                           <span className={`w-3 h-3 rounded-full border-2 shrink-0 ${
                             bajas[campo] ? 'border-white bg-white/40' : 'border-slate-400'
@@ -1356,8 +1389,8 @@ export default function BajasPage() {
                     <div className="flex gap-6 mb-4 bg-slate-100 border border-slate-300 rounded-xl p-4">
                       {[['SI','procedeSI'],['NO','procedeNO']].map(([lbl, key]) => (
                         <label key={key} className="flex items-center gap-2.5 cursor-pointer">
-                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${bajas[key] ? 'border-green-600' : 'border-slate-300'}`}>
-                            {bajas[key] && <div className="w-2 h-2 rounded-full bg-green-600" />}
+                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${bajas[key] ? 'border-indigo-600' : 'border-slate-300'}`}>
+                            {bajas[key] && <div className="w-2 h-2 rounded-full bg-indigo-600" />}
                           </div>
                           <input type="radio" name="procede" checked={!!bajas[key]}
                             onChange={() => setBajas(b => ({...b, procedeSI: key==='procedeSI', procedeNO: key==='procedeNO'}))}
@@ -1380,8 +1413,8 @@ export default function BajasPage() {
                           onClick={() => setBajas(b => ({...b, estado: b.estado === op ? '' : op}))}
                           className={`rounded-xl px-4 py-2 text-xs font-semibold border transition-all ${
                             bajas.estado === op
-                              ? 'border-green-700 bg-green-700 text-white shadow-sm'
-                              : 'border-slate-300 text-slate-700 hover:border-green-500 hover:text-green-800 bg-white font-medium'
+                              ? 'border-indigo-700 bg-indigo-700 text-white shadow-sm'
+                              : 'border-slate-300 text-slate-700 hover:border-indigo-500 hover:text-indigo-800 bg-white font-medium'
                           }`}>
                           {op}
                         </button>
@@ -1434,7 +1467,7 @@ export default function BajasPage() {
                     Cancelar
                   </button>
                   <button type="button" onClick={() => setTab('baja')}
-                    className="flex-1 bg-green-700 hover:bg-green-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                    className="flex-1 bg-indigo-700 hover:bg-indigo-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
                     Siguiente →
                   </button>
                 </>}
@@ -1444,7 +1477,7 @@ export default function BajasPage() {
                     ← Anterior
                   </button>
                   <button type="button" onClick={() => setTab('fotos')}
-                    className="flex-1 bg-green-700 hover:bg-green-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                    className="flex-1 bg-indigo-700 hover:bg-indigo-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
                     Siguiente →
                   </button>
                 </>}
@@ -1454,7 +1487,7 @@ export default function BajasPage() {
                     ← Anterior
                   </button>
                   <button type="button" onClick={() => setTab('firma')}
-                    className="flex-1 bg-green-700 hover:bg-green-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                    className="flex-1 bg-indigo-700 hover:bg-indigo-600 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
                     Siguiente →
                   </button>
                 </>}
@@ -1464,7 +1497,7 @@ export default function BajasPage() {
                     ← Anterior
                   </button>
                   <button type="submit" disabled={guardando}
-                    className="flex-1 bg-green-700 hover:bg-green-600 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                    className="flex-1 bg-indigo-700 hover:bg-indigo-600 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
                     {guardando ? (
                       <>
                         <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">

@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
+import Ico from '../../components/Ico';
 
 // ── Validación de duplicados ──────────────────────────────────────────────────
 async function verificarDuplicado(tabla, campo, valor, excluirId) {
@@ -58,10 +59,10 @@ function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidd
   return (
     <th className={`text-left px-4 py-3 whitespace-nowrap ${hidden || ''}`}>
       <button ref={btnRef} onClick={abrir} data-col-filter
-        className={`flex items-center gap-1 group transition-colors ${activo ? 'text-cyan-600' : 'text-slate-500 hover:text-slate-800'}`}>
+        className={`flex items-center gap-1 group transition-colors ${activo ? 'text-indigo-600' : 'text-slate-500 hover:text-slate-800'}`}>
         <span className="text-[11px] font-bold uppercase tracking-wide">{label}</span>
         {activo ? (
-          <span className="bg-cyan-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shrink-0">
+          <span className="bg-indigo-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shrink-0">
             {seleccionados.length}
           </span>
         ) : (
@@ -89,7 +90,7 @@ function ColumnFilterTh({ label, campo, datos, getValor, filtros, onChange, hidd
             valoresUnicos.map(val => (
               <label key={val} data-col-filter className="flex items-center gap-2.5 px-3 py-2 hover:bg-slate-50 cursor-pointer">
                 <input type="checkbox" checked={seleccionados.includes(val)} onChange={() => toggle(val)}
-                  className="w-3.5 h-3.5 rounded border-slate-300 accent-cyan-600" />
+                  className="w-3.5 h-3.5 rounded border-slate-300 accent-indigo-600" />
                 <span className="text-xs text-slate-700 truncate max-w-[160px]">{val}</span>
               </label>
             ))
@@ -146,7 +147,7 @@ function applyColFilters(items, filtros, colMap) {
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -157,7 +158,7 @@ function Spinner() {
 function SinDatos({ emoji = '📭', texto, sub }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-      <p className="text-4xl mb-3">{emoji}</p>
+      <p className="text-4xl mb-3"><Ico e={emoji} /></p>
       <p className="text-slate-600 font-bold text-sm">{texto}</p>
       {sub && <p className="text-slate-400 text-xs mt-1">{sub}</p>}
     </div>
@@ -171,7 +172,7 @@ function Campo({ label, value, onChange, placeholder = '', type = 'text', mono =
       <input type={type} value={value}
         onChange={e => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-white focus:border-cyan-500 focus:outline-none ${mono ? 'font-mono' : ''} ${upper ? 'uppercase' : ''}`} />
+        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 bg-white focus:border-indigo-500 focus:outline-none ${mono ? 'font-mono' : ''} ${upper ? 'uppercase' : ''}`} />
     </div>
   );
 }
@@ -184,7 +185,7 @@ function Chips({ label, opciones, valor, onChange }) {
         {opciones.map(o => (
           <button key={o} type="button" onClick={() => onChange(valor === o ? '' : o)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-              valor === o ? 'bg-cyan-600 text-white border-cyan-700' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-cyan-400'
+              valor === o ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-indigo-400'
             }`}>
             {o}
           </button>
@@ -201,7 +202,7 @@ function SelectorCatalogo({ label, value, onChange, opciones }) {
     <div>
       <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
       <select value={coincide ? val : ''} onChange={e => onChange(e.target.value)}
-        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:border-cyan-500 focus:outline-none">
+        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:border-indigo-500 focus:outline-none">
         {coincide
           ? <option value="">Sin ubicación</option>
           : <option value="" disabled>{value || 'Sin ubicación'}</option>}
@@ -216,13 +217,13 @@ function SecLabel({ titulo }) {
 }
 
 function BadgeActivo({ valor }) {
-  return <span className="font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5 text-xs">{valor || '—'}</span>;
+  return <span className="font-mono font-bold text-indigo-700 text-[13px]">{valor || '—'}</span>;
 }
 
 function Acciones({ onEditar, onEliminar }) {
   return (
     <div className="flex items-center gap-2">
-      <button onClick={onEditar} className="text-cyan-600 hover:text-cyan-800 text-xs font-semibold hover:underline">Editar</button>
+      <button onClick={onEditar} className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold hover:underline">Editar</button>
       <span className="text-slate-200">|</span>
       <button onClick={onEliminar} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
     </div>
@@ -238,7 +239,7 @@ function FiltrosActivosBanner({ filtros, onChange }) {
       {activos.map(([campo, vals]) =>
         vals.map(v => (
           <span key={`${campo}-${v}`}
-            className="inline-flex items-center gap-1 bg-cyan-50 border border-cyan-200 text-cyan-700 text-[11px] font-semibold rounded-full px-2.5 py-1">
+            className="inline-flex items-center gap-1 bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-semibold rounded-full px-2.5 py-1">
             {v}
             <button onClick={() => onChange(campo, vals.filter(x => x !== v))} className="hover:text-red-600 ml-0.5 font-bold">✕</button>
           </span>
@@ -256,10 +257,10 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#0d2818] sticky top-0 z-10">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#0B1020] sticky top-0 z-10">
           <div>
             <h2 className="text-base font-bold text-white">{titulo}</h2>
-            <p className="text-xs text-green-300 mt-0.5">Inventario de equipos</p>
+            <p className="text-xs text-indigo-300 mt-0.5">Inventario de equipos</p>
           </div>
           <button onClick={onClose} className="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -272,8 +273,8 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
           {children}
           <div className="sticky bottom-0 bg-white border-t border-slate-200 pt-4 mt-4 -mx-6 px-6 pb-6">
             <button type="submit" disabled={guardando}
-              className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-300 text-white font-bold rounded-xl py-3 text-sm transition-colors">
-              {guardando ? 'Guardando...' : '💾  Guardar cambios'}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold rounded-xl py-3 text-sm transition-colors">
+              {guardando ? 'Guardando...' : 'Guardar cambios'}
             </button>
           </div>
         </form>
@@ -291,7 +292,7 @@ function SearchBar({ busqueda, setBusqueda, placeholder, extra }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
         </svg>
         <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
+          className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-500 focus:outline-none" />
       </div>
       {extra}
       {busqueda && (
@@ -406,7 +407,7 @@ function TabComputo({ perfil }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo equipo
         </button>
@@ -442,7 +443,7 @@ function TabComputo({ perfil }) {
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden xl:table-cell">{r.ip||'—'}</td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell max-w-[140px] truncate">{r.empresa||'—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
-                      {r.estado ? <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5">{r.estado}</span> : '—'}
+                      {r.estado ? <span className={`text-xs font-semibold border rounded-md px-2 py-0.5 ${ESTADO_COLOR[r.estado] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>{r.estado}</span> : '—'}
                     </td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -466,7 +467,7 @@ function TabComputo({ perfil }) {
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>
             <select value={form.estado} onChange={e => set('estado')(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none">
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none">
               {['Nuevo','Activo','Reparación','Proceso de baja','Baja'].map(op => (
                 <option key={op} value={op}>{op}</option>
               ))}
@@ -551,7 +552,7 @@ function TarjetaCapacidad({ items }) {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">🧊 Por capacidad (BTU)</p>
+      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Por capacidad (BTU)</p>
       <div className="flex items-center gap-4">
         <div className="relative w-24 h-24 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops.join(', ')})` }}>
           <div className="absolute inset-[10px] rounded-full bg-white flex flex-col items-center justify-center">
@@ -585,7 +586,7 @@ function TarjetaDesglose({ titulo, emoji, items, campo, etiquetaVacio }) {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">{emoji} {titulo}</p>
+      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3"><Ico e={emoji} /> {titulo}</p>
       {total === 0 ? (
         <p className="text-xs text-slate-400 italic">Sin datos</p>
       ) : (
@@ -676,7 +677,7 @@ function TabAC({ perfil }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} equipo{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo equipo
         </button>
@@ -754,7 +755,7 @@ function TabAC({ perfil }) {
           <Campo label="Refrigerante" value={form.refrigerante} onChange={set('refrigerante')} placeholder="EJ: R-410A" upper />
           <div className="mt-3"><Chips label="Capacidad (BTU)" opciones={CAPS} valor={form.capacidad} onChange={set('capacidad')} /></div>
           {GRS_MAP[form.capacidad] && (
-            <div className="bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-xs text-cyan-700 font-semibold">
+            <div className="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-xs text-indigo-700 font-semibold">
               Refrigerante automático: <strong>{GRS_MAP[form.capacidad]} grs</strong>
             </div>
           )}
@@ -769,7 +770,7 @@ function TabAC({ perfil }) {
 // ══════════════════════════════════════════════════════════════════════════════
 const ANTENA_VACIO = { nombre:'', ubicacion:'', modelo:'', ip:'', tipo:'', contrasena:'' };
 const TIPOS_ANTENA = ['AP','ST','REPETIDORA'];
-const TIPO_COLORS  = { AP:'bg-blue-50 text-blue-700 border-blue-200', ST:'bg-green-50 text-green-700 border-green-200', REPETIDORA:'bg-orange-50 text-orange-700 border-orange-200' };
+const TIPO_COLORS  = { AP:'bg-blue-50 text-blue-700 border-blue-200', ST:'bg-indigo-50 text-indigo-700 border-indigo-200', REPETIDORA:'bg-orange-50 text-orange-700 border-orange-200' };
 
 const COLS_ANTENAS = [
   { label: 'Nombre',      noFiltro: true },
@@ -789,7 +790,7 @@ function CeldaPassword({ valor }) {
         {ver ? valor : '●●●●●●●'}
       </span>
       <button onClick={() => setVer(v => !v)} className="text-slate-400 hover:text-slate-700 text-xs px-1 py-0.5 rounded hover:bg-slate-100">
-        {ver ? '🙈' : '👁️'}
+        <Ico e={ver ? '🙈' : '👁️'} />
       </button>
     </span>
   );
@@ -849,7 +850,7 @@ function TabAntenas() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} antena{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nueva antena
         </button>
@@ -892,16 +893,16 @@ function TabAntenas() {
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">IP</label>
             <input type="text" value={form.ip} onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g,''))} placeholder="192.168.1.1"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-800 bg-white focus:border-cyan-500 focus:outline-none" />
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-800 bg-white focus:border-indigo-500 focus:outline-none" />
           </div>
           <Chips label="Tipo *" opciones={TIPOS_ANTENA} valor={form.tipo} onChange={set('tipo')} />
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
             <div className="relative">
               <input type={form._verPw ? 'text' : 'password'} value={form.contrasena} onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo" autoComplete="off"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono text-slate-800 bg-white focus:border-cyan-500 focus:outline-none" />
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono text-slate-800 bg-white focus:border-indigo-500 focus:outline-none" />
               <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                {form._verPw ? '🙈' : '👁️'}
+                <Ico e={form._verPw ? '🙈' : '👁️'} />
               </button>
             </div>
           </div>
@@ -923,7 +924,7 @@ const COLS_UPS    = [
   { label: 'Antigüedad', campo: 'antiguedad', hidden: 'hidden lg:table-cell' },
   { label: 'Estado',     campo: 'estado',  hidden: 'hidden sm:table-cell' },
 ];
-const ESTADO_COLOR = { 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-slate-100 text-slate-500 border-slate-200' };
+const ESTADO_COLOR = { 'Nuevo':'bg-blue-50 text-blue-700 border-blue-200', 'Reparación':'bg-amber-50 text-amber-700 border-amber-200', 'Proceso de baja':'bg-amber-50 text-amber-700 border-amber-200', 'Activo':'bg-emerald-50 text-emerald-700 border-emerald-200', 'En mantenimiento':'bg-amber-50 text-amber-700 border-amber-200', 'Fuera de servicio':'bg-red-50 text-red-700 border-red-200', 'Baja':'bg-red-50 text-red-700 border-red-200' };
 
 function TabUPS() {
   const [items,     setItems]     = useState([]);
@@ -977,7 +978,7 @@ function TabUPS() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} UPS</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nuevo UPS
         </button>
@@ -996,7 +997,7 @@ function TabUPS() {
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3"><BadgeActivo valor={r.activo} /></td>
-                    <td className="px-4 py-3 font-semibold text-slate-800">🔋 {r.nombre||'—'}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-800"><Ico e="🔋" /> {r.nombre||'—'}</td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 hidden md:table-cell">{r.serie||'—'}</td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell">{r.antiguedad||'—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
@@ -1092,7 +1093,7 @@ function TabImpresoras() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} impresora{filtrados.length !== 1 ? 's' : ''}</p>
-        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+        <button onClick={abrirNuevo} className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
           Nueva impresora
         </button>
@@ -1175,19 +1176,19 @@ export default function InventarioPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Banner con pestañas */}
-      <div className="bg-gradient-to-r from-[#0d2818] to-[#163D25] px-6 pt-5 pb-0">
+      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 pt-5 pb-0">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Inventario</h1>
-          <p className="text-green-300 text-sm mt-0.5">Registro de equipos de activos fijos</p>
+          <p className="text-indigo-300 text-sm mt-0.5">Registro de equipos de activos fijos</p>
           <div className="flex gap-1 mt-4 overflow-x-auto">
             {CATEGORIAS.map(cat => (
               <button key={cat.key} onClick={() => setCategoria(cat.key)}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold whitespace-nowrap rounded-t-xl border-b-2 transition-all ${
                   categoria === cat.key
-                    ? 'bg-white/10 border-green-400 text-white'
-                    : 'border-transparent text-green-300/60 hover:text-white hover:bg-white/5'
+                    ? 'bg-white/10 border-indigo-400 text-white'
+                    : 'border-transparent text-indigo-300/60 hover:text-white hover:bg-white/5'
                 }`}>
-                <span>{cat.emoji}</span>
+                <span><Ico e={cat.emoji} /></span>
                 <span>{cat.label}</span>
               </button>
             ))}

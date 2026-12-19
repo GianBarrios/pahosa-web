@@ -2,8 +2,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import * as XLSX from 'xlsx';
+import Ico from '../../components/Ico';
 
-const ACCENT = '#0EA5E9';
+const ACCENT = '#4F46E5';
 
 const CATEGORIAS = [
   { key: 'torres',  emoji: '🗼', label: 'Torres',     desc: 'Torres de comunicación' },
@@ -26,7 +27,7 @@ function Spinner() {
 function SinDatos({ emoji, texto, sub }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-      <p className="text-4xl mb-3">{emoji}</p>
+      <p className="text-4xl mb-3"><Ico e={emoji} /></p>
       <p className="text-slate-600 font-bold text-sm">{texto}</p>
       {sub && <p className="text-slate-400 text-xs mt-1">{sub}</p>}
     </div>
@@ -42,7 +43,7 @@ function Campo({ label, value, onChange, placeholder = '', optional, mono, type 
       <input type={type} value={value}
         onChange={e => onChange(mono ? e.target.value : e.target.value.toUpperCase())}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-sky-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
+        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
     </div>
   );
 }
@@ -70,7 +71,7 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-md bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10 bg-gradient-to-r from-[#062236] to-[#083354]">
+        <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10 bg-gradient-to-r from-[#062236] to-[#0B1020]">
           <div>
             <h2 className="text-base font-bold text-white">{titulo}</h2>
             <p className="text-xs text-sky-300 mt-0.5">Infraestructura de red</p>
@@ -88,7 +89,7 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
             <button type="submit" disabled={guardando}
               className="w-full text-white font-bold rounded-xl py-3 text-sm disabled:opacity-40"
               style={{ background: ACCENT }}>
-              {guardando ? 'Guardando...' : '💾 Guardar'}
+              {guardando ? 'Guardando...' : 'Guardar'}
             </button>
           </div>
         </form>
@@ -105,7 +106,7 @@ function SearchBar({ busqueda, setBusqueda, placeholder }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-sky-400" />
+          className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-400" />
         {busqueda && (
           <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">✕</button>
         )}
@@ -222,7 +223,7 @@ function TabTorres() {
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800">🗼 {r.finca || '—'}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-800"><Ico e="🗼" /> {r.finca || '—'}</td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell">{r.altura || '—'}</td>
                     <td className="px-4 py-3 text-slate-500 text-xs hidden md:table-cell">{r.ubicacion || '—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell"><BadgeEstado estado={r.estado} /></td>
@@ -242,11 +243,11 @@ function TabTorres() {
       )}
 
       {modal && (
-        <PanelModal titulo={seleccion ? '✏️ Editar Torre' : '🗼 Nueva Torre'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
-          <Campo label="🌿 Finca *"      value={form.finca}    onChange={set('finca')}    placeholder="Ej: FINCA LA ESPERANZA" />
-          <Campo label="📏 Altura"       value={form.altura}   onChange={set('altura')}   placeholder="Ej: 30 METROS" optional />
-          <Campo label="📍 Ubicación"    value={form.ubicacion} onChange={set('ubicacion')} placeholder="Ej: EDIFICIO PRINCIPAL, AZOTEA" optional />
-          <Chips label="📊 Estado" opciones={ESTADOS} valor={form.estado} onChange={set('estado')} />
+        <PanelModal titulo={seleccion ? 'Editar Torre' : 'Nueva Torre'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
+          <Campo label="Finca *"      value={form.finca}    onChange={set('finca')}    placeholder="Ej: FINCA LA ESPERANZA" />
+          <Campo label="Altura"       value={form.altura}   onChange={set('altura')}   placeholder="Ej: 30 METROS" optional />
+          <Campo label="Ubicación"    value={form.ubicacion} onChange={set('ubicacion')} placeholder="Ej: EDIFICIO PRINCIPAL, AZOTEA" optional />
+          <Chips label="Estado" opciones={ESTADOS} valor={form.estado} onChange={set('estado')} />
         </PanelModal>
       )}
     </div>
@@ -264,7 +265,7 @@ const ANTENA_VACIO = {
 const TIPOS_ANTENA = ['AP', 'ST', 'REPETIDORA'];
 const TIPO_COLORS  = {
   AP:         'bg-blue-50 text-blue-700 border-blue-200',
-  ST:         'bg-green-50 text-green-700 border-green-200',
+  ST:         'bg-indigo-50 text-indigo-700 border-indigo-200',
   REPETIDORA: 'bg-orange-50 text-orange-700 border-orange-200',
 };
 
@@ -275,7 +276,7 @@ function CeldaPassword({ valor }) {
     <span className="flex items-center gap-1.5">
       <span className="font-mono text-xs text-slate-700">{ver ? valor : '••••••••'}</span>
       <button type="button" onClick={() => setVer(v => !v)} className="text-slate-400 hover:text-slate-700 text-[11px]">
-        {ver ? '🙈' : '👁️'}
+        <Ico e={ver ? '🙈' : '👁️'} />
       </button>
     </span>
   );
@@ -428,7 +429,7 @@ function TabAntenas() {
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800">📡 {r.ubicacion || '—'}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-800"><Ico e="📡" /> {r.ubicacion || '—'}</td>
                     <td className="px-4 py-3 text-slate-700 text-xs hidden sm:table-cell">{r.nombre || '—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
                       {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{r.tipo}</span> : '—'}
@@ -457,26 +458,26 @@ function TabAntenas() {
       )}
 
       {modal && (
-        <PanelModal titulo={seleccion ? '✏️ Editar Antena' : '📡 Nueva Antena'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
+        <PanelModal titulo={seleccion ? 'Editar Antena' : 'Nueva Antena'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
 
           {/* 1. Ubicación */}
-          <Campo label="📍 Ubicación *" value={form.ubicacion} onChange={set('ubicacion')} placeholder="Ej: FINCA LA ESPERANZA, AZOTEA" />
+          <Campo label="Ubicación *" value={form.ubicacion} onChange={set('ubicacion')} placeholder="Ej: FINCA LA ESPERANZA, AZOTEA" />
 
           {/* 2. Nombre del dispositivo */}
-          <Campo label="📛 Nombre del dispositivo" value={form.nombre} onChange={set('nombre')} placeholder="Ej: AP PRINCIPAL NORTE" optional />
+          <Campo label="Nombre del dispositivo" value={form.nombre} onChange={set('nombre')} placeholder="Ej: AP PRINCIPAL NORTE" optional />
 
           {/* 3. IP — solo números */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🌐 IP <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">IP <span className="text-slate-400 font-normal">(opcional)</span></label>
             <input type="text" inputMode="decimal" value={form.ip}
               onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="192.168.1.1"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono bg-white focus:border-indigo-400 focus:outline-none" />
           </div>
 
           {/* 4. Frecuencia — solo números + MHz automático */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">📶 Frecuencia <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Frecuencia <span className="text-slate-400 font-normal">(opcional)</span></label>
             <div className="flex items-center border border-slate-300 rounded-xl overflow-hidden focus-within:border-sky-400 bg-white">
               <input type="text" inputMode="numeric" value={form.frecuencia}
                 onChange={e => set('frecuencia')(e.target.value.replace(/[^0-9]/g, ''))}
@@ -487,42 +488,42 @@ function TabAntenas() {
           </div>
 
           {/* 5. Coordenada */}
-          <Campo label="🗺️ Coordenada" value={form.coordenada} onChange={set('coordenada')} placeholder="Ej: 14.6349, -90.5069" optional />
+          <Campo label="Coordenada" value={form.coordenada} onChange={set('coordenada')} placeholder="Ej: 14.6349, -90.5069" optional />
 
           {/* 6. Usuario */}
-          <Campo label="👤 Usuario" value={form.usuario} onChange={set('usuario')} placeholder="Ej: ADMIN" optional />
+          <Campo label="Usuario" value={form.usuario} onChange={set('usuario')} placeholder="Ej: ADMIN" optional />
 
           {/* 7. Contraseña */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🔑 Contraseña <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Contraseña <span className="text-slate-400 font-normal">(opcional)</span></label>
             <div className="relative">
               <input type={form._verPw ? 'text' : 'password'} value={form.contrasena}
                 onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo"
                 autoComplete="off"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-sky-400 focus:outline-none" />
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-indigo-400 focus:outline-none" />
               <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm">
-                {form._verPw ? '🙈' : '👁️'}
+                <Ico e={form._verPw ? '🙈' : '👁️'} />
               </button>
             </div>
           </div>
 
           {/* 8. Modelo */}
-          <Campo label="🔧 Modelo" value={form.modelo} onChange={set('modelo')} placeholder="Ej: UBIQUITI UAP-AC-PRO" optional />
+          <Campo label="Modelo" value={form.modelo} onChange={set('modelo')} placeholder="Ej: UBIQUITI UAP-AC-PRO" optional />
 
           {/* 9. Tipo */}
-          <Chips label="📂 Tipo" opciones={TIPOS_ANTENA} valor={form.tipo} onChange={set('tipo')} />
+          <Chips label="Tipo" opciones={TIPOS_ANTENA} valor={form.tipo} onChange={set('tipo')} />
 
           {/* 10. Firmware */}
-          <Campo label="💾 Firmware" value={form.firmware} onChange={set('firmware')} placeholder="Ej: V8.7.11" optional />
+          <Campo label="Firmware" value={form.firmware} onChange={set('firmware')} placeholder="Ej: V8.7.11" optional />
 
           {/* 11. MAC */}
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">🔌 MAC <span className="text-slate-400 font-normal">(opcional)</span></label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">MAC <span className="text-slate-400 font-normal">(opcional)</span></label>
             <input type="text" value={form.mac}
               onChange={e => set('mac')(e.target.value.toUpperCase().replace(/[^0-9A-F:]/g, ''))}
               placeholder="AA:BB:CC:DD:EE:FF"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-sky-400 focus:outline-none" />
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-indigo-400 focus:outline-none" />
           </div>
 
         </PanelModal>
@@ -536,7 +537,7 @@ function TabAntenas() {
 // ══════════════════════════════════════════════════════════════════════════════
 const FUENTE_BADGE = {
   'Cómputo':   'bg-blue-50 text-blue-700 border-blue-200',
-  'Antena':    'bg-green-50 text-green-700 border-green-200',
+  'Antena':    'bg-indigo-50 text-indigo-700 border-indigo-200',
   'Impresora': 'bg-purple-50 text-purple-700 border-purple-200',
 };
 
@@ -629,7 +630,7 @@ function TabIPs() {
           </svg>
           <input type="text" placeholder="Buscar IP, nombre, activo, MAC..." value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-sky-400" />
+            className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-400" />
           {busqueda && (
             <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">✕</button>
           )}
@@ -696,7 +697,7 @@ export default function InfraestructuraPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Banner con pestañas — mismo estilo que Inventario */}
-      <div className="bg-gradient-to-r from-[#062236] to-[#083354] px-6 pt-5 pb-0">
+      <div className="bg-gradient-to-r from-[#062236] to-[#0B1020] px-6 pt-5 pb-0">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-xl font-bold text-white">Infraestructura</h1>
           <p className="text-sky-300 text-sm mt-0.5">Torres · Antenas · IPs en uso</p>
@@ -708,7 +709,7 @@ export default function InfraestructuraPage() {
                     ? 'bg-white/10 border-sky-400 text-white'
                     : 'border-transparent text-sky-300/60 hover:text-white hover:bg-white/5'
                 }`}>
-                <span>{cat.emoji}</span>
+                <span><Ico e={cat.emoji} /></span>
                 <span>{cat.label}</span>
               </button>
             ))}

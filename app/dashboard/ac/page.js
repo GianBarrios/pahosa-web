@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 const AREAS     = ['AGRICOLA', 'EXTRACTORA', 'TALLER'];
@@ -25,7 +26,7 @@ const ESTADO_CAP = { 'Abierta':'bg-amber-100 text-amber-800', 'Resuelta':'bg-eme
 function Spinner() {
   return (
     <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-green-600" viewBox="0 0 24 24" fill="none">
+      <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -38,7 +39,7 @@ function Campo({ label, value, onChange, placeholder = '', type = 'text' }) {
     <div>
       <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
       <input type={type} value={value} onChange={e => onChange(e.target.value.toUpperCase())} placeholder={placeholder}
-        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 uppercase placeholder-slate-400 bg-white focus:border-cyan-500 focus:outline-none" />
+        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 uppercase placeholder-slate-400 bg-white focus:border-indigo-500 focus:outline-none" />
     </div>
   );
 }
@@ -52,8 +53,8 @@ function Selector({ label, opciones, valor, onChange }) {
           <button key={o} type="button" onClick={() => onChange(valor === o ? '' : o)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
               valor === o
-                ? 'bg-cyan-600 text-white border-cyan-700'
-                : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-cyan-400'
+                ? 'bg-indigo-600 text-white border-indigo-700'
+                : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-indigo-400'
             }`}>
             {o}
           </button>
@@ -117,10 +118,10 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
     <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#0d2818] sticky top-0 z-10">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#0B1020] sticky top-0 z-10">
           <div>
             <h2 className="text-base font-bold text-white">{esNuevo ? 'Nuevo Aire A/C' : 'Editar Equipo'}</h2>
-            <p className="text-xs text-green-300 mt-0.5">Inventario de Aire Acondicionado</p>
+            <p className="text-xs text-indigo-300 mt-0.5">Inventario de Aire Acondicionado</p>
           </div>
           <button onClick={onClose} className="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -183,7 +184,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
               <Selector label="Capacidad (BTU)" opciones={CAPACIDADES} valor={form.capacidad} onChange={set('capacidad')} />
             </div>
             {grs > 0 && (
-              <div className="mt-3 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-xs text-cyan-700 font-semibold">
+              <div className="mt-3 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-xs text-indigo-700 font-semibold">
                 Refrigerante automático: <strong>{grs} grs</strong>
               </div>
             )}
@@ -191,8 +192,8 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
 
           <div className="sticky bottom-0 bg-white border-t border-slate-200 pt-4 mt-4 -mx-6 px-6 pb-6">
             <button type="submit" disabled={guardando}
-              className="w-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-300 text-white font-bold rounded-xl py-3 text-sm transition-colors">
-              {guardando ? 'Guardando...' : esNuevo ? '➕  Guardar equipo' : '💾  Guardar cambios'}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold rounded-xl py-3 text-sm transition-colors">
+              {guardando ? 'Guardando...' : esNuevo ? 'Guardar equipo' : 'Guardar cambios'}
             </button>
           </div>
         </form>
@@ -252,7 +253,7 @@ export default function AcPage() {
           <p className="text-xs text-slate-400 mt-0.5">Inventario de equipos de A/C · {registros.length} registros</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -268,15 +269,15 @@ export default function AcPage() {
           </svg>
           <input type="text" placeholder="Buscar activo, N° orden, marca, empresa, ubicación..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-cyan-500 focus:outline-none" />
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
         <select value={filtroArea} onChange={e => setFiltroArea(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[140px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[140px] text-slate-700">
           <option value="">Todas las áreas</option>
           {AREAS.map(a => <option key={a}>{a}</option>)}
         </select>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-cyan-500 focus:outline-none min-w-[130px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[130px] text-slate-700">
           <option value="">Todos los estados</option>
           <option value="Activo">Activo</option>
           <option value="De baja">De baja</option>
@@ -297,7 +298,7 @@ export default function AcPage() {
       {/* Tabla */}
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3">❄️</p>
+          <p className="text-4xl mb-3"><Ico e="❄" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin registros</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda || filtroArea || filtroEstado ? 'Prueba con otros filtros' : 'Agrega el primer equipo de A/C'}</p>
         </div>
@@ -323,7 +324,7 @@ export default function AcPage() {
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3">
-                      <span className="font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
+                      <span className="font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
@@ -354,7 +355,7 @@ export default function AcPage() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button onClick={() => { setSeleccion(r); setModal(true); }}
-                          className="text-cyan-600 hover:text-cyan-800 text-xs font-semibold hover:underline">Editar</button>
+                          className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold hover:underline">Editar</button>
                         <span className="text-slate-200">|</span>
                         <button onClick={() => eliminar(r.id)}
                           className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>

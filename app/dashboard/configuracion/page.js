@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
+import Ico from '../../components/Ico';
 
 function Spinner() {
   return (
@@ -75,10 +76,10 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder,
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className="h-1.5" style={{ background: color }} />
+      
       <div className="p-5">
         <div className="flex items-center gap-2.5 mb-1">
-          <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style={{ background: `${color}22` }}>{emoji}</span>
+          <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style={{ background: `${color}22` }}><Ico e={emoji} /></span>
           <div>
             <h2 className="text-sm font-bold text-slate-800">{titulo}</h2>
             <p className="text-xs text-slate-400">{descripcion}</p>
@@ -147,7 +148,7 @@ export default function ConfiguracionPage() {
   return (
     <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
       <div>
-        <h1 className="text-xl font-black text-slate-800">⚙️ Configuración</h1>
+        <h1 className="text-xl font-black text-slate-800">Configuración</h1>
         <p className="text-xs text-slate-400 mt-0.5">Ajustes generales del sistema</p>
       </div>
 
