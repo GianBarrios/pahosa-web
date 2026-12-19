@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
+import { Metricas, Estado, Tabla } from '../../components/Consola';
 
 /* ─────────────────────────────────────────────
    HELPERS
@@ -91,8 +92,8 @@ const TIPOS_INCIDENCIA = [
 ───────────────────────────────────────────── */
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
-      <svg className="w-8 h-8 animate-spin text-[#0B1020]" viewBox="0 0 24 24" fill="none">
+    <div className="flex justify-center py-12">
+      <svg className="w-8 h-8 animate-spin text-[#14181d]" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
       </svg>
@@ -101,11 +102,11 @@ function Spinner() {
 }
 
 /* Panel lateral (equivalente al bottom-sheet del móvil) */
-function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#0B1020', children, footer }) {
+function PanelLateral({ visible, onClose, titulo, subtitulo, headerColor = '#14181d', children, footer }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose}/>
+      <div className="absolute inset-0 bg-slate-950/50" onClick={onClose}/>
       <div className="relative w-full max-w-lg bg-white h-full flex flex-col shadow-2xl">
         <div className="px-6 py-4 border-b border-white/10 shrink-0" style={{ backgroundColor: headerColor }}>
           <div className="flex items-center justify-between">
@@ -138,19 +139,19 @@ function Campo({ label, children }) {
     </div>
   );
 }
-const inputCls = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:border-blue-400 focus:outline-none placeholder-slate-400";
+const inputCls = "w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 bg-white focus:border-blue-400 focus:outline-none placeholder-slate-400";
 
 function SectionDivider({ label }) {
   return (
     <div className="flex items-center gap-3 my-1">
       <div className="flex-1 h-px bg-slate-200"/>
-      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{label}</span>
+      <span className="text-[11px] font-bold text-slate-400">{label}</span>
       <div className="flex-1 h-px bg-slate-200"/>
     </div>
   );
 }
 
-function BtnPrimary({ onClick, disabled, color = '#0B1020', children }) {
+function BtnPrimary({ onClick, disabled, color = '#14181d', children }) {
   return (
     <button onClick={onClick} disabled={disabled}
       className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-50"
@@ -167,28 +168,26 @@ function ModalTipoSelector({ visible, onClose, onSelect }) {
   if (!visible) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose}/>
+      <div className="absolute inset-0 bg-slate-950/50" onClick={onClose}/>
       <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-        <div className="px-6 py-4" style={{ backgroundColor: '#0B1020' }}>
+        <div className="px-6 py-4" style={{ backgroundColor: '#14181d' }}>
           <h2 className="text-base font-bold text-white">Nueva Incidencia</h2>
           <p className="text-xs text-white/60 mt-0.5">Selecciona el tipo de incidencia</p>
         </div>
-        <div className="p-4 space-y-3">
+        <div className="divide-y divide-slate-100">
           {TIPOS_INCIDENCIA.map(t => (
             <button key={t.key} onClick={() => onSelect(t.key)}
-              className="w-full flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all hover:shadow-md active:scale-[0.99]"
-              style={{ backgroundColor: t.bg, borderColor: t.borde }}>
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"
-                style={{ backgroundColor: t.borde }}><Ico e={t.emoji} /></div>
+              className="w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-indigo-50">
+              <span className="text-lg text-slate-500 shrink-0"><Ico e={t.emoji} /></span>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm" style={{ color: t.color }}>{t.label}</p>
+                <p className="font-medium text-sm text-slate-900">{t.label}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{t.desc}</p>
               </div>
               <span className="text-slate-300 text-2xl font-light">›</span>
             </button>
           ))}
         </div>
-        <div className="px-4 pb-4">
+        <div className="px-4 py-2 border-t border-slate-200">
           <button onClick={onClose} className="w-full text-xs text-slate-400 hover:text-slate-600 py-2 transition-colors">
             Cancelar
           </button>
@@ -258,11 +257,11 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`${esNuevo ? 'Nueva incidencia' : 'Editar incidencia'}`}
-      subtitulo="Energía Eléctrica" headerColor="#0B1020"
+      subtitulo="Energía Eléctrica" headerColor="#14181d"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#1c5fb0">
             {guardando ? 'Guardando...' : esNuevo ? 'Registrar incidencia' : 'Guardar cambios'}
           </BtnPrimary>
         </div>
@@ -288,7 +287,7 @@ function ModalEnergia({ visible, onClose, registro, onGuardado }) {
         </Campo>
       </div>
       {minEnergia !== null && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 flex items-center gap-2">
           <span><Ico e="⚡" /></span>
           <span className="text-sm text-amber-800">Duración corte energía: <strong>{fmtMin(minEnergia)}</strong></span>
         </div>
@@ -383,11 +382,11 @@ function ModalRed({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="Caída de Red" subtitulo="Nueva incidencia de conectividad"
-      headerColor="#0B1020"
+      headerColor="#14181d"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#1c5fb0">
             {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -493,7 +492,7 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`${abierto ? 'Caída de Red' : 'Incidencia cerrada'}`}
       subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · ${registro.tipo === 'starlink' ? 'Starlink' : 'Claro'}`}
-      headerColor={abierto ? '#0B1020' : '#166534'}>
+      headerColor={abierto ? '#14181d' : '#166534'}>
 
       {/* Info del caso */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
@@ -517,7 +516,7 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
             {comentarios.map((c, i) => (
               <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+                <p className="text-[11px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -531,7 +530,7 @@ function ModalFinalizarRed({ visible, onClose, registro, onGuardado }) {
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#1E40AF' }}>
+            style={{ backgroundColor: '#1c5fb0' }}>
             {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
@@ -624,11 +623,11 @@ function ModalEquipo({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="Equipo Dañado" subtitulo="Abrir nuevo caso"
-      headerColor="#0B1020"
+      headerColor="#14181d"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#1c5fb0">
             {guardando ? 'Guardando...' : 'Abrir caso'}
           </BtnPrimary>
         </div>
@@ -741,7 +740,7 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`${EQUIPO_LABELS[registro.equipo] || registro.equipo}`}
       subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'}${registro.tipo_dano ? `  ·  ${DANO_LABELS[registro.tipo_dano]}` : ''}`}
-      headerColor={abierto ? '#0B1020' : '#166534'}>
+      headerColor={abierto ? '#14181d' : '#166534'}>
 
       {/* Info */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
@@ -758,7 +757,7 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
             {comentarios.map((c, i) => (
               <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+                <p className="text-[11px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -772,7 +771,7 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#6D28D9' }}>
+            style={{ backgroundColor: '#1c5fb0' }}>
             {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
@@ -819,113 +818,50 @@ function ModalVerEquipo({ visible, onClose, registro, onGuardado }) {
 }
 
 /* ─────────────────────────────────────────────
-   TARJETAS
+   LISTADO
 ───────────────────────────────────────────── */
-/* Ficha base: ícono y categoría arriba, estado a la derecha y datos debajo.
-   Mismo formato que las tarjetas de la app móvil. */
-function TarjetaBase({ color, emoji, label, abierto, textoAbierto = 'Abierto', textoCerrado = 'Cerrado', onClick, children }) {
-  return (
-    <div onClick={onClick}
-      className="bg-white rounded-xl border border-slate-200 p-4 hover:border-indigo-300 transition-colors cursor-pointer">
-      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0"
-            style={{ backgroundColor: `${color}14`, color }}><Ico e={emoji} /></span>
-          <span className="text-[13px] font-semibold text-slate-600 truncate">{label}</span>
-        </div>
-        {abierto !== undefined && (
-          <span className={`shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold rounded-md px-2 py-0.5 ${
-            abierto ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
-          }`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${abierto ? 'bg-red-500' : 'bg-emerald-500'}`}/>
-            {abierto ? textoAbierto : textoCerrado}
-          </span>
-        )}
-      </div>
-      {children}
-    </div>
-  );
+const juntar = (...partes) => partes.filter(Boolean).join(' · ');
+
+/* Lleva cada tipo de incidencia a las mismas columnas */
+function filaIncidencia(i) {
+  switch (i._tipo) {
+    case 'red': return {
+      tipo: 'Red', elemento: i.tipo === 'starlink' ? 'Starlink' : 'Claro', referencia: i.numero_ticket && `Ticket ${i.numero_ticket}`,
+      detalle: juntar(i.hora_inicio && `Inicio ${fmt12h(i.hora_inicio)}`, i.estado !== 'abierto' && i.hora_fin && `Cierre ${fmt12h(i.hora_fin)}`),
+      fecha: i.fecha_inicio,
+    };
+    case 'equipo': return {
+      tipo: 'Equipo', elemento: EQUIPO_LABELS[i.equipo] || i.equipo, referencia: i.numero_activo,
+      detalle: juntar(DANO_LABELS[i.tipo_dano] || i.tipo_dano, i.detalle_falla), fecha: i.fecha,
+    };
+    case 'ac': return {
+      tipo: 'A/C', elemento: juntar(i.area, i.ubicacion), referencia: i.codigo_activo,
+      detalle: juntar(i.numero_ticket && `Ticket ${i.numero_ticket}`, i.comentarios), fecha: i.fecha,
+    };
+    case 'ups':       return { tipo: 'UPS', elemento: i.ups_nombre, referencia: i.ups_serie, detalle: i.comentarios, fecha: i.fecha };
+    case 'impresora': return { tipo: 'Impresora', elemento: i.impresora_modelo, referencia: i.impresora_activo, detalle: i.comentarios, fecha: i.fecha };
+    default: return {
+      tipo: 'Energía', elemento: i.localidad,
+      detalle: juntar(
+        i.inicio_corte && i.fin_corte && `${fmt12h(i.inicio_corte)} a ${fmt12h(i.fin_corte)}`,
+        i.minutos_corte_energia != null && `Energía ${fmtMin(i.minutos_corte_energia)}`,
+        i.minutos_corte_red != null && `Red ${fmtMin(i.minutos_corte_red)}`,
+        i.servidores_apagados && 'Servidores apagados'),
+      fecha: i.fecha,
+    };
+  }
 }
 
-function TarjetaEnergia({ item, onEditar }) {
-  return (
-    <TarjetaBase color="#92400E" emoji="⚡" label="Energía Eléctrica" onClick={() => onEditar(item)}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-black text-slate-800 truncate">{item.localidad || '—'}</p>
-        <p className="text-[10px] text-slate-400 font-semibold shrink-0">{fmtFecha(item.fecha)}</p>
-      </div>
-      <div className="flex items-center gap-1.5 flex-wrap mt-2.5">
-        {item.inicio_corte && item.fin_corte && (
-          <span className="text-xs text-slate-500">{fmt12h(item.inicio_corte)} → {fmt12h(item.fin_corte)}</span>
-        )}
-        {item.minutos_corte_energia != null && (
-          <span className="text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-lg px-2 py-0.5">
-            <Ico e="⚡" /> {fmtMin(item.minutos_corte_energia)}
-          </span>
-        )}
-        {item.minutos_corte_red != null && (
-          <span className="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-2 py-0.5">
-            <Ico e="🌐" /> {fmtMin(item.minutos_corte_red)}
-          </span>
-        )}
-        {item.servidores_apagados && (
-          <span className="text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-2 py-0.5">
-            Servidores
-          </span>
-        )}
-      </div>
-    </TarjetaBase>
-  );
-}
-
-function TarjetaRed({ item, onEditar }) {
-  const abierto = item.estado === 'abierto';
-  return (
-    <TarjetaBase color="#1E40AF" emoji="🌐" label="Caída de Red" abierto={abierto}
-      textoAbierto="Abierta" textoCerrado="Cerrada" onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-slate-800 truncate">
-        {item.numero_ticket ? `Ticket: ${item.numero_ticket}` : 'Sin número de ticket'}
-      </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-        <span className={`font-semibold ${item.tipo === 'starlink' ? 'text-indigo-600' : 'text-sky-600'}`}>
-          {item.tipo === 'starlink' ? 'Starlink' : 'Claro'}
-        </span>
-        <span className="text-slate-300">·</span>
-        <span>{fmtFecha(item.fecha_inicio)}</span>
-        {item.hora_inicio && <><span className="text-slate-300">·</span><span>Inicio: {fmt12h(item.hora_inicio)}</span></>}
-        {!abierto && item.hora_fin && (
-          <><span className="text-slate-300">·</span>
-          <span className="text-emerald-600 font-semibold">Cierre: {fmt12h(item.hora_fin)}</span></>
-        )}
-      </div>
-    </TarjetaBase>
-  );
-}
-
-function TarjetaEquipo({ item, onEditar }) {
-  const abierto = item.estado === 'abierto';
-  return (
-    <TarjetaBase color="#6D28D9" emoji="🔧" label="Equipo Dañado" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-slate-800 truncate">
-        {EQUIPO_LABELS[item.equipo] || item.equipo || '—'}
-      </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-        {item.tipo_dano && (
-          <span className="font-semibold text-indigo-600">{DANO_LABELS[item.tipo_dano] || item.tipo_dano}</span>
-        )}
-        {item.tipo_dano && item.numero_activo && <span className="text-slate-300">·</span>}
-        {item.numero_activo && <span>Activo: {item.numero_activo}</span>}
-        <span className="text-slate-300">·</span>
-        <span>{fmtFecha(item.fecha)}</span>
-      </div>
-      {item.detalle_falla && (
-        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
-          {item.detalle_falla}
-        </p>
-      )}
-    </TarjetaBase>
-  );
-}
+const COLS_INCIDENCIAS = [
+  { t: 'Tipo',       v: i => filaIncidencia(i).tipo, cls: 'whitespace-nowrap' },
+  { t: 'Elemento',   v: i => filaIncidencia(i).elemento, cls: 'font-medium' },
+  { t: 'Referencia', v: i => filaIncidencia(i).referencia, cls: 'font-mono whitespace-nowrap', oculta: 'hidden sm:table-cell' },
+  { t: 'Detalle',    v: i => filaIncidencia(i).detalle, oculta: 'hidden md:table-cell',
+    c: i => filaIncidencia(i).detalle && <span className="line-clamp-1 max-w-xl" title={filaIncidencia(i).detalle}>{filaIncidencia(i).detalle}</span> },
+  { t: 'Fecha',      v: i => filaIncidencia(i).fecha, c: i => fmtFecha(filaIncidencia(i).fecha), cls: 'whitespace-nowrap' },
+  { t: 'Estado',     v: i => (i._tipo === 'energia' ? '' : i.estado === 'abierto' ? 'Abierto' : 'Cerrado'),
+    c: i => i._tipo !== 'energia' && <Estado tono={i.estado === 'abierto' ? 'mal' : 'ok'} texto={i.estado === 'abierto' ? 'Abierto' : 'Cerrado'} /> },
+];
 
 /* ─────────────────────────────────────────────
    AIRE ACONDICIONADO
@@ -990,11 +926,11 @@ function ModalAC({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="Aire Acondicionado" subtitulo="Nueva incidencia"
-      headerColor="#0B1020"
+      headerColor="#14181d"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#1c5fb0">
             {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -1100,7 +1036,7 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`Aire Acondicionado`}
       subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · Activo ${registro.codigo_activo}`}
-      headerColor={abierto ? '#0B1020' : '#166534'}>
+      headerColor={abierto ? '#14181d' : '#166534'}>
 
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
         {registro.numero_ticket && <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Ticket</span><span className="text-sm font-semibold text-slate-700">{registro.numero_ticket}</span></div>}
@@ -1119,7 +1055,7 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
             {comentarios.map((c, i) => (
               <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+                <p className="text-[11px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -1132,7 +1068,7 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#0891B2' }}>
+            style={{ backgroundColor: '#1c5fb0' }}>
             {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
@@ -1168,32 +1104,6 @@ function ModalVerAC({ visible, onClose, registro, onGuardado }) {
         </>
       )}
     </PanelLateral>
-  );
-}
-
-function TarjetaAC({ item, onEditar }) {
-  const abierto = item.estado === 'abierto';
-  return (
-    <TarjetaBase color="#0891B2" emoji="❄️" label="Aire Acondicionado" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-slate-800 truncate">
-        Activo: {item.codigo_activo || '—'}
-      </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-        {item.area && <span className="font-semibold text-indigo-600">{item.area}</span>}
-        {item.area && item.ubicacion && <span className="text-slate-300">·</span>}
-        {item.ubicacion && <span>{item.ubicacion}</span>}
-        <span className="text-slate-300">·</span>
-        <span>{fmtFecha(item.fecha)}</span>
-      </div>
-      {item.numero_ticket && (
-        <p className="text-xs text-slate-400 mt-1.5"><Ico e="🎫" /> {item.numero_ticket}</p>
-      )}
-      {item.comentarios && (
-        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
-          {item.comentarios}
-        </p>
-      )}
-    </TarjetaBase>
   );
 }
 
@@ -1256,11 +1166,11 @@ function ModalUPS({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="UPS" subtitulo="Nueva incidencia"
-      headerColor="#0B1020"
+      headerColor="#14181d"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#1c5fb0">
             {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -1365,7 +1275,7 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`UPS`}
       subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · ${registro.ups_nombre || ''}`}
-      headerColor={abierto ? '#0B1020' : '#166534'}>
+      headerColor={abierto ? '#14181d' : '#166534'}>
 
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
         <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">UPS</span><span className="text-sm font-semibold text-slate-700">{registro.ups_nombre}</span></div>
@@ -1381,7 +1291,7 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
             {comentarios.map((c, i) => (
               <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+                <p className="text-[11px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -1394,7 +1304,7 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#0F766E' }}>
+            style={{ backgroundColor: '#1c5fb0' }}>
             {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
@@ -1430,27 +1340,6 @@ function ModalVerUPS({ visible, onClose, registro, onGuardado }) {
         </>
       )}
     </PanelLateral>
-  );
-}
-
-function TarjetaUPS({ item, onEditar }) {
-  const abierto = item.estado === 'abierto';
-  return (
-    <TarjetaBase color="#0F766E" emoji="🔋" label="UPS" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-slate-800 truncate">
-        {item.ups_nombre || '—'}
-      </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-        {item.ups_serie && <span className="font-semibold text-teal-600">Serie: {item.ups_serie}</span>}
-        {item.ups_serie && <span className="text-slate-300">·</span>}
-        <span>{fmtFecha(item.fecha)}</span>
-      </div>
-      {item.comentarios && (
-        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
-          {item.comentarios}
-        </p>
-      )}
-    </TarjetaBase>
   );
 }
 
@@ -1513,11 +1402,11 @@ function ModalImpresora({ visible, onClose, onGuardado }) {
   return (
     <PanelLateral visible={visible} onClose={onClose}
       titulo="Impresoras" subtitulo="Nueva incidencia"
-      headerColor="#0B1020"
+      headerColor="#14181d"
       footer={
         <div className="space-y-2">
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <BtnPrimary onClick={guardar} disabled={guardando} color="#4F46E5">
+          <BtnPrimary onClick={guardar} disabled={guardando} color="#1c5fb0">
             {guardando ? 'Guardando...' : 'Registrar incidencia'}
           </BtnPrimary>
         </div>
@@ -1624,7 +1513,7 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
     <PanelLateral visible={visible} onClose={onClose}
       titulo={`Impresoras`}
       subtitulo={`${abierto ? 'Caso abierto' : 'Caso cerrado'} · ${registro.impresora_modelo || ''}`}
-      headerColor={abierto ? '#0B1020' : '#166534'}>
+      headerColor={abierto ? '#14181d' : '#166534'}>
 
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
         <div className="flex gap-3"><span className="text-xs font-bold text-slate-400 w-24 shrink-0">Modelo</span><span className="text-sm font-semibold text-slate-700">{registro.impresora_modelo}</span></div>
@@ -1640,7 +1529,7 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
             {comentarios.map((c, i) => (
               <div key={c.id || i} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <p className="text-sm text-slate-700 leading-relaxed">{c.comentario}</p>
-                <p className="text-[10px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
+                <p className="text-[11px] text-slate-400 mt-2 text-right">{fmtDateTime(c.created_at)}</p>
               </div>
             ))}
           </div>
@@ -1653,7 +1542,7 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
             className={inputCls + ' resize-none'}/>
           <button onClick={agregarComentario} disabled={guardandoCom || !nuevoComentario.trim()}
             className="w-full py-2.5 rounded-xl text-sm font-bold text-white transition-colors disabled:opacity-40"
-            style={{ backgroundColor: '#C2410C' }}>
+            style={{ backgroundColor: '#1c5fb0' }}>
             {guardandoCom ? 'Guardando...' : 'Agregar avance'}
           </button>
         </div>
@@ -1689,27 +1578,6 @@ function ModalVerImpresora({ visible, onClose, registro, onGuardado }) {
         </>
       )}
     </PanelLateral>
-  );
-}
-
-function TarjetaImpresora({ item, onEditar }) {
-  const abierto = item.estado === 'abierto';
-  return (
-    <TarjetaBase color="#C2410C" emoji="🖨️" label="Impresora" abierto={abierto} onClick={() => onEditar(item)}>
-      <p className="text-sm font-black text-slate-800 truncate">
-        {item.impresora_modelo || '—'}
-      </p>
-      <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 mt-1.5">
-        {item.impresora_activo && <span className="font-semibold text-orange-600">Activo: {item.impresora_activo}</span>}
-        {item.impresora_activo && <span className="text-slate-300">·</span>}
-        <span>{fmtFecha(item.fecha)}</span>
-      </div>
-      {item.comentarios && (
-        <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">
-          {item.comentarios}
-        </p>
-      )}
-    </TarjetaBase>
   );
 }
 
@@ -1819,16 +1687,16 @@ export default function IncidenciasPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Incidencias</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Energía · Caídas de Red · Equipos Dañados</p>
+          <h1 className="titulo-pagina">Incidencias</h1>
+          <p className="detalle-pagina">Energía · Caídas de Red · Equipos Dañados</p>
         </div>
         <button onClick={() => setModalTipo(true)}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -1837,28 +1705,16 @@ export default function IncidenciasPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-amber-700">{energiaItems.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Cortes energía</p>
-        </div>
-        <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4">
-          <p className="text-xl font-black text-yellow-700">{fmtMin(totalMinEnergia)}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Sin energía</p>
-        </div>
-        <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-indigo-700">{equipoItems.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Equipos dañados</p>
-        </div>
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-red-600">{casosAbiertos}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Casos abiertos</p>
-        </div>
-      </div>
+      <Metricas items={[
+        { l: 'Cortes energía', v: energiaItems.length, tono: 'aviso' },
+        { l: 'Sin energía', v: fmtMin(totalMinEnergia), tono: 'aviso' },
+        { l: 'Equipos dañados', v: equipoItems.length, tono: 'info' },
+        { l: 'Casos abiertos', v: casosAbiertos, tono: 'mal' },
+      ]} />
 
       {/* Tabs + Búsqueda */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-        <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
+      <div className="space-y-2">
+        <div className="pestanas">
           {[
             { key: 'todas',   label: 'Todas' },
             { key: 'energia', label: 'Energía' },
@@ -1868,10 +1724,7 @@ export default function IncidenciasPage() {
             { key: 'ups',     label: 'UPS' },
             { key: 'impresora', label: 'Impresoras' },
           ].map(t => (
-            <button key={t.key} onClick={() => setTabActivo(t.key)}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                tabActivo === t.key ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}>
+            <button key={t.key} onClick={() => setTabActivo(t.key)} data-activa={tabActivo === t.key} className="pestana">
               {t.label}
             </button>
           ))}
@@ -1882,7 +1735,7 @@ export default function IncidenciasPage() {
           </svg>
           <input type="text" placeholder="Buscar por localidad, ticket, equipo, activo..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-9 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-blue-400 focus:outline-none"/>
+            className="w-full pl-9 pr-9 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-blue-400 focus:outline-none"/>
           {busqueda && (
             <button onClick={() => setBusqueda('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">✕</button>
@@ -1896,24 +1749,15 @@ export default function IncidenciasPage() {
 
       {/* Lista */}
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e="⚡" /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e="⚡" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin incidencias</p>
           <p className="text-slate-400 text-xs mt-1">
             {busqueda ? 'Prueba con otros términos' : 'Haz clic en "Nueva incidencia" para registrar'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtrados.map(item =>
-            item._tipo === 'red'    ? <TarjetaRed     key={`red_${item.id}`}     item={item} onEditar={abrirEditar}/> :
-            item._tipo === 'equipo' ? <TarjetaEquipo  key={`equipo_${item.id}`}  item={item} onEditar={abrirEditar}/> :
-            item._tipo === 'ac'     ? <TarjetaAC      key={`ac_${item.id}`}      item={item} onEditar={abrirEditar}/> :
-            item._tipo === 'ups'    ? <TarjetaUPS     key={`ups_${item.id}`}     item={item} onEditar={abrirEditar}/> :
-            item._tipo === 'impresora' ? <TarjetaImpresora key={`impresora_${item.id}`} item={item} onEditar={abrirEditar}/> :
-                                      <TarjetaEnergia key={`energia_${item.id}`} item={item} onEditar={abrirEditar}/>
-          )}
-        </div>
+        <Tabla cols={COLS_INCIDENCIAS} filas={filtrados} clave={i => `${i._tipo}_${i.id}`} onFila={abrirEditar} />
       )}
 
       {/* Modales */}

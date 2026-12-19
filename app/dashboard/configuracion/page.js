@@ -89,16 +89,16 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder,
         <form onSubmit={agregar} className="flex flex-col sm:flex-row gap-2 mt-4">
           {conArea && (
             <select value={areaNueva} onChange={e => setAreaNueva(e.target.value)}
-              className="sm:w-48 shrink-0 border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none font-semibold text-slate-700">
+              className="sm:w-48 shrink-0 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:outline-none font-semibold text-slate-700">
               {areas.length === 0 && <option value="">Sin áreas registradas</option>}
               {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
             </select>
           )}
           <input type="text" value={nuevo} onChange={e => setNuevo(e.target.value.toUpperCase())}
             placeholder={placeholder}
-            className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none" />
+            className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none" />
           <button type="submit" disabled={guardando}
-            className="px-4 py-2.5 rounded-xl text-sm font-bold text-white shrink-0 disabled:opacity-50"
+            className="px-3 py-1.5 rounded-xl text-sm font-bold text-white shrink-0 disabled:opacity-50"
             style={{ background: color }}>
             ＋ Agregar
           </button>
@@ -111,12 +111,11 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder,
           ) : conArea ? (
             clavesGrupos.map(area => (
               <div key={area} className="mb-3 last:mb-0">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1.5">{area}</p>
+                <p className="text-[11px] font-bold text-slate-400 mb-1.5">{area}</p>
                 <div className="flex flex-wrap gap-2">
                   {grupos[area].map(i => (
                     <span key={i.id}
-                      className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full text-xs font-bold border"
-                      style={{ color, borderColor: `${color}55`, background: `${color}15` }}>
+                      className="inline-flex items-center gap-2 pl-2.5 pr-1 py-1 rounded text-xs font-medium border border-slate-300 bg-slate-50 text-slate-700">
                       {i.nombre}
                       <button type="button" onClick={() => eliminar(i.id)}
                         className="w-4 h-4 rounded-full flex items-center justify-center text-sm leading-none opacity-60 hover:opacity-100 hover:bg-black/10 font-black">×</button>
@@ -129,8 +128,7 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder,
             <div className="flex flex-wrap gap-2">
               {items.map(i => (
                 <span key={i.id}
-                  className="inline-flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full text-xs font-bold border"
-                  style={{ color, borderColor: `${color}55`, background: `${color}15` }}>
+                  className="inline-flex items-center gap-2 pl-2.5 pr-1 py-1 rounded text-xs font-medium border border-slate-300 bg-slate-50 text-slate-700">
                   {i.nombre}
                   <button type="button" onClick={() => eliminar(i.id)}
                     className="w-4 h-4 rounded-full flex items-center justify-center text-sm leading-none opacity-60 hover:opacity-100 hover:bg-black/10 font-black">×</button>
@@ -146,10 +144,10 @@ function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder,
 
 export default function ConfiguracionPage() {
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       <div>
-        <h1 className="text-xl font-black text-slate-800">Configuración</h1>
-        <p className="text-xs text-slate-400 mt-0.5">Ajustes generales del sistema</p>
+        <h1 className="titulo-pagina">Configuración</h1>
+        <p className="detalle-pagina">Ajustes generales del sistema</p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -158,7 +156,7 @@ export default function ConfiguracionPage() {
           titulo="Áreas de atención"
           descripcion="Disponibles para seleccionar en los demás módulos"
           emoji="🗂️"
-          color="#4F46E5"
+          color="#1c5fb0"
           placeholder="Ej: SISTEMAS, REDES, SOPORTE..."
         />
         <GestorCatalogo
@@ -166,7 +164,7 @@ export default function ConfiguracionPage() {
           titulo="Ubicaciones de finca"
           descripcion="Fincas o localidades que cubre el equipo"
           emoji="📍"
-          color="#059669"
+          color="#1c5fb0"
           placeholder="Ej: FINCA SAN JUAN..."
           conArea
         />

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { descargarReporteExcel, descargarReporteMultiHoja } from '../../../lib/generarReporteExcel';
 import Ico from '../../components/Ico';
+import { Encabezado } from '../../components/Consola';
 
 // ── Encabezados de cada reporte ───────────────────────────────────────────────
 
@@ -205,50 +206,28 @@ function energiaAFila(r, seq) {
 
 // ── Componente tarjeta de reporte ─────────────────────────────────────────────
 
-function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando, onDescargar, descargando, breakdown }) {
+function TarjetaReporte({ titulo, descripcion, icono, datos, cargando, onDescargar, descargando, breakdown }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      
-
-      <div className="p-6">
-        <div className="flex items-center gap-3 mb-1">
-          <span className="text-2xl"><Ico e={icono} /></span>
-          <h2 className="text-lg font-bold text-slate-900">{titulo}</h2>
-        </div>
-        <p className="text-sm text-slate-500 mb-5 ml-10">{descripcion}</p>
-
-        {/* Contador principal */}
-        <div className="flex items-center gap-3 mb-3">
-          {cargando ? (
-            <span className="text-sm text-slate-400">Cargando registros...</span>
-          ) : (
-            <>
-              <span className="text-3xl font-black text-slate-800">{datos.length.toLocaleString()}</span>
-              <span className="text-sm text-slate-500">registro{datos.length !== 1 ? 's' : ''} disponible{datos.length !== 1 ? 's' : ''}</span>
-            </>
-          )}
-        </div>
-
-        {/* Desglose por categoría (opcional) */}
+    <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-3 px-4 py-3">
+      <span className="hidden sm:block text-lg text-slate-500"><Ico e={icono} /></span>
+      <div className="flex-1 min-w-0">
+        <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
+        <p className="text-xs text-slate-500">{descripcion}</p>
         {breakdown && !cargando && (
-          <div className="flex flex-wrap gap-2 mb-5">
-            {breakdown.map(b => (
-              <span key={b.label} className="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600">
-                <span><Ico e={b.emoji} /></span>
-                <span>{b.label}</span>
-                <span className="text-slate-400 font-normal">({b.n})</span>
-              </span>
-            ))}
-          </div>
+          <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-slate-600">
+            {breakdown.map(b => <span key={b.label}>{b.label} <span className="font-mono text-slate-900">{b.n}</span></span>)}
+          </p>
         )}
-
-        {!breakdown && <div className="mb-6" />}
-
+      </div>
+      <p className="text-sm text-slate-500 sm:text-right tabular-nums whitespace-nowrap">
+        {cargando ? 'Cargando registros...' : <><span className="font-mono text-slate-900">{datos.length.toLocaleString()}</span> registro{datos.length !== 1 ? 's' : ''}</>}
+      </p>
+      <div className="shrink-0">
         {/* Botón descargar */}
         <button
           onClick={onDescargar}
           disabled={cargando || descargando || datos.length === 0}
-          className="w-full flex items-center justify-center gap-2.5 bg-indigo-700 hover:bg-indigo-600 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl py-3 transition-colors shadow-sm"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-indigo-400 hover:text-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-slate-700 font-medium text-sm rounded-xl px-3 py-1.5"
         >
           {descargando ? (
             <>
@@ -263,7 +242,7 @@ function TarjetaReporte({ titulo, descripcion, icono, colorBand, datos, cargando
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
               </svg>
-              Descargar Excel ({datos.length} registros)
+              Descargar Excel
             </>
           )}
         </button>
@@ -410,40 +389,14 @@ export default function ReporteriaPage() {
 
   return (
     <div className="space-y-0">
-      {/* ── Banner ── */}
-      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 py-5">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">Reportería</h1>
-              <p className="text-indigo-200 text-sm">Exportar registros a Excel</p>
-            </div>
-          </div>
-
-          {/* Aviso de acceso restringido */}
-          <div className="mt-4 flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 rounded-xl px-4 py-2.5 w-fit">
-            <svg className="w-4 h-4 text-amber-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-            </svg>
-            <span className="text-amber-200 text-xs font-medium">Acceso exclusivo para supervisores</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Tarjetas ── */}
-      <div className="p-6 max-w-4xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="p-4 sm:p-5 space-y-3">
+        <Encabezado titulo="Reportería" detalle="Exportar registros a Excel. Acceso exclusivo para supervisores." />
+        <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200">
 
           <TarjetaReporte
             titulo="Bajas de Activos"
             descripcion="Todos los registros de bajas con diagnóstico, motivo, documentación y estado."
             icono="📋"
-            colorBand="bg-indigo-600"
             datos={bajas}
             cargando={cargandoB}
             onDescargar={descargarBajas}
@@ -454,7 +407,6 @@ export default function ReporteriaPage() {
             titulo="Incidencias de Energía Eléctrica"
             descripcion="Historial de cortes eléctricos: localidad, duración, servidores afectados y tiempos de red."
             icono="⚡"
-            colorBand="bg-amber-500"
             datos={incEnerg}
             cargando={cargandoE}
             onDescargar={descargarEnergia}
@@ -465,7 +417,6 @@ export default function ReporteriaPage() {
             titulo="Inventario de Equipos"
             descripcion="5 hojas: Cómputo, Aire Acondicionado, Antenas, UPS e Impresoras."
             icono="🖥️"
-            colorBand="bg-blue-600"
             datos={[...invComputo, ...invAC, ...invAntenas, ...invUPS, ...invImpresoras]}
             cargando={cargandoI}
             onDescargar={descargarInventario}
@@ -482,11 +433,11 @@ export default function ReporteriaPage() {
         </div>
 
         {/* Nota informativa */}
-        <div className="mt-6 flex items-start gap-3 bg-slate-100 border border-slate-200 rounded-xl px-4 py-3">
+        <div className="flex items-start gap-2">
           <svg className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
           </svg>
-          <p className="text-sm text-slate-600">
+          <p className="text-xs text-slate-500">
             Los reportes incluyen <strong>todos los registros</strong> almacenados hasta el momento. El archivo se descarga directamente en tu equipo en formato <strong>.xlsx</strong> compatible con Excel y Google Sheets.
           </p>
         </div>

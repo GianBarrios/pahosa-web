@@ -25,7 +25,7 @@ const ESTADO_CAP = { 'Abierta':'bg-amber-100 text-amber-800', 'Resuelta':'bg-eme
 
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -39,7 +39,7 @@ function Campo({ label, value, onChange, placeholder = '', type = 'text' }) {
     <div>
       <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
       <input type={type} value={value} onChange={e => onChange(e.target.value.toUpperCase())} placeholder={placeholder}
-        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 uppercase placeholder-slate-400 bg-white focus:border-indigo-500 focus:outline-none" />
+        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 uppercase placeholder-slate-400 bg-white focus:border-indigo-500 focus:outline-none" />
     </div>
   );
 }
@@ -115,10 +115,10 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#0B1020] sticky top-0 z-10">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-900 sticky top-0 z-10">
           <div>
             <h2 className="text-base font-bold text-white">{esNuevo ? 'Nuevo Aire A/C' : 'Editar Equipo'}</h2>
             <p className="text-xs text-indigo-300 mt-0.5">Inventario de Aire Acondicionado</p>
@@ -134,7 +134,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
         <form onSubmit={guardar} className="flex-1 p-6 space-y-4">
           {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
 
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Estado</p>
+          <p className="text-[11px] font-bold text-slate-400st">Estado</p>
           <div className="flex gap-2">
             {['Activo', 'De baja'].map(op => (
               <button key={op} type="button" onClick={() => set('estado')(op)}
@@ -151,7 +151,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
             <Campo label="Fecha de baja *" type="date" value={form.fecha_baja} onChange={set('fecha_baja')} />
           )}
 
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pt-2">Identificación</p>
+          <p className="text-[11px] font-bold text-slate-400st pt-2">Identificación</p>
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" />
           <Campo label="Número de orden" value={form.numero_orden} onChange={set('numero_orden')} placeholder="NÚMERO DE ORDEN" />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} />
@@ -159,7 +159,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
           <Campo label="Año de servicio (DD/MM/YYYY)" value={form.anio_servicio} onChange={set('anio_servicio')} placeholder="01/01/2024" />
 
           <div className="border-t border-slate-100 pt-4">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Empresa</p>
+            <p className="text-[11px] font-bold text-slate-400st mb-3">Empresa</p>
             <Selector label="Empresa" opciones={EMPRESAS_DEFAULT} valor={form.empresa} onChange={set('empresa')} />
             <div className="mt-3">
               <Campo label="Unidad de Negocio" value={form.unidad_negocio} onChange={setU('unidad_negocio')} placeholder="EJ: 1.01A" />
@@ -167,7 +167,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
           </div>
 
           <div className="border-t border-slate-100 pt-4">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Equipo</p>
+            <p className="text-[11px] font-bold text-slate-400st mb-3">Equipo</p>
             <Campo label="Marca" value={form.marca} onChange={set('marca')} />
             <div className="mt-3">
               <Selector label="Cultivo" opciones={CULTIVOS} valor={form.cultivo} onChange={set('cultivo')} />
@@ -178,7 +178,7 @@ function ModalAC({ visible, onClose, registro, onGuardado, perfil }) {
           </div>
 
           <div className="border-t border-slate-100 pt-4">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Refrigeración</p>
+            <p className="text-[11px] font-bold text-slate-400st mb-3">Refrigeración</p>
             <Campo label="Refrigerante" value={form.refrigerante} onChange={set('refrigerante')} placeholder="EJ: R-410A" />
             <div className="mt-3">
               <Selector label="Capacidad (BTU)" opciones={CAPACIDADES} valor={form.capacidad} onChange={set('capacidad')} />
@@ -245,15 +245,15 @@ export default function AcPage() {
   });
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Aire Acondicionado</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Inventario de equipos de A/C · {registros.length} registros</p>
+          <h1 className="titulo-pagina">Aire Acondicionado</h1>
+          <p className="detalle-pagina">Inventario de equipos de A/C · {registros.length} registros</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -262,22 +262,22 @@ export default function AcPage() {
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar activo, N° orden, marca, empresa, ubicación..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
         <select value={filtroArea} onChange={e => setFiltroArea(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[140px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[140px] text-slate-700">
           <option value="">Todas las áreas</option>
           {AREAS.map(a => <option key={a}>{a}</option>)}
         </select>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[130px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[130px] text-slate-700">
           <option value="">Todos los estados</option>
           <option value="Activo">Activo</option>
           <option value="De baja">De baja</option>
@@ -297,8 +297,8 @@ export default function AcPage() {
 
       {/* Tabla */}
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e="❄" /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e="❄" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin registros</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda || filtroArea || filtroEstado ? 'Prueba con otros filtros' : 'Agrega el primer equipo de A/C'}</p>
         </div>
@@ -308,16 +308,16 @@ export default function AcPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Activo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Estado</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">N° Orden</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Marca</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Capacidad</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Empresa</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Área</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Cultivo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Ubicación</th>
-                  <th className="px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Activo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Estado</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">N° Orden</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">Marca</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden md:table-cell">Capacidad</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden lg:table-cell">Empresa</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden lg:table-cell">Área</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden xl:table-cell">Cultivo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden xl:table-cell">Ubicación</th>
+                  <th className="px-4 py-3 text-[11px] font-bold text-slate-500">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -327,7 +327,7 @@ export default function AcPage() {
                       <span className="font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5 text-xs">{r.activo || '—'}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs font-semibold rounded-full px-2 py-0.5 border ${
+                      <span className={`text-xs font-semibold rounded px-2 py-0.5 border ${
                         (r.estado || 'Activo') === 'Activo'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-slate-100 text-slate-600 border-slate-300'
@@ -347,7 +347,7 @@ export default function AcPage() {
                     <td className="px-4 py-3 text-slate-600 text-xs hidden lg:table-cell max-w-[150px] truncate">{r.empresa || '—'}</td>
                     <td className="px-4 py-3 hidden lg:table-cell">
                       {r.area ? (
-                        <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-full px-2 py-0.5">{r.area}</span>
+                        <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded px-2 py-0.5">{r.area}</span>
                       ) : '—'}
                     </td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell">{r.cultivo || '—'}</td>
@@ -356,7 +356,6 @@ export default function AcPage() {
                       <div className="flex items-center gap-2">
                         <button onClick={() => { setSeleccion(r); setModal(true); }}
                           className="text-indigo-600 hover:text-indigo-800 text-xs font-semibold hover:underline">Editar</button>
-                        <span className="text-slate-200">|</span>
                         <button onClick={() => eliminar(r.id)}
                           className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
                       </div>

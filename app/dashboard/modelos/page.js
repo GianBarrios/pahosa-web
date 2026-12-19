@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
+import { Metricas } from '../../components/Consola';
 
-const ACCENT = '#4F46E5';
+const ACCENT = '#1c5fb0';
 // Display canvas a 4× el cuadro del PDF (130×100 pt → 520×400 px)
 const CVS_W = 520;
 const CVS_H = 400;
@@ -133,7 +134,7 @@ function Recortador({ onExportado }) {
     <div className="space-y-3">
       {/* Canvas */}
       <div className="relative rounded-xl overflow-hidden border-2 shadow-md" style={{ borderColor: ACCENT }}>
-        <div className="absolute top-2 left-2 z-10 text-white text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: ACCENT + 'CC' }}>
+        <div className="absolute top-2 left-2 z-10 text-white text-[11px] font-bold px-2 py-0.5 rounded" style={{ background: ACCENT + 'CC' }}>
           Vista previa PDF — 130×100 pt
         </div>
         <canvas ref={canvasRef} width={CVS_W} height={CVS_H}
@@ -217,7 +218,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
@@ -246,7 +247,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
               onChange={e => setLabel(e.target.value.toUpperCase())}
               autoCapitalize="characters"
               placeholder="Ej: DELL LATITUDE 5540"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none"
+              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
@@ -255,7 +256,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
             <div className="flex items-center justify-between mb-2">
               <label className="block text-xs font-semibold text-slate-600">Imagen del equipo *</label>
               {imagenB64 && (
-                <span className="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-full">✓ Imagen lista</span>
+                <span className="text-[11px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded">✓ Imagen lista</span>
               )}
             </div>
 
@@ -263,7 +264,7 @@ function ModalNuevoModelo({ visible, onClose, onGuardado }) {
               <div className="space-y-2">
                 <div className="border-2 border-indigo-400 rounded-xl overflow-hidden">
                   <div className="bg-indigo-700 px-3 py-1.5">
-                    <p className="text-white text-[10px] font-bold">Vista previa — así se verá en el PDF de entrega</p>
+                    <p className="text-white text-[11px] font-bold">Vista previa — así se verá en el PDF de entrega</p>
                   </div>
                   <div className="p-4 bg-white flex justify-center items-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -305,7 +306,7 @@ function TarjetaModelo({ modelo, onEliminar, predefinido }) {
   const src = modelo.src || modelo.imagen;
 
   return (
-    <div className={`bg-white rounded-2xl border overflow-hidden hover:shadow-md transition-shadow ${
+    <div className={`bg-white rounded-2xl border overflow-hidden transition-shadow ${
       predefinido ? 'border-slate-200' : 'border-indigo-200 shadow-sm'
     }`}>
       
@@ -327,12 +328,12 @@ function TarjetaModelo({ modelo, onEliminar, predefinido }) {
         </div>
         <p className="text-xs font-bold text-slate-700 truncate leading-tight">{modelo.label}</p>
         {predefinido ? (
-          <p className="text-[10px] text-slate-400 mt-0.5">Predefinido</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Predefinido</p>
         ) : (
           <div className="flex items-center justify-between mt-1">
-            <p className="text-[10px] font-medium" style={{ color: ACCENT }}>Personalizado</p>
+            <p className="text-[11px] font-medium" style={{ color: ACCENT }}>Personalizado</p>
             <button onClick={() => onEliminar(modelo.id)}
-              className="text-[10px] text-red-400 hover:text-red-600 font-semibold">
+              className="text-[11px] text-red-400 hover:text-red-600 font-semibold">
               Eliminar
             </button>
           </div>
@@ -374,15 +375,15 @@ export default function ModelosPage() {
   const verCustom = tab !== 'predefinidos';
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Modelos de Equipo</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Catálogo de imágenes para el PDF de entrega</p>
+          <h1 className="titulo-pagina">Modelos de Equipo</h1>
+          <p className="detalle-pagina">Catálogo de imágenes para el PDF de entrega</p>
         </div>
         <button onClick={() => setModal(true)}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
           style={{ background: ACCENT }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -392,20 +393,11 @@ export default function ModelosPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
-          <p className="text-2xl font-black text-slate-800">{MODELOS_PREDEFINIDOS.length + custom.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Total</p>
-        </div>
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center shadow-sm">
-          <p className="text-2xl font-black text-slate-600">{MODELOS_PREDEFINIDOS.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Predefinidos</p>
-        </div>
-        <div className="rounded-2xl p-4 text-center shadow-sm border" style={{ background: '#F5F3FF', borderColor: '#DDD6FE' }}>
-          <p className="text-2xl font-black" style={{ color: ACCENT }}>{custom.length}</p>
-          <p className="text-xs mt-0.5" style={{ color: ACCENT }}>Personalizados</p>
-        </div>
-      </div>
+      <Metricas items={[
+        { l: 'Total', v: MODELOS_PREDEFINIDOS.length + custom.length },
+        { l: 'Predefinidos', v: MODELOS_PREDEFINIDOS.length },
+        { l: 'Personalizados', v: custom.length },
+      ]} />
 
       {/* Info */}
       <div className="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex gap-3 items-start">
@@ -428,7 +420,7 @@ export default function ModelosPage() {
           </svg>
           <input type="text" placeholder="Buscar modelo..." value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
         </div>
         <div className="flex gap-2 flex-wrap">
           {[['todos', 'Todos'], ['predefinidos', 'Predefinidos'], ['personalizados', 'Personalizados']].map(([val, lbl]) => (
@@ -444,7 +436,7 @@ export default function ModelosPage() {
       </div>
 
       {cargando ? (
-        <div className="flex justify-center py-20">
+        <div className="flex justify-center py-12">
           <svg className="w-8 h-8 animate-spin" style={{ color: ACCENT }} viewBox="0 0 24 24" fill="none">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -454,7 +446,7 @@ export default function ModelosPage() {
         <div className="space-y-6">
           {verCustom && customFiltrados.length > 0 && (
             <div>
-              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3 px-1">
+              <p className="text-[11px] font-bold text-slate-500 mb-3 px-1">
                 Personalizados ({customFiltrados.length})
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -467,7 +459,7 @@ export default function ModelosPage() {
 
           {verPred && predFiltrados.length > 0 && (
             <div>
-              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3 px-1">
+              <p className="text-[11px] font-bold text-slate-500 mb-3 px-1">
                 Predefinidos ({predFiltrados.length})
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -479,8 +471,8 @@ export default function ModelosPage() {
           )}
 
           {predFiltrados.length === 0 && customFiltrados.length === 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-              <p className="text-4xl mb-3"><Ico e="🖼" /></p>
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+              <p className="text-xl mb-2 text-slate-400"><Ico e="🖼" /></p>
               <p className="text-slate-600 font-bold text-sm">Sin modelos</p>
               <p className="text-slate-400 text-xs mt-1">
                 {busqueda ? 'Prueba con otro término' : 'Agrega el primer modelo personalizado'}

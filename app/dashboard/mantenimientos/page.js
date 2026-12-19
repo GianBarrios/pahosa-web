@@ -36,7 +36,7 @@ function fmtDateTime(iso) {
 
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin text-orange-500" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -109,13 +109,13 @@ function MultiSelectorUps({ upsSel, listaUps, onToggle, onCampo }) {
                 </div>
                 <div className="border-t border-emerald-200 px-3 pb-2.5 pt-2 bg-emerald-50 space-y-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-emerald-700 mb-1">Fecha</label>
+                    <label className="block text-[11px] font-bold text-emerald-700 mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(u.id, 'fecha', e.target.value)}
                       className="w-full border border-emerald-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-emerald-700 mb-1">Observaciones de este UPS</label>
+                    <label className="block text-[11px] font-bold text-emerald-700 mb-1">Observaciones de este UPS</label>
                     <textarea value={datos.obs} onChange={e => onCampo(u.id, 'obs', e.target.value)}
                       placeholder="Trabajo realizado, notas adicionales..."
                       rows={2}
@@ -201,13 +201,13 @@ function MultiSelectorImpresoras({ tipoKey, impSel, listaImpresoras, onToggle, o
                 </div>
                 <div className="border-t border-indigo-200 px-3 pb-2.5 pt-2 bg-indigo-50 space-y-2">
                   <div>
-                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Fecha</label>
+                    <label className="block text-[11px] font-bold text-indigo-700 mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(p.id, 'fecha', e.target.value)}
                       className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Observaciones de este equipo</label>
+                    <label className="block text-[11px] font-bold text-indigo-700 mb-1">Observaciones de este equipo</label>
                     <textarea value={datos.obs} onChange={e => onCampo(p.id, 'obs', e.target.value)}
                       placeholder="Trabajo realizado, notas adicionales..."
                       rows={2}
@@ -306,20 +306,20 @@ function MultiSelectorAires({ acSel, listaAc, onToggle, onCampo }) {
                     </p>
                   )}
                   <div>
-                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Fecha</label>
+                    <label className="block text-[11px] font-bold text-indigo-700 mb-1">Fecha</label>
                     <input type="date" value={datos.fecha}
                       onChange={e => onCampo(a.id, 'fecha', e.target.value)}
                       className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Costo</label>
+                    <label className="block text-[11px] font-bold text-indigo-700 mb-1">Costo</label>
                     <input type="number" min="0" step="0.01" value={datos.costo}
                       onChange={e => onCampo(a.id, 'costo', e.target.value)}
                       placeholder="Ej: 5000"
                       className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-indigo-700 mb-1">Cantidad en gramos</label>
+                    <label className="block text-[11px] font-bold text-indigo-700 mb-1">Cantidad en gramos</label>
                     <input type="number" min="0" value={datos.gramos}
                       onChange={e => onCampo(a.id, 'gramos', e.target.value)}
                       className="w-full border border-indigo-200 rounded-lg px-2.5 py-2 text-xs bg-white focus:border-indigo-400 focus:outline-none" />
@@ -549,14 +549,14 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
 
   if (!visible) return null;
 
-  const accentCls = `focus:outline-none border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white w-full`;
+  const accentCls = `focus:outline-none border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white w-full`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10"
-          style={{ background: tipo.color }}>
+          style={{ background: '#14181d' }}>
           <div>
             <h2 className="text-base font-bold text-white">
               <Ico e={tipo.emoji} /> {esNuevo ? `Nuevo — ${tipo.key}` : `Editar — ${tipo.key}`}
@@ -584,7 +584,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
                       ? 'text-white border-transparent shadow-sm'
                       : 'text-slate-600 border-slate-200 bg-slate-50 hover:border-slate-300'
                   }`}
-                  style={form.tipo === t.key ? { background: t.color } : {}}>
+                  style={form.tipo === t.key ? { background: '#1c5fb0' } : {}}>
                   <span><Ico e={t.emoji} /></span>
                   <span>{t.key}</span>
                 </button>
@@ -658,7 +658,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           <div className="sticky bottom-0 bg-white border-t border-slate-100 pt-4 pb-2 -mx-6 px-6 mt-2">
             <button type="submit" disabled={guardando}
               className="w-full text-white font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-40"
-              style={{ background: tipo.color }}>
+              style={{ background: '#1c5fb0' }}>
               {guardando ? 'Guardando...' : esNuevo ? `${tipo.emoji} Registrar mantenimiento` : 'Guardar cambios'}
             </button>
           </div>
@@ -765,7 +765,7 @@ function ModalDetalleCelda({ visible, onClose, titulo, tipo, registros, incidenc
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl max-h-[80vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <h3 className="text-sm font-bold text-slate-800">{titulo}</h3>
@@ -779,8 +779,8 @@ function ModalDetalleCelda({ visible, onClose, titulo, tipo, registros, incidenc
           {incidencias.map(r => (
             <div key={`inc_${r.id}`} className="border border-red-200 bg-red-50/60 rounded-xl p-3">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] text-red-500 font-bold">INCIDENCIA · {fmtFecha(r.fecha)}</p>
-                <span className={`text-[10px] font-bold rounded-full px-2 py-0.5 border ${
+                <p className="text-[11px] text-red-500 font-bold">INCIDENCIA · {fmtFecha(r.fecha)}</p>
+                <span className={`text-[11px] font-bold rounded px-2 py-0.5 border ${
                   r.estado === 'abierto' ? 'bg-red-100 text-red-700 border-red-300' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 }`}>
                   {r.estado === 'abierto' ? 'Abierta' : 'Cerrada'}
@@ -789,41 +789,41 @@ function ModalDetalleCelda({ visible, onClose, titulo, tipo, registros, incidenc
               {r.comentarios && <p className="text-xs text-slate-600 bg-white rounded-lg px-2 py-1.5 border border-red-100">{r.comentarios}</p>}
               {(avances[r.id] || []).length > 0 && (
                 <div className="mt-2 space-y-1.5">
-                  <p className="text-[10px] font-bold text-red-400 uppercase tracking-wide">Avances</p>
+                  <p className="text-[11px] font-bold text-red-400">Avances</p>
                   {avances[r.id].map((c, i) => (
                     <div key={c.id || i} className="bg-white rounded-lg px-2 py-1.5 border border-red-100">
                       <p className="text-xs text-slate-600">{c.comentario}</p>
-                      <p className="text-[10px] text-slate-400 mt-1 text-right">{fmtDateTime(c.created_at)}</p>
+                      <p className="text-[11px] text-slate-400 mt-1 text-right">{fmtDateTime(c.created_at)}</p>
                     </div>
                   ))}
                 </div>
               )}
-              <p className="text-[10px] text-slate-400 mt-1.5">Gestiónala desde el módulo de Incidencias</p>
+              <p className="text-[11px] text-slate-400 mt-1.5">Gestiónala desde el módulo de Incidencias</p>
             </div>
           ))}
           {registros.map(r => (
             <div key={r.id} className="border border-slate-200 rounded-xl p-3">
-              <p className="text-[10px] text-slate-400 font-semibold mb-1">{fmtFecha(r.fecha)}</p>
+              <p className="text-[11px] text-slate-400 font-semibold mb-1">{fmtFecha(r.fecha)}</p>
               {r.descripcion && <p className="text-sm text-slate-700 mb-1">{r.descripcion}</p>}
               {equipoTextoDe(r) && <p className="text-xs text-slate-500 mb-1"><Ico e="🔧" /> {equipoTextoDe(r)}</p>}
               <div className="flex flex-wrap gap-1.5 mb-1.5">
                 {r.gramos_refrigerante != null && (
-                  <span className="text-[10px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5">
+                  <span className="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-0.5">
                     <Ico e="🧊" /> {r.gramos_refrigerante} grs
                   </span>
                 )}
                 {r.costo != null && (
-                  <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
+                  <span className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
                     <Ico e="💰" /> {r.costo}
                   </span>
                 )}
                 {r.cantidad != null && (
-                  <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2 py-0.5">
+                  <span className="text-[11px] text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-2 py-0.5">
                     <Ico e="🔢" /> {r.cantidad} mantenimiento{r.cantidad !== 1 ? 's' : ''}
                   </span>
                 )}
                 {r.finca && (
-                  <span className="text-[10px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
+                  <span className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5">
                     <Ico e="📍" /> {r.finca}
                   </span>
                 )}
@@ -913,15 +913,15 @@ export default function MantenimientosPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Mantenimientos</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Calendario anual de mantenimientos técnicos</p>
+          <h1 className="titulo-pagina">Mantenimientos</h1>
+          <p className="detalle-pagina">Calendario anual de mantenimientos técnicos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-[#7c2d12] hover:bg-[#9a3412] text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -930,13 +930,9 @@ export default function MantenimientosPage() {
       </div>
 
       {/* Selector de tipo */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <div className="pestanas">
         {TIPOS_MANT.map(t => (
-          <button key={t.key} onClick={() => setTipoActivo(t.key)}
-            className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border text-xs font-bold transition-all ${
-              tipoActivo === t.key ? 'text-white border-transparent shadow-sm' : 'text-slate-600 border-slate-200 bg-white hover:border-slate-300'
-            }`}
-            style={tipoActivo === t.key ? { background: t.color } : {}}>
+          <button key={t.key} onClick={() => setTipoActivo(t.key)} data-activa={tipoActivo === t.key} className="pestana">
             <span><Ico e={t.emoji} /></span>
             <span>{t.key}</span>
           </button>
@@ -944,7 +940,7 @@ export default function MantenimientosPage() {
       </div>
 
       {/* Año + búsqueda */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="flex items-center gap-2 shrink-0">
           <button onClick={() => setAnio(a => a - 1)}
             className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">‹</button>
@@ -958,14 +954,14 @@ export default function MantenimientosPage() {
           </svg>
           <input type="text" placeholder={`Buscar en ${tipo.key}...`}
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
         </div>
       </div>
 
       {/* Calendario */}
       {cargando ? <Spinner /> : filas.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e={tipo.emoji} /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e={tipo.emoji} /></p>
           <p className="text-slate-600 font-bold text-sm">Sin equipos para {tipo.key}</p>
           <p className="text-slate-400 text-xs mt-1">
             {q ? 'Prueba con otra búsqueda' : 'Registra equipos en el inventario correspondiente'}
@@ -974,17 +970,17 @@ export default function MantenimientosPage() {
       ) : (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
+            <table className="calendario w-full text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-100">
-                  <th className="sticky left-0 z-10 bg-slate-100 text-left px-3 py-2.5 font-bold text-slate-500 uppercase tracking-wide border-r border-slate-200 min-w-[160px]">
+                  <th className="sticky left-0 z-10 bg-slate-100 text-left px-3 py-2.5 font-bold text-slate-500 border-r border-slate-200 min-w-[160px]">
                     {tipoActivo === 'Aires' ? 'N° de activo'
                       : tipoActivo === 'Computadoras' ? 'Equipo'
                       : tipoActivo === 'UPS' ? 'Nombre'
                       : 'Ubicación'}
                   </th>
                   {MESES.map(m => (
-                    <th key={m} className="px-2 py-2.5 font-bold text-slate-500 uppercase tracking-wide text-center border-l border-slate-200 min-w-[44px]">{m}</th>
+                    <th key={m} className="px-2 py-2.5 font-bold text-slate-500 text-center border-l border-slate-200 min-w-[44px]">{m}</th>
                   ))}
                 </tr>
               </thead>
@@ -1017,11 +1013,11 @@ export default function MantenimientosPage() {
                             <div title={titulo} className="w-full h-8 rounded-md overflow-hidden flex gap-px">
                               <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
                                 className="flex-1 h-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
-                                <span className="text-white text-[10px]"><Ico e="🔧" /></span>
+                                <span className="text-white text-[11px]"><Ico e="🔧" /></span>
                               </button>
                               <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)}
                                 className="flex-1 h-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors">
-                                <span className="text-white text-[10px]"><Ico e="⚠" /></span>
+                                <span className="text-white text-[11px]"><Ico e="⚠" /></span>
                               </button>
                             </div>
                           ) : hayIncidencia ? (

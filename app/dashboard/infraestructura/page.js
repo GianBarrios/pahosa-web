@@ -3,8 +3,9 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import * as XLSX from 'xlsx';
 import Ico from '../../components/Ico';
+import { AccionesFila, Encabezado, Estado } from '../../components/Consola';
 
-const ACCENT = '#4F46E5';
+const ACCENT = '#1c5fb0';
 
 const CATEGORIAS = [
   { key: 'torres',  emoji: '🗼', label: 'Torres',     desc: 'Torres de comunicación' },
@@ -15,7 +16,7 @@ const CATEGORIAS = [
 // ── Helpers UI ────────────────────────────────────────────────────────────────
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin" style={{ color: ACCENT }} viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -26,8 +27,8 @@ function Spinner() {
 
 function SinDatos({ emoji, texto, sub }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-      <p className="text-4xl mb-3"><Ico e={emoji} /></p>
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+      <p className="text-xl mb-2 text-slate-400"><Ico e={emoji} /></p>
       <p className="text-slate-600 font-bold text-sm">{texto}</p>
       {sub && <p className="text-slate-400 text-xs mt-1">{sub}</p>}
     </div>
@@ -43,7 +44,7 @@ function Campo({ label, value, onChange, placeholder = '', optional, mono, type 
       <input type={type} value={value}
         onChange={e => onChange(mono ? e.target.value : e.target.value.toUpperCase())}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
+        className={`w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none ${mono ? 'font-mono' : 'uppercase'}`} />
     </div>
   );
 }
@@ -58,7 +59,7 @@ function Chips({ label, opciones, valor, onChange }) {
             className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
               valor === o ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300 hover:border-sky-300'
             }`}
-            style={valor === o ? { background: '#0EA5E9' } : {}}>
+            style={valor === o ? { background: '#1c5fb0' } : {}}>
             {o}
           </button>
         ))}
@@ -69,12 +70,12 @@ function Chips({ label, opciones, valor, onChange }) {
 
 function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-md bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10 bg-gradient-to-r from-[#062236] to-[#0B1020]">
+        <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10 bg-slate-900">
           <div>
             <h2 className="text-base font-bold text-white">{titulo}</h2>
-            <p className="text-xs text-sky-300 mt-0.5">Infraestructura de red</p>
+            <p className="text-xs text-slate-300 mt-0.5">Infraestructura de red</p>
           </div>
           <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -100,13 +101,13 @@ function PanelModal({ titulo, onClose, onSubmit, guardando, error, children }) {
 
 function SearchBar({ busqueda, setBusqueda, placeholder }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+    <div>
       <div className="relative">
         <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
         </svg>
         <input type="text" placeholder={placeholder} value={busqueda} onChange={e => setBusqueda(e.target.value)}
-          className="w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-400" />
+          className="w-full pl-9 pr-9 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-400" />
         {busqueda && (
           <button onClick={() => setBusqueda('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">✕</button>
         )}
@@ -115,17 +116,7 @@ function SearchBar({ busqueda, setBusqueda, placeholder }) {
   );
 }
 
-function BadgeEstado({ estado }) {
-  const cls = {
-    'Activo':            'bg-sky-50 text-sky-700 border-sky-200',
-    'En mantenimiento':  'bg-amber-50 text-amber-700 border-amber-200',
-    'Fuera de servicio': 'bg-red-50 text-red-600 border-red-200',
-    'Baja':              'bg-slate-100 text-slate-500 border-slate-300',
-  };
-  return (
-    <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 ${cls[estado] || cls['Baja']}`}>{estado}</span>
-  );
-}
+const BadgeEstado = ({ estado }) => <Estado valor={estado} />;
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ── Tab Torres ────────────────────────────────────────────────────────────────
@@ -194,7 +185,7 @@ function TabTorres() {
       <div className="flex items-center justify-between">
         <p className="text-xs text-slate-500 font-medium">{filtrados.length} torre{filtrados.length !== 1 ? 's' : ''}</p>
         <button onClick={abrirNuevo}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
           style={{ background: ACCENT }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -213,26 +204,22 @@ function TabTorres() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Finca</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Altura</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Ubicación</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Estado</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Finca</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">Altura</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden md:table-cell">Ubicación</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">Estado</th>
+                  <th><span className="sr-only">Acciones</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800"><Ico e="🗼" /> {r.finca || '—'}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-800">{r.finca || '—'}</td>
                     <td className="px-4 py-3 text-slate-600 text-xs hidden sm:table-cell">{r.altura || '—'}</td>
                     <td className="px-4 py-3 text-slate-500 text-xs hidden md:table-cell">{r.ubicacion || '—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell"><BadgeEstado estado={r.estado} /></td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
-                        <span className="text-slate-200">|</span>
-                        <button onClick={() => eliminar(r.id)} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
-                      </div>
+                      <AccionesFila onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} />
                     </td>
                   </tr>
                 ))}
@@ -392,7 +379,7 @@ function TabAntenas() {
             Descargar .xlsx
           </button>
           <button onClick={abrirNuevo}
-            className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+            className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
             style={{ background: ACCENT }}>
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -412,27 +399,27 @@ function TabAntenas() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Ubicación</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Nombre</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Tipo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">IP</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Frecuencia</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Modelo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">MAC</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Firmware</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Coordenada</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">Usuario</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden 2xl:table-cell">Contraseña</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Acciones</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Ubicación</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">Nombre</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">Tipo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden md:table-cell">IP</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden md:table-cell">Frecuencia</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden lg:table-cell">Modelo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden lg:table-cell">MAC</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden xl:table-cell">Firmware</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden xl:table-cell">Coordenada</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden xl:table-cell">Usuario</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden 2xl:table-cell">Contraseña</th>
+                  <th><span className="sr-only">Acciones</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtrados.map(r => (
                   <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-800"><Ico e="📡" /> {r.ubicacion || '—'}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-800">{r.ubicacion || '—'}</td>
                     <td className="px-4 py-3 text-slate-700 text-xs hidden sm:table-cell">{r.nombre || '—'}</td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      {r.tipo ? <span className={`text-xs font-bold border rounded-full px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{r.tipo}</span> : '—'}
+                      {r.tipo ? <span className={`text-xs font-bold border rounded px-2 py-0.5 ${TIPO_COLORS[r.tipo] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{r.tipo}</span> : '—'}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-700 hidden md:table-cell">{r.ip || '—'}</td>
                     <td className="px-4 py-3 text-xs text-sky-700 font-medium hidden md:table-cell">{r.frecuencia || '—'}</td>
@@ -443,11 +430,7 @@ function TabAntenas() {
                     <td className="px-4 py-3 text-slate-700 text-xs hidden xl:table-cell">{r.usuario || '—'}</td>
                     <td className="px-4 py-3 hidden 2xl:table-cell"><CeldaPassword valor={r.contrasena} /></td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => abrirEditar(r)} className="text-sky-600 hover:text-sky-800 text-xs font-semibold hover:underline">Editar</button>
-                        <span className="text-slate-200">|</span>
-                        <button onClick={() => eliminar(r.id)} className="text-red-400 hover:text-red-600 text-xs font-semibold hover:underline">Eliminar</button>
-                      </div>
+                      <AccionesFila onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} />
                     </td>
                   </tr>
                 ))}
@@ -472,7 +455,7 @@ function TabAntenas() {
             <input type="text" inputMode="decimal" value={form.ip}
               onChange={e => set('ip')(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="192.168.1.1"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono bg-white focus:border-indigo-400 focus:outline-none" />
+              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono bg-white focus:border-indigo-400 focus:outline-none" />
           </div>
 
           {/* 4. Frecuencia — solo números + MHz automático */}
@@ -482,7 +465,7 @@ function TabAntenas() {
               <input type="text" inputMode="numeric" value={form.frecuencia}
                 onChange={e => set('frecuencia')(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="5180"
-                className="flex-1 px-3.5 py-2.5 text-sm font-mono bg-transparent focus:outline-none" />
+                className="flex-1 px-3 py-2 text-sm font-mono bg-transparent focus:outline-none" />
               <span className="px-3 py-2.5 text-xs font-bold text-slate-400 bg-slate-50 border-l border-slate-200 select-none">MHz</span>
             </div>
           </div>
@@ -500,7 +483,7 @@ function TabAntenas() {
               <input type={form._verPw ? 'text' : 'password'} value={form.contrasena}
                 onChange={e => set('contrasena')(e.target.value)} placeholder="Contraseña del equipo"
                 autoComplete="off"
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-mono bg-white focus:border-indigo-400 focus:outline-none" />
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 text-sm font-mono bg-white focus:border-indigo-400 focus:outline-none" />
               <button type="button" onClick={() => setForm(f => ({ ...f, _verPw: !f._verPw }))}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm">
                 <Ico e={form._verPw ? '🙈' : '👁️'} />
@@ -523,7 +506,7 @@ function TabAntenas() {
             <input type="text" value={form.mac}
               onChange={e => set('mac')(e.target.value.toUpperCase().replace(/[^0-9A-F:]/g, ''))}
               placeholder="AA:BB:CC:DD:EE:FF"
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase bg-white focus:border-indigo-400 focus:outline-none" />
+              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono uppercase bg-white focus:border-indigo-400 focus:outline-none" />
           </div>
 
         </PanelModal>
@@ -623,7 +606,7 @@ function TabIPs() {
         </p>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
@@ -636,7 +619,7 @@ function TabIPs() {
           )}
         </div>
         <select value={filtroFuente} onChange={e => setFiltroFuente(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none min-w-[140px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm bg-white focus:outline-none min-w-[140px] text-slate-700">
           <option value="">Todas las fuentes</option>
           <option value="Cómputo">Cómputo</option>
           <option value="Antena">Antena</option>
@@ -652,12 +635,12 @@ function TabIPs() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">IP</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden sm:table-cell">Fuente</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide">Equipo / Nombre</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden md:table-cell">Activo</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden lg:table-cell">Ubicación</th>
-                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 uppercase tracking-wide hidden xl:table-cell">MAC</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">IP</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden sm:table-cell">Fuente</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Equipo / Nombre</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden md:table-cell">Activo</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden lg:table-cell">Ubicación</th>
+                  <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500 hidden xl:table-cell">MAC</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -667,7 +650,7 @@ function TabIPs() {
                       <span className="font-mono text-sm font-bold text-slate-800">{r.ip}</span>
                     </td>
                     <td className="px-4 py-3 hidden sm:table-cell">
-                      <span className={`text-[10px] font-bold border rounded-full px-2 py-0.5 ${FUENTE_BADGE[r.fuente] || ''}`}>
+                      <span className={`text-[11px] font-bold border rounded px-2 py-0.5 ${FUENTE_BADGE[r.fuente] || ''}`}>
                         {r.fuente}
                       </span>
                     </td>
@@ -696,29 +679,19 @@ export default function InfraestructuraPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Banner con pestañas — mismo estilo que Inventario */}
-      <div className="bg-gradient-to-r from-[#062236] to-[#0B1020] px-6 pt-5 pb-0">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-xl font-bold text-white">Infraestructura</h1>
-          <p className="text-sky-300 text-sm mt-0.5">Torres · Antenas · IPs en uso</p>
-          <div className="flex gap-1 mt-4 overflow-x-auto">
-            {CATEGORIAS.map(cat => (
-              <button key={cat.key} onClick={() => setCategoria(cat.key)}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold whitespace-nowrap rounded-t-xl border-b-2 transition-all ${
-                  categoria === cat.key
-                    ? 'bg-white/10 border-sky-400 text-white'
-                    : 'border-transparent text-sky-300/60 hover:text-white hover:bg-white/5'
-                }`}>
-                <span><Ico e={cat.emoji} /></span>
-                <span>{cat.label}</span>
-              </button>
-            ))}
-          </div>
+      <div className="bg-white px-4 sm:px-5 pt-4">
+        <Encabezado titulo="Infraestructura" detalle="Torres, antenas e IPs en uso" />
+        <div className="pestanas mt-2">
+          {CATEGORIAS.map(cat => (
+            <button key={cat.key} onClick={() => setCategoria(cat.key)} data-activa={categoria === cat.key} className="pestana">
+              <Ico e={cat.emoji} /> {cat.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Contenido */}
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-5">
         {categoria === 'torres'  && <TabTorres />}
         {categoria === 'antenas' && <TabAntenas />}
         {categoria === 'ips'     && <TabIPs />}

@@ -205,15 +205,15 @@ export default function LimpiezaPage() {
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-5 pb-10">
       <div>
-        <h1 className="text-xl font-black text-slate-800">Limpieza de Biométricos</h1>
-        <p className="text-sm text-slate-400 mt-0.5">Check list mantenimiento preventivo biométricos</p>
+        <h1 className="titulo-pagina">Limpieza de Biométricos</h1>
+        <p className="detalle-pagina">Check list mantenimiento preventivo biométricos</p>
       </div>
 
       {/* Tabs */}
       <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit">
         {[['nuevo','Nuevo Informe'],['historial','Historial']].map(([k,l])=>(
           <button key={k} onClick={()=>{ setTab(k); setDetalle(null); }}
-            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab===k?'bg-white text-[#4F46E5] shadow-sm':'text-slate-500 hover:text-slate-700'}`}>
+            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-all ${tab===k?'bg-white text-indigo-600 shadow-sm':'text-slate-500 hover:text-slate-700'}`}>
             {l}
           </button>
         ))}
@@ -242,7 +242,7 @@ export default function LimpiezaPage() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <SectionHeader>Items a Revisar</SectionHeader>
           <div className="mt-4">
-            <div className="grid grid-cols-[1fr_64px_64px] text-[10px] font-bold text-slate-400 uppercase tracking-widest pb-2 border-b border-slate-100 px-2">
+            <div className="grid grid-cols-[1fr_64px_64px] text-[11px] font-bold text-slate-400st pb-2 border-b border-slate-100 px-2">
               <span>Ítem</span>
               <span className="text-center">SI</span>
               <span className="text-center">NO</span>
@@ -256,7 +256,7 @@ export default function LimpiezaPage() {
                   </span>
                   <div className="flex justify-center">
                     <button type="button" onClick={() => setItem(item.key, true)}
-                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key] === true ? 'bg-[#4F46E5] border-[#4F46E5] text-white' : 'border-slate-300 hover:border-[#4F46E5]/60'}`}>
+                      className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center transition-all ${checklist[item.key] === true ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 hover:border-indigo-600/60'}`}>
                       {checklist[item.key] === true && <CheckIco />}
                     </button>
                   </div>
@@ -304,7 +304,7 @@ export default function LimpiezaPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="border-2 border-dashed border-slate-300 rounded-xl aspect-video flex flex-col items-center justify-center gap-2 hover:border-[#4F46E5] hover:bg-indigo-50 transition-colors">
+                    <div className="border-2 border-dashed border-slate-300 rounded-xl aspect-video flex flex-col items-center justify-center gap-2 hover:border-indigo-600 hover:bg-indigo-50 transition-colors">
                       <svg className="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                       </svg>
@@ -323,7 +323,7 @@ export default function LimpiezaPage() {
 
         <div className="flex justify-end">
           <button onClick={handleGenerar} disabled={generando}
-            className="bg-[#4F46E5] hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl px-7 py-3 text-sm flex items-center gap-2 transition-colors shadow-sm">
+            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl px-7 py-3 text-sm flex items-center gap-2 transition-colors shadow-sm">
             {generando ? (
               <><svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Generando PDF...</>
             ) : (
@@ -343,7 +343,7 @@ export default function LimpiezaPage() {
             </div>
           ) : historial.length === 0 ? (
             <div className="text-center py-16 text-slate-400">
-              <p className="text-4xl mb-3"><Ico e="📋" /></p>
+              <p className="text-xl mb-2 text-slate-400"><Ico e="📋" /></p>
               <p className="text-sm font-medium">No hay informes registrados aún</p>
               <p className="text-xs mt-1">Los informes generados aparecerán aquí</p>
             </div>
@@ -391,7 +391,7 @@ export default function LimpiezaPage() {
               <div className="space-y-2">
                 {historial.map(inf => (
                   <button key={inf.id} onClick={()=>setDetalle(detalle?.id===inf.id ? null : inf)}
-                    className={`w-full text-left bg-white rounded-2xl border shadow-sm p-4 hover:border-[#4F46E5]/40 transition-all ${detalle?.id===inf.id?'border-[#4F46E5]':'border-slate-200'}`}>
+                    className={`w-full text-left bg-white rounded-2xl border shadow-sm p-4 hover:border-indigo-600/40 transition-all ${detalle?.id===inf.id?'border-indigo-600':'border-slate-200'}`}>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-800 text-sm truncate">{inf.finca || 'Sin finca'}</p>
@@ -421,7 +421,7 @@ const INPUT = 'w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm tex
 function SectionHeader({ children }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-1 h-4 bg-[#4F46E5] rounded-full shrink-0" />
+      <span className="w-1 h-4 bg-indigo-600 rounded-full shrink-0" />
       <h2 className="text-sm font-bold text-slate-700">{children}</h2>
     </div>
   );
@@ -429,7 +429,7 @@ function SectionHeader({ children }) {
 function InfoFila({ label, valor }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">{label}</p>
+      <p className="text-[11px] font-semibold text-slate-400">{label}</p>
       <p className="text-slate-700 font-medium mt-0.5">{valor || '—'}</p>
     </div>
   );

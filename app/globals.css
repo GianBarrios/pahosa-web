@@ -5,13 +5,54 @@
   --font-mono: var(--fuente-datos), Consolas, monospace;
 }
 
-* {
-  box-sizing: border-box;
+/* ── Sistema visual: consola técnica ──────────────────────────────────────────
+   Se redefinen las escalas de Tailwind, así todas las páginas comparten esquinas
+   rectas, bordes finos, texto compacto y un solo color de acento (indigo-*).
+   Los demás colores quedan reservados para estados. */
+@theme {
+  --radius-sm: 2px;  --radius-md: 3px;  --radius-lg: 4px;
+  --radius-xl: 4px;  --radius-2xl: 6px; --radius-3xl: 6px;
+
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-md: 0 1px 2px rgb(20 24 29 / 0.08);
+  --shadow-lg: 0 4px 12px rgb(20 24 29 / 0.12);
+
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+
+  --font-weight-bold: 600;
+  --font-weight-black: 600;
+
+  --container-5xl: 120rem;
+  --container-7xl: 120rem;
+
+  --color-slate-50:  #f5f6f8;
+  --color-slate-100: #eceef2;
+  --color-slate-200: #dde1e7;
+  --color-slate-300: #c3cad3;
+  --color-slate-400: #6f7985;
+  --color-slate-500: #596371;
+  --color-slate-600: #444d59;
+  --color-slate-700: #323a44;
+  --color-slate-800: #1f252c;
+  --color-slate-900: #14181d;
+  --color-slate-950: #0d1013;
+
+  --color-indigo-50:  #eff5fc;
+  --color-indigo-100: #dde9f7;
+  --color-indigo-200: #bcd3ee;
+  --color-indigo-300: #8fb5e2;
+  --color-indigo-400: #5a92d4;
+  --color-indigo-500: #2f74c6;
+  --color-indigo-600: #1c5fb0;
+  --color-indigo-700: #174e92;
+  --color-indigo-800: #153f74;
+  --color-indigo-900: #12325a;
 }
 
-html, body {
-  height: 100%;
-}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
 
 body {
   font-family: var(--fuente-texto), "Segoe UI", Arial, sans-serif;
@@ -19,113 +60,78 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Scrollbar personalizado ── */
-::-webkit-scrollbar        { width: 6px; height: 6px; }
-::-webkit-scrollbar-track  { background: #dde3ed; }
-::-webkit-scrollbar-thumb  { background: #94a3b8; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #64748b; }
+::-webkit-scrollbar        { width: 10px; height: 10px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: #c3cad3; border: 3px solid transparent; background-clip: padding-box; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background-color: #6f7985; }
+.menu-lateral { scrollbar-width: thin; scrollbar-color: #444d59 transparent; }
 
-/* ── Animaciones suaves (solo propiedades seguras) ── */
 button, a, input, select, textarea {
-  transition: background-color 150ms ease, border-color 150ms ease,
-              color 150ms ease, box-shadow 150ms ease, opacity 150ms ease,
-              transform 150ms ease;
+  transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease;
 }
+button:not(:disabled), select, summary { cursor: pointer; }
 
-/* ── Focus ring mejorado ── */
-input:focus, select:focus, textarea:focus, button:focus-visible {
+input:focus, select:focus, textarea:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22);
+  box-shadow: 0 0 0 1px #1c5fb0;
+}
+:is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid #2f74c6;
+  outline-offset: 1px;
 }
 
-/* ── Sidebar gradient ── */
-.sidebar-bg {
-  background: linear-gradient(180deg, #0B1020 0%, #141B34 60%, #1B1F4B 100%);
-}
+.dash-bg { background-color: var(--color-slate-50); }
+.glass-card { background: #fff; border: 1px solid var(--color-slate-200); }
 
-/* ── Fondo principal del dashboard ── */
-.dash-bg {
-  background-color: #F4F6FB;
-}
+/* ── Encabezado de página ── */
+.titulo-pagina  { font-size: 1.0625rem; line-height: 1.5rem; font-weight: 600; color: var(--color-slate-900); }
+.detalle-pagina { font-size: 0.75rem;   line-height: 1rem;   color: var(--color-slate-500); }
 
-/* ── Tarjetas: sólidas, con borde fino, igual que en la app móvil ── */
-.glass-card {
-  background: #fff;
-  border: 1px solid #E2E8F0;
-  box-shadow: none;
+/* ── Pestañas ── */
+.pestanas { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--color-slate-200); scrollbar-width: none; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestana {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 7px 12px; white-space: nowrap;
+  font-size: 0.8125rem; font-weight: 500; color: var(--color-slate-500);
+  border-bottom: 2px solid transparent;
 }
-.glass-card-hover:hover { border-color: #A5B4FC; }
+.pestana:hover { color: var(--color-slate-900); }
+.pestana[data-activa="true"] { color: var(--color-slate-900); border-bottom-color: var(--color-indigo-600); }
 
-.bg-white.border-slate-200.rounded-2xl:not(.modal-enter),
-.bg-white.border-slate-300.rounded-2xl:not(.modal-enter) {
-  border-radius: 12px;
-  box-shadow: none;
-}
-
-/* ── Tablas: cifras alineadas ── */
+/* ── Tablas ── fuera de @layer: aplica a todas las páginas sin repetir clases.
+   El calendario de mantenimientos usa .calendario y queda aparte. */
 table { font-variant-numeric: tabular-nums; }
-
-/* ── Card hover lift ── */
-.card-hover {
-  transition: transform 180ms ease, box-shadow 180ms ease;
+main table:not(.calendario) :is(th, td) { padding: 6px 12px; height: 34px; }
+main table:not(.calendario) thead th {
+  position: sticky; top: 0; z-index: 2;
+  background: #f5f6f8;
+  box-shadow: inset 0 -1px 0 #dde1e7;
+  text-align: left; white-space: nowrap; color: var(--color-slate-500);
 }
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px rgba(0,0,0,0.15), 0 4px 8px -2px rgba(0,0,0,0.08);
-}
-
-/* ── Fila de tabla ── */
-.table-row:hover {
-  background-color: #F5F6FF;
-}
-
-/* ── Animación de entrada de modal ── */
-@keyframes fadeInScale {
-  from { opacity: 0; transform: scale(0.96) translateY(10px); }
-  to   { opacity: 1; transform: scale(1)    translateY(0); }
-}
-.modal-enter { animation: fadeInScale 0.2s ease-out forwards; }
-
-/* ── Gradiente login con patrón de puntos superpuesto ── */
-.login-gradient {
-  background-color: #0B1020;
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px),
-    linear-gradient(135deg, #0B1020 0%, #232A6B 60%, #4F46E5 100%);
-  background-size: 24px 24px, 100% 100%;
+main table:not(.calendario) thead th,
+main table:not(.calendario) thead th * { text-transform: none; letter-spacing: 0; font-size: 0.75rem; font-weight: 500; }
+main table:not(.calendario) tbody tr { border-color: #eceef2; }
+main table:not(.calendario) tbody tr:hover { background: #eff5fc; }
+main table:not(.calendario) tbody td { font-size: 0.8125rem; line-height: 1.125rem; color: var(--color-slate-700); }
+main table:not(.calendario) tbody td.font-mono,
+main table:not(.calendario) tbody td .font-mono { font-size: 0.75rem; }
+@media (min-width: 768px) {
+  .overflow-x-auto:has(> table) { max-height: max(420px, calc(100vh - 150px)); overflow-y: auto; }
 }
 
-/* dot-pattern queda vacío — el patrón ya está incluido en login-gradient */
-.dot-pattern {}
-
-/* ── Tabla: cabecera oscura ── */
-.thead-dark th {
-  background-color: #0B1020;
-  color: #E0E7FF;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-  padding: 12px 16px;
+@keyframes entrar { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.modal-enter { animation: entrar 0.12s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-.thead-dark th:first-child { border-radius: 0; }
 
-/* ── Sección header en formularios ── */
+/* ── Sección en formularios ── */
 .sec-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #EEF0FF;
-  border-radius: 8px;
-  padding: 6px 12px;
-  margin-top: 16px;
-  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--color-slate-200);
+  padding-bottom: 5px; margin-top: 18px; margin-bottom: 12px;
 }
 .sec-form:first-child { margin-top: 0; }
-.sec-form span {
-  font-size: 11px;
-  font-weight: 700;
-  color: #4F46E5;
-  letter-spacing: 0.03em;
-}
+.sec-form span { font-size: 0.8125rem; font-weight: 600; color: var(--color-slate-900); }
+

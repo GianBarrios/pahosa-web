@@ -2,8 +2,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
+import { AccionesFila, Tabla } from '../../components/Consola';
 
-const ACCENT = '#4F46E5';
+const ACCENT = '#1c5fb0';
 const MAX_REGISTROS = 20; // la plantilla solo tiene espacio para 20 filas (13-32)
 
 function registroVacio() {
@@ -121,7 +122,7 @@ async function descargarExcel(f) {
 
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin" style={{ color: ACCENT }} viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -138,10 +139,10 @@ function Campo({ label, value, onChange, placeholder = '', textarea, optional })
       </label>
       {textarea ? (
         <textarea value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} rows={3}
-          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none resize-none" />
+          className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none resize-none" />
       ) : (
         <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
+          className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
       )}
     </div>
   );
@@ -157,7 +158,7 @@ function FilaRegistro({ item, index, onChange, onEliminar, permiteEliminar }) {
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold text-teal-700 uppercase tracking-wide">Registro {index + 1}</p>
+        <p className="text-xs font-bold text-teal-700">Registro {index + 1}</p>
         {permiteEliminar && (
           <button type="button" onClick={() => onEliminar(index)}
             className="text-xs text-red-400 hover:text-red-600 font-semibold">Eliminar</button>
@@ -171,7 +172,7 @@ function FilaRegistro({ item, index, onChange, onEliminar, permiteEliminar }) {
         <div className="grid grid-cols-3 gap-2">
           {kgCampos.map(([campo, label]) => (
             <div key={campo}>
-              <p className="text-[10px] text-slate-500 mb-0.5">{label}</p>
+              <p className="text-[11px] text-slate-500 mb-0.5">{label}</p>
               <input type="text" value={item[campo]} onChange={e => set(campo)(e.target.value)}
                 placeholder="0" className="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center bg-white focus:border-indigo-400 focus:outline-none" />
             </div>
@@ -244,7 +245,7 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10" style={{ background: ACCENT }}>
           <div>
@@ -262,13 +263,13 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
 
           <div className="space-y-3">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Datos generales</p>
+            <p className="text-xs font-bold text-slate-500">Datos generales</p>
             <Campo label="Empresa *" value={form.empresa} onChange={set('empresa')} placeholder="Ej: Agroservicios el Triunfo" />
             <Campo label="Área" value={form.area} onChange={set('area')} optional />
           </div>
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Registros ({form.registros.length}/{MAX_REGISTROS})</p>
+            <p className="text-xs font-bold text-slate-500">Registros ({form.registros.length}/{MAX_REGISTROS})</p>
             {form.registros.map((r, i) => (
               <FilaRegistro key={i} item={r} index={i} onChange={cambiarRegistro}
                 onEliminar={eliminarRegistro} permiteEliminar={form.registros.length > 1} />
@@ -282,7 +283,7 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
           <Campo label="Observaciones" value={form.observaciones} onChange={set('observaciones')} textarea optional />
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Firmas</p>
+            <p className="text-xs font-bold text-slate-500">Firmas</p>
             <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} optional />
             <Campo label="Revisó" value={form.reviso} onChange={set('reviso')} optional />
           </div>
@@ -300,32 +301,12 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-/* ── Tarjeta ───────────────────────────────────────────────────────────────── */
-function TarjetaFicha({ f, onEditar, onEliminar, onDescargar }) {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-3">
-          <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight"><Ico e="🗑" /> {f.empresa || '—'}</p>
-            {f.area && <p className="text-xs text-slate-500 mt-0.5"><Ico e="📍" /> {f.area}</p>}
-          </div>
-        </div>
-
-        <div className="space-y-1 text-xs text-slate-500 mb-3">
-          <p><Ico e="📦" /> {f.registros?.length || 0} registro(s)</p>
-        </div>
-
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-2.5">
-          <button onClick={() => onDescargar(f)} className="text-xs text-teal-600 hover:text-teal-800 font-semibold hover:underline">Excel</button>
-          <button onClick={() => onEditar(f)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-          <button onClick={() => onEliminar(f.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
-        </div>
-      </div>
-    </div>
-  );
-}
+/* ── Columnas del listado ── */
+const COLS_FICHAS = [
+  { t: 'Empresa',   v: f => f.empresa, cls: 'font-medium' },
+  { t: 'Área',      v: f => f.area },
+  { t: 'Registros', v: f => f.registros?.length || 0, c: f => String(f.registros?.length || 0), cls: 'font-mono' },
+];
 
 /* ── Página principal ─────────────────────────────────────────────────────── */
 export default function ControlDesechosPage() {
@@ -358,14 +339,14 @@ export default function ControlDesechosPage() {
   });
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Control de Desechos Ordinarios</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Fichas de registro de desechos (GAMS-F-213)</p>
+          <h1 className="titulo-pagina">Control de Desechos Ordinarios</h1>
+          <p className="detalle-pagina">Fichas de registro de desechos (GAMS-F-213)</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
           style={{ background: ACCENT }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -374,14 +355,14 @@ export default function ControlDesechosPage() {
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar por empresa, área, descripción..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
         </div>
         {busqueda && (
           <button onClick={() => setBusqueda('')}
@@ -394,20 +375,15 @@ export default function ControlDesechosPage() {
       <p className="text-xs text-slate-500 font-medium px-1">{filtrados.length} ficha(s)</p>
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e="🗑" /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e="🗑" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin fichas de desechos</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda ? 'Prueba con otra búsqueda' : 'Registra la primera ficha'}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtrados.map(f => (
-            <TarjetaFicha key={f.id} f={f}
-              onEditar={row => { setSeleccion(row); setModal(true); }}
-              onEliminar={eliminar}
-              onDescargar={descargarExcel} />
-          ))}
-        </div>
+        <Tabla cols={COLS_FICHAS} filas={filtrados} acciones={f => (
+          <AccionesFila onDescargar={() => descargarExcel(f)} onEditar={() => { setSeleccion(f); setModal(true); }} onEliminar={() => eliminar(f.id)} />
+        )} />
       )}
 
       <ModalFicha visible={modal} onClose={() => setModal(false)}

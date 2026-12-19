@@ -2,8 +2,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
+import { AccionesFila, Tabla } from '../../components/Consola';
 
-const ACCENT = '#4F46E5';
+const ACCENT = '#1c5fb0';
 const MAX_EQUIPOS = 15; // la plantilla solo tiene espacio para 15 filas (24-38)
 
 const REMITENTE = {
@@ -244,7 +245,7 @@ async function buscarBajaPorActivo(codigoActivo) {
 
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin" style={{ color: ACCENT }} viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -261,10 +262,10 @@ function Campo({ label, value, onChange, placeholder = '', textarea, optional })
       </label>
       {textarea ? (
         <textarea value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} rows={3}
-          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none resize-none" />
+          className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none resize-none" />
       ) : (
         <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-          className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
+          className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
       )}
     </div>
   );
@@ -291,7 +292,7 @@ function FilaEquipo({ item, index, onChange, onEliminar, permiteEliminar }) {
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold text-emerald-700 uppercase tracking-wide">Equipo {index + 1}</p>
+        <p className="text-xs font-bold text-emerald-700">Equipo {index + 1}</p>
         {permiteEliminar && (
           <button type="button" onClick={() => onEliminar(index)}
             className="text-xs text-red-400 hover:text-red-600 font-semibold">Eliminar</button>
@@ -389,7 +390,7 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10" style={{ background: ACCENT }}>
           <div>
@@ -409,7 +410,7 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
           <Campo label="Fecha del envío" value={form.fecha} onChange={set('fecha')} placeholder="AAAA-MM-DD" />
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Destinatario</p>
+            <p className="text-xs font-bold text-slate-500">Destinatario</p>
             <Campo label="Empresa *" value={form.destinatarioEmpresa} onChange={set('destinatarioEmpresa')} placeholder="Ej: Recicladora Guatemala S.A." />
             <Campo label="Dirección" value={form.destinatarioDireccion} onChange={set('destinatarioDireccion')} optional />
             <Campo label="Destinatario (nombre)" value={form.destinatarioNombre} onChange={set('destinatarioNombre')} optional />
@@ -435,13 +436,13 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
             {form.motivos.includes('Otros') && (
               <input type="text" value={form.motivoOtro} onChange={e => set('motivoOtro')(e.target.value)}
                 placeholder="Especifica el motivo..."
-                className="w-full mt-2 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
+                className="w-full mt-2 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
             )}
           </div>
           <Campo label="Observaciones" value={form.observaciones} onChange={set('observaciones')} textarea optional />
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">Equipos ({form.equipos.length}/{MAX_EQUIPOS})</p>
+            <p className="text-xs font-bold text-slate-500">Equipos ({form.equipos.length}/{MAX_EQUIPOS})</p>
             {form.equipos.map((eq, i) => (
               <FilaEquipo key={i} item={eq} index={i} onChange={cambiarEquipo}
                 onEliminar={eliminarEquipo} permiteEliminar={form.equipos.length > 1} />
@@ -465,38 +466,14 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-/* ── Tarjeta ───────────────────────────────────────────────────────────────── */
-function TarjetaReciclaje({ r, onEditar, onEliminar, onDescargar }) {
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-3">
-          <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight"><Ico e="♻" /> {r.destinatario_empresa || '—'}</p>
-            {r.destinatario_nombre && <p className="text-xs text-slate-500 mt-0.5"><Ico e="👤" /> {r.destinatario_nombre}</p>}
-          </div>
-          {r.numero && (
-            <span className="text-[10px] font-bold border rounded-full px-2.5 py-1 shrink-0 bg-emerald-50 text-emerald-700 border-emerald-200">
-              No. {r.numero}
-            </span>
-          )}
-        </div>
-
-        <div className="space-y-1 text-xs text-slate-500 mb-3">
-          <p><Ico e="📅" /> {r.fecha}</p>
-          <p><Ico e="📦" /> {r.equipos?.length || 0} equipo(s)</p>
-        </div>
-
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-2.5">
-          <button onClick={() => onDescargar(r)} className="text-xs text-emerald-600 hover:text-emerald-800 font-semibold hover:underline">Excel</button>
-          <button onClick={() => onEditar(r)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-          <button onClick={() => onEliminar(r.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
-        </div>
-      </div>
-    </div>
-  );
-}
+/* ── Columnas del listado ── */
+const COLS_ACTAS = [
+  { t: 'No.',          v: r => r.numero, cls: 'font-mono whitespace-nowrap' },
+  { t: 'Destinatario', v: r => r.destinatario_empresa, cls: 'font-medium' },
+  { t: 'Contacto',     v: r => r.destinatario_nombre, oculta: 'hidden md:table-cell' },
+  { t: 'Equipos',      v: r => r.equipos?.length || 0, c: r => String(r.equipos?.length || 0), cls: 'font-mono' },
+  { t: 'Fecha',        v: r => r.fecha, cls: 'whitespace-nowrap' },
+];
 
 /* ── Página principal ─────────────────────────────────────────────────────── */
 export default function ReciclajePage() {
@@ -530,14 +507,14 @@ export default function ReciclajePage() {
   });
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Envío Desechos Informáticos</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Actas de envío de desechos informáticos a reciclaje</p>
+          <h1 className="titulo-pagina">Envío Desechos Informáticos</h1>
+          <p className="detalle-pagina">Actas de envío de desechos informáticos a reciclaje</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
           style={{ background: ACCENT }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -546,14 +523,14 @@ export default function ReciclajePage() {
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar por empresa, destinatario, equipo..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
         </div>
         {busqueda && (
           <button onClick={() => setBusqueda('')}
@@ -566,20 +543,15 @@ export default function ReciclajePage() {
       <p className="text-xs text-slate-500 font-medium px-1">{filtrados.length} acta(s)</p>
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e="♻" /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e="♻" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin actas de reciclaje</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda ? 'Prueba con otra búsqueda' : 'Registra el primer envío'}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtrados.map(r => (
-            <TarjetaReciclaje key={r.id} r={r}
-              onEditar={row => { setSeleccion(row); setModal(true); }}
-              onEliminar={eliminar}
-              onDescargar={descargarExcel} />
-          ))}
-        </div>
+        <Tabla cols={COLS_ACTAS} filas={filtrados} acciones={r => (
+          <AccionesFila onDescargar={() => descargarExcel(r)} onEditar={() => { setSeleccion(r); setModal(true); }} onEliminar={() => eliminar(r.id)} />
+        )} />
       )}
 
       <ModalReciclaje visible={modal} onClose={() => setModal(false)}

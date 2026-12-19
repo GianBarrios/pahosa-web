@@ -6,6 +6,7 @@ import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../../lib/texto
 import { descargarExcel } from '../../../lib/generarExcel';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import Ico from '../../components/Ico';
+import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
 
 const ESTADOS = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Enviado a Gerencia', 'Entregadas a AF', 'De baja'];
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -71,15 +72,7 @@ const ESTADO_CFG = {
   'De baja':             { bg:'bg-slate-200',   text:'text-slate-800',   dot:'bg-slate-500',   border:'border-slate-400'   },
 };
 
-function BadgeEstado({ estado }) {
-  const cfg = ESTADO_CFG[estado] || { bg:'bg-slate-200', text:'text-slate-800', dot:'bg-slate-500', border:'border-slate-400' };
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-xs rounded-full px-2.5 py-1 font-semibold border whitespace-nowrap ${cfg.bg} ${cfg.text} ${cfg.border}`}>
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`} />
-      {estado || 'Pendiente de firmar'}
-    </span>
-  );
-}
+const BadgeEstado = ({ estado }) => <Estado valor={estado || 'Pendiente de firmar'} />;
 
 const DIAG_VACIO = {
   nombre:'', codigo:'', empresa:'', puesto:'', area:'',
@@ -100,7 +93,7 @@ const BAJAS_VACIO = {
 
 /* ── Componentes de formulario ── */
 function Campo({ label, value, onChange, multiline, type = 'text', placeholder = '' }) {
-  const base = "w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  const base = "w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100";
   return (
     <div className="mb-3">
       <label className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
@@ -196,7 +189,7 @@ function FirmaCanvas({ firma, onChange }) {
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, c.width, c.height);
     dibujarGuia(ctx, c.width, c.height);
-    ctx.strokeStyle = '#0B1020';
+    ctx.strokeStyle = '#14181d';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -221,7 +214,7 @@ function FirmaCanvas({ firma, onChange }) {
     const p = getPos(e);
     trazoAct.current = { pts: [p] };
     const ctx = canvasRef.current.getContext('2d');
-    ctx.strokeStyle = '#0B1020';
+    ctx.strokeStyle = '#14181d';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -251,7 +244,7 @@ function FirmaCanvas({ firma, onChange }) {
     off.width  = c.width;
     off.height = c.height;
     const ctx = off.getContext('2d');
-    ctx.strokeStyle = '#0B1020';
+    ctx.strokeStyle = '#14181d';
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -309,7 +302,7 @@ function FirmaCanvas({ firma, onChange }) {
       </div>
       {firma && (
         <div className="border border-slate-200 rounded-xl overflow-hidden">
-          <p className="text-[10px] text-slate-400 px-2 pt-1.5">Vista previa</p>
+          <p className="text-[11px] text-slate-400 px-2 pt-1.5">Vista previa</p>
           <img src={firma} alt="Firma" className="w-full max-h-24 object-contain px-2 pb-2" />
         </div>
       )}
@@ -372,7 +365,7 @@ function FotoInput({ label, valor, onChange }) {
             </div>
           )}
           {valor?.driveId && !subiendo && (
-            <span className="absolute top-1 left-1 bg-indigo-600 text-white text-[10px] font-bold rounded-full px-2 py-0.5 shadow">
+            <span className="absolute top-1 left-1 bg-indigo-600 text-white text-[11px] font-bold rounded px-2 py-0.5 shadow">
               ✓ Drive
             </span>
           )}
@@ -409,62 +402,17 @@ function motivoBaja(b) {
   return '';
 }
 
-/* ── Tarjeta de baja (historial) ── */
-function TarjetaBaja({ r, onClick }) {
-  const d = r.diagnostico || {}, b = r.bajas || {};
-  const cfg = ESTADO_CFG[r.estado] || ESTADO_CFG['Pendiente de firmar'];
-  const fecha = new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' });
-
-  return (
-    <div
-      className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer group"
-      onClick={() => onClick(r)}
-    >
-      {/* Franja de color superior según estado */}
-      
-
-      <div className="p-4">
-        {/* Cabecera: ícono + nombre + badge */}
-        <div className="flex items-start gap-3 mb-3">
-          <div className="w-9 h-9 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-lg shrink-0 group-hover:bg-indigo-50 group-hover:border-indigo-200 transition-colors">
-            <Ico e="🖥" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-bold text-slate-800 text-sm leading-tight truncate group-hover:text-indigo-700 transition-colors">
-              {d.marcaModelo || d.equipo || 'Sin equipo'}
-            </p>
-            <p className="text-[11px] text-slate-400 mt-0.5">{fecha}</p>
-          </div>
-        </div>
-
-        {/* Badge estado */}
-        <div className="mb-3">
-          <BadgeEstado estado={r.estado} />
-        </div>
-
-        {/* Info en 2 columnas */}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3">
-          <div>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Código</p>
-            <p className="text-xs font-mono font-semibold text-slate-700 truncate">{d.codigoActivo || '—'}</p>
-          </div>
-          <div>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Empresa</p>
-            <p className="text-xs font-medium text-slate-700 truncate">{d.empresa || '—'}</p>
-          </div>
-          <div>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Técnico</p>
-            <p className="text-xs font-medium text-slate-700 truncate">{r.tecnico_nombre || '—'}</p>
-          </div>
-          <div>
-            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Motivo</p>
-            <p className="text-xs font-medium text-slate-700 truncate">{motivoBaja(b) || '—'}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+/* ── Columnas del historial ── */
+const COLS_BAJAS = [
+  { t: 'Código',  v: r => r.diagnostico?.codigoActivo, cls: 'font-mono whitespace-nowrap' },
+  { t: 'Equipo',  v: r => r.diagnostico?.marcaModelo || r.diagnostico?.equipo || 'Sin equipo', cls: 'font-medium' },
+  { t: 'Empresa', v: r => r.diagnostico?.empresa, oculta: 'hidden lg:table-cell' },
+  { t: 'Motivo',  v: r => motivoBaja(r.bajas || {}), oculta: 'hidden md:table-cell' },
+  { t: 'Técnico', v: r => r.tecnico_nombre, oculta: 'hidden md:table-cell' },
+  { t: 'Fecha',   v: r => r.created_at, cls: 'whitespace-nowrap', oculta: 'hidden sm:table-cell',
+    c: r => new Date(r.created_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) },
+  { t: 'Estado',  v: r => r.estado || 'Pendiente de firmar', c: r => <BadgeEstado estado={r.estado} /> },
+];
 
 /* ── Modal de detalle de baja ── */
 const DOCS_BAJA = [
@@ -483,12 +431,12 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
   const foto2 = srcFoto(r.fotos?.foto2);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onCerrar}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50" onClick={onCerrar}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col modal-enter"
         onClick={e => e.stopPropagation()}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
+        <div className="flex items-center justify-between px-6 py-4 bg-slate-900 rounded-t-2xl">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
               <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -514,7 +462,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           <div className="flex items-center gap-2 flex-wrap">
             <BadgeEstado estado={r.estado} />
             {motivoBaja(b) && (
-              <span className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded-full px-2.5 py-1 font-medium">
+              <span className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-700 border border-slate-200 rounded px-2.5 py-1 font-medium">
                 <Ico e="📋" /> {motivoBaja(b)}
               </span>
             )}
@@ -522,7 +470,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Responsable */}
           <section>
-            <h3 className="text-xs font-bold text-emerald-700 uppercase tracking-wider border-l-2 border-emerald-500 pl-2 mb-3">Responsable del activo</h3>
+            <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Responsable del activo</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2 bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">Nombre</p>
@@ -549,7 +497,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Equipo */}
           <section>
-            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Descripción del equipo</h3>
+            <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Descripción del equipo</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">Código de activo</p>
@@ -588,7 +536,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Diagnóstico */}
           <section>
-            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Diagnóstico técnico</h3>
+            <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Diagnóstico técnico</h3>
             <div className="space-y-2">
               {[
                 ['Descripción de la falla', d.descripcionFalla],
@@ -606,7 +554,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
 
           {/* Datos de baja */}
           <section>
-            <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Datos de baja</h3>
+            <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Datos de baja</h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-slate-50 rounded-xl p-3">
                 <p className="text-xs text-slate-500 mb-0.5">N° Compañía</p>
@@ -632,7 +580,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
                 <p className="text-xs text-slate-500 mb-2">Documentos que acompañan</p>
                 <div className="flex flex-wrap gap-1.5">
                   {DOCS_BAJA.filter(([k]) => b[k]).map(([k, lbl]) => (
-                    <span key={k} className="text-[10px] bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-full px-2 py-0.5 font-semibold">✓ {lbl}</span>
+                    <span key={k} className="text-[11px] bg-indigo-100 text-indigo-800 border border-indigo-200 rounded px-2 py-0.5 font-semibold">✓ {lbl}</span>
                   ))}
                 </div>
               </div>
@@ -642,17 +590,17 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           {/* Fotos */}
           {(foto1 || foto2) && (
             <section>
-              <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Fotografías</h3>
+              <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Fotografías</h3>
               <div className="grid grid-cols-2 gap-3">
                 {foto1 && (
                   <div>
-                    <p className="text-[10px] text-slate-400 mb-1.5">Foto 1</p>
+                    <p className="text-[11px] text-slate-400 mb-1.5">Foto 1</p>
                     <img src={foto1} alt="Foto 1" className="w-full h-36 object-cover rounded-xl border border-slate-200" />
                   </div>
                 )}
                 {foto2 && (
                   <div>
-                    <p className="text-[10px] text-slate-400 mb-1.5">Foto 2</p>
+                    <p className="text-[11px] text-slate-400 mb-1.5">Foto 2</p>
                     <img src={foto2} alt="Foto 2" className="w-full h-36 object-cover rounded-xl border border-slate-200" />
                   </div>
                 )}
@@ -663,7 +611,7 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           {/* Firma */}
           {b.firma && (
             <section>
-              <h3 className="text-xs font-bold text-indigo-700 uppercase tracking-wider border-l-2 border-indigo-500 pl-2 mb-3">Firma</h3>
+              <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Firma</h3>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <img src={b.firma} alt="Firma" className="w-full max-h-32 object-contain p-2 bg-white" />
               </div>
@@ -688,21 +636,21 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
           )}
           <div className="flex items-center gap-2 sm:ml-auto">
             <button onClick={() => onEditar(r)}
-              className="flex items-center gap-1.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
               </svg>
               Editar
             </button>
             <button onClick={() => onAbrirPDF(r)}
-              className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="flex items-center gap-1.5 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" />
               </svg>
               PDF
             </button>
             <button onClick={() => onDescargarExcel(r)}
-              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors">
+              className="flex items-center gap-1.5 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium px-4 py-2 rounded-xl transition-colors">
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" />
               </svg>
@@ -1051,24 +999,16 @@ export default function BajasPage() {
 
   return (
     <div className="space-y-0">
-      {/* ── Banner de página ── */}
-      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 py-5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-white">Bajas</h1>
-            <p className="text-indigo-300 text-sm mt-0.5">Gestión de reportes de baja de activos</p>
-          </div>
+      <div className="p-4 sm:p-5 space-y-3">
+        <Encabezado titulo="Bajas" detalle="Gestión de reportes de baja de activos">
           <button onClick={abrirModal}
-            className="flex items-center gap-2 bg-white hover:bg-indigo-50 text-indigo-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded-xl px-3 py-1.5 font-bold">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             Nueva baja
           </button>
-        </div>
-      </div>
-
-      <div className="p-6 space-y-5 max-w-7xl mx-auto">
+        </Encabezado>
 
       {/* ── Tarjetas de totales ── */}
       {!cargando && (() => {
@@ -1078,53 +1018,40 @@ export default function BajasPage() {
         const enGerencia = registros.filter(r => r.estado === 'Enviado a Gerencia').length;
         const entregadas = registros.filter(r => r.estado === 'Entregadas a AF').length;
         const deBaja     = registros.filter(r => r.estado === 'De baja').length;
-        const cards = [
-          { emoji:'📋', titulo:'Total',             valor: total,      color:'bg-gradient-to-r from-slate-600 to-slate-700',     bg:'bg-slate-100'   },
-          { emoji:'⏳', titulo:'Pendiente de firmar',valor: pendientes, color:'bg-gradient-to-r from-amber-400 to-orange-500',    bg:'bg-amber-100'   },
-          { emoji:'✅', titulo:'Firmadas',            valor: firmadas,   color:'bg-gradient-to-r from-blue-500 to-indigo-600',     bg:'bg-blue-100'    },
-          { emoji:'📨', titulo:'Enviado a Gerencia', valor: enGerencia, color:'bg-gradient-to-r from-indigo-500 to-blue-700',     bg:'bg-indigo-100'  },
-          { emoji:'📤', titulo:'Entregadas a AF',     valor: entregadas, color:'bg-gradient-to-r from-purple-500 to-indigo-600',   bg:'bg-purple-100'  },
-          { emoji:'🔴', titulo:'De baja',             valor: deBaja,     color:'bg-gradient-to-r from-rose-500 to-red-600',        bg:'bg-rose-100'    },
-        ];
         return (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {cards.map(c => (
-              <div key={c.titulo} className="bg-white rounded-2xl border border-slate-200 shadow p-4 relative overflow-hidden">
-                <div className="pt-1 flex items-start justify-between">
-                  <div>
-                    <p className="text-slate-500 text-[10px] font-semibold uppercase tracking-wide leading-tight">{c.titulo}</p>
-                    <p className="text-3xl font-bold text-slate-900 mt-1.5">{c.valor}</p>
-                  </div>
-                  <div className={`w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center text-slate-600 text-xl`}><Ico e={c.emoji} /></div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Metricas items={[
+            { l: 'Total',               v: total },
+            { l: 'Pendiente de firmar', v: pendientes, tono: 'aviso' },
+            { l: 'Firmadas',            v: firmadas,   tono: 'info' },
+            { l: 'Enviado a Gerencia',  v: enGerencia, tono: 'info' },
+            { l: 'Entregadas a AF',     v: entregadas, tono: 'info' },
+            { l: 'De baja',             v: deBaja,     tono: 'neutro' },
+          ]} />
         );
       })()}
 
       {/* ── Filtros ── */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2">
         {/* Fila 1: búsqueda + estado + conteo + actualizar */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="w-full flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
             <input type="text" placeholder="Buscar por código, equipo, empresa, técnico..."
               value={busqueda} onChange={e => setBusqueda(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+              className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
           </div>
           <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
+            className="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:border-indigo-500 focus:outline-none min-w-[160px] text-slate-700 font-medium">
             {ESTADOS.map(e => <option key={e}>{e}</option>)}
           </select>
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-600 shrink-0">
             <span className="text-indigo-700 font-bold">{filtrados.length}</span>
             <span>registro{filtrados.length !== 1 ? 's' : ''}</span>
           </div>
           <button onClick={cargarRegistros}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-700 rounded-xl text-sm font-medium transition-colors shrink-0">
+            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-700 rounded-xl text-sm font-medium transition-colors shrink-0">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
             </svg>
@@ -1133,7 +1060,7 @@ export default function BajasPage() {
         </div>
 
         {/* Fila 1b: filtro por rango de fecha */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1 sm:min-w-[420px] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <div className="flex items-center gap-2 flex-1">
             <label className="text-xs font-semibold text-slate-500 shrink-0">Desde</label>
             <input type="date" value={filtroDesde} onChange={e => setFiltroDesde(e.target.value)}
@@ -1157,17 +1084,17 @@ export default function BajasPage() {
         </div>
 
         {/* Fila 2: descarga por mes */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full min-w-0 sm:w-auto sm:flex-1 sm:min-w-[480px]">
           <div className="flex items-center gap-2 shrink-0">
-            <svg className="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
             </svg>
-            <span className="text-sm font-semibold text-emerald-800">Descargar bajas por mes</span>
+            <span className="text-xs font-medium text-slate-600">Descargar bajas por mes</span>
           </div>
           <select
             value={mesDescarga}
             onChange={e => setMesDescarga(e.target.value)}
-            className="flex-1 border border-emerald-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none text-slate-700 font-medium min-w-[180px]"
+            className="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:border-indigo-400 focus:outline-none text-slate-700 font-medium min-w-[180px]"
           >
             <option value="">Seleccionar mes...</option>
             {mesesDisponibles.map(mk => {
@@ -1186,7 +1113,7 @@ export default function BajasPage() {
           <button
             onClick={handleDescargarMes}
             disabled={!mesDescarga || descargando}
-            className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors shrink-0"
+            className="flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-bold px-3 py-1.5 rounded-xl transition-colors shrink-0"
           >
             {descargando ? (
               <>
@@ -1220,7 +1147,7 @@ export default function BajasPage() {
           </div>
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-300 shadow">
+        <div className="flex flex-col items-center justify-center py-12 bg-white rounded-2xl border border-slate-300 shadow">
           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-3">
             <svg className="w-7 h-7 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 13.5l3 3m0 0l3-3m-3 3v-6m1.06-4.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
@@ -1232,19 +1159,15 @@ export default function BajasPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filtrados.map(r => (
-            <TarjetaBaja key={r.id} r={r} onClick={setSeleccion} />
-          ))}
-        </div>
+        <Tabla cols={COLS_BAJAS} filas={filtrados} onFila={setSeleccion} />
       )}
 
       {/* ── Modal nueva baja ── */}
       {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4 py-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 py-6">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh] modal-enter border border-slate-300">
             {/* Header oscuro */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 rounded-t-2xl">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
                   <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1268,7 +1191,7 @@ export default function BajasPage() {
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors relative shrink-0 ${
                     tab === t.key ? 'text-indigo-700' : 'text-slate-500 hover:text-slate-700'
                   }`}>
-                  <span className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                  <span className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
                     tab === t.key ? 'bg-indigo-600 text-white' : 'bg-slate-300 text-slate-600'
                   }`}>{t.num}</span>
                   {t.label}
@@ -1314,7 +1237,7 @@ export default function BajasPage() {
                           </p>
                           <div className="flex gap-2 mt-2.5">
                             <button type="button" onClick={autocompletar}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-lg px-3 py-1.5 font-semibold">
+                              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded-lg px-3 py-1.5 font-semibold">
                               Autocompletar
                             </button>
                             <button type="button" onClick={() => setInvEncontrado(null)}
@@ -1452,7 +1375,7 @@ export default function BajasPage() {
               </div>
 
               {errModal && (
-                <div className="mx-6 mb-3 flex items-center gap-2 text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-2.5">
+                <div className="mx-6 mb-3 flex items-center gap-2 text-red-700 text-sm bg-red-50 border border-red-200 rounded-xl px-3 py-1.5">
                   <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                   </svg>

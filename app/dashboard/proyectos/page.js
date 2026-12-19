@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { filtrarPorArea } from '../../../lib/acceso';
 import Ico from '../../components/Ico';
+import { Metricas, AccionesFila, Estado, Tabla } from '../../components/Consola';
 
 const ESTADOS = ['Iniciado', 'En proceso', 'Pausado', 'Finalizado'];
 const AREAS_RESPALDO = ['Pahosa', 'Alamo'];
@@ -31,7 +32,7 @@ function estaAtrasado(proyecto) {
 
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin text-indigo-500" viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -40,15 +41,7 @@ function Spinner() {
   );
 }
 
-function BadgeEstado({ estado }) {
-  const cfg = ESTADO_CFG[estado] || ESTADO_CFG['Iniciado'];
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold rounded-full px-2.5 py-0.5 border whitespace-nowrap ${cfg.bg} ${cfg.text} ${cfg.border}`}>
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`} />
-      {estado}
-    </span>
-  );
-}
+const BadgeEstado = ({ estado }) => <Estado valor={estado} />;
 
 /* ── Modal formulario ────────────────────────────────────────────────────── */
 const VACIO_FORM = {
@@ -118,12 +111,12 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
 
   if (!visible) return null;
 
-  const accentCls = 'focus:outline-none border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white w-full focus:border-indigo-400';
+  const accentCls = 'focus:outline-none border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white w-full focus:border-indigo-400';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10 bg-[#0B1020]">
+        <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 z-10 bg-slate-900">
           <div>
             <h2 className="text-base font-bold text-white"><Ico e="📁" /> {esNuevo ? 'Nuevo proyecto' : 'Editar proyecto'}</h2>
             <p className="text-xs text-white/70 mt-0.5">Seguimiento de proyectos</p>
@@ -196,7 +189,7 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
                 {form.notas.map((n, i) => (
                   <div key={i} className="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] text-slate-400 font-semibold">{fmtFecha(n.fecha)}</p>
+                      <p className="text-[11px] text-slate-400 font-semibold">{fmtFecha(n.fecha)}</p>
                       <p className="text-xs text-slate-700 mt-0.5 break-words">{n.texto}</p>
                     </div>
                     <button type="button" onClick={() => quitarNota(i)}
@@ -227,66 +220,27 @@ function ModalProyecto({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-/* ── Tarjeta ─────────────────────────────────────────────────────────────── */
-function TarjetaProyecto({ proyecto, onEditar, onEliminar }) {
-  const atrasado = estaAtrasado(proyecto);
-  const ultimaNota = Array.isArray(proyecto.notas) && proyecto.notas.length
-    ? proyecto.notas[proyecto.notas.length - 1] : null;
+/* ── Columnas del listado ── */
+const ultimaNota = p => (Array.isArray(p.notas) && p.notas.length ? p.notas[p.notas.length - 1] : null);
 
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-      
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <p className="font-bold text-slate-800 text-sm leading-tight flex-1 min-w-0">{proyecto.nombre}</p>
-          <BadgeEstado estado={proyecto.estado} />
-        </div>
-
-        {atrasado && (
-          <p className="text-[11px] font-bold text-red-700 bg-red-50 border border-red-300 rounded-lg px-2.5 py-1 mb-2 inline-flex items-center gap-1">
-            ATRASADO
-          </p>
-        )}
-
-        {proyecto.area && (
-          <p className="text-xs text-slate-500 mb-2"><Ico e="🏷" /> {proyecto.area}</p>
-        )}
-
-        {/* Barra de avance */}
-        <div className="mb-2">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] text-slate-400 font-semibold">Avance</span>
-            <span className="text-[11px] font-black text-indigo-600">{proyecto.porcentaje_avance ?? 0}%</span>
-          </div>
-          <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-500 rounded-full transition-all" style={{ width: `${proyecto.porcentaje_avance ?? 0}%` }} />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-x-3 text-xs text-slate-500 mb-2">
-          <span>Inicio: {fmtFecha(proyecto.fecha_inicio)}</span>
-          <span>Fin: {fmtFecha(proyecto.fecha_fin)}</span>
-        </div>
-
-        {ultimaNota && (
-          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 mb-2 line-clamp-2">
-            <span className="text-slate-400 font-semibold">{fmtFecha(ultimaNota.fecha)}:</span> {ultimaNota.texto}
-          </p>
-        )}
-
-        <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 mt-1">
-          <p className="text-[10px] text-slate-400">
-            {Array.isArray(proyecto.notas) && proyecto.notas.length > 0 ? `${proyecto.notas.length} nota${proyecto.notas.length !== 1 ? 's' : ''}` : 'Sin notas'}
-          </p>
-          <div className="flex items-center gap-3">
-            <button onClick={() => onEditar(proyecto)} className="text-xs text-blue-600 hover:text-blue-800 font-semibold hover:underline">Editar</button>
-            <button onClick={() => onEliminar(proyecto.id)} className="text-xs text-red-400 hover:text-red-600 font-semibold hover:underline">Eliminar</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const COLS_PROYECTOS = [
+  { t: 'Proyecto', v: p => p.nombre, cls: 'font-medium' },
+  { t: 'Área',     v: p => p.area, oculta: 'hidden md:table-cell' },
+  { t: 'Avance',   v: p => p.porcentaje_avance ?? 0, c: p => (
+    <span className="inline-flex items-center gap-2">
+      <span className="hidden sm:block w-20 h-1.5 bg-slate-100"><span className="block h-full bg-indigo-500" style={{ width: `${p.porcentaje_avance ?? 0}%` }} /></span>
+      <span className="font-mono">{p.porcentaje_avance ?? 0}%</span>
+    </span>
+  ) },
+  { t: 'Inicio',   v: p => p.fecha_inicio, c: p => fmtFecha(p.fecha_inicio), cls: 'whitespace-nowrap', oculta: 'hidden lg:table-cell' },
+  { t: 'Fin',      v: p => p.fecha_fin, c: p => fmtFecha(p.fecha_fin), cls: 'whitespace-nowrap', oculta: 'hidden sm:table-cell' },
+  { t: 'Última nota', v: p => ultimaNota(p)?.texto, oculta: 'hidden xl:table-cell', c: p => ultimaNota(p) && (
+    <span className="line-clamp-1 max-w-md" title={ultimaNota(p).texto}>{fmtFecha(ultimaNota(p).fecha)}: {ultimaNota(p).texto}{p.notas.length > 1 ? ` (${p.notas.length} notas)` : ''}</span>
+  ) },
+  { t: 'Estado',   v: p => p.estado, c: p => (
+    <span className="inline-flex flex-wrap gap-x-3"><BadgeEstado estado={p.estado} />{estaAtrasado(p) && <Estado valor="Atrasado" />}</span>
+  ) },
+];
 
 /* ── Página principal ────────────────────────────────────────────────────── */
 export default function ProyectosPage() {
@@ -337,14 +291,14 @@ export default function ProyectosPage() {
   const hayFiltro = busqueda || filtroEstado || soloAtrasados;
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Proyectos</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Seguimiento de proyectos</p>
+          <h1 className="titulo-pagina">Proyectos</h1>
+          <p className="detalle-pagina">Seguimiento de proyectos</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm transition-colors">
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm transition-colors">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
           </svg>
@@ -353,43 +307,31 @@ export default function ProyectosPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-slate-700">{stats.total}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Total</p>
-        </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-blue-700">{stats.enProceso}</p>
-          <p className="text-xs text-slate-500 mt-0.5">En proceso</p>
-        </div>
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-emerald-700">{stats.finalizados}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Finalizados</p>
-        </div>
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
-          <p className="text-2xl font-black text-red-700">{stats.atrasados}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Atrasados</p>
-        </div>
-      </div>
+      <Metricas items={[
+        { l: 'Total', v: stats.total },
+        { l: 'En proceso', v: stats.enProceso, tono: 'info' },
+        { l: 'Finalizados', v: stats.finalizados, tono: 'ok' },
+        { l: 'Atrasados', v: stats.atrasados, tono: 'mal' },
+      ]} />
 
       {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar por nombre o área..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
         </div>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none min-w-[150px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm bg-white focus:border-indigo-400 focus:outline-none min-w-[150px] text-slate-700">
           <option value="">Todos los estados</option>
           {ESTADOS.map(e => <option key={e}>{e}</option>)}
         </select>
         <button onClick={() => setSoloAtrasados(v => !v)}
-          className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-colors whitespace-nowrap ${
-            soloAtrasados ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200 hover:border-red-400'
+          className={`px-3 py-1.5 rounded-xl text-sm font-bold border transition-colors whitespace-nowrap ${
+            soloAtrasados ? 'bg-indigo-50 text-indigo-700 border-indigo-500' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
           }`}>
           Solo atrasados
         </button>
@@ -406,21 +348,17 @@ export default function ProyectosPage() {
       </p>
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e="📁" /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e="📁" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin proyectos</p>
           <p className="text-slate-400 text-xs mt-1">
             {hayFiltro ? 'Prueba con otros filtros' : 'Registra el primer proyecto'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtrados.map(p => (
-            <TarjetaProyecto key={p.id} proyecto={p}
-              onEditar={pr => { setSeleccion(pr); setModal(true); }}
-              onEliminar={eliminar} />
-          ))}
-        </div>
+        <Tabla cols={COLS_PROYECTOS} filas={filtrados} acciones={p => (
+          <AccionesFila onEditar={() => { setSeleccion(p); setModal(true); }} onEliminar={() => eliminar(p.id)} />
+        )} />
       )}
 
       <ModalProyecto visible={modal} onClose={() => setModal(false)}

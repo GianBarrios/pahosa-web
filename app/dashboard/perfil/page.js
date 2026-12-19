@@ -65,8 +65,8 @@ export default function PerfilPage() {
 
       {/* Encabezado */}
       <div>
-        <h1 className="text-xl font-black text-slate-800">Mi Perfil</h1>
-        <p className="text-sm text-slate-400 mt-0.5">Información de tu cuenta y seguridad</p>
+        <h1 className="titulo-pagina">Mi Perfil</h1>
+        <p className="detalle-pagina">Información de tu cuenta y seguridad</p>
       </div>
 
       {/* Tarjeta de usuario */}
@@ -77,7 +77,7 @@ export default function PerfilPage() {
         <div>
           <p className="text-slate-800 font-bold text-base">{nombre}</p>
           <p className="text-slate-400 text-sm mt-0.5">{perfil?.email || '—'}</p>
-          <span className={`inline-flex items-center text-[10px] font-semibold rounded-full px-2 py-0.5 mt-1.5 border ${
+          <span className={`inline-flex items-center text-[11px] font-semibold rounded px-2 py-0.5 mt-1.5 border ${
             esSupervisor
               ? 'bg-amber-50 text-amber-700 border-amber-200'
               : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -91,7 +91,7 @@ export default function PerfilPage() {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div className="flex items-center gap-2 mb-5">
           <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center">
-            <svg className="w-4 h-4 text-[#4F46E5]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
           </div>
@@ -157,7 +157,7 @@ export default function PerfilPage() {
               onChange={e => { setConfirmaPass(e.target.value); setExito(false); }}
               placeholder="Repite la contraseña"
               required
-              className={`w-full px-4 py-2.5 border rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-slate-50 focus:bg-white focus:outline-none ${
+              className={`w-full px-3 py-1.5 border rounded-xl text-sm text-slate-900 placeholder-slate-400 bg-slate-50 focus:bg-white focus:outline-none ${
                 confirmaPass && nuevaPass !== confirmaPass
                   ? 'border-red-300 focus:border-red-400'
                   : confirmaPass && nuevaPass === confirmaPass
@@ -189,7 +189,7 @@ export default function PerfilPage() {
           <button
             type="submit"
             disabled={guardando || nuevaPass !== confirmaPass || nuevaPass.length < 8}
-            className="w-full bg-[#4F46E5] hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
+            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl py-2.5 text-sm flex items-center justify-center gap-2 transition-colors mt-1"
           >
             {guardando ? (
               <>

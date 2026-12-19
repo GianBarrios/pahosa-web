@@ -2,8 +2,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
+import { Metricas } from '../../components/Consola';
 
-const ACCENT  = '#4F46E5';
+const ACCENT  = '#1c5fb0';
 const ESTADOS = ['Activo', 'En mantenimiento', 'Fuera de servicio', 'Baja'];
 const VACIO   = {
   activo: '', empresa: '', modelo: '', serie: '',
@@ -19,7 +20,7 @@ const BADGE = {
 
 function Spinner() {
   return (
-    <div className="flex justify-center py-20">
+    <div className="flex justify-center py-12">
       <svg className="w-8 h-8 animate-spin" style={{ color: ACCENT }} viewBox="0 0 24 24" fill="none">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -37,7 +38,7 @@ function Campo({ label, value, onChange, placeholder = '', upper = true, optiona
       <input type="text" value={value}
         onChange={e => onChange(upper ? e.target.value.toUpperCase() : e.target.value)}
         placeholder={placeholder}
-        className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
+        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
     </div>
   );
 }
@@ -84,7 +85,7 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
 
   if (!visible) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-end bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-end bg-slate-950/50">
       <div className="w-full max-w-md bg-white h-full overflow-y-auto shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 sticky top-0 z-10"
           style={{ background: ACCENT }}>
@@ -154,7 +155,7 @@ function ModalImpresora({ visible, onClose, registro, onGuardado }) {
 /* ── Tarjeta Impresora ───────────────────────────────────────────────────── */
 function TarjetaImpresora({ imp, onEditar, onEliminar }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-shadow">
       
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-3">
@@ -165,7 +166,7 @@ function TarjetaImpresora({ imp, onEditar, onEliminar }) {
               <p className="text-xs font-mono text-indigo-700 mt-0.5">#{imp.activo}</p>
             )}
           </div>
-          <span className={`text-[10px] font-bold border rounded-full px-2.5 py-1 shrink-0 ${BADGE[imp.estado] || BADGE['Baja']}`}>
+          <span className={`text-[11px] font-bold border rounded px-2.5 py-1 shrink-0 ${BADGE[imp.estado] || BADGE['Baja']}`}>
             {imp.estado || 'Activo'}
           </span>
         </div>
@@ -227,14 +228,14 @@ export default function ImprimorasPage() {
   const conToner  = lista.filter(r => !!r.modelo_toner).length;
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-black text-slate-800">Inventario de Impresoras</h1>
-          <p className="text-xs text-slate-400 mt-0.5">Equipos de impresión registrados</p>
+          <h1 className="titulo-pagina">Inventario de Impresoras</h1>
+          <p className="detalle-pagina">Equipos de impresión registrados</p>
         </div>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-4 py-2.5 shadow-sm"
+          className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
           style={{ background: ACCENT }}>
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -244,42 +245,30 @@ export default function ImprimorasPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-4 gap-3">
-        <div className="bg-white border border-slate-200 rounded-2xl p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-slate-800">{lista.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Total</p>
-        </div>
-        <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-indigo-700">{activas}</p>
-          <p className="text-xs text-indigo-600 mt-0.5">Activas</p>
-        </div>
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-blue-700">{conIp}</p>
-          <p className="text-xs text-blue-600 mt-0.5">Con IP</p>
-        </div>
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center shadow-sm">
-          <p className="text-2xl font-black text-amber-700">{conToner}</p>
-          <p className="text-xs text-amber-600 mt-0.5">Con tóner</p>
-        </div>
-      </div>
+      <Metricas items={[
+        { l: 'Total', v: lista.length },
+        { l: 'Activas', v: activas, tono: 'info' },
+        { l: 'Con IP', v: conIp, tono: 'info' },
+        { l: 'Con tóner', v: conToner, tono: 'aviso' },
+      ]} />
 
       {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
           <input type="text" placeholder="Buscar por modelo, empresa, IP, ubicación..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
         </div>
         <select value={filtroEmp} onChange={e => setFiltroEmp(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none min-w-[130px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm bg-white focus:outline-none min-w-[130px] text-slate-700">
           <option value="">Todas las empresas</option>
           {empresas.map(e => <option key={e}>{e}</option>)}
         </select>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)}
-          className="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none min-w-[140px] text-slate-700">
+          className="border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm bg-white focus:outline-none min-w-[140px] text-slate-700">
           <option value="">Todos los estados</option>
           {ESTADOS.map(e => <option key={e}>{e}</option>)}
         </select>
@@ -294,8 +283,8 @@ export default function ImprimorasPage() {
       <p className="text-xs text-slate-500 font-medium px-1">{filtrados.length} impresoras</p>
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-20 text-center">
-          <p className="text-4xl mb-3"><Ico e="🖨" /></p>
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
+          <p className="text-xl mb-2 text-slate-400"><Ico e="🖨" /></p>
           <p className="text-slate-600 font-bold text-sm">Sin registros de impresoras</p>
           <p className="text-slate-400 text-xs mt-1">{busqueda || filtroEstado || filtroEmp ? 'Prueba con otros filtros' : 'Registra la primera impresora'}</p>
         </div>

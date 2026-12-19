@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
+import { Encabezado, Estado } from '../../components/Consola';
 import { dominioDeArea } from '../../../lib/areas';
 import { MODULOS_ASIGNABLES } from '../../../lib/modulos';
 
@@ -234,156 +235,69 @@ export default function UsuariosPage() {
         : MODULOS_ASIGNABLES.map(m => ({ valor: m.href, label: m.label })))
     : [];
 
-  function UserCard({ u }) {
+  function filaUsuario(u) {
     const esMiPerfil = u.id === perfil?.id;
-    const esSup      = u.rol === 'supervisor';
     const activo     = u.activo !== false;
+    const ocupado    = guardando === u.id;
+    const campo = 'w-full min-w-[130px] text-xs border border-slate-300 rounded px-2 py-1 bg-white text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed';
+    const boton = 'text-xs whitespace-nowrap rounded px-2 py-1 border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 disabled:opacity-50';
     return (
-      <div className={`bg-white border-2 rounded-2xl p-4 flex gap-4 items-start shadow transition-all card-hover ${
-        !activo ? 'opacity-60 border-slate-300' : 'border-slate-300 hover:border-indigo-300'
-      }`}>
-        <Avatar nombre={u.nombre} size="lg" />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="font-semibold text-slate-800 text-sm truncate">
-                {u.nombre || 'Sin nombre'}
-                {esMiPerfil && <span className="ml-1.5 text-[10px] bg-indigo-100 text-indigo-700 rounded-full px-1.5 py-0.5 font-medium">Tú</span>}
-              </p>
-              <p className="text-slate-400 text-xs mt-0.5">{u.empresa || 'Sin empresa'}</p>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2 py-1 border ${
-                activo ? 'bg-emerald-100 text-emerald-800 border-emerald-400' : 'bg-red-100 text-red-800 border-red-400'
-              }`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${activo ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                {activo ? 'Activo' : 'Inactivo'}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
-            {/* Selector de rol */}
-            <div className="flex items-center gap-1.5">
-              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
-              </svg>
-              <select
-                value={u.rol || 'tecnico'}
-                disabled={guardando === u.id || esMiPerfil}
-                onChange={e => cambiarRol(u.id, e.target.value)}
-                className="text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-slate-700"
-              >
-                <option value="tecnico">Técnico</option>
-                <option value="supervisor">Supervisor</option>
-              </select>
-            </div>
-
-            {/* Selector de área de atención */}
-            <div className="flex items-center gap-1.5">
-              <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-19.5 0v6a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25v-6m-19.5 0h19.5M6 15h.008v.008H6V15zm3 0h.008v.008H9V15z" />
-              </svg>
-              <select
-                value={areas.find(a => a.nombre.toUpperCase() === (u.empresa || '').toUpperCase())?.nombre || ''}
-                disabled={guardando === u.id}
-                onChange={e => cambiarEmpresa(u.id, e.target.value)}
-                className="text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-slate-700"
-              >
-                {!areas.some(a => a.nombre.toUpperCase() === (u.empresa || '').toUpperCase()) && (
-                  <option value="" disabled>{u.empresa || 'Sin empresa'}</option>
-                )}
-                {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
-              </select>
-            </div>
-
-            {/* Módulos (técnico) o áreas (supervisor) asignados */}
-            <button
-              onClick={() => abrirPermisos(u)}
-              disabled={guardando === u.id}
-              className="text-xs rounded-xl px-3 py-1.5 font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M8.25 6.108c0-1.135.845-2.098 1.976-2.192a48.424 48.424 0 011.548-.08m0 0V2.25m0 1.586c.17-.01.339-.018.509-.023M12 3.836c-.17-.01-.339-.018-.509-.023M4.875 9.75h.008v.008h-.008V9.75zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
-              </svg>
-              {resumenPermiso(u)}
-            </button>
-
-            {/* Restablecer contraseña */}
-            {!esMiPerfil && (
-              <button
-                onClick={() => abrirResetPass(u)}
-                disabled={guardando === u.id}
-                className="text-xs rounded-xl px-3 py-1.5 font-semibold border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                </svg>
-                Contraseña
+      <tr key={u.id}>
+        <td>
+          <span className={`font-medium ${activo ? 'text-slate-900' : 'text-slate-500'}`}>{u.nombre || 'Sin nombre'}</span>
+          {esMiPerfil && <span className="ml-2 text-xs text-slate-500">(Tú)</span>}
+        </td>
+        <td><Estado tono={activo ? 'ok' : 'mal'} texto={activo ? 'Activo' : 'Inactivo'} /></td>
+        <td>
+          <select aria-label="Rol" value={u.rol || 'tecnico'} disabled={ocupado || esMiPerfil}
+            onChange={e => cambiarRol(u.id, e.target.value)} className={campo}>
+            <option value="tecnico">Técnico</option>
+            <option value="supervisor">Supervisor</option>
+          </select>
+        </td>
+        <td>
+          <select aria-label="Área de atención"
+            value={areas.find(a => a.nombre.toUpperCase() === (u.empresa || '').toUpperCase())?.nombre || ''}
+            disabled={ocupado} onChange={e => cambiarEmpresa(u.id, e.target.value)} className={campo}>
+            {!areas.some(a => a.nombre.toUpperCase() === (u.empresa || '').toUpperCase()) && (
+              <option value="" disabled>{u.empresa || 'Sin empresa'}</option>
+            )}
+            {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
+          </select>
+        </td>
+        {/* Módulos (técnico) o áreas (supervisor) asignados */}
+        <td><button onClick={() => abrirPermisos(u)} disabled={ocupado} title="Cambiar permisos" className={boton}>{resumenPermiso(u)}</button></td>
+        <td className="whitespace-nowrap">{u.created_at ? new Date(u.created_at).toLocaleDateString('es-MX') : '—'}</td>
+        <td>
+          {!esMiPerfil && (
+            <div className="flex items-center justify-end gap-1.5">
+              <button onClick={() => abrirResetPass(u)} disabled={ocupado} className={boton}>Contraseña</button>
+              <button onClick={() => toggleActivo(u.id, activo)} disabled={ocupado} className={boton}>
+                {ocupado ? 'Guardando...' : activo ? 'Desactivar' : 'Activar'}
               </button>
-            )}
-
-            {/* Botones activar/desactivar y eliminar */}
-            {!esMiPerfil && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  disabled={guardando === u.id}
-                  onClick={() => toggleActivo(u.id, activo)}
-                  className={`text-xs rounded-xl px-3 py-1.5 font-semibold border transition-all disabled:opacity-50 ${
-                    activo
-                      ? 'border-red-200 bg-red-50 text-red-600 hover:bg-red-100'
-                      : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  }`}
-                >
-                  {guardando === u.id ? (
-                    <svg className="w-3 h-3 animate-spin inline" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                    </svg>
-                  ) : activo ? 'Desactivar' : 'Activar'}
-                </button>
-                <button
-                  disabled={guardando === u.id}
-                  onClick={() => eliminarUsuario(u.id, u.nombre)}
-                  className="text-xs rounded-xl px-2.5 py-1.5 font-semibold border border-slate-200 bg-slate-50 text-slate-400 hover:border-red-300 hover:bg-red-50 hover:text-red-500 transition-all disabled:opacity-50"
-                  title="Eliminar usuario"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                  </svg>
-                </button>
-              </div>
-            )}
-          </div>
-
-          <p className="text-slate-300 text-[10px] mt-2">
-            Creado: {u.created_at ? new Date(u.created_at).toLocaleDateString('es-MX') : '—'}
-          </p>
-        </div>
-      </div>
+              <button onClick={() => eliminarUsuario(u.id, u.nombre)} disabled={ocupado} title="Eliminar usuario"
+                className="text-xs whitespace-nowrap rounded px-2 py-1 border border-slate-300 bg-white text-red-700 hover:border-red-400 hover:bg-red-50 disabled:opacity-50">
+                Eliminar
+              </button>
+            </div>
+          )}
+        </td>
+      </tr>
     );
   }
 
   return (
     <div className="space-y-0">
-      {/* ── Banner ── */}
-      <div className="bg-gradient-to-r from-[#0B1020] to-[#141B34] px-6 py-5">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-white">Usuarios</h1>
-            <p className="text-indigo-300 text-sm mt-0.5">Gestión de técnicos y supervisores</p>
-          </div>
+      <div className="p-4 sm:p-5 space-y-3">
+        <Encabezado titulo="Usuarios" detalle="Gestión de técnicos y supervisores">
           <button onClick={() => setModal(true)}
-            className="flex items-center gap-2 bg-white hover:bg-indigo-50 text-indigo-900 text-sm rounded-xl px-4 py-2.5 font-bold shadow">
+            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded-xl px-3 py-1.5 font-bold">
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             Nuevo usuario
           </button>
-        </div>
-      </div>
-
-      <div className="p-6 space-y-5 max-w-5xl mx-auto">
+        </Encabezado>
       {/* Búsqueda + stats */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="relative flex-1 max-w-sm">
@@ -392,12 +306,9 @@ export default function UsuariosPage() {
           </svg>
           <input type="text" placeholder="Buscar por nombre, empresa o rol..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
-        <div className="flex gap-2 text-xs">
-          <span className="bg-amber-200 text-amber-900 border border-amber-400 rounded-xl px-3 py-1.5 font-bold">{supervisores.length} supervisores</span>
-          <span className="bg-blue-200 text-blue-900 border border-blue-400 rounded-xl px-3 py-1.5 font-bold">{tecnicos.length} técnicos</span>
-        </div>
+        <p className="text-xs text-slate-500 tabular-nums">{supervisores.length} supervisores, {tecnicos.length} técnicos</p>
       </div>
 
       {cargando ? (
@@ -408,7 +319,7 @@ export default function UsuariosPage() {
           </svg>
         </div>
       ) : filtrados.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 bg-white rounded-2xl border border-slate-300 shadow">
+        <div className="flex flex-col items-center justify-center py-12 bg-white rounded-2xl border border-slate-300 shadow">
           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-3">
             <svg className="w-7 h-7 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -418,35 +329,29 @@ export default function UsuariosPage() {
           <p className="text-slate-400 text-xs mt-1">{busqueda ? 'Prueba con otra búsqueda' : 'Aún no hay usuarios registrados'}</p>
         </div>
       ) : (
-        <div className="space-y-5">
-          {supervisores.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-xl px-3 py-1.5 inline-flex items-center gap-2 mb-3">
-                ★ Supervisores
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {supervisores.map(u => <UserCard key={u.id} u={u} />)}
-              </div>
-            </div>
-          )}
-          {tecnicos.length > 0 && (
-            <div>
-              <p className="text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 rounded-xl px-3 py-1.5 inline-flex items-center gap-2 mb-3">
-                Técnicos
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {tecnicos.map(u => <UserCard key={u.id} u={u} />)}
-              </div>
-            </div>
-          )}
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th>Usuario</th><th>Estado</th><th>Rol</th><th>Área</th><th>Permisos</th><th>Creado</th>
+                  <th><span className="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {supervisores.map(filaUsuario)}
+                {tecnicos.map(filaUsuario)}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* ── Modal nuevo usuario ── */}
       {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter border border-slate-300">
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 rounded-t-2xl">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
                   <svg className="w-4 h-4 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -467,16 +372,16 @@ export default function UsuariosPage() {
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Nombre completo</label>
                 <input type="text" value={nuevoNombre} onChange={e => setNuevoNombre(e.target.value)} required
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Usuario</label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input type="text" value={nuevoEmail} onChange={e => setNuevoEmail(e.target.value)}
                     placeholder="nombre.apellido" required
-                    className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
+                    className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-500 focus:outline-none" />
                   <select value={nuevaArea} onChange={e => setNuevaArea(e.target.value)}
-                    className="w-full sm:w-auto sm:max-w-[160px] border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:border-indigo-500 focus:outline-none text-slate-700 font-medium">
+                    className="w-full sm:w-auto sm:max-w-[160px] border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:border-indigo-500 focus:outline-none text-slate-700 font-medium">
                     {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
                   </select>
                 </div>
@@ -487,7 +392,7 @@ export default function UsuariosPage() {
                 <div className="relative">
                   <input type={verPass ? 'text' : 'password'} value={nuevaPass} onChange={e => setNuevaPass(e.target.value)}
                     required minLength={6}
-                    className="w-full pr-10 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none" />
+                    className="w-full pr-10 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none" />
                   <button type="button" onClick={() => setVerPass(v => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -529,7 +434,7 @@ export default function UsuariosPage() {
                   Cancelar
                 </button>
                 <button type="submit" disabled={creando}
-                  className="flex-1 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
+                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm flex items-center justify-center gap-2">
                   {creando ? (
                     <>
                       <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -548,9 +453,9 @@ export default function UsuariosPage() {
 
       {/* ── Modal de permisos (módulos para técnico / áreas para supervisor) ── */}
       {permisoUsuario && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" onClick={() => setPermisoUsuario(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4" onClick={() => setPermisoUsuario(null)}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter border border-slate-300 max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 rounded-t-2xl shrink-0">
               <h2 className="text-base font-bold text-white">
                 {permisoUsuario.rol === 'supervisor' ? 'Áreas asignadas' : 'Módulos permitidos'}
               </h2>
@@ -602,7 +507,7 @@ export default function UsuariosPage() {
                 Cancelar
               </button>
               <button onClick={guardarPermisos} disabled={guardando === permisoUsuario.id}
-                className="flex-1 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
                 Guardar
               </button>
             </div>
@@ -612,9 +517,9 @@ export default function UsuariosPage() {
 
       {/* ── Modal de restablecer contraseña ── */}
       {passUsuario && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" onClick={() => setPassUsuario(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4" onClick={() => setPassUsuario(null)}>
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm modal-enter border border-slate-300" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-6 py-4 bg-[#0B1020] rounded-t-2xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 rounded-t-2xl">
               <h2 className="text-base font-bold text-white">Restablecer contraseña</h2>
               <button onClick={() => setPassUsuario(null)}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
@@ -634,7 +539,7 @@ export default function UsuariosPage() {
                 <div className="relative">
                   <input type={passVer ? 'text' : 'password'} value={passNueva} onChange={e => setPassNueva(e.target.value)}
                     required minLength={6} autoFocus
-                    className="w-full pr-10 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none" />
+                    className="w-full pr-10 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none" />
                   <button type="button" onClick={() => setPassVer(v => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -662,7 +567,7 @@ export default function UsuariosPage() {
                   Cancelar
                 </button>
                 <button type="submit" disabled={passGuardando}
-                  className="flex-1 bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
+                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl py-2.5 text-sm font-bold shadow-sm">
                   {passGuardando ? 'Guardando...' : 'Restablecer'}
                 </button>
               </div>
