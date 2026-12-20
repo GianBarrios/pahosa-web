@@ -167,6 +167,14 @@ function IcoEliminacion({ cls }) {
   );
 }
 
+function IcoEscalamiento({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+    </svg>
+  );
+}
+
 const NAV_GRUPOS = [
   {
     grupo: null,  // sin etiqueta — principal
@@ -215,6 +223,7 @@ const NAV_GRUPOS = [
       { href: '/dashboard/incidencias',    Ico: IcoIncidencias,   label: 'Incidencias',    soloSupervisor: false },
       { href: '/dashboard/mantenimientos', Ico: IcoMantenimiento, label: 'Mantenimientos', soloSupervisor: false },
       { href: '/dashboard/requerimientos', Ico: IcoRequerimiento, label: 'Requerimientos', soloSupervisor: false },
+      { href: '/dashboard/escalamientos',  Ico: IcoEscalamiento,  label: 'Escalamientos',  soloSupervisor: false },
       { href: '/dashboard/proyectos',      Ico: IcoProyectos,     label: 'Proyectos',      soloSupervisor: false },
     ],
   },

@@ -1,13 +1,14 @@
 'use client';
 // Eliminación de Información — formato GINFS-F-1621.
 import { useEffect, useRef, useState } from 'react';
-import { IoAddOutline, IoCloseOutline, IoCreateOutline, IoDownloadOutline, IoRefreshOutline, IoSearchOutline, IoTrashOutline } from 'react-icons/io5';
+import { IoAddOutline, IoCreateOutline, IoDownloadOutline, IoRefreshOutline, IoSearchOutline, IoTrashOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import { descargarPdfEliminacion } from '../../../lib/generarPdfEliminacion';
-import { ESTADOS, MOTIVOS, RENGLONES_OBSERVACIONES, RENGLONES_OTRO, TIPOS, fechaCorta } from '../../../lib/eliminacion';
+import { ESTADOS, MOTIVOS, RENGLONES_OBSERVACIONES, RENGLONES_OTRO, TIPOS, fechaCorta, hoyISO } from '../../../lib/eliminacion';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
 import { Campo, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
+import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
 
 const PASOS = [
   { key: 'activo',      label: 'Activo' },
@@ -15,11 +16,6 @@ const PASOS = [
   { key: 'imagenes',    label: 'Imágenes' },
   { key: 'firma',       label: 'Firma' },
 ];
-
-function hoyISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 
 const VACIO = {
   fecha: '', codigo_activo: '', tipo_activo: '', marca: '', modelo: '', numero_serie: '',
@@ -88,33 +84,6 @@ function CampoRenglones({ label, value, onChange, limites }) {
   );
 }
 
-function Dato({ l, v, ancho, mono }) {
-  return (
-    <div className={`bg-slate-50 rounded-xl p-3 min-w-0 ${ancho ? 'col-span-2' : ''}`}>
-      <dt className="text-xs text-slate-500 mb-0.5">{l}</dt>
-      <dd className={`text-sm font-medium text-slate-800 whitespace-pre-line break-words ${mono ? 'font-mono' : ''}`}>{v || '—'}</dd>
-    </div>
-  );
-}
-
-function CabeceraModal({ titulo, detalle, onCerrar }) {
-  return (
-    <div className="flex items-center justify-between px-6 py-4 bg-slate-900 rounded-t-2xl">
-      <div>
-        <h2 className="text-base font-bold text-white">{titulo}</h2>
-        {detalle && <p className="text-xs text-slate-300">{detalle}</p>}
-      </div>
-      <button type="button" onClick={onCerrar} aria-label="Cerrar"
-        className="w-8 h-8 rounded-lg flex items-center justify-center text-xl text-slate-300 hover:text-white hover:bg-white/10">
-        <IoCloseOutline />
-      </button>
-    </div>
-  );
-}
-
-const BTN_SEC = 'flex items-center justify-center gap-1.5 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium px-3 py-1.5 rounded-xl disabled:opacity-50';
-const BTN_PRI = 'flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-3 py-1.5 rounded-xl disabled:opacity-60';
-
 function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto, esSupervisor, onCambiarEstado, actualizando, puedeEliminar, onEliminar }) {
   const fotos = [r.fotos?.foto1, r.fotos?.foto2].map(srcFoto).filter(Boolean);
   return (
@@ -175,7 +144,7 @@ function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto
           )}
           {puedeEliminar && (
             <button type="button" onClick={() => onEliminar(r)} disabled={actualizando}
-              className="flex items-center justify-center gap-1.5 border border-red-200 bg-white text-red-700 hover:bg-red-50 text-sm font-medium px-3 py-1.5 rounded-xl disabled:opacity-50">
+              className={BTN_BORRAR}>
               <IoTrashOutline /> Eliminar
             </button>
           )}
@@ -485,15 +454,7 @@ export default function EliminacionPage() {
             className="bg-white rounded-2xl w-full max-w-2xl flex flex-col max-h-[92vh] modal-enter">
             <CabeceraModal titulo={editando ? 'Editar eliminación' : 'Nueva eliminación'} detalle="Formato GINFS-F-1621" onCerrar={() => setModal(false)} />
 
-            <div className="flex overflow-x-auto border-b border-slate-200 bg-slate-50 px-2 shrink-0">
-              {PASOS.map((p, i) => (
-                <button key={p.key} type="button" onClick={() => setPaso(p.key)} aria-current={paso === p.key ? 'step' : undefined}
-                  className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium shrink-0 border-b-2 ${paso === p.key ? 'text-indigo-700 border-indigo-600' : 'text-slate-500 hover:text-slate-700 border-transparent'}`}>
-                  <span className={`w-5 h-5 rounded-full text-[11px] flex items-center justify-center ${paso === p.key ? 'bg-indigo-600 text-white' : 'bg-slate-300 text-slate-600'}`}>{i + 1}</span>
-                  {p.label}
-                </button>
-              ))}
-            </div>
+            <Pasos pasos={PASOS} actual={paso} onIr={setPaso} />
 
             <form onSubmit={guardar} className="flex flex-col flex-1 overflow-hidden">
               <div className="flex-1 overflow-y-auto px-6 py-5">

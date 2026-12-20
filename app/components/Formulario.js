@@ -1,20 +1,39 @@
 'use client';
-// Campos de formulario que comparten Bajas y Eliminación de Información.
-import { useEffect, useRef, useState } from 'react';
+// Campos de formulario que comparten Bajas, Eliminación de Información y Escalamientos.
+import { useEffect, useId, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../lib/textoEnLineas';
 import Ico from './Ico';
 
 /* ── Componentes de formulario ── */
-export function Campo({ label, value, onChange, multiline, type = 'text', placeholder = '', inputMode }) {
-  const base = "w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+const CLS_CAMPO = "w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+
+/* sugerencias: opciones que se ofrecen al escribir, sin obligar a usarlas */
+export function Campo({ label, value, onChange, multiline, filas = 3, type = 'text', placeholder = '', inputMode, sugerencias }) {
+  const id = useId();
   return (
     <div className="mb-3">
-      <label className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
+      <label htmlFor={id} className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
       {multiline
-        ? <textarea rows={3} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={`${base} resize-none`} />
-        : <input type={type} inputMode={inputMode} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={base} />
+        ? <textarea id={id} rows={filas} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={`${CLS_CAMPO} resize-none`} />
+        : <input id={id} type={type} inputMode={inputMode} list={sugerencias && `${id}-l`} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={CLS_CAMPO} />
       }
+      {sugerencias && <datalist id={`${id}-l`}>{sugerencias.map(s => <option key={s} value={s} />)}</datalist>}
+    </div>
+  );
+}
+
+/* Lista desplegable. Conserva un valor guardado aunque ya no esté en las opciones */
+export function Selector({ label, value, onChange, opciones }) {
+  const id = useId();
+  return (
+    <div className="mb-3">
+      <label htmlFor={id} className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
+      <select id={id} value={value} onChange={e => onChange(e.target.value)} className={CLS_CAMPO}>
+        <option value="">Seleccionar...</option>
+        {value && !opciones.includes(value) && <option>{value}</option>}
+        {opciones.map(o => <option key={o}>{o}</option>)}
+      </select>
     </div>
   );
 }
