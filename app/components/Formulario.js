@@ -6,14 +6,14 @@ import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../lib/textoEnL
 import Ico from './Ico';
 
 /* ── Componentes de formulario ── */
-export function Campo({ label, value, onChange, multiline, type = 'text', placeholder = '' }) {
+export function Campo({ label, value, onChange, multiline, type = 'text', placeholder = '', inputMode }) {
   const base = "w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 placeholder-slate-400 bg-white focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100";
   return (
     <div className="mb-3">
       <label className="block text-xs font-medium text-slate-600 mb-1.5">{label}</label>
       {multiline
         ? <textarea rows={3} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={`${base} resize-none`} />
-        : <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={base} />
+        : <input type={type} inputMode={inputMode} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={base} />
       }
     </div>
   );

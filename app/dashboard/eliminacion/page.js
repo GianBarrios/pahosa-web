@@ -1,7 +1,7 @@
 'use client';
 // Eliminación de Información — formato GINFS-F-1621.
 import { useEffect, useRef, useState } from 'react';
-import { IoAddOutline, IoCloseOutline, IoCreateOutline, IoDownloadOutline, IoRefreshOutline, IoSearchOutline } from 'react-icons/io5';
+import { IoAddOutline, IoCloseOutline, IoCreateOutline, IoDownloadOutline, IoRefreshOutline, IoSearchOutline, IoTrashOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import { descargarPdfEliminacion } from '../../../lib/generarPdfEliminacion';
@@ -115,7 +115,7 @@ function CabeceraModal({ titulo, detalle, onCerrar }) {
 const BTN_SEC = 'flex items-center justify-center gap-1.5 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium px-3 py-1.5 rounded-xl disabled:opacity-50';
 const BTN_PRI = 'flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-3 py-1.5 rounded-xl disabled:opacity-60';
 
-function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto, esSupervisor, onCambiarEstado, actualizando }) {
+function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto, esSupervisor, onCambiarEstado, actualizando, puedeEliminar, onEliminar }) {
   const fotos = [r.fotos?.foto1, r.fotos?.foto2].map(srcFoto).filter(Boolean);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50" onClick={onCerrar}>
@@ -172,6 +172,12 @@ function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto
               className="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white text-slate-700 disabled:opacity-50">
               {ESTADOS.map(e => <option key={e}>{e}</option>)}
             </select>
+          )}
+          {puedeEliminar && (
+            <button type="button" onClick={() => onEliminar(r)} disabled={actualizando}
+              className="flex items-center justify-center gap-1.5 border border-red-200 bg-white text-red-700 hover:bg-red-50 text-sm font-medium px-3 py-1.5 rounded-xl disabled:opacity-50">
+              <IoTrashOutline /> Eliminar
+            </button>
           )}
           <div className="flex items-center gap-2 sm:ml-auto">
             <button type="button" onClick={() => onEditar(r)} className={BTN_PRI}><IoCreateOutline /> Editar</button>
@@ -294,6 +300,7 @@ export default function EliminacionPage() {
     const faltas = [
       [!form.fecha,                  'Indica la fecha', 'activo'],
       [!form.codigo_activo.trim(),   'Indica el código de activo', 'activo'],
+      [!/^\d+$/.test(form.codigo_activo.trim()), 'El código de activo solo debe llevar números', 'activo'],
       [!form.tipo_activo.trim(),     'Indica el tipo de activo', 'activo'],
       [!form.marca.trim(),           'Indica la marca', 'activo'],
       [!form.modelo.trim(),          'Indica el modelo', 'activo'],
@@ -358,6 +365,20 @@ export default function EliminacionPage() {
     else {
       setRegistros(prev => prev.map(r => (r.id === id ? { ...r, estado } : r)));
       setSeleccion(prev => (prev?.id === id ? { ...prev, estado } : prev));
+    }
+    setActualizando(false);
+  }
+
+  async function eliminar(r) {
+    if (!confirm(`¿Eliminar el registro del activo ${r.codigo_activo}? Esta acción no se puede deshacer.`)) return;
+    setActualizando(true); setErrDetalle('');
+    const { data, error } = await supabase.from('eliminacion_informacion').delete().eq('id', r.id).select('id');
+    if (error) setErrDetalle(`No se pudo eliminar: ${error.message}`);
+    // Sin permiso la base no da error: simplemente no borra nada
+    else if (!data?.length) setErrDetalle('No se eliminó: ya no existe o no tienes permiso para eliminarlo.');
+    else {
+      setRegistros(prev => prev.filter(x => x.id !== r.id));
+      setSeleccion(null);
     }
     setActualizando(false);
   }
@@ -481,7 +502,7 @@ export default function EliminacionPage() {
                     <SeccionH titulo="Datos del activo" />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                       <Campo label="Fecha" type="date" value={form.fecha} onChange={set('fecha')} />
-                      <Campo label="Código de Activo" value={form.codigo_activo} onChange={set('codigo_activo')} placeholder="Se busca en inventario" />
+                      <Campo label="Código de Activo" value={form.codigo_activo} onChange={v => set('codigo_activo')(v.replace(/\D/g, ''))} inputMode="numeric" placeholder="Solo números, se busca en inventario" />
                     </div>
                     {inv && (
                       <div className="flex flex-wrap items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mb-3">
@@ -567,7 +588,8 @@ export default function EliminacionPage() {
       {seleccion && (
         <ModalDetalle r={seleccion} onCerrar={() => setSeleccion(null)} onEditar={abrirEdicion}
           onPDF={bajarPDF} generando={generando} errPdf={errDetalle} srcFoto={srcFoto}
-          esSupervisor={perfil?.rol === 'supervisor'} onCambiarEstado={cambiarEstado} actualizando={actualizando} />
+          esSupervisor={perfil?.rol === 'supervisor'} onCambiarEstado={cambiarEstado} actualizando={actualizando}
+          puedeEliminar={perfil?.rol === 'supervisor' || (!!perfil && seleccion.tecnico_id === perfil.id)} onEliminar={eliminar} />
       )}
     </div>
   );

@@ -31,11 +31,17 @@ alter table public.eliminacion_informacion enable row level security;
 drop policy if exists "eliminacion_leer"       on public.eliminacion_informacion;
 drop policy if exists "eliminacion_crear"      on public.eliminacion_informacion;
 drop policy if exists "eliminacion_actualizar" on public.eliminacion_informacion;
+drop policy if exists "eliminacion_borrar"     on public.eliminacion_informacion;
 
--- Solo usuarios con sesión. Nadie puede borrar registros desde la página.
+-- Solo usuarios con sesión. Borra quien creó el registro o un supervisor.
 create policy "eliminacion_leer" on public.eliminacion_informacion
   for select to authenticated using (true);
 create policy "eliminacion_crear" on public.eliminacion_informacion
   for insert to authenticated with check (tecnico_id = auth.uid());
 create policy "eliminacion_actualizar" on public.eliminacion_informacion
   for update to authenticated using (true) with check (true);
+create policy "eliminacion_borrar" on public.eliminacion_informacion
+  for delete to authenticated using (
+    tecnico_id = auth.uid()
+    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.rol = 'supervisor')
+  );
