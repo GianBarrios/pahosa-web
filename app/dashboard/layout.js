@@ -183,6 +183,14 @@ function IcoPrestamo({ cls }) {
   );
 }
 
+function IcoTraslado({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+    </svg>
+  );
+}
+
 const NAV_GRUPOS = [
   {
     grupo: null,  // sin etiqueta — principal
@@ -206,6 +214,7 @@ const NAV_GRUPOS = [
       { href: '/dashboard/eliminacion', Ico: IcoEliminacion, label: 'Eliminación de Información', soloSupervisor: false },
       { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entrega de Equipo', soloSupervisor: false },
       { href: '/dashboard/prestamos', Ico: IcoPrestamo, label: 'Préstamo de Equipo', soloSupervisor: false },
+      { href: '/dashboard/traslados', Ico: IcoTraslado, label: 'Traslado de Activos', soloSupervisor: false },
       { href: '/dashboard/modelos',  Ico: IcoModelos, label: 'Modelos de Equipo', soloSupervisor: false },
     ],
   },
