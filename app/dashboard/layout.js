@@ -191,6 +191,14 @@ function IcoTraslado({ cls }) {
   );
 }
 
+function IcoDiagnostico({ cls }) {
+  return (
+    <svg className={cls} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12h4.5l2.25-6.75L13.5 18.75 16.5 12h5.25" />
+    </svg>
+  );
+}
+
 const NAV_GRUPOS = [
   {
     grupo: null,  // sin etiqueta — principal
@@ -211,6 +219,7 @@ const NAV_GRUPOS = [
     Ico: IcoEntrega,
     items: [
       { href: '/dashboard/bajas',    Ico: IcoBajas,    label: 'Bajas',             soloSupervisor: false },
+      { href: '/dashboard/diagnosticos', Ico: IcoDiagnostico, label: 'Diagnóstico Técnico', soloSupervisor: false },
       { href: '/dashboard/eliminacion', Ico: IcoEliminacion, label: 'Eliminación de Información', soloSupervisor: false },
       { href: '/dashboard/entregas', Ico: IcoEntrega, label: 'Entrega de Equipo', soloSupervisor: false },
       { href: '/dashboard/prestamos', Ico: IcoPrestamo, label: 'Préstamo de Equipo', soloSupervisor: false },

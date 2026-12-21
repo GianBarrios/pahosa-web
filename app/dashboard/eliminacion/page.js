@@ -1,13 +1,13 @@
 'use client';
 // Eliminación de Información — formato GINFS-F-1621.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IoAddOutline, IoCreateOutline, IoDownloadOutline, IoRefreshOutline, IoSearchOutline, IoTrashOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import { descargarPdfEliminacion } from '../../../lib/generarPdfEliminacion';
 import { ESTADOS, MOTIVOS, RENGLONES_OBSERVACIONES, RENGLONES_OTRO, TIPOS, fechaCorta, hoyISO } from '../../../lib/eliminacion';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
+import { Campo, CampoRenglones, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
 
 const PASOS = [
@@ -41,48 +41,6 @@ const COLS = [
   { t: 'Elaborado por', v: r => r.elaborado_por, oculta: 'hidden md:table-cell' },
   { t: 'Estado',   v: r => r.estado, c: r => <BadgeEstado estado={r.estado} /> },
 ];
-
-/* Texto que el formato imprime en dos renglones de distinto largo: un campo por renglón */
-function CampoRenglones({ label, value, onChange, limites }) {
-  const refs   = useRef([]);
-  const partes = String(value || '').split('\n');
-  const lineas = limites.map((_, i) => partes[i] || '');
-
-  function cambiar(i, texto) {
-    const nuevas = [...lineas];
-    const limpio = texto.replace(/\r?\n/g, ' ');
-    const max    = limites[i];
-    nuevas[i] = limpio.slice(0, max);
-    // Lo que no cabe pasa al renglón siguiente si está vacío, cortando entre palabras
-    if (limpio.length > max && i + 1 < limites.length && !lineas[i + 1]) {
-      const espacio = limpio.lastIndexOf(' ', max);
-      const corte   = espacio > 0 ? espacio : max;
-      nuevas[i]     = limpio.slice(0, corte);
-      nuevas[i + 1] = limpio.slice(corte).trimStart().slice(0, limites[i + 1]);
-      refs.current[i + 1]?.focus();
-    }
-    onChange(nuevas.join('\n').replace(/\n+$/, ''));
-  }
-
-  return (
-    <div className="mb-3">
-      <p className="block text-xs font-medium text-slate-600 mb-1.5">{label}</p>
-      <div className="border border-slate-300 rounded-xl overflow-hidden divide-y divide-slate-200 bg-white focus-within:border-indigo-600">
-        {lineas.map((linea, i) => (
-          <div key={i} className="flex items-center gap-2 px-3.5">
-            <span className="font-mono text-xs text-slate-400">{i + 1}</span>
-            <input type="text" value={linea} ref={el => { refs.current[i] = el; }}
-              aria-label={`${label}, línea ${i + 1}`}
-              onChange={e => cambiar(i, e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); refs.current[i + 1]?.focus(); } }}
-              className="flex-1 min-w-0 py-2 text-sm text-slate-900 bg-transparent focus:outline-none" style={{ boxShadow: 'none' }} />
-            <span className={`font-mono text-[11px] ${linea.length >= limites[i] ? 'text-amber-600' : 'text-slate-400'}`}>{linea.length}/{limites[i]}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto, esSupervisor, onCambiarEstado, actualizando, puedeEliminar, onEliminar }) {
   const fotos = [r.fotos?.foto1, r.fotos?.foto2].map(srcFoto).filter(Boolean);
