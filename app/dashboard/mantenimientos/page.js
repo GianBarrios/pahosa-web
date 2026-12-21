@@ -335,11 +335,38 @@ const VACIO_FORM = {
 
 const TIPOS_IMPRESORA = ['Ricoh', 'Canella', 'Xerox'];
 
+const mayus = v => String(v || '').trim().toUpperCase();
+
+/* Equipos escritos a mano en un registro (así los guarda la app), en mayúsculas */
+function equiposEscritos(r) {
+  return (Array.isArray(r.equipos) && r.equipos.length ? r.equipos : [r.equipo]).map(mayus).filter(Boolean);
+}
+
+async function insertar(fila) {
+  const { error } = await supabase.from('mantenimientos').insert(fila);
+  if (error) throw error;
+}
+
+/* Cambia el registro existente. Si pasa a otro equipo o tipo, suelta el vínculo anterior. */
+async function actualizar(registro, fila) {
+  const cambios = { ...fila };
+  ['ups_id', 'ac_id', 'impresora_id'].forEach(k => { if (registro[k] && !fila[k]) cambios[k] = null; });
+  if (!fila.equipo) {
+    if (fila.tipo === registro.tipo) delete cambios.equipo; // ya no está en el inventario: conserva su nombre
+    else cambios.equipo = null;
+  }
+  if (registro.equipos?.length && fila.equipo) cambios.equipos = [String(fila.equipo)];
+  const { data, error } = await supabase.from('mantenimientos').update(cambios).eq('id', registro.id).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('No se guardó: el registro ya no existe o no tienes permiso para editarlo.');
+}
+
 function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   const esNuevo = !registro?.id;
   const [form,     setForm]    = useState({ ...VACIO_FORM });
   const [guardando, setG]      = useState(false);
   const [error,    setError]   = useState('');
+  const [originales, setOriginales] = useState([]); // equipos que ya tenía el registro editado
   const [listaUps, setListaUps] = useState([]);
   const [listaAc,  setListaAc]  = useState([]);
   const [listaImpresoras, setListaImpresoras] = useState([]);
@@ -356,6 +383,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
       const tipoKey = TIPOS_MANT.find(t => t.key === registro.tipo)?.key || 'Computadoras';
       setForm({
         ...VACIO_FORM, ...registro,
+        finca: registro.finca || '', observaciones: registro.observaciones || '',
         tipo:    tipoKey,
         ups_sel: registro.ups_id ? { [registro.ups_id]: {
           fecha: registro.fecha || fechaHoy(),
@@ -371,6 +399,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     } else {
       setForm({ ...VACIO_FORM, fecha: fechaHoy() });
     }
+    setOriginales([registro?.ups_id, registro?.ac_id].filter(Boolean));
     setError('');
   }, [visible, registro]);
 
@@ -381,21 +410,27 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     if (!visible || !registro || listaImpresoras.length === 0) return;
     const tipoKey = TIPOS_MANT.find(t => t.key === registro.tipo)?.key;
     if (!TIPOS_IMPRESORA.includes(tipoKey)) return;
-    let match = registro.impresora_id ? listaImpresoras.find(p => p.id === registro.impresora_id) : null;
-    if (!match) {
-      const texto = (registro.equipo || '').toUpperCase();
-      if (!texto) return;
-      match = listaImpresoras.find(p =>
-        (p.modelo && p.modelo.toUpperCase() === texto) || (p.activo && String(p.activo).toUpperCase() === texto)
-      );
-    }
-    if (match) {
-      setForm(f => ({ ...f, imp_sel: { [match.id]: {
-        fecha: registro.fecha || fechaHoy(),
-        obs:   registro.observaciones || '',
-      } } }));
+    const vinculada = registro.impresora_id && listaImpresoras.find(p => p.id === registro.impresora_id);
+    const matches = vinculada ? [vinculada] : equiposEscritos(registro).map(texto =>
+      listaImpresoras.find(p => mayus(p.activo) === texto) || listaImpresoras.find(p => mayus(p.modelo) === texto)).filter(Boolean);
+    if (matches.length) {
+      const datos = { fecha: registro.fecha || fechaHoy(), obs: registro.observaciones || '' };
+      setForm(f => ({ ...f, imp_sel: Object.fromEntries(matches.map(m => [m.id, datos])) }));
+      setOriginales(matches.map(m => m.id));
     }
   }, [visible, registro, listaImpresoras]);
+
+  // Igual para los Aires registrados desde la app, que solo traen el código escrito
+  useEffect(() => {
+    if (!visible || registro?.tipo !== 'Aires' || registro.ac_id || listaAc.length === 0) return;
+    const escritos = equiposEscritos(registro);
+    const matches = listaAc.filter(a => a.activo && escritos.includes(mayus(a.activo)));
+    if (matches.length) {
+      const datos = { fecha: registro.fecha || fechaHoy(), costo: registro.costo ?? '', gramos: registro.gramos_refrigerante ?? 0 };
+      setForm(f => ({ ...f, ac_sel: Object.fromEntries(matches.map(m => [m.id, datos])) }));
+      setOriginales(matches.map(m => m.id));
+    }
+  }, [visible, registro, listaAc]);
 
   useEffect(() => {
     if (visible) {
@@ -471,54 +506,7 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const uid = session?.user?.id ?? null;
-      if (esUps) {
-        for (const [upsId, datos] of upsEntries) {
-          const ups = listaUps.find(u => u.id === upsId);
-          const { error: err } = await supabase.from('mantenimientos').insert({
-            tecnico_id:       uid,
-            fecha:            datos.fecha           || null,
-            tipo:             'UPS',
-            ups_id:           upsId,
-            equipo:           ups?.nombre           || null,
-            descripcion:      null,
-            finca:            form.finca.trim().toUpperCase() || null,
-            observaciones:    (datos.obs || '').trim().toUpperCase() || null,
-          });
-          if (err) throw err;
-        }
-      } else if (esImpresora) {
-        for (const [impId, datos] of impEntries) {
-          const imp = listaImpresoras.find(p => p.id === impId);
-          const { error: err } = await supabase.from('mantenimientos').insert({
-            tecnico_id:       uid,
-            fecha:            datos.fecha           || null,
-            tipo:             form.tipo,
-            impresora_id:     impId,
-            equipo:           imp?.modelo || imp?.activo || imp?.ubicacion || null,
-            descripcion:      null,
-            finca:            form.finca.trim().toUpperCase() || null,
-            observaciones:    (datos.obs || '').trim().toUpperCase() || null,
-          });
-          if (err) throw err;
-        }
-      } else if (esAires) {
-        for (const [acId, datos] of acEntries) {
-          const ac = listaAc.find(a => a.id === acId);
-          const { error: err } = await supabase.from('mantenimientos').insert({
-            tecnico_id:          uid,
-            fecha:               datos.fecha           || null,
-            tipo:                'Aires',
-            ac_id:               acId,
-            equipo:              ac?.activo            || null,
-            descripcion:         null,
-            costo:               datos.costo !== '' && datos.costo != null ? Number(datos.costo) : null,
-            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : 0,
-            finca:               ac?.ubicacion || null,
-            observaciones:       null,
-          });
-          if (err) throw err;
-        }
-      } else {
+      if (esComputadoras) {
         const fila = {
           tecnico_id:       uid,
           fecha:            form.fecha                              || null,
@@ -527,12 +515,55 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
           descripcion:      null,
           observaciones:    form.observaciones.trim().toUpperCase() || null,
         };
+        if (esNuevo) await insertar(fila);
+        else await actualizar(registro, fila);
+      } else {
+        // Un registro por equipo: { id del equipo, fila }
+        const finca = form.finca.trim().toUpperCase() || null;
+        const filas = esUps ? upsEntries.map(([id, datos]) => ({ id, fila: {
+          fecha:         datos.fecha || null,
+          tipo:          'UPS',
+          ups_id:        id,
+          equipo:        listaUps.find(u => u.id === id)?.nombre || null,
+          finca,
+          observaciones: (datos.obs || '').trim().toUpperCase() || null,
+        } })) : esImpresora ? impEntries.map(([id, datos]) => {
+          const imp = listaImpresoras.find(p => p.id === id);
+          return { id, fila: {
+            fecha:         datos.fecha || null,
+            tipo:          form.tipo,
+            impresora_id:  id,
+            equipo:        imp?.modelo || imp?.activo || imp?.ubicacion || null,
+            finca,
+            observaciones: (datos.obs || '').trim().toUpperCase() || null,
+          } };
+        }) : acEntries.map(([id, datos]) => {
+          const ac = listaAc.find(a => a.id === id);
+          return { id, fila: {
+            fecha:               datos.fecha || null,
+            tipo:                'Aires',
+            ac_id:               id,
+            equipo:              ac?.activo || null,
+            costo:               datos.costo !== '' && datos.costo != null ? Number(datos.costo) : null,
+            gramos_refrigerante: datos.gramos !== '' && datos.gramos != null ? Number(datos.gramos) : 0,
+            finca:               ac?.ubicacion || null,
+          } };
+        });
+        const nueva = { tecnico_id: uid, descripcion: null, observaciones: null };
         if (esNuevo) {
-          const { error: err } = await supabase.from('mantenimientos').insert(fila);
-          if (err) throw err;
+          for (const { fila } of filas) await insertar({ ...nueva, ...fila });
         } else {
-          const { error: err } = await supabase.from('mantenimientos').update(fila).eq('id', registro.id);
-          if (err) throw err;
+          // El registro editado se actualiza; solo los equipos añadidos crean registros nuevos
+          const propio = filas.find(f => originales.includes(f.id)) || filas[0];
+          await actualizar(registro, propio.fila);
+          for (const f of filas) {
+            if (f === propio) continue;
+            // Un registro de la app puede traer varios equipos: al separarlos conservan sus datos
+            const heredado = originales.includes(f.id)
+              ? Object.fromEntries(['descripcion', 'observaciones', 'estado', 'tecnico_asignado'].filter(k => registro[k] != null).map(k => [k, registro[k]]))
+              : {};
+            await insertar({ ...nueva, ...heredado, ...f.fila });
+          }
         }
       }
       onGuardado();
@@ -703,7 +734,10 @@ const COLUMNAS_IMPRESORA = ['Ubicación', ['Modelo', 'Activo']];
 /* ¿El mantenimiento (ya filtrado por tipo) es del equipo de esta fila? */
 function esRegistroDe(tipoKey, fila, r) {
   if (tipoKey === 'Computadoras') return true;
-  if (tipoKey === 'Aires') return r.ac_id === fila.id;
+  if (tipoKey === 'Aires') {
+    // Desde la app el aire se escribe a mano, sin ac_id: se cruza por su código exacto
+    return r.ac_id ? r.ac_id === fila.id : !!fila.ac?.activo && equiposEscritos(r).includes(mayus(fila.ac.activo));
+  }
   if (tipoKey === 'UPS')   return r.ups_id === fila.id;
   // Ricoh / Canella / Xerox: vínculo exacto por impresora_id; los registros
   // viejos (sin ese campo) se cruzan por texto contra activo/modelo como respaldo
