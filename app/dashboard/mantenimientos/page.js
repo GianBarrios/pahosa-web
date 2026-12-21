@@ -1,7 +1,11 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { IoAddOutline, IoChevronBack, IoChevronForward, IoSearchOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
+import { Encabezado, Metricas } from '../../components/Consola';
+import { BTN_PRI } from '../../components/Ventana';
+import Matriz, { Leyenda, MESES } from './Matriz';
 
 /* ── Tipos (igual que móvil) ─────────────────────────────────────────────── */
 const TIPOS_MANT = [
@@ -32,17 +36,6 @@ function fmtDateTime(iso) {
   const d = new Date(iso);
   return d.toLocaleDateString('es-CR', { day: 'numeric', month: 'short' }) +
     '  ' + d.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
-}
-
-function Spinner() {
-  return (
-    <div className="flex justify-center py-12">
-      <svg className="w-8 h-8 animate-spin text-orange-500" viewBox="0 0 24 24" fill="none">
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-      </svg>
-    </div>
-  );
 }
 
 /* ── Multi-selector de UPS ───────────────────────────────────────────────── */
@@ -668,9 +661,6 @@ function ModalMantenimiento({ visible, onClose, registro, onGuardado }) {
   );
 }
 
-/* ── Meses ───────────────────────────────────────────────────────────────── */
-const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-
 function equipoTextoDe(r) {
   return Array.isArray(r.equipos) && r.equipos.length ? r.equipos.join(' · ') : (r.equipo || '');
 }
@@ -687,56 +677,74 @@ function parseAnioServicio(str) {
 
 /* Filas del calendario según el tipo seleccionado */
 function filasParaTipo(tipoKey, { listaAc, listaUps, listaImpresoras }) {
-  if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS' }];
+  if (tipoKey === 'Computadoras') return [{ id: '__computadoras__', label: 'COMPUTADORAS', detalles: [] }];
   if (tipoKey === 'Aires')        return listaAc
     .filter(a => (a.estado || 'Activo') === 'Activo')
     .sort((a, b) => (Number(a.activo) || 0) - (Number(b.activo) || 0))
-    .map(a => ({ id: a.id, label: a.activo || 'SIN CÓDIGO', ac: a }));
-  if (tipoKey === 'UPS')          return listaUps.map(u => ({ id: u.id, label: u.nombre || 'SIN NOMBRE' }));
+    .map(a => ({
+      id: a.id, label: String(a.activo || 'SIN CÓDIGO'), ac: a,
+      detalles: [a.ubicacion, [a.marca, a.capacidad && `${a.capacidad} BTU`].filter(Boolean).join(' ')],
+    }));
+  if (tipoKey === 'UPS')          return listaUps.map(u => ({ id: u.id, label: u.nombre || 'SIN NOMBRE', detalles: [u.serie] }));
   // Ricoh / Canella / Xerox → inventario de impresoras filtrado por marca (empresa)
   return listaImpresoras
     .filter(p => (p.empresa || '').toUpperCase().includes(tipoKey.toUpperCase()))
-    .map(p => ({ id: p.id, label: p.ubicacion || p.modelo || p.activo || 'SIN UBICACIÓN', impresora: p }));
+    .map(p => ({ id: p.id, label: p.ubicacion || p.modelo || p.activo || 'SIN UBICACIÓN', impresora: p, detalles: [p.modelo, p.activo] }));
 }
 
-/* Registros que caen en una fila+mes+año dados */
-function registrosDeCelda(tipoKey, fila, mes, anio, registros) {
-  return registros.filter(r => {
-    if (r.tipo !== tipoKey || !r.fecha) return false;
-    const [y, m] = r.fecha.split('-').map(Number);
-    if (y !== anio || (m - 1) !== mes) return false;
-    if (tipoKey === 'Computadoras') return true;
-    if (tipoKey === 'Aires') return r.ac_id === fila.id;
-    if (tipoKey === 'UPS')   return r.ups_id === fila.id;
-    // Ricoh / Canella / Xerox: vínculo exacto por impresora_id; los registros
-    // viejos (sin ese campo) se cruzan por texto contra activo/modelo como respaldo
-    if (r.impresora_id) return r.impresora_id === fila.id;
-    const claves = [fila.impresora?.activo, fila.impresora?.modelo].filter(Boolean).map(v => v.toUpperCase());
-    if (claves.length === 0) return false;
-    const tags = Array.isArray(r.equipos) && r.equipos.length ? r.equipos : (r.equipo ? [r.equipo] : []);
-    return tags.some(tag => {
-      const t = (tag || '').toUpperCase();
-      return claves.some(k => t === k || t.includes(k) || k.includes(t));
-    });
+// Encabezados de la matriz según el tipo: la columna fija y las de contexto (`detalles` de cada fila)
+const COLUMNAS = {
+  Computadoras: ['Equipo', []],
+  Aires:        ['Activo', ['Ubicación', 'Equipo']],
+  UPS:          ['Nombre', ['Serie']],
+};
+const COLUMNAS_IMPRESORA = ['Ubicación', ['Modelo', 'Activo']];
+
+/* ¿El mantenimiento (ya filtrado por tipo) es del equipo de esta fila? */
+function esRegistroDe(tipoKey, fila, r) {
+  if (tipoKey === 'Computadoras') return true;
+  if (tipoKey === 'Aires') return r.ac_id === fila.id;
+  if (tipoKey === 'UPS')   return r.ups_id === fila.id;
+  // Ricoh / Canella / Xerox: vínculo exacto por impresora_id; los registros
+  // viejos (sin ese campo) se cruzan por texto contra activo/modelo como respaldo
+  if (r.impresora_id) return r.impresora_id === fila.id;
+  const claves = [fila.impresora?.activo, fila.impresora?.modelo].filter(Boolean).map(v => String(v).toUpperCase());
+  if (claves.length === 0) return false;
+  const tags = Array.isArray(r.equipos) && r.equipos.length ? r.equipos : (r.equipo ? [r.equipo] : []);
+  return tags.some(tag => {
+    const t = (tag || '').toUpperCase();
+    return claves.some(k => t === k || t.includes(k) || k.includes(t));
   });
 }
 
-/* Incidencias (UPS, Aires o impresoras) que caen en una fila+mes+año dados */
-function incidenciasDeCelda(tipoKey, fila, mes, anio, incidencias) {
-  return incidencias.filter(r => {
-    if (!r.fecha) return false;
-    if (tipoKey === 'UPS') {
-      if (r.ups_id !== fila.id) return false;
-    } else if (tipoKey === 'Aires') {
-      const activo = (fila.ac?.activo || '').toUpperCase();
-      if (!activo || (r.codigo_activo || '').toUpperCase() !== activo) return false;
-    } else {
-      // Ricoh / Canella / Xerox
-      if (r.impresora_id !== fila.id) return false;
-    }
-    const [y, m] = r.fecha.split('-').map(Number);
-    return y === anio && (m - 1) === mes;
+/* ¿La incidencia (de la tabla de este tipo) es del equipo de esta fila? */
+function esIncidenciaDe(tipoKey, fila, r) {
+  if (tipoKey === 'UPS') return r.ups_id === fila.id;
+  if (tipoKey === 'Aires') {
+    const activo = String(fila.ac?.activo || '').toUpperCase();
+    return !!activo && String(r.codigo_activo || '').toUpperCase() === activo;
+  }
+  return r.impresora_id === fila.id; // Ricoh / Canella / Xerox
+}
+
+/* Reparte los registros de un equipo en los doce meses del año elegido */
+function conMeses(tipoKey, fila, anio, registros, incidencias) {
+  const propios = registros.filter(r => esRegistroDe(tipoKey, fila, r));
+  const suyas   = incidencias.filter(r => esIncidenciaDe(tipoKey, fila, r));
+  const delMes  = (lista, m) => lista.filter(r => r.fecha.startsWith(`${anio}-${String(m + 1).padStart(2, '0')}`));
+  const meses   = MESES.map((_, m) => {
+    const regs = delMes(propios, m);
+    // Computadoras registra cuántas se atendieron, no un equipo por registro
+    const valor = tipoKey === 'Computadoras' && regs.length ? regs.reduce((s, r) => s + (r.cantidad ?? 1), 0) : undefined;
+    return { regs, incs: delMes(suyas, m), valor };
   });
+  const alta = tipoKey === 'Aires' ? parseAnioServicio(fila.ac?.anio_servicio) : null;
+  return {
+    ...fila, meses,
+    total:  meses.reduce((s, c) => s + (c.valor ?? c.regs.length), 0),
+    ultimo: propios.reduce((max, r) => (r.fecha > max ? r.fecha : max), ''),
+    alta:   alta && alta.anio * 12 + alta.mes - 1,
+  };
 }
 
 function tablaComentariosPara(tipo) {
@@ -857,13 +865,14 @@ export default function MantenimientosPage() {
   const [modal,           setModal]           = useState(false);
   const [seleccion,       setSeleccion]       = useState(null);
   const [celda,           setCelda]           = useState(null); // { titulo, registros }
+  const [filtro,          setFiltro]          = useState('');   // '' | 'sin' | 'inc'
 
   const cargar = useCallback(async () => {
     setCargando(true);
     const [{ data: mants }, { data: acs }, { data: upss }, { data: imps }, { data: incUps }, { data: incAc }, { data: incImp }] = await Promise.all([
       supabase.from('mantenimientos').select('*').order('fecha', { ascending: false }),
-      supabase.from('inventario_ac').select('id, activo, anio_servicio, estado').order('activo'),
-      supabase.from('ups').select('id, nombre').order('nombre'),
+      supabase.from('inventario_ac').select('id, activo, marca, capacidad, ubicacion, anio_servicio, estado').order('activo'),
+      supabase.from('ups').select('id, nombre, serie').order('nombre'),
       supabase.from('impresoras').select('id, activo, empresa, modelo, ubicacion').order('ubicacion'),
       supabase.from('incidencias_ups').select('id, ups_id, fecha, estado, comentarios').order('fecha', { ascending: false }),
       supabase.from('incidencias_ac').select('id, codigo_activo, fecha, estado, comentarios').order('fecha', { ascending: false }),
@@ -889,159 +898,104 @@ export default function MantenimientosPage() {
   }
 
   const tipo = tipoInfo(tipoActivo);
+  const esComputadoras = tipoActivo === 'Computadoras';
+  const [titulo, detalles] = COLUMNAS[tipoActivo] || COLUMNAS_IMPRESORA;
+
+  const todas = useMemo(() => {
+    // Computadoras no tiene incidencias propias asociadas; los demás tipos sí.
+    const incidencias = { UPS: incidenciasUps, Aires: incidenciasAc, Computadoras: [] }[tipoActivo] || incidenciasImp;
+    const regs = registros.filter(r => r.tipo === tipoActivo && r.fecha);
+    const incs = incidencias.filter(r => r.fecha);
+    return filasParaTipo(tipoActivo, { listaAc, listaUps, listaImpresoras }).map(f => conMeses(tipoActivo, f, anio, regs, incs));
+  }, [tipoActivo, anio, registros, listaAc, listaUps, listaImpresoras, incidenciasUps, incidenciasAc, incidenciasImp]);
+
+  // Un equipo instalado después del año elegido no cuenta como pendiente
+  const sinMantenimiento = f => f.total === 0 && !(f.alta && f.alta >= (anio + 1) * 12);
+  const conIncidencia    = f => f.meses.some(m => m.incs.length);
+
   const q = busqueda.trim().toLowerCase();
-  const filas = filasParaTipo(tipoActivo, { listaAc, listaUps, listaImpresoras })
-    .filter(f => !q || f.label.toLowerCase().includes(q));
+  const filas = useMemo(() => todas.filter(f =>
+    (!q || [f.label, ...f.detalles].some(v => String(v || '').toLowerCase().includes(q))) &&
+    (filtro !== 'sin' || sinMantenimiento(f)) && (filtro !== 'inc' || conIncidencia(f)),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [todas, q, filtro, anio]);
 
-  // Computadoras no tiene incidencias propias asociadas; los demás tipos sí.
-  const incidenciasActivas = tipoActivo === 'UPS'   ? incidenciasUps
-                            : tipoActivo === 'Aires' ? incidenciasAc
-                            : tipoActivo === 'Computadoras' ? []
-                            : incidenciasImp; // Ricoh / Canella / Xerox
+  const total    = todas.reduce((s, f) => s + f.total, 0);
+  const abiertas = todas.reduce((s, f) => s + f.meses.reduce((n, m) => n + m.incs.filter(i => i.estado === 'abierto').length, 0), 0);
+  const alternar = k => () => setFiltro(f => (f === k ? '' : k));
+  const metricas = esComputadoras ? [
+    { l: `Mantenimientos ${anio}`, v: total },
+    { l: 'Meses con registro', v: todas[0].meses.filter(m => m.regs.length).length },
+  ] : [
+    { l: 'Equipos', v: todas.length, onClick: () => setFiltro(''), activa: !filtro },
+    { l: `Sin mantenimiento ${anio}`, v: todas.filter(sinMantenimiento).length, tono: 'aviso', onClick: alternar('sin'), activa: filtro === 'sin' },
+    { l: 'Con incidencias', v: todas.filter(conIncidencia).length, tono: 'mal', onClick: alternar('inc'), activa: filtro === 'inc' },
+    { l: 'Incidencias abiertas', v: abiertas },
+    { l: `Mantenimientos ${anio}`, v: total },
+  ];
 
-  function abrirCelda(fila, mesIdx) {
-    const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
-    const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
-    if (regs.length === 0 && incs.length === 0) return;
-    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, tipo: tipoActivo, registros: regs, incidencias: incs });
+  function abrirCelda(fila, mes, soloIncidencias) {
+    const { regs, incs } = fila.meses[mes];
+    setCelda({ titulo: `${fila.label} · ${MESES[mes]} ${anio}`, tipo: tipoActivo, registros: soloIncidencias ? [] : regs, incidencias: incs });
   }
 
-  function abrirCeldaIncidencias(fila, mesIdx) {
-    const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
-    if (incs.length === 0) return;
-    setCelda({ titulo: `${fila.label} · ${MESES[mesIdx]} ${anio}`, tipo: tipoActivo, registros: [], incidencias: incs });
-  }
+  const clsAnio = 'w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-50 hover:text-slate-900';
 
   return (
     <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h1 className="titulo-pagina">Mantenimientos</h1>
-          <p className="detalle-pagina">Calendario anual de mantenimientos técnicos</p>
-        </div>
-        <button onClick={() => { setSeleccion(null); setModal(true); }}
-          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm transition-colors">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-          </svg>
-          Nuevo mantenimiento
+      <Encabezado titulo="Mantenimientos" detalle="Matriz anual de mantenimientos técnicos por equipo">
+        <button type="button" onClick={() => { setSeleccion(null); setModal(true); }} className={BTN_PRI}>
+          <IoAddOutline className="text-base" /> Nuevo mantenimiento
         </button>
-      </div>
+      </Encabezado>
 
       {/* Selector de tipo */}
       <div className="pestanas">
         {TIPOS_MANT.map(t => (
-          <button key={t.key} onClick={() => setTipoActivo(t.key)} data-activa={tipoActivo === t.key} className="pestana">
+          <button key={t.key} onClick={() => { setTipoActivo(t.key); setFiltro(''); }} data-activa={tipoActivo === t.key} className="pestana">
             <span><Ico e={t.emoji} /></span>
             <span>{t.key}</span>
           </button>
         ))}
       </div>
 
+      {!cargando && <Metricas items={metricas} />}
+
       {/* Año + búsqueda */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div className="flex items-center gap-2 shrink-0">
-          <button onClick={() => setAnio(a => a - 1)}
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">‹</button>
-          <span className="text-sm font-bold text-slate-700 w-14 text-center">{anio}</span>
-          <button onClick={() => setAnio(a => a + 1)}
-            className="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center justify-center">›</button>
+        <div className="self-start flex items-center shrink-0 bg-white border border-slate-300 rounded-xl overflow-hidden">
+          <button type="button" onClick={() => setAnio(a => a - 1)} aria-label="Año anterior" className={clsAnio}><IoChevronBack /></button>
+          <span className="w-14 text-center font-mono text-sm text-slate-900 border-x border-slate-200 leading-8">{anio}</span>
+          <button type="button" onClick={() => setAnio(a => a + 1)} aria-label="Año siguiente" className={clsAnio}><IoChevronForward /></button>
         </div>
-        <div className="relative flex-1">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
-          </svg>
-          <input type="text" placeholder={`Buscar en ${tipo.key}...`}
-            value={busqueda} onChange={e => setBusqueda(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-orange-400 focus:outline-none" />
-        </div>
+        {!esComputadoras && (
+          <div className="relative flex-1">
+            <IoSearchOutline aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input type="text" placeholder={`Buscar por ${[titulo, ...detalles].join(', ').toLowerCase()}...`} aria-label="Buscar"
+              value={busqueda} onChange={e => setBusqueda(e.target.value)}
+              className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white placeholder-slate-400 focus:border-indigo-500 focus:outline-none" />
+          </div>
+        )}
       </div>
 
-      {/* Calendario */}
-      {cargando ? <Spinner /> : filas.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
-          <p className="text-xl mb-2 text-slate-400"><Ico e={tipo.emoji} /></p>
-          <p className="text-slate-600 font-bold text-sm">Sin equipos para {tipo.key}</p>
-          <p className="text-slate-400 text-xs mt-1">
-            {q ? 'Prueba con otra búsqueda' : 'Registra equipos en el inventario correspondiente'}
+      {/* Matriz */}
+      {cargando ? (
+        <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-xl px-4 py-10 text-center">Cargando registros...</p>
+      ) : filas.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-xl px-4 py-10 text-center">
+          <p className="text-sm font-medium text-slate-800">Sin equipos para {tipo.key}</p>
+          <p className="text-xs text-slate-500 mt-1">
+            {q || filtro ? 'Prueba con otra búsqueda o filtro' : 'Registra equipos en el inventario correspondiente'}
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="calendario w-full text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-100">
-                  <th className="sticky left-0 z-10 bg-slate-100 text-left px-3 py-2.5 font-bold text-slate-500 border-r border-slate-200 min-w-[160px]">
-                    {tipoActivo === 'Aires' ? 'N° de activo'
-                      : tipoActivo === 'Computadoras' ? 'Equipo'
-                      : tipoActivo === 'UPS' ? 'Nombre'
-                      : 'Ubicación'}
-                  </th>
-                  {MESES.map(m => (
-                    <th key={m} className="px-2 py-2.5 font-bold text-slate-500 text-center border-l border-slate-200 min-w-[44px]">{m}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filas.map((fila, i) => (
-                  <tr key={fila.id} className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                    <td className="sticky left-0 z-10 px-3 py-2 font-semibold text-slate-700 border-r border-slate-200 truncate max-w-[200px]"
-                      style={{ background: i % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                      {fila.label}
-                    </td>
-                    {MESES.map((_, mesIdx) => {
-                      const regs = registrosDeCelda(tipoActivo, fila, mesIdx, anio, registros);
-                      const marcado = regs.length > 0;
-                      const incs = incidenciasDeCelda(tipoActivo, fila, mesIdx, anio, incidenciasActivas);
-                      const hayIncidencia = incs.length > 0;
-                      const instalacion = tipoActivo === 'Aires' ? parseAnioServicio(fila.ac?.anio_servicio) : null;
-                      const esInstalacion = instalacion && instalacion.anio === anio && instalacion.mes === mesIdx + 1;
-                      const antesInstalacion = instalacion && (anio < instalacion.anio || (anio === instalacion.anio && mesIdx + 1 < instalacion.mes));
-                      const titulo = esInstalacion ? 'Mes de instalación del equipo'
-                        : antesInstalacion ? 'Antes de la instalación del equipo'
-                        : marcado && hayIncidencia ? `${regs.length} mantenimiento(s) · ${incs.length} incidencia(s)`
-                        : hayIncidencia ? `${incs.length} incidencia${incs.length !== 1 ? 's' : ''}`
-                        : marcado ? `${regs.length} registro${regs.length !== 1 ? 's' : ''}` : '';
-                      return (
-                        <td key={mesIdx} className="p-0.5 border-l border-slate-100 text-center">
-                          {esInstalacion || antesInstalacion ? (
-                            <div title={titulo}
-                              className={`w-full h-8 rounded-md ${esInstalacion ? 'bg-emerald-500' : 'bg-slate-900'}`}/>
-                          ) : marcado && hayIncidencia ? (
-                            <div title={titulo} className="w-full h-8 rounded-md overflow-hidden flex gap-px">
-                              <button type="button" onClick={() => abrirCelda(fila, mesIdx)}
-                                className="flex-1 h-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
-                                <span className="text-white text-[11px]"><Ico e="🔧" /></span>
-                              </button>
-                              <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)}
-                                className="flex-1 h-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-colors">
-                                <span className="text-white text-[11px]"><Ico e="⚠" /></span>
-                              </button>
-                            </div>
-                          ) : hayIncidencia ? (
-                            <button type="button" onClick={() => abrirCeldaIncidencias(fila, mesIdx)} title={titulo}
-                              className="w-full h-8 rounded-md flex items-center justify-center bg-red-500 hover:bg-red-600 transition-colors">
-                              <span className="text-white text-[11px]"><Ico e="⚠" /></span>
-                            </button>
-                          ) : marcado ? (
-                            <button type="button" onClick={() => abrirCelda(fila, mesIdx)} title={titulo}
-                              className="w-full h-8 rounded-md flex items-center justify-center bg-blue-500 hover:bg-blue-600 transition-colors">
-                              <span className="text-white text-[11px]"><Ico e="🔧" /></span>
-                            </button>
-                          ) : (
-                            <div className="w-full h-8"/>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <p className="text-xs text-slate-500">{esComputadoras ? `Año ${anio}` : `${filas.length} de ${todas.length} equipos`}</p>
+            <Leyenda computadoras={esComputadoras} aires={tipoActivo === 'Aires'} />
           </div>
-        </div>
+          <Matriz key={tipoActivo} filas={filas} titulo={titulo} detalles={detalles} anio={anio} onAbrir={abrirCelda} />
+        </>
       )}
 
       <ModalMantenimiento visible={modal} onClose={() => setModal(false)}

@@ -100,7 +100,7 @@ input:focus, select:focus, textarea:focus {
 .pestana[data-activa="true"] { color: var(--color-slate-900); border-bottom-color: var(--color-indigo-600); }
 
 /* ── Tablas ── fuera de @layer: aplica a todas las páginas sin repetir clases.
-   El calendario de mantenimientos usa .calendario y queda aparte. */
+   La matriz de mantenimientos usa .calendario, definida más abajo. */
 table { font-variant-numeric: tabular-nums; }
 main table:not(.calendario) :is(th, td) { padding: 6px 12px; height: 34px; }
 main table:not(.calendario) thead th {
@@ -116,6 +116,37 @@ main table:not(.calendario) tbody tr:hover { background: #eff5fc; }
 main table:not(.calendario) tbody td { font-size: 0.8125rem; line-height: 1.125rem; color: var(--color-slate-700); }
 main table:not(.calendario) tbody td.font-mono,
 main table:not(.calendario) tbody td .font-mono { font-size: 0.75rem; }
+
+/* ── Matriz de mantenimientos ── primera columna, encabezado y totales fijos al desplazarse */
+.calendario { border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; color: var(--color-slate-700); }
+.calendario :is(th, td) { height: 32px; padding: 0 10px; text-align: left; border-bottom: 1px solid var(--color-slate-100); background: #fff; }
+.calendario .fija {
+  position: sticky; left: 0; z-index: 1; max-width: 200px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-right: 1px solid var(--color-slate-200);
+}
+.calendario tbody .fija { font-family: var(--fuente-datos), Consolas, monospace; font-size: 0.75rem; font-weight: 500; color: var(--color-slate-900); }
+.calendario .detalle { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 1536px) { .calendario .detalle { max-width: 200px; } }
+.calendario .mes { min-width: 52px; padding: 0 3px; text-align: center; border-left: 1px solid var(--color-slate-100); }
+.calendario .num { text-align: right; border-left: 1px solid var(--color-slate-200); }
+.calendario .font-mono { font-size: 0.75rem; }
+.calendario thead th {
+  position: sticky; top: 0; z-index: 2; white-space: nowrap;
+  font-size: 0.75rem; font-weight: 500; color: var(--color-slate-500);
+  background: var(--color-slate-50); border-bottom-color: var(--color-slate-200);
+}
+.calendario tfoot :is(th, td) {
+  position: sticky; bottom: 0; z-index: 2;
+  font-size: 0.75rem; font-weight: 500; color: var(--color-slate-900);
+  background: var(--color-slate-50); border-top: 1px solid var(--color-slate-200); border-bottom: 0;
+}
+.calendario :is(thead, tfoot) .fija { z-index: 3; }
+.calendario tbody .mes-actual { background: #f8fafd; }
+.calendario thead .mes-actual { color: var(--color-indigo-700); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-indigo-600); }
+.calendario tbody tr:hover > * { background: var(--color-indigo-50); }
+.antes-alta { background: repeating-linear-gradient(135deg, var(--color-slate-100) 0 3px, #fff 3px 6px); }
+
 @media (min-width: 768px) {
   .overflow-x-auto:has(> table) { max-height: max(420px, calc(100vh - 150px)); overflow-y: auto; }
 }
