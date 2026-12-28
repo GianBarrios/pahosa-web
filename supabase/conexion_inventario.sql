@@ -116,6 +116,9 @@ language sql stable security invoker set search_path = '' as $$
     union all
     select 'Préstamo', p.id::text, p.created_at, p.estado, 'A ' || p.nombre_colaborador
       from public.prestamos_equipo p, c where upper(trim(p.codigo_activo)) = c.k
+    union all
+    select 'Activación de Office', a.id::text, a.created_at, null, a.producto || ', para ' || a.nombre || ' ' || a.apellido
+      from public.activaciones_office a, c where upper(trim(a.codigo_activo)) = c.k
   ) h (tipo, id, fecha, estado, detalle)
   where codigo is not null and trim(codigo) <> ''
   order by h.fecha desc
