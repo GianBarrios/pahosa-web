@@ -1,174 +1,196 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { IoAddOutline, IoSearchOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
-import Ico from '../../components/Ico';
+import { AccionesFila, Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
+import { BTN_PRI } from '../../components/Ventana';
 
-function Spinner() {
+const SIN_AREA  = 'Sin área asignada';
+const CLS_CAMPO = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white text-slate-700 placeholder-slate-400 focus:border-indigo-500 focus:outline-none';
+
+function Aviso({ children }) {
+  return <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{children}</p>;
+}
+
+function Vacio({ titulo, detalle }) {
   return (
-    <div className="flex justify-center py-10">
-      <svg className="w-6 h-6 animate-spin text-slate-500" viewBox="0 0 24 24" fill="none">
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-      </svg>
+    <div className="bg-white border border-slate-200 rounded-xl px-4 py-10 text-center">
+      <p className="text-sm font-medium text-slate-800">{titulo}</p>
+      <p className="text-xs text-slate-500 mt-1">{detalle}</p>
     </div>
   );
 }
 
-/* ── Gestor de catálogo genérico (lista simple: agregar / eliminar) ────────── */
-// conArea: si viene en true, cada elemento pertenece a un área de atención
-// (ej. una finca pertenece a un área) — se pide al agregar y se agrupa al listar.
-function GestorCatalogo({ tabla, titulo, descripcion, emoji, color, placeholder, conArea }) {
-  const [items,     setItems]     = useState([]);
-  const [areas,     setAreas]     = useState([]);
-  const [cargando,  setCargando]  = useState(true);
-  const [nuevo,     setNuevo]     = useState('');
-  const [areaNueva, setAreaNueva] = useState('');
-  const [guardando, setGuardando] = useState(false);
-  const [error,     setError]     = useState('');
-
-  const cargar = useCallback(async () => {
-    setCargando(true);
-    const { data } = await supabase.from(tabla).select('*').order('nombre', { ascending: true });
-    setItems(data || []);
-    if (conArea) {
-      const { data: a } = await supabase.from('areas_atencion').select('nombre').order('nombre');
-      setAreas(a || []);
-      setAreaNueva(prev => prev || a?.[0]?.nombre || '');
-    }
-    setCargando(false);
-  }, [tabla, conArea]);
-
-  useEffect(() => { cargar(); }, [cargar]);
-
-  async function agregar(e) {
-    e.preventDefault();
-    const nombre = nuevo.trim().toUpperCase();
-    if (!nombre) return;
-    if (items.some(i => i.nombre === nombre)) { setError('Ya existe en la lista.'); return; }
-    if (conArea && !areaNueva) { setError('Selecciona a qué área de atención pertenece.'); return; }
-    setGuardando(true); setError('');
-    try {
-      const fila = conArea ? { nombre, area_atencion: areaNueva } : { nombre };
-      const { error: err } = await supabase.from(tabla).insert(fila);
-      if (err) throw err;
-      setNuevo('');
-      cargar();
-    } catch (err) { setError(err.message); }
-    finally { setGuardando(false); }
-  }
-
-  async function eliminar(id) {
-    if (!confirm('¿Eliminar este elemento de la lista?')) return;
-    await supabase.from(tabla).delete().eq('id', id);
-    cargar();
-  }
-
-  const grupos = conArea
-    ? items.reduce((acc, i) => {
-        const key = i.area_atencion || 'Sin área asignada';
-        (acc[key] = acc[key] || []).push(i);
-        return acc;
-      }, {})
-    : null;
-  const clavesGrupos = grupos
-    ? Object.keys(grupos).sort((a, b) => a === 'Sin área asignada' ? 1 : b === 'Sin área asignada' ? -1 : a.localeCompare(b))
-    : [];
-
+function TituloSeccion({ titulo, detalle }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      
-      <div className="p-5">
-        <div className="flex items-center gap-2.5 mb-1">
-          <span className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style={{ background: `${color}22` }}><Ico e={emoji} /></span>
-          <div>
-            <h2 className="text-sm font-bold text-slate-800">{titulo}</h2>
-            <p className="text-xs text-slate-400">{descripcion}</p>
-          </div>
-        </div>
-
-        <form onSubmit={agregar} className="flex flex-col sm:flex-row gap-2 mt-4">
-          {conArea && (
-            <select value={areaNueva} onChange={e => setAreaNueva(e.target.value)}
-              className="sm:w-48 shrink-0 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:outline-none font-semibold text-slate-700">
-              {areas.length === 0 && <option value="">Sin áreas registradas</option>}
-              {areas.map(a => <option key={a.nombre} value={a.nombre}>{a.nombre}</option>)}
-            </select>
-          )}
-          <input type="text" value={nuevo} onChange={e => setNuevo(e.target.value.toUpperCase())}
-            placeholder={placeholder}
-            className="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none" />
-          <button type="submit" disabled={guardando}
-            className="px-3 py-1.5 rounded-xl text-sm font-bold text-white shrink-0 disabled:opacity-50"
-            style={{ background: color }}>
-            ＋ Agregar
-          </button>
-        </form>
-        {error && <p className="text-red-600 text-xs bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-2">{error}</p>}
-
-        <div className="mt-4">
-          {cargando ? <Spinner /> : items.length === 0 ? (
-            <p className="text-sm text-slate-400 italic py-4 text-center">Sin elementos registrados</p>
-          ) : conArea ? (
-            clavesGrupos.map(area => (
-              <div key={area} className="mb-3 last:mb-0">
-                <p className="text-[11px] font-bold text-slate-400 mb-1.5">{area}</p>
-                <div className="flex flex-wrap gap-2">
-                  {grupos[area].map(i => (
-                    <span key={i.id}
-                      className="inline-flex items-center gap-2 pl-2.5 pr-1 py-1 rounded text-xs font-medium border border-slate-300 bg-slate-50 text-slate-700">
-                      {i.nombre}
-                      <button type="button" onClick={() => eliminar(i.id)}
-                        className="w-4 h-4 rounded-full flex items-center justify-center text-sm leading-none opacity-60 hover:opacity-100 hover:bg-black/10 font-black">×</button>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {items.map(i => (
-                <span key={i.id}
-                  className="inline-flex items-center gap-2 pl-2.5 pr-1 py-1 rounded text-xs font-medium border border-slate-300 bg-slate-50 text-slate-700">
-                  {i.nombre}
-                  <button type="button" onClick={() => eliminar(i.id)}
-                    className="w-4 h-4 rounded-full flex items-center justify-center text-sm leading-none opacity-60 hover:opacity-100 hover:bg-black/10 font-black">×</button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+    <div>
+      <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
+      <p className="text-xs text-slate-500">{detalle}</p>
     </div>
   );
 }
 
 export default function ConfiguracionPage() {
-  return (
-    <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
-      <div>
-        <h1 className="titulo-pagina">Configuración</h1>
-        <p className="detalle-pagina">Ajustes generales del sistema</p>
-      </div>
+  const [areas,       setAreas]       = useState([]);
+  const [ubicaciones, setUbicaciones] = useState([]);
+  const [cargando,    setCargando]    = useState(true);
+  const [errCarga,    setErrCarga]    = useState('');
+  const [guardando,   setGuardando]   = useState(false);
+  const [error,       setError]       = useState({}); // { areas?, ubicaciones? }
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <GestorCatalogo
-          tabla="areas_atencion"
-          titulo="Áreas de atención"
-          descripcion="Disponibles para seleccionar en los demás módulos"
-          emoji="🗂️"
-          color="#1c5fb0"
-          placeholder="Ej: SISTEMAS, REDES, SOPORTE..."
-        />
-        <GestorCatalogo
-          tabla="ubicaciones_finca"
-          titulo="Ubicaciones de finca"
-          descripcion="Fincas o localidades que cubre el equipo"
-          emoji="📍"
-          color="#1c5fb0"
-          placeholder="Ej: FINCA SAN JUAN..."
-          conArea
-        />
-      </div>
+  const [nuevaArea,      setNuevaArea]      = useState('');
+  const [nuevaUbicacion, setNuevaUbicacion] = useState('');
+  const [areaElegida,    setAreaElegida]    = useState('');
+  const [busqueda,       setBusqueda]       = useState('');
+  const [filtroArea,     setFiltroArea]     = useState('');
+
+  const cargar = useCallback(async () => {
+    const [a, u] = await Promise.all([
+      supabase.from('areas_atencion').select('*').order('nombre', { ascending: true }),
+      supabase.from('ubicaciones_finca').select('*').order('nombre', { ascending: true }),
+    ]);
+    const err = a.error || u.error;
+    setErrCarga(err ? `No se pudo cargar la configuración: ${err.message}` : '');
+    if (!err) { setAreas(a.data || []); setUbicaciones(u.data || []); }
+    setCargando(false);
+  }, []);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  // Si el área elegida ya no existe, se usa la primera
+  const areaNueva = areas.some(a => a.nombre === areaElegida) ? areaElegida : areas[0]?.nombre || '';
+
+  async function agregar(clave, tabla, fila, lista, limpiar) {
+    if (!fila.nombre) return;
+    if (lista.some(i => i.nombre === fila.nombre)) { setError({ [clave]: 'Ya existe en la lista.' }); return; }
+    setGuardando(true); setError({});
+    try {
+      const { error: err } = await supabase.from(tabla).insert(fila);
+      if (err) throw err;
+      limpiar('');
+      await cargar();
+    } catch (err) { setError({ [clave]: err.message }); }
+    finally { setGuardando(false); }
+  }
+
+  function agregarArea(e) {
+    e.preventDefault();
+    agregar('areas', 'areas_atencion', { nombre: nuevaArea.trim().toUpperCase() }, areas, setNuevaArea);
+  }
+
+  function agregarUbicacion(e) {
+    e.preventDefault();
+    if (!areaNueva) { setError({ ubicaciones: 'Primero agrega un área de atención.' }); return; }
+    agregar('ubicaciones', 'ubicaciones_finca', { nombre: nuevaUbicacion.trim().toUpperCase(), area_atencion: areaNueva }, ubicaciones, setNuevaUbicacion);
+  }
+
+  async function eliminar(clave, tabla, r, aviso = '') {
+    if (!confirm(`¿Eliminar "${r.nombre}" de la lista?${aviso}`)) return;
+    setError({});
+    const { data, error: err } = await supabase.from(tabla).delete().eq('id', r.id).select('id');
+    // Sin permiso la base no da error: simplemente no borra nada
+    if (err || !data?.length) setError({ [clave]: err?.message || 'No se eliminó: ya no existe o no tienes permiso.' });
+    else if (clave === 'areas' && filtroArea === r.nombre) setFiltroArea('');
+    cargar();
+  }
+
+  const conteo = useMemo(() => ubicaciones.reduce((acc, u) => {
+    const k = u.area_atencion || SIN_AREA;
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {}), [ubicaciones]);
+
+  const colsAreas = useMemo(() => [
+    { t: 'Área',        v: r => r.nombre, cls: 'font-medium' },
+    { t: 'Ubicaciones', v: r => conteo[r.nombre] || 0, c: r => String(conteo[r.nombre] || 0), cls: 'font-mono' },
+  ], [conteo]);
+
+  const colsUbicaciones = useMemo(() => [
+    { t: 'Ubicación', v: r => r.nombre, cls: 'font-medium' },
+    { t: 'Área de atención', v: r => r.area_atencion || '', c: r => r.area_atencion || <Estado texto={SIN_AREA} tono="aviso" /> },
+  ], []);
+
+  // Incluye áreas que ya no están en el catálogo pero siguen en alguna ubicación
+  const opcionesFiltro = [...new Set([...areas.map(a => a.nombre), ...Object.keys(conteo).filter(k => k !== SIN_AREA)])].sort((a, b) => a.localeCompare(b, 'es'));
+  if (conteo[SIN_AREA]) opcionesFiltro.push(SIN_AREA);
+
+  const q         = busqueda.trim().toLowerCase();
+  const filtradas = ubicaciones.filter(u =>
+    (!q || u.nombre.toLowerCase().includes(q)) &&
+    (!filtroArea || (u.area_atencion || SIN_AREA) === filtroArea));
+  const sinUbicaciones = areas.filter(a => !conteo[a.nombre]).length;
+
+  return (
+    <div className="p-4 sm:p-5 space-y-3">
+      <Encabezado titulo="Configuración" detalle="Listas que se usan en los demás módulos" />
+
+      {errCarga && <Aviso>{errCarga}</Aviso>}
+      {cargando ? (
+        <p className="text-sm text-slate-500 bg-white border border-slate-200 rounded-xl px-4 py-10 text-center">Cargando configuración...</p>
+      ) : (!errCarga || areas.length > 0) && (
+        <>
+          <Metricas items={[
+            { l: 'Áreas de atención', v: areas.length },
+            { l: 'Ubicaciones de finca', v: ubicaciones.length },
+            { l: 'Áreas sin ubicaciones', v: sinUbicaciones, tono: sinUbicaciones ? 'aviso' : 'ok' },
+          ]} />
+
+          <div className="grid grid-cols-1 xl:grid-cols-5 gap-x-4 gap-y-6 items-start pt-1">
+            <section className="xl:col-span-2 space-y-2 min-w-0">
+              <TituloSeccion titulo="Áreas de atención" detalle="Clic en un área para ver sus ubicaciones" />
+              <form onSubmit={agregarArea} className="flex gap-2">
+                <input type="text" value={nuevaArea} onChange={e => setNuevaArea(e.target.value.toUpperCase())}
+                  placeholder="Nueva área" aria-label="Nueva área de atención" className={`${CLS_CAMPO} flex-1 min-w-0`} />
+                <button type="submit" disabled={guardando || !nuevaArea.trim()} className={BTN_PRI}><IoAddOutline className="text-base" /> Agregar</button>
+              </form>
+              {error.areas && <Aviso>{error.areas}</Aviso>}
+              {!areas.length ? <Vacio titulo="Sin áreas" detalle="Agrega la primera área de atención" /> : (
+                <Tabla cols={colsAreas} filas={areas} onFila={r => setFiltroArea(f => (f === r.nombre ? '' : r.nombre))}
+                  acciones={r => (
+                    <div onClick={e => e.stopPropagation()}>
+                      <AccionesFila onEliminar={() => eliminar('areas', 'areas_atencion', r,
+                        conteo[r.nombre] ? `\n\nTiene ${conteo[r.nombre]} ubicación(es) asignada(s), que no se eliminan.` : '')} />
+                    </div>
+                  )} />
+              )}
+            </section>
+
+            <section className="xl:col-span-3 space-y-2 min-w-0">
+              <TituloSeccion titulo="Ubicaciones de finca" detalle="Fincas o localidades que cubre cada área" />
+              <form onSubmit={agregarUbicacion} className="flex flex-col sm:flex-row gap-2">
+                <input type="text" value={nuevaUbicacion} onChange={e => setNuevaUbicacion(e.target.value.toUpperCase())}
+                  placeholder="Nueva ubicación" aria-label="Nueva ubicación" className={`${CLS_CAMPO} flex-1 min-w-0`} />
+                <select value={areaNueva} onChange={e => setAreaElegida(e.target.value)} aria-label="Área de la nueva ubicación" className={`${CLS_CAMPO} sm:w-44`}>
+                  {!areas.length && <option value="">Sin áreas registradas</option>}
+                  {areas.map(a => <option key={a.id} value={a.nombre}>{a.nombre}</option>)}
+                </select>
+                <button type="submit" disabled={guardando || !nuevaUbicacion.trim()} className={BTN_PRI}><IoAddOutline className="text-base" /> Agregar</button>
+              </form>
+              {error.ubicaciones && <Aviso>{error.ubicaciones}</Aviso>}
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <div className="relative flex-1 min-w-0">
+                  <IoSearchOutline aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+                    placeholder="Buscar ubicación..." aria-label="Buscar ubicación" className={`${CLS_CAMPO} w-full pl-9`} />
+                </div>
+                <select value={filtroArea} onChange={e => setFiltroArea(e.target.value)} aria-label="Filtrar por área" className={`${CLS_CAMPO} sm:w-44`}>
+                  <option value="">Todas las áreas</option>
+                  {opcionesFiltro.map(a => <option key={a}>{a}</option>)}
+                </select>
+                <span className="text-xs text-slate-500 whitespace-nowrap">{filtradas.length} de {ubicaciones.length}</span>
+              </div>
+
+              {!filtradas.length ? (
+                <Vacio titulo="Sin ubicaciones" detalle={q ? 'Prueba con otra búsqueda' : filtroArea ? `${filtroArea} todavía no tiene ubicaciones` : 'Agrega la primera ubicación'} />
+              ) : (
+                <Tabla cols={colsUbicaciones} filas={filtradas}
+                  acciones={r => <AccionesFila onEliminar={() => eliminar('ubicaciones', 'ubicaciones_finca', r)} />} />
+              )}
+            </section>
+          </div>
+        </>
+      )}
     </div>
   );
 }
