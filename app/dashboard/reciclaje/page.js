@@ -3,6 +3,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
 import { AccionesFila, Tabla } from '../../components/Consola';
+import { CampoListado } from '../../components/Formulario';
+import { destinoDeProveedor, useProveedores } from '../../../lib/catalogos';
 
 const ACCENT = '#1c5fb0';
 const MAX_EQUIPOS = 15; // la plantilla solo tiene espacio para 15 filas (24-38)
@@ -254,7 +256,7 @@ function Spinner() {
   );
 }
 
-function Campo({ label, value, onChange, placeholder = '', textarea, optional }) {
+function Campo({ label, value, onChange, placeholder = '', textarea, optional, fijo, ayuda }) {
   return (
     <div>
       <label className="block text-xs font-semibold text-slate-600 mb-1">
@@ -264,9 +266,10 @@ function Campo({ label, value, onChange, placeholder = '', textarea, optional })
         <textarea value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} rows={3}
           className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none resize-none" />
       ) : (
-        <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-          className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:border-indigo-400 focus:outline-none" />
+        <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} readOnly={fijo}
+          className={`w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:border-indigo-400 focus:outline-none ${fijo ? 'bg-slate-100 text-slate-600' : 'bg-white'}`} />
       )}
+      {ayuda && <p className="text-xs text-amber-700 mt-1.5">{ayuda}</p>}
     </div>
   );
 }
@@ -338,6 +341,21 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
   }, [visible, registro]);
 
   const set = campo => val => setForm(f => ({ ...f, [campo]: val }));
+
+  // Destinatario: se elige un proveedor de Configuración y de ahí salen su dirección y su nombre
+  const proveedores = useProveedores(visible);
+  const destino = destinoDeProveedor(proveedores, form.destinatarioEmpresa);
+  const sinElegir = proveedores.length > 0 && !form.destinatarioEmpresa;
+  // Solo se bloquea lo que coincide con el proveedor: un acta antigua con otros datos los conserva y se puede corregir
+  const direccionFija = sinElegir || (!!destino?.direccion && form.destinatarioDireccion === destino.direccion);
+  const nombreFijo    = sinElegir || (!!destino && form.destinatarioNombre === destino.nombre);
+
+  function elegirEmpresa(valor) {
+    const d = proveedores.length ? destinoDeProveedor(proveedores, valor) : null;
+    setForm(f => proveedores.length
+      ? { ...f, destinatarioEmpresa: d?.empresa ?? valor, destinatarioDireccion: d?.direccion ?? '', destinatarioNombre: d?.nombre ?? '' }
+      : { ...f, destinatarioEmpresa: valor });
+  }
 
   function toggleMotivo(motivo) {
     setForm(f => {
@@ -411,9 +429,12 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
 
           <div className="space-y-3 border-t border-slate-100 pt-4">
             <p className="text-xs font-bold text-slate-500">Destinatario</p>
-            <Campo label="Empresa *" value={form.destinatarioEmpresa} onChange={set('destinatarioEmpresa')} placeholder="Ej: Recicladora Guatemala S.A." />
-            <Campo label="Dirección" value={form.destinatarioDireccion} onChange={set('destinatarioDireccion')} optional />
-            <Campo label="Destinatario (nombre)" value={form.destinatarioNombre} onChange={set('destinatarioNombre')} optional />
+            <CampoListado label="Empresa *" value={form.destinatarioEmpresa} onChange={elegirEmpresa} opciones={proveedores.map(p => p.nombre)} />
+            <Campo label="Dirección" value={form.destinatarioDireccion} onChange={set('destinatarioDireccion')} optional={!direccionFija}
+              fijo={direccionFija} placeholder={sinElegir ? 'Se llena al elegir la empresa' : ''}
+              ayuda={destino && !destino.direccion ? 'Este proveedor no tiene dirección registrada en Configuración.' : ''} />
+            <Campo label="Destinatario (nombre)" value={form.destinatarioNombre} onChange={set('destinatarioNombre')} optional={!nombreFijo}
+              fijo={nombreFijo} placeholder={sinElegir ? 'Se llena al elegir la empresa' : ''} />
             <Campo label="Recibido por" value={form.recibidoPor} onChange={set('recibidoPor')} optional />
           </div>
 
