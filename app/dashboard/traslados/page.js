@@ -11,7 +11,8 @@ import {
   describirActivo, estadoPorFirmas, filaDesdeForm, firmasHechas, primeraFalta, textoMotivo, textoUbicacion,
 } from '../../../lib/traslados';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, FirmaCanvas, SeccionH, Selector } from '../../components/Formulario';
+import { enListado, numeroDeEmpresa, numerosDeEmpresa, useCatalogos } from '../../../lib/catalogos';
+import { Campo, CampoListado, FirmaCanvas, SeccionH, Selector } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
 
 const TABLA = 'traslados_activos';
@@ -108,7 +109,7 @@ export default function TrasladosPage() {
   const [cargando,  setCargando]  = useState(true);
   const [errCarga,  setErrCarga]  = useState('');
   const [perfil,    setPerfil]    = useState(null);
-  const [empresas,  setEmpresas]  = useState([]);
+  const { empresas, nombresEmpresas } = useCatalogos();
 
   const [busqueda,     setBusqueda]     = useState('');
   const [filtroEstado, setFiltroEstado] = useState('');
@@ -149,7 +150,6 @@ export default function TrasladosPage() {
         const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
         setPerfil(data);
       }
-      supabase.from('areas_atencion').select('nombre').order('nombre').then(({ data }) => setEmpresas((data || []).map(a => a.nombre)));
       await cargar();
     }
     init();
@@ -168,11 +168,17 @@ export default function TrasladosPage() {
     return () => { vigente = false; clearTimeout(espera); };
   }, [form.codigo_activo, modal]);
 
+  // El No. de compañía es el que está registrado con ella
+  function elegirCompania(compania) {
+    setForm(f => ({ ...f, compania, ...(empresas.length && { no_compania: numeroDeEmpresa(empresas, compania) }) }));
+  }
+
   function autocompletar() {
+    const compania = empresas.length ? enListado(nombresEmpresas, inv.empresa) : inv.empresa;
+    if (compania) elegirCompania(compania);
     setForm(f => ({
       ...f,
       descripcion:    describirActivo(inv) || f.descripcion,
-      compania:       inv.empresa || f.compania,
       entrega_nombre: inv.responsable_activo || f.entrega_nombre,
     }));
     setInv(null);
@@ -364,8 +370,9 @@ export default function TrasladosPage() {
                     )}
                     <Campo label="Descripción" value={form.descripcion} onChange={set('descripcion')} placeholder="Tipo, marca, modelo y serie" />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
-                      <Campo label="Nombre de la compañía" value={form.compania} onChange={set('compania')} sugerencias={empresas} />
-                      <Campo label="No. de compañía" value={form.no_compania} onChange={set('no_compania')} />
+                      <CampoListado label="Nombre de la compañía" value={form.compania} onChange={elegirCompania} opciones={nombresEmpresas} />
+                      <CampoListado label="No. de compañía" value={form.no_compania} onChange={set('no_compania')} libre={!empresas.length}
+                        opciones={numerosDeEmpresa(empresas, form.compania)} ayuda={form.compania ? 'Elige el número de la compañía' : 'Se llena al elegir la compañía'} />
                     </div>
                     <SeccionH titulo="Motivo del cambio" />
                     <p className="text-xs text-slate-500 mb-3">Llena uno de los dos, o ambos si cambian el responsable y la ubicación.</p>

@@ -8,9 +8,10 @@ import { fechaCorta, hoyISO } from '../../../lib/eliminacion';
 import { descargarPdfPrestamo, observacionesCaben } from '../../../lib/generarPdfPrestamo';
 import { EQUIPOS, ESTADOS, FILTROS, FIRMANTES, MOTIVOS, TONO_ESTADO, estadoVisible, firmasHechas, primeraFalta, proponerNombres, textoObservaciones } from '../../../lib/prestamos';
 import { describirActivo } from '../../../lib/traslados';
+import { useCatalogos } from '../../../lib/catalogos';
 import { claveActivo } from '../../components/HistorialActivo';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, FirmaCanvas, SeccionH, Selector } from '../../components/Formulario';
+import { Campo, CampoListado, FirmaCanvas, SeccionH, Selector } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
 
 const TABLA = 'prestamos_equipo';
@@ -123,8 +124,7 @@ export default function PrestamosPage() {
   const [cargando,    setCargando]    = useState(true);
   const [errCarga,    setErrCarga]    = useState('');
   const [perfil,      setPerfil]      = useState(null);
-  const [empresas,    setEmpresas]    = useState([]);
-  const [ubicaciones, setUbicaciones] = useState([]);
+  const { nombresEmpresas, ubicaciones } = useCatalogos();
 
   const [busqueda,     setBusqueda]     = useState('');
   const [filtroEstado, setFiltroEstado] = useState('');
@@ -169,8 +169,6 @@ export default function PrestamosPage() {
         const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
         setPerfil(data);
       }
-      supabase.from('areas_atencion').select('nombre').order('nombre').then(({ data }) => setEmpresas((data || []).map(a => a.nombre)));
-      supabase.from('ubicaciones_finca').select('nombre').order('nombre').then(({ data }) => setUbicaciones([...new Set((data || []).map(u => u.nombre))]));
       await cargar();
     }
     init();
@@ -195,7 +193,7 @@ export default function PrestamosPage() {
     setEditando(r);
     const inicial = r
       ? Object.fromEntries(CAMPOS_FORM.map(k => [k, r[k] ?? '']))
-      : { ...VACIO, fecha_entrega: hoyISO(), tecnico_entrega: perfil?.nombre || '', empresa: perfil?.empresa || '' };
+      : { ...VACIO, fecha_entrega: hoyISO(), tecnico_entrega: perfil?.nombre || '' };
     setForm(inicial); setPropuesto(inicial);
     setFirmas(r?.autorizaciones || {});
     setFirmante(FIRMANTES[0].key);
@@ -394,8 +392,8 @@ export default function PrestamosPage() {
                       <Campo label="Nombre del colaborador" value={form.nombre_colaborador} onChange={set('nombre_colaborador')} />
                       <Campo label="Puesto" value={form.puesto} onChange={set('puesto')} />
                       <Campo label="Área o departamento" value={form.area} onChange={set('area')} />
-                      <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} sugerencias={empresas} />
-                      <Campo label="Lugar de trabajo" value={form.lugar_trabajo} onChange={set('lugar_trabajo')} sugerencias={ubicaciones} />
+                      <CampoListado label="Empresa" value={form.empresa} onChange={set('empresa')} opciones={nombresEmpresas} />
+                      <CampoListado label="Lugar de trabajo" value={form.lugar_trabajo} onChange={set('lugar_trabajo')} opciones={ubicaciones} />
                       <Campo label="Correo electrónico (opcional)" inputMode="email" value={form.correo} onChange={set('correo')} />
                       <Campo label="Jefe inmediato" value={form.jefe_inmediato} onChange={set('jefe_inmediato')} />
                     </div>

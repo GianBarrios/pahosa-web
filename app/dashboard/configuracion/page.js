@@ -17,6 +17,12 @@ const CAMPOS_PROVEEDOR = [
   { key: 'direccion', label: 'Dirección', opcional: true },
 ];
 
+const CAMPOS_ARTICULO = [
+  { key: 'codigo', label: 'Código', ancho: 'sm:w-36', cls: 'font-mono' },
+  { key: 'nombre', label: 'Nombre', cls: 'font-medium' },
+  { key: 'estado', label: 'Estado', opciones: ['Activo', 'Inactivo'], ancho: 'sm:w-32', celda: r => <Estado valor={r.estado || 'Activo'} /> },
+];
+
 export default function ConfiguracionPage() {
   const [pestana,     setPestana]     = useState('areas');
   const [areas,       setAreas]       = useState([]);
@@ -34,6 +40,7 @@ export default function ConfiguracionPage() {
 
   const empresas    = useCatalogo('empresas', 'numero');
   const proveedores = useCatalogo('proveedores', 'nombre');
+  const articulos   = useCatalogo('articulos', 'nombre');
 
   const cargar = useCallback(async () => {
     const [a, u] = await Promise.all([
@@ -116,6 +123,7 @@ export default function ConfiguracionPage() {
     { key: 'ubicaciones', label: 'Ubicaciones de finca', n: contar(ubicaciones, !cargando && !errCarga) },
     { key: 'empresas',    label: 'Empresas',             n: contar(empresas.filas, empresas.filas) },
     { key: 'proveedores', label: 'Proveedores',          n: contar(proveedores.filas, proveedores.filas) },
+    { key: 'articulos',   label: 'Artículos',            n: contar(articulos.filas, articulos.filas) },
   ];
   const deAreas = pestana === 'areas' || pestana === 'ubicaciones';
 
@@ -202,6 +210,10 @@ export default function ConfiguracionPage() {
         {pestana === 'proveedores' && (
           <Catalogo titulo="Proveedores" detalle="Nombre y dirección de cada proveedor" vacio="Sin proveedores"
             catalogo={proveedores} campos={CAMPOS_PROVEEDOR} />
+        )}
+        {pestana === 'articulos' && (
+          <Catalogo titulo="Artículos" detalle="Los activos se pueden elegir en Requerimientos" vacio="Sin artículos"
+            catalogo={articulos} campos={CAMPOS_ARTICULO} />
         )}
       </div>
     </div>

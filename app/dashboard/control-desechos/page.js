@@ -3,6 +3,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
 import { AccionesFila, Tabla } from '../../components/Consola';
+import { CampoListado } from '../../components/Formulario';
+import { useCatalogos } from '../../../lib/catalogos';
 
 const ACCENT = '#1c5fb0';
 const MAX_REGISTROS = 20; // la plantilla solo tiene espacio para 20 filas (13-32)
@@ -188,6 +190,7 @@ function FilaRegistro({ item, index, onChange, onEliminar, permiteEliminar }) {
 
 /* ── Modal formulario ─────────────────────────────────────────────────────── */
 function ModalFicha({ visible, onClose, registro, onGuardado }) {
+  const { nombresEmpresas } = useCatalogos();
   const esNuevo = !registro?.id;
   const [form, setForm] = useState({ ...VACIO });
   const [guardando, setG] = useState(false);
@@ -264,7 +267,7 @@ function ModalFicha({ visible, onClose, registro, onGuardado }) {
 
           <div className="space-y-3">
             <p className="text-xs font-bold text-slate-500">Datos generales</p>
-            <Campo label="Empresa *" value={form.empresa} onChange={set('empresa')} placeholder="Ej: Agroservicios el Triunfo" />
+            <CampoListado label="Empresa *" value={form.empresa} onChange={set('empresa')} opciones={nombresEmpresas} />
             <Campo label="Área" value={form.area} onChange={set('area')} optional />
           </div>
 

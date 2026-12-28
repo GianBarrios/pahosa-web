@@ -1,7 +1,7 @@
 'use client';
-// Lista de Configuración con varios datos por registro (Empresas, Proveedores): agregar, editar y eliminar.
+// Lista de Configuración con varios datos por registro (Empresas, Proveedores, Artículos): agregar, editar y eliminar.
 import { useCallback, useEffect, useState } from 'react';
-import { IoAddOutline } from 'react-icons/io5';
+import { IoAddOutline, IoSearchOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
 import { AccionesFila, Tabla } from '../../components/Consola';
 import { BTN_PRI, BTN_SEC } from '../../components/Ventana';
@@ -37,31 +37,34 @@ export function useCatalogo(tabla, orden) {
   const cargar = useCallback(async () => {
     const { data, error: err } = await supabase.from(tabla).select('*').order(orden, { ascending: true });
     setError(err ? `No se pudo cargar la lista: ${err.message}` : '');
-    if (!err) setFilas([...(data || [])].sort((a, b) => a[orden].localeCompare(b[orden], 'es', { numeric: true })));
+    if (!err) setFilas([...(data || [])].sort((a, b) => (a[orden] || '').localeCompare(b[orden] || '', 'es', { numeric: true })));
   }, [tabla, orden]);
   useEffect(() => { cargar(); }, [cargar]);
   return { tabla, filas, error, cargar };
 }
 
 /**
- * campos: [{ key, label, opcional?, soloNumeros?, unico?, ancho?, cls? }]
- * El campo `unico` no se puede repetir en la lista.
+ * campos: [{ key, label, opcional?, soloNumeros?, unico?, opciones?, ancho?, cls?, celda? }]
+ * El campo `unico` no se puede repetir en la lista. Con `opciones` se elige de ellas; la primera es la inicial.
  */
 export default function Catalogo({ titulo, detalle, catalogo, campos, vacio }) {
   const { tabla, filas, error: errCarga, cargar } = catalogo;
-  const enBlanco = Object.fromEntries(campos.map(c => [c.key, '']));
+  const enBlanco = Object.fromEntries(campos.map(c => [c.key, c.opciones?.[0] || '']));
   const [form,      setForm]      = useState(enBlanco);
   const [editando,  setEditando]  = useState(null); // id
   const [guardando, setGuardando] = useState(false);
   const [error,     setError]     = useState('');
+  const [busqueda,  setBusqueda]  = useState('');
 
-  const cols = campos.map(c => ({ t: c.label, v: r => r[c.key] || '', cls: c.cls }));
+  const cols = campos.map(c => ({ t: c.label, v: r => r[c.key] || '', c: c.celda, cls: c.cls }));
+  const q = busqueda.trim().toLowerCase();
+  const visibles = (filas || []).filter(r => !q || campos.some(c => String(r[c.key] || '').toLowerCase().includes(q)));
   const completo = campos.every(c => c.opcional || form[c.key].trim());
 
   function limpiar() { setForm(enBlanco); setEditando(null); setError(''); }
 
   function editar(r) {
-    setForm(Object.fromEntries(campos.map(c => [c.key, r[c.key] || ''])));
+    setForm(Object.fromEntries(campos.map(c => [c.key, r[c.key] || enBlanco[c.key]])));
     setEditando(r.id); setError('');
   }
 
@@ -70,8 +73,8 @@ export default function Catalogo({ titulo, detalle, catalogo, campos, vacio }) {
     if (!completo) return;
     const fila     = Object.fromEntries(campos.map(c => [c.key, form[c.key].trim() || null]));
     const unico    = campos.find(c => c.unico);
-    const repetido = `Ya existe un registro con ese ${unico.label.toLowerCase()}.`;
-    if (filas.some(r => r.id !== editando && r[unico.key] === fila[unico.key])) { setError(repetido); return; }
+    const repetido = unico ? `Ya existe un registro con ese ${unico.label.toLowerCase()}.` : 'Ese registro ya existe.';
+    if (unico && filas.some(r => r.id !== editando && r[unico.key] === fila[unico.key])) { setError(repetido); return; }
     setGuardando(true); setError('');
     try {
       const { data, error: err } = editando
@@ -104,7 +107,12 @@ export default function Catalogo({ titulo, detalle, catalogo, campos, vacio }) {
       ) : (
         <>
           <form onSubmit={guardar} className="flex flex-col sm:flex-row gap-2">
-            {campos.map(c => (
+            {campos.map(c => c.opciones ? (
+              <select key={c.key} value={form[c.key]} onChange={e => setForm(f => ({ ...f, [c.key]: e.target.value }))}
+                aria-label={`${titulo}: ${c.label}`} className={`${CLS_CAMPO} ${c.ancho || ''}`}>
+                {c.opciones.map(o => <option key={o}>{o}</option>)}
+              </select>
+            ) : (
               <input key={c.key} type="text" value={form[c.key]} inputMode={c.soloNumeros ? 'numeric' : undefined}
                 onChange={e => { const v = e.target.value; setForm(f => ({ ...f, [c.key]: c.soloNumeros ? v.replace(/\D/g, '') : v.toUpperCase() })); }}
                 placeholder={c.opcional ? `${c.label} (opcional)` : c.label} aria-label={`${titulo}: ${c.label}`}
@@ -116,8 +124,18 @@ export default function Catalogo({ titulo, detalle, catalogo, campos, vacio }) {
             {editando && <button type="button" onClick={limpiar} className={BTN_SEC}>Cancelar</button>}
           </form>
           {error && <Aviso>{error}</Aviso>}
-          {!filas.length ? <Vacio titulo={vacio} detalle="Usa el formulario de arriba para agregar el primer registro" /> : (
-            <Tabla cols={cols} filas={filas} acciones={r => <AccionesFila onEditar={() => editar(r)} onEliminar={() => eliminar(r)} />} />
+          {(filas.length > 10 || busqueda) && (
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <IoSearchOutline aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input type="text" value={busqueda} onChange={e => setBusqueda(e.target.value)}
+                  placeholder="Buscar..." aria-label={`Buscar en ${titulo}`} className={`${CLS_CAMPO} w-full pl-9`} />
+              </div>
+              <span className="text-xs text-slate-500 whitespace-nowrap">{visibles.length} de {filas.length}</span>
+            </div>
+          )}
+          {!visibles.length ? <Vacio titulo={vacio} detalle={filas.length ? 'Prueba con otra búsqueda' : 'Usa el formulario de arriba para agregar el primer registro'} /> : (
+            <Tabla cols={cols} filas={visibles} acciones={r => <AccionesFila onEditar={() => editar(r)} onEliminar={() => eliminar(r)} />} />
           )}
         </>
       )}

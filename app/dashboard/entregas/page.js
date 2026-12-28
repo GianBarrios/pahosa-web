@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
 import { Encabezado, Tabla } from '../../components/Consola';
+import { CampoListado } from '../../components/Formulario';
+import { useCatalogos } from '../../../lib/catalogos';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -702,6 +704,7 @@ const COLS_ENTREGAS = [
 
 export default function EntregasPage() {
   const [entregas,      setEntregas]      = useState([]);
+  const { nombresEmpresas, areas } = useCatalogos();
   const [cargando,      setCargando]      = useState(true);
   const [busqueda,      setBusqueda]      = useState('');
   const [seleccion,     setSeleccion]     = useState(null);
@@ -1058,11 +1061,7 @@ export default function EntregasPage() {
                       <input type="text" value={editDatos.lugar_fecha || ''} onChange={e => setEditDatos(d => ({...d, lugar_fecha: e.target.value}))}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Localidad</label>
-                      <input type="text" value={editDatos.localidad || ''} onChange={e => setEditDatos(d => ({...d, localidad: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
-                    </div>
+                    <CampoListado label="Localidad" value={editDatos.localidad || ''} onChange={v => setEditDatos(d => ({...d, localidad: v}))} opciones={areas} />
                   </div>
                 </section>
 
@@ -1155,11 +1154,7 @@ export default function EntregasPage() {
                       <input type="text" value={editDatos.no_orden_compra || ''} onChange={e => setEditDatos(d => ({...d, no_orden_compra: e.target.value}))}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-slate-600 mb-1.5">Empresa</label>
-                      <input type="text" value={editDatos.empresa || ''} onChange={e => setEditDatos(d => ({...d, empresa: e.target.value}))}
-                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
-                    </div>
+                    <CampoListado label="Empresa" value={editDatos.empresa || ''} onChange={v => setEditDatos(d => ({...d, empresa: v}))} opciones={nombresEmpresas} />
                     <div className="col-span-2">
                       <label className="block text-xs font-medium text-slate-600 mb-1.5">Estado físico recibido</label>
                       <select value={editDatos.estado_fisico || ''} onChange={e => setEditDatos(d => ({...d, estado_fisico: e.target.value}))}

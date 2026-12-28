@@ -2,11 +2,10 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
-import { Metricas, AccionesFila, Estado, Tabla } from '../../components/Consola';
+import { Metricas, Estado, Tabla } from '../../components/Consola';
 
 const ACCENT       = '#1c5fb0';
 const TONER_ACCENT = '#1c5fb0';
-const CATALOGO_ACCENT = '#1c5fb0';
 
 /* ── Helpers ──────────────────────────────────────────────────────────────── */
 function fmtFecha(str) {
@@ -773,94 +772,6 @@ function PanelDetalleToner({ req, onClose, onActualizado }) {
 }
 
 /* ══════════════════════════════════════════════════════
-   MÓDULO CATÁLOGO DE ARTÍCULOS
-══════════════════════════════════════════════════════ */
-
-/* ── Modal: crear/editar artículo del catálogo ───────────────────────────── */
-function ModalArticulo({ visible, onClose, registro, onGuardado }) {
-  const esNuevo = !registro?.id;
-  const [codigo,    setCodigo]    = useState('');
-  const [nombre,    setNombre]    = useState('');
-  const [estado,    setEstado]    = useState('Activo');
-  const [guardando, setG]         = useState(false);
-  const [error,     setError]     = useState('');
-
-  useEffect(() => {
-    if (!visible) return;
-    setCodigo(registro?.codigo || '');
-    setNombre(registro?.nombre || '');
-    setEstado(registro?.estado || 'Activo');
-    setError('');
-  }, [visible, registro]);
-
-  async function guardar() {
-    if (!codigo.trim()) { setError('El código es obligatorio.'); return; }
-    if (!nombre.trim()) { setError('El nombre es obligatorio.'); return; }
-    setG(true); setError('');
-    try {
-      const fila = { codigo: codigo.trim().toUpperCase(), nombre: nombre.trim().toUpperCase(), estado };
-      const { error: err } = esNuevo
-        ? await supabase.from('articulos').insert(fila)
-        : await supabase.from('articulos').update(fila).eq('id', registro.id);
-      if (err) throw err;
-      onGuardado();
-    } catch (e) { setError(e.message); }
-    finally { setG(false); }
-  }
-
-  if (!visible) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl overflow-hidden">
-        <div className="p-4 flex items-start justify-between" style={{ background: '#14181d' }}>
-          <div>
-            <p className="text-white font-black text-sm"><Ico e="📦" /> {esNuevo ? 'Nuevo Artículo' : 'Editar Artículo'}</p>
-            <p className="text-[11px] mt-0.5" style={{ color: 'rgba(255,255,255,0.75)' }}>Catálogo de artículos</p>
-          </div>
-          <button onClick={onClose} className="text-white/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-        <div className="p-4 space-y-3">
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
-          <div>
-            <Label>Código *</Label>
-            <input className={inputCls} value={codigo} onChange={e => setCodigo(e.target.value.toUpperCase())}
-              placeholder="Ej: ART-001" />
-          </div>
-          <div>
-            <Label>Nombre *</Label>
-            <input className={inputCls} value={nombre} onChange={e => setNombre(e.target.value.toUpperCase())}
-              placeholder="Ej: MOUSE INALÁMBRICO" />
-          </div>
-          <div>
-            <Label>Estado</Label>
-            <div className="flex gap-2">
-              {['Activo', 'Inactivo'].map(op => (
-                <button key={op} type="button" onClick={() => setEstado(op)}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all ${
-                    estado === op ? 'text-white border-transparent' : 'bg-slate-50 text-slate-600 border-slate-300'
-                  }`}
-                  style={estado === op ? { background: CATALOGO_ACCENT } : {}}>
-                  {op}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button onClick={guardar} disabled={guardando}
-            className="w-full py-3 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-colors mt-2"
-            style={{ background: CATALOGO_ACCENT }}>
-            {guardando ? 'Guardando...' : esNuevo ? 'Guardar artículo' : 'Guardar cambios'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════
    PÁGINA PRINCIPAL
 ══════════════════════════════════════════════════════ */
 export default function RequerimientosPage() {
@@ -881,13 +792,6 @@ export default function RequerimientosPage() {
   const [selToner,        setSelToner]        = useState(null);
   const [panelNuevoToner, setPanelNuevoToner] = useState(false);
 
-  // Catálogo de artículos
-  const [listaCatalogo,    setListaCatalogo]    = useState([]);
-  const [cargandoCatalogo, setCargandoCatalogo] = useState(true);
-  const [busquedaCatalogo, setBusquedaCatalogo] = useState('');
-  const [selArticulo,      setSelArticulo]      = useState(null);
-  const [panelArticulo,    setPanelArticulo]    = useState(false);
-
   const cargarEquipo = useCallback(async () => {
     setCargandoEquipo(true);
     const { data } = await supabase.from('requerimientos').select('*').order('fecha', { ascending: false });
@@ -902,20 +806,7 @@ export default function RequerimientosPage() {
     setCargandoToner(false);
   }, []);
 
-  const cargarCatalogo = useCallback(async () => {
-    setCargandoCatalogo(true);
-    const { data } = await supabase.from('articulos').select('*').order('nombre');
-    setListaCatalogo(data || []);
-    setCargandoCatalogo(false);
-  }, []);
-
-  useEffect(() => { cargarEquipo(); cargarToner(); cargarCatalogo(); }, [cargarEquipo, cargarToner, cargarCatalogo]);
-
-  async function eliminarArticulo(id) {
-    if (!confirm('¿Eliminar este artículo del catálogo?')) return;
-    await supabase.from('articulos').delete().eq('id', id);
-    cargarCatalogo();
-  }
+  useEffect(() => { cargarEquipo(); cargarToner(); }, [cargarEquipo, cargarToner]);
 
   // KPIs equipo
   const pendientesEquipo  = listaEquipo.filter(r => r.estado === 'pendiente').length;
@@ -948,13 +839,6 @@ export default function RequerimientosPage() {
     return [r.fecha, textoItems].some(v => (v || '').toLowerCase().includes(q));
   });
 
-  // Filtrado catálogo
-  const filtradosCatalogo = listaCatalogo.filter(a => {
-    const q = busquedaCatalogo.toLowerCase();
-    if (!q) return true;
-    return [a.codigo, a.nombre].some(v => (v || '').toLowerCase().includes(q));
-  });
-
   return (
     <div className="min-h-screen bg-slate-50">
       {/* ── Header ── */}
@@ -962,10 +846,10 @@ export default function RequerimientosPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="titulo-pagina">Requerimientos</h1>
-            <p className="detalle-pagina">Solicitudes de equipos, toner y catálogo de artículos</p>
+            <p className="detalle-pagina">Solicitudes de equipos y toner</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => { cargarEquipo(); cargarToner(); cargarCatalogo(); }}
+            <button onClick={() => { cargarEquipo(); cargarToner(); }}
               className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 hover:border-amber-300 text-slate-600 hover:text-amber-700 rounded-xl text-sm font-medium transition-colors">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round"
@@ -979,17 +863,11 @@ export default function RequerimientosPage() {
                 style={{ background: ACCENT }}>
                 ＋ Nueva solicitud
               </button>
-            ) : tab === 'toner' ? (
+            ) : (
               <button onClick={() => setPanelNuevoToner(true)}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition-colors"
                 style={{ background: TONER_ACCENT }}>
                 ＋ Nueva solicitud
-              </button>
-            ) : (
-              <button onClick={() => { setSelArticulo(null); setPanelArticulo(true); }}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition-colors"
-                style={{ background: CATALOGO_ACCENT }}>
-                ＋ Nuevo artículo
               </button>
             )}
           </div>
@@ -1012,9 +890,6 @@ export default function RequerimientosPage() {
                 {pendientesToner}
               </span>
             )}
-          </button>
-          <button onClick={() => setTab('catalogo')} data-activa={tab === 'catalogo'} className="pestana">
-            Catálogo de Artículos
           </button>
         </div>
       </div>
@@ -1101,62 +976,6 @@ export default function RequerimientosPage() {
           </>
         )}
 
-        {/* ══ TAB CATÁLOGO ══ */}
-        {tab === 'catalogo' && (
-          <>
-            <div className="relative">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
-                fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round"
-                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-              </svg>
-              <input type="text" placeholder="Buscar por código o nombre..."
-                value={busquedaCatalogo} onChange={e => setBusquedaCatalogo(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:border-indigo-400 focus:outline-none" />
-            </div>
-
-            {cargandoCatalogo ? <Spinner /> : filtradosCatalogo.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <p className="text-xl mb-2 text-slate-400"><Ico e="📦" /></p>
-                <p className="text-lg font-bold text-slate-600">Sin artículos en el catálogo</p>
-                <p className="text-sm text-slate-400 mt-1">
-                  {busquedaCatalogo ? 'Prueba con otros términos' : 'Toca "+ Nuevo artículo" para registrar'}
-                </p>
-              </div>
-            ) : (
-              <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50">
-                        <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Código</th>
-                        <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Nombre</th>
-                        <th className="text-left px-4 py-3 text-[11px] font-bold text-slate-500">Estado</th>
-                        <th><span className="sr-only">Acciones</span></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {filtradosCatalogo.map(a => (
-                        <tr key={a.id} className="hover:bg-slate-50 transition-colors">
-                          <td className="px-4 py-3">
-                            <span className="font-mono">#{a.codigo}</span>
-                          </td>
-                          <td className="px-4 py-3 text-slate-700">{a.nombre}</td>
-                          <td className="px-4 py-3">
-                            <Estado valor={a.estado || 'Activo'} />
-                          </td>
-                          <td className="px-4 py-3">
-                            <AccionesFila onEditar={() => { setSelArticulo(a); setPanelArticulo(true); }} onEliminar={() => eliminarArticulo(a.id)} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </>
-        )}
       </div>
 
       {/* ── Paneles / Modales ── */}
@@ -1175,9 +994,6 @@ export default function RequerimientosPage() {
         <PanelDetalleToner req={selToner} onClose={() => setSelToner(null)}
           onActualizado={() => { setSelToner(null); cargarToner(); }} />
       )}
-
-      <ModalArticulo visible={panelArticulo} onClose={() => setPanelArticulo(false)}
-        registro={selArticulo} onGuardado={() => { setPanelArticulo(false); cargarCatalogo(); }} />
     </div>
   );
 }

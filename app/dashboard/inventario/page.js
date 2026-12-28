@@ -507,7 +507,6 @@ const CULTIVOS   = ['Palma','Banano','Plátano'];
 const CAPS       = ['12000','18000','24000','36000','60000'];
 const GRS_MAP    = { '12000':480,'18000':560,'24000':910,'36000':1850,'60000':2200 };
 const AREAS_AC   = ['AGRICOLA','EXTRACTORA','TALLER'];
-const EMPRESAS_AC = ['AGROSERVICIOS EL TRIUNFO S.A','INVERSIONES TROPICALES DE GUATEMALA S.A','SERVICIOS VARIOS S.A','SANTA ROSA S.A'];
 
 const COLS_AC = [
   { label: 'Activo',     noFiltro: true },
@@ -545,6 +544,7 @@ function TarjetaDesglose({ titulo, items, campo, etiquetaVacio }) {
 }
 
 function TabAC({ perfil }) {
+  const { nombresEmpresas, ubicaciones } = useCatalogos();
   const [items,     setItems]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [busqueda,  setBusqueda]  = useState('');
@@ -668,10 +668,10 @@ function TabAC({ perfil }) {
           )}
           <Campo label="Activo *" value={form.activo} onChange={set('activo')} placeholder="CÓDIGO DE ACTIVO" upper />
           <Campo label="Responsable" value={form.responsable} onChange={set('responsable')} upper />
-          <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} upper />
+          <SelectorCatalogo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} opciones={ubicaciones} vacio="Sin ubicación" />
           <Campo label="Año de servicio (DD/MM/YYYY)" value={form.anio_servicio} onChange={set('anio_servicio')} placeholder="01/01/2024" />
           <SecLabel titulo="Empresa" />
-          <Chips label="Empresa" opciones={EMPRESAS_AC} valor={form.empresa} onChange={set('empresa')} />
+          <SelectorCatalogo label="Empresa" value={form.empresa} onChange={set('empresa')} opciones={nombresEmpresas} vacio="Sin empresa" />
           <div className="mt-3"><Campo label="Unidad de Negocio" value={form.unidad_negocio} onChange={set('unidad_negocio')} placeholder="EJ: 1.01A" upper /></div>
           <SecLabel titulo="Equipo" />
           <Campo label="Marca" value={form.marca} onChange={set('marca')} upper />
@@ -967,6 +967,7 @@ const COLS_IMP    = [
 ];
 
 function TabImpresoras() {
+  const { nombresEmpresas, ubicaciones } = useCatalogos();
   const [items,     setItems]     = useState([]);
   const [cargando,  setCargando]  = useState(true);
   const [busqueda,  setBusqueda]  = useState('');
@@ -1068,8 +1069,8 @@ function TabImpresoras() {
       {modal && (
         <PanelModal titulo={seleccion ? 'Editar Impresora' : 'Nueva Impresora'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
           <Campo label="Código de Activo" value={form.activo} onChange={set('activo')} placeholder="ej: ACT-001" upper />
-          <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} placeholder="Nombre de la empresa" upper />
-          <Campo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} placeholder="Oficina, sala..." upper />
+          <SelectorCatalogo label="Empresa" value={form.empresa} onChange={set('empresa')} opciones={nombresEmpresas} vacio="Sin empresa" />
+          <SelectorCatalogo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} opciones={ubicaciones} vacio="Sin ubicación" />
           <Campo label="Modelo" value={form.modelo} onChange={set('modelo')} placeholder="ej: HP LaserJet Pro" upper />
           <Campo label="Serie" value={form.serie} onChange={set('serie')} placeholder="Número de serie" mono upper />
           <Campo label="IP" value={form.ip} onChange={set('ip')} placeholder="192.168.1.xxx" mono />

@@ -12,7 +12,8 @@ import {
 } from '../../../lib/diagnosticos';
 import { describirActivo } from '../../../lib/traslados';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, CampoRenglones, FirmaCanvas, SeccionH } from '../../components/Formulario';
+import { fichaConListados, useCatalogos } from '../../../lib/catalogos';
+import { Campo, CampoListado, CampoRenglones, FirmaCanvas, SeccionH } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
 
 const TABLA = 'diagnosticos_tecnicos';
@@ -114,7 +115,7 @@ export default function DiagnosticosPage() {
   const [cargando,  setCargando]  = useState(true);
   const [errCarga,  setErrCarga]  = useState('');
   const [perfil,    setPerfil]    = useState(null);
-  const [empresas,  setEmpresas]  = useState([]);
+  const listas = useCatalogos();
 
   const [busqueda,     setBusqueda]     = useState('');
   const [filtroEstado, setFiltroEstado] = useState('');
@@ -155,7 +156,6 @@ export default function DiagnosticosPage() {
         const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
         setPerfil(data);
       }
-      supabase.from('areas_atencion').select('nombre').order('nombre').then(({ data }) => setEmpresas((data || []).map(a => a.nombre)));
       await cargar();
     }
     init();
@@ -175,7 +175,7 @@ export default function DiagnosticosPage() {
   }, [form.codigo_activo, modal]);
 
   function autocompletar() {
-    setForm(f => conInventario(f, inv));
+    setForm(f => conInventario(f, fichaConListados(inv, listas)));
     setInv(null);
   }
 
@@ -386,10 +386,10 @@ export default function DiagnosticosPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                       <Campo label="Nombre" value={form.nombre} onChange={set('nombre')} />
                       <Campo label="Código del empleado" value={form.codigo_empleado} onChange={v => set('codigo_empleado')(v.replace(/\D/g, ''))} inputMode="numeric" />
-                      <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} sugerencias={empresas} />
+                      <CampoListado label="Empresa" value={form.empresa} onChange={set('empresa')} opciones={listas.nombresEmpresas} />
                       <Campo label="Puesto (opcional)" value={form.puesto} onChange={set('puesto')} />
                     </div>
-                    <Campo label="Área en donde labora" value={form.area} onChange={set('area')} />
+                    <CampoListado label="Área en donde labora" value={form.area} onChange={set('area')} opciones={listas.ubicaciones} />
                   </>
                 )}
 

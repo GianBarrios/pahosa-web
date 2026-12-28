@@ -12,7 +12,8 @@ import {
 } from '../../../lib/activaciones';
 import { describirActivo } from '../../../lib/traslados';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, FotoInput, SeccionH } from '../../components/Formulario';
+import { fichaConListados, useCatalogos } from '../../../lib/catalogos';
+import { Campo, CampoListado, FotoInput, SeccionH } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
 
 const TABLA = 'activaciones_office';
@@ -106,7 +107,7 @@ export default function ActivacionesPage() {
   const [cargando,  setCargando]  = useState(true);
   const [errCarga,  setErrCarga]  = useState('');
   const [perfil,    setPerfil]    = useState(null);
-  const [empresas,  setEmpresas]  = useState([]);
+  const listas = useCatalogos();
   const [token,     setToken]     = useState('');
 
   const [busqueda,     setBusqueda]     = useState('');
@@ -148,7 +149,6 @@ export default function ActivacionesPage() {
         const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
         setPerfil(data);
       }
-      supabase.from('areas_atencion').select('nombre').order('nombre').then(({ data }) => setEmpresas((data || []).map(a => a.nombre)));
       await cargar();
     }
     init();
@@ -168,7 +168,7 @@ export default function ActivacionesPage() {
   }, [form.codigo_activo, modal]);
 
   function autocompletar() {
-    setForm(f => conInventario(f, inv));
+    setForm(f => conInventario(f, fichaConListados(inv, listas)));
     setInv(null);
   }
 
@@ -373,9 +373,9 @@ export default function ActivacionesPage() {
                       <Campo label="Nombre" value={form.nombre} onChange={set('nombre')} />
                       <Campo label="Apellido" value={form.apellido} onChange={set('apellido')} />
                       <Campo label="Departamento" value={form.depto} onChange={set('depto')} />
-                      <Campo label="Localidad" value={form.localidad} onChange={set('localidad')} />
+                      <CampoListado label="Localidad" value={form.localidad} onChange={set('localidad')} opciones={listas.areas} />
                     </div>
-                    <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} sugerencias={empresas} />
+                    <CampoListado label="Empresa" value={form.empresa} onChange={set('empresa')} opciones={listas.nombresEmpresas} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                       <Campo label="Unidad de negocio (opcional)" value={form.unidad_negocio} onChange={set('unidad_negocio')} />
                       <Campo label="Cuenta contable (opcional)" value={form.cuenta_contable} onChange={set('cuenta_contable')} />
