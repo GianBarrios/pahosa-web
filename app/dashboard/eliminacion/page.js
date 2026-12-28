@@ -5,7 +5,7 @@ import { IoAddOutline, IoCreateOutline, IoDownloadOutline, IoRefreshOutline, IoS
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import { descargarPdfEliminacion } from '../../../lib/generarPdfEliminacion';
-import { ESTADOS, MOTIVOS, RENGLONES_OBSERVACIONES, RENGLONES_OTRO, TIPOS, fechaCorta, hoyISO } from '../../../lib/eliminacion';
+import { ESTADOS, MOTIVOS, POR_REALIZAR, RENGLONES_OBSERVACIONES, RENGLONES_OTRO, TIPOS, fechaCorta, hoyISO, porRealizar } from '../../../lib/eliminacion';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
 import { Campo, CampoRenglones, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
@@ -25,7 +25,7 @@ const CAMPOS_FORM = Object.keys(VACIO);
 
 const ESTADO_INICIAL = ESTADOS[0];
 const BadgeEstado = ({ estado }) => (
-  <Estado texto={estado || ESTADO_INICIAL} tono={estado === 'Firmada' ? 'ok' : 'aviso'} />
+  <Estado texto={estado || ESTADO_INICIAL} tono={estado === 'Firmada' ? 'ok' : estado === POR_REALIZAR ? 'info' : 'aviso'} />
 );
 
 const textoMotivo = r => (r.motivo === 'Otro' ? `Otro: ${(r.motivo_otro || '').replace(/\n/g, ' ')}` : r.motivo);
@@ -44,6 +44,7 @@ const COLS = [
 
 function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto, esSupervisor, onCambiarEstado, actualizando, puedeEliminar, onEliminar }) {
   const fotos = [r.fotos?.foto1, r.fotos?.foto2].map(srcFoto).filter(Boolean);
+  const falta = porRealizar(r);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50" onClick={onCerrar}>
       <div role="dialog" aria-modal="true" aria-label="Detalle de eliminación" onClick={e => e.stopPropagation()}
@@ -62,6 +63,11 @@ function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto
             <Dato l="Número de serie" v={r.numero_serie} mono ancho />
           </dl>
 
+          {falta ? (
+            <p className="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              Se creó al registrar la baja de este equipo{r.tecnico_nombre ? `, por ${r.tecnico_nombre}` : ''}. Usa &quot;Realizar&quot; para indicar el motivo, el tipo de eliminación, las imágenes y la firma.
+            </p>
+          ) : (<>
           <SeccionH titulo="Eliminación" />
           <dl className="grid grid-cols-2 gap-2 mb-4">
             <Dato l="Motivo" v={textoMotivo(r)} ancho />
@@ -88,12 +94,13 @@ function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto
           {r.firma && (
             <img src={r.firma} alt="Firma" className="mt-2 w-full max-h-28 object-contain bg-white border border-slate-200 rounded-xl p-2" />
           )}
+          </>)}
         </div>
 
         {errPdf && <p role="alert" className="mx-6 mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-1.5">{errPdf}</p>}
 
         <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row gap-2 sm:items-center">
-          {esSupervisor && (
+          {esSupervisor && !falta && (
             <select value={r.estado || ESTADO_INICIAL} disabled={actualizando} aria-label="Estado"
               onChange={e => onCambiarEstado(r.id, e.target.value)}
               className="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white text-slate-700 disabled:opacity-50">
@@ -107,10 +114,12 @@ function ModalDetalle({ r, onCerrar, onEditar, onPDF, generando, errPdf, srcFoto
             </button>
           )}
           <div className="flex items-center gap-2 sm:ml-auto">
-            <button type="button" onClick={() => onEditar(r)} className={BTN_PRI}><IoCreateOutline /> Editar</button>
-            <button type="button" onClick={() => onPDF(r)} disabled={generando} className={BTN_SEC}>
-              <IoDownloadOutline /> {generando ? 'Generando...' : 'PDF'}
-            </button>
+            <button type="button" onClick={() => onEditar(r)} className={BTN_PRI}><IoCreateOutline /> {falta ? 'Realizar' : 'Editar'}</button>
+            {!falta && (
+              <button type="button" onClick={() => onPDF(r)} disabled={generando} className={BTN_SEC}>
+                <IoDownloadOutline /> {generando ? 'Generando...' : 'PDF'}
+              </button>
+            )}
             <button type="button" onClick={onCerrar} className={BTN_SEC}>Cerrar</button>
           </div>
         </div>
@@ -217,17 +226,22 @@ export default function EliminacionPage() {
   function abrirEdicion(r) {
     setSeleccion(null);
     setEditando(r);
-    setForm(Object.fromEntries(CAMPOS_FORM.map(k => [k, r[k] ?? VACIO[k]])));
+    setForm({
+      ...Object.fromEntries(CAMPOS_FORM.map(k => [k, r[k] ?? VACIO[k]])),
+      ...(porRealizar(r) && { fecha: hoyISO(), elaborado_por: perfil?.nombre || '' }),
+    });
     const conVista = f => (f ? { ...f, preview: srcFoto(f) } : null);
     setFotos({ foto1: conVista(r.fotos?.foto1), foto2: conVista(r.fotos?.foto2) });
     setFirma(r.firma || null); setErrModal(''); setInv(null); setPaso('activo'); setModal(true);
   }
 
   function validar() {
+    // El código que viene de la baja se acepta como esté registrado
+    const codigoDeBaja = !!editando?.baja_id && form.codigo_activo === editando.codigo_activo;
     const faltas = [
       [!form.fecha,                  'Indica la fecha', 'activo'],
       [!form.codigo_activo.trim(),   'Indica el código de activo', 'activo'],
-      [!/^\d+$/.test(form.codigo_activo.trim()), 'El código de activo solo debe llevar números', 'activo'],
+      [!codigoDeBaja && !/^\d+$/.test(form.codigo_activo.trim()), 'El código de activo solo debe llevar números', 'activo'],
       [!form.tipo_activo.trim(),     'Indica el tipo de activo', 'activo'],
       [!form.marca.trim(),           'Indica la marca', 'activo'],
       [!form.modelo.trim(),          'Indica el modelo', 'activo'],
@@ -267,7 +281,7 @@ export default function EliminacionPage() {
         firma,
       };
       // El estado sigue a la firma solo cuando la firma cambió (pudo firmarse en papel)
-      if (!editando || firma !== (editando.firma || null)) {
+      if (!editando || porRealizar(editando) || firma !== (editando.firma || null)) {
         fila.estado = firma ? 'Firmada' : ESTADO_INICIAL;
       }
 
@@ -345,6 +359,7 @@ export default function EliminacionPage() {
     (!desde || r.fecha >= desde) && (!hasta || r.fecha <= hasta));
 
   const indice    = PASOS.findIndex(p => p.key === paso);
+  const titulo    = !editando ? 'Nueva eliminación' : porRealizar(editando) ? 'Realizar eliminación' : 'Editar eliminación';
   const hayFiltro = q || filtroEstado !== 'Todos' || desde || hasta;
 
   return (
@@ -356,7 +371,8 @@ export default function EliminacionPage() {
       {!cargando && !errCarga && (
         <Metricas items={[
           { l: 'Total', v: registros.length },
-          { l: 'Pendiente de firmar', v: registros.filter(r => r.estado !== 'Firmada').length, tono: 'aviso' },
+          { l: POR_REALIZAR, v: registros.filter(porRealizar).length, tono: 'info' },
+          { l: 'Pendiente de firmar', v: registros.filter(r => r.estado !== 'Firmada' && !porRealizar(r)).length, tono: 'aviso' },
           { l: 'Firmadas', v: registros.filter(r => r.estado === 'Firmada').length, tono: 'ok' },
         ]} />
       )}
@@ -371,7 +387,7 @@ export default function EliminacionPage() {
         </div>
         <select value={filtroEstado} onChange={e => setFiltroEstado(e.target.value)} aria-label="Filtrar por estado"
           className="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white text-slate-700">
-          {['Todos', ...ESTADOS].map(e => <option key={e}>{e}</option>)}
+          {['Todos', POR_REALIZAR, ...ESTADOS].map(e => <option key={e}>{e}</option>)}
         </select>
         <div className="flex flex-col sm:flex-row gap-2">
           <label className="flex flex-1 items-center gap-1.5 text-xs text-slate-500">Desde
@@ -408,9 +424,9 @@ export default function EliminacionPage() {
       {/* ── Formulario ── */}
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 py-6">
-          <div role="dialog" aria-modal="true" aria-label={editando ? 'Editar eliminación' : 'Nueva eliminación'}
+          <div role="dialog" aria-modal="true" aria-label={titulo}
             className="bg-white rounded-2xl w-full max-w-2xl flex flex-col max-h-[92vh] modal-enter">
-            <CabeceraModal titulo={editando ? 'Editar eliminación' : 'Nueva eliminación'} detalle="Formato GINFS-F-1621" onCerrar={() => setModal(false)} />
+            <CabeceraModal titulo={titulo} detalle="Formato GINFS-F-1621" onCerrar={() => setModal(false)} />
 
             <Pasos pasos={PASOS} actual={paso} onIr={setPaso} />
 
@@ -496,7 +512,7 @@ export default function EliminacionPage() {
                   {indice === 0 ? 'Cancelar' : 'Anterior'}
                 </button>
                 <button type="submit" disabled={guardando} className={`${BTN_PRI} flex-1`}>
-                  {indice < PASOS.length - 1 ? 'Siguiente' : guardando ? 'Guardando...' : editando ? 'Guardar cambios' : 'Guardar eliminación'}
+                  {indice < PASOS.length - 1 ? 'Siguiente' : guardando ? 'Guardando...' : editando && !porRealizar(editando) ? 'Guardar cambios' : 'Guardar eliminación'}
                 </button>
               </div>
             </form>
