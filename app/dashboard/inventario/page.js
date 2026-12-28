@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import Ico from '../../components/Ico';
+import HistorialActivo, { claveActivo, prestamosVigentes } from '../../components/HistorialActivo';
 import { AccionesFila, Desglose, Encabezado, Estado } from '../../components/Consola';
 
 // ── Validación de duplicados ──────────────────────────────────────────────────
@@ -329,6 +330,7 @@ function TabComputo({ perfil }) {
   const [guardando,   setGuardando]   = useState(false);
   const [err,         setErr]         = useState('');
   const [ubicaciones, setUbicaciones] = useState([]);
+  const [prestados,   setPrestados]   = useState({}); // por código de activo
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
 
   useEffect(() => {
@@ -343,6 +345,7 @@ function TabComputo({ perfil }) {
     const fechaLimite = `${hace30.getFullYear()}-${String(hace30.getMonth()+1).padStart(2,'0')}-${String(hace30.getDate()).padStart(2,'0')}`;
     supabase.from('inventario').update({ estado: 'Activo' })
       .eq('estado', 'Nuevo').lte('fecha', fechaLimite).then(() => {});
+    prestamosVigentes().then(setPrestados).catch(() => {});
 
     setCargando(true);
     const { data } = await supabase.from('inventario').select('*').order('created_at', { ascending: false });
@@ -436,6 +439,9 @@ function TabComputo({ perfil }) {
                     <td className="px-4 py-3 text-slate-600 text-xs hidden xl:table-cell max-w-[140px] truncate">{r.empresa||'—'}</td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       <Estado valor={r.estado} />
+                      {prestados[claveActivo(r.activo)] && (
+                        <span className="block text-xs text-indigo-700" title={`Prestado a ${prestados[claveActivo(r.activo)].nombre_colaborador}`}>Prestado</span>
+                      )}
                     </td>
                     <td className="px-4 py-3"><Acciones onEditar={() => abrirEditar(r)} onEliminar={() => eliminar(r.id)} /></td>
                   </tr>
@@ -448,6 +454,12 @@ function TabComputo({ perfil }) {
 
       {modal && (
         <PanelModal titulo={seleccion ? 'Editar equipo — Cómputo' : 'Nuevo equipo — Cómputo'} onClose={() => setModal(false)} onSubmit={guardar} guardando={guardando} error={err}>
+          {seleccion?.activo && (
+            <>
+              <SecLabel titulo="Historial" />
+              <HistorialActivo codigo={seleccion.activo} />
+            </>
+          )}
           <SecLabel titulo="Identificación" />
           <Campo label="Código de Activo *" value={form.activo} onChange={set('activo')} placeholder="ej: ACT-001" upper />
           <Campo label="Localidad" value={form.localidad} onChange={set('localidad')} upper />

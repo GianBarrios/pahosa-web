@@ -6,7 +6,9 @@ import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import { fechaCorta, hoyISO } from '../../../lib/eliminacion';
 import { descargarPdfPrestamo, observacionesCaben } from '../../../lib/generarPdfPrestamo';
-import { EQUIPOS, ESTADOS, FILTROS, FIRMANTES, MOTIVOS, TONO_ESTADO, estadoVisible, firmasHechas, primeraFalta, proponerNombres } from '../../../lib/prestamos';
+import { EQUIPOS, ESTADOS, FILTROS, FIRMANTES, MOTIVOS, TONO_ESTADO, estadoVisible, firmasHechas, primeraFalta, proponerNombres, textoObservaciones } from '../../../lib/prestamos';
+import { describirActivo } from '../../../lib/traslados';
+import { claveActivo } from '../../components/HistorialActivo';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
 import { Campo, FirmaCanvas, SeccionH, Selector } from '../../components/Formulario';
 import { BTN_BORRAR, BTN_PRI, BTN_SEC, CabeceraModal, Dato, Pasos } from '../../components/Ventana';
@@ -21,7 +23,7 @@ const PASOS = [
 const VACIO = {
   solicitud: '', codigo_colaborador: '', nombre_colaborador: '', puesto: '', area: '', empresa: '',
   lugar_trabajo: '', correo: '', jefe_inmediato: '',
-  ticket: '', motivo: '', observaciones: '', tecnico_entrega: '', fecha_entrega: '', fecha_devolucion: '',
+  codigo_activo: '', ticket: '', motivo: '', observaciones: '', tecnico_entrega: '', fecha_entrega: '', fecha_devolucion: '',
 };
 const CAMPOS_FORM = Object.keys(VACIO);
 
@@ -34,6 +36,7 @@ const COLS = [
   { t: 'Entrega',     v: r => r.fecha_entrega, c: r => fechaCorta(r.fecha_entrega), cls: 'font-mono whitespace-nowrap' },
   { t: 'Devolución',  v: r => r.fecha_devolucion, c: r => fechaCorta(r.fecha_devolucion), cls: 'font-mono whitespace-nowrap' },
   { t: 'Equipo',      v: r => r.solicitud, cls: 'whitespace-nowrap' },
+  { t: 'Activo',      v: r => r.codigo_activo, cls: 'font-mono whitespace-nowrap', oculta: 'hidden md:table-cell' },
   { t: 'Colaborador', v: r => r.nombre_colaborador, cls: 'font-medium' },
   { t: 'Código',      v: r => r.codigo_colaborador, cls: 'font-mono whitespace-nowrap', oculta: 'hidden md:table-cell' },
   { t: 'Área',        v: r => r.area, oculta: 'hidden xl:table-cell' },
@@ -65,6 +68,8 @@ function ModalDetalle({ r, onCerrar, onEditar, onPDF, onEstado, onEliminar, pued
 
           <SeccionH titulo="Préstamo" />
           <dl className="grid grid-cols-2 gap-2 mb-4">
+            <Dato l="Código de activo" v={r.codigo_activo} mono />
+            <Dato l="Equipo" v={r.solicitud} />
             <Dato l="Ticket" v={r.ticket} mono />
             <Dato l="Motivo" v={r.motivo} />
             <Dato l="Observaciones" v={r.observaciones} ancho />
@@ -137,6 +142,8 @@ export default function PrestamosPage() {
   const [guardando, setGuardando] = useState(false);
   const [errModal,  setErrModal]  = useState('');
 
+  const [inv, setInv] = useState(null); // equipo del inventario con ese código; false si no existe
+
   const [seleccion,  setSeleccion]  = useState(null);
   const [ocupado,    setOcupado]    = useState(false);
   const [errDetalle, setErrDetalle] = useState('');
@@ -169,6 +176,20 @@ export default function PrestamosPage() {
     init();
   }, []);
 
+  // Busca el activo en inventario mientras se escribe el código
+  useEffect(() => {
+    setInv(null);
+    const codigo = form.codigo_activo.trim();
+    if (!modal || !codigo) return undefined;
+    let vigente = true;
+    const t = setTimeout(async () => {
+      const { data, error } = await supabase.from('inventario').select('activo,tipo,marca,modelo,serie,estado,responsable_activo')
+        .ilike('activo', codigo).limit(1).maybeSingle();
+      if (vigente && !error) setInv(data || false);
+    }, 600);
+    return () => { vigente = false; clearTimeout(t); };
+  }, [modal, form.codigo_activo]);
+
   function abrir(r) {
     setSeleccion(null);
     setEditando(r);
@@ -198,7 +219,7 @@ export default function PrestamosPage() {
     setErrModal('');
     setGuardando(true);
     try {
-      if (!await observacionesCaben(form.observaciones)) {
+      if (!await observacionesCaben(textoObservaciones(form))) {
         setPaso('prestamo');
         throw new Error('las observaciones no caben en el formato, acórtalas un poco');
       }
@@ -208,6 +229,7 @@ export default function PrestamosPage() {
       const limpio = sanitizarObjeto(form);
       const fila = {
         ...limpio,
+        codigo_activo: limpio.codigo_activo || null,
         correo: limpio.correo || null,
         ticket: limpio.ticket || null,
         // Sin sanitizar: juntaría los saltos de línea. Solo se muestra como texto.
@@ -262,12 +284,12 @@ export default function PrestamosPage() {
     const XLSX = await import('xlsx');
     const hoja = XLSX.utils.json_to_sheet(filtrados.map(r => ({
       'Entrega': fechaCorta(r.fecha_entrega), 'Devolución acordada': fechaCorta(r.fecha_devolucion), 'Devuelto el': fechaCorta(r.devuelto_el),
-      'Estado': estadoVisible(r, hoy), 'Equipo': r.solicitud, 'Código': r.codigo_colaborador, 'Colaborador': r.nombre_colaborador,
+      'Estado': estadoVisible(r, hoy), 'Equipo': r.solicitud, 'Código de activo': r.codigo_activo, 'Código': r.codigo_colaborador, 'Colaborador': r.nombre_colaborador,
       'Puesto': r.puesto, 'Área': r.area, 'Empresa': r.empresa, 'Lugar de trabajo': r.lugar_trabajo, 'Correo': r.correo,
       'Jefe inmediato': r.jefe_inmediato, 'Ticket': r.ticket, 'Motivo': r.motivo, 'Observaciones': r.observaciones,
       'Técnico que entrega': r.tecnico_entrega, 'Firmas': `${firmasHechas(r)} de ${FIRMANTES.length}`, 'Registrado por': r.tecnico_nombre,
     })));
-    hoja['!cols'] = [12, 18, 12, 11, 24, 12, 28, 22, 22, 22, 22, 28, 26, 14, 24, 40, 24, 10, 24].map(wch => ({ wch }));
+    hoja['!cols'] = [12, 18, 12, 11, 24, 16, 12, 28, 22, 22, 22, 22, 28, 26, 14, 24, 40, 24, 10, 24].map(wch => ({ wch }));
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, hoja, 'Préstamos');
     XLSX.writeFile(libro, `Prestamos_equipo_${hoyISO()}.xlsx`);
@@ -276,7 +298,7 @@ export default function PrestamosPage() {
   const hoy       = hoyISO();
   const q         = busqueda.trim().toLowerCase();
   const filtrados = registros.filter(r =>
-    (!q || [r.nombre_colaborador, r.codigo_colaborador, r.area, r.empresa, r.ticket, r.solicitud, r.tecnico_entrega, r.observaciones]
+    (!q || [r.nombre_colaborador, r.codigo_colaborador, r.codigo_activo, r.area, r.empresa, r.ticket, r.solicitud, r.tecnico_entrega, r.observaciones]
       .some(v => (v || '').toLowerCase().includes(q))) &&
     (!filtroEstado || estadoVisible(r, hoy) === filtroEstado) && (!filtroEquipo || r.solicitud === filtroEquipo) &&
     (!desde || r.fecha_entrega >= desde) && (!hasta || r.fecha_entrega <= hasta));
@@ -285,6 +307,7 @@ export default function PrestamosPage() {
   const hayFiltro = q || filtroEstado || filtroEquipo || desde || hasta;
   const contar    = estado => registros.filter(r => estadoVisible(r, hoy) === estado).length;
   const firma     = firmas[firmante] || {};
+  const yaPrestado = form.codigo_activo && registros.find(r => r.id !== editando?.id && r.estado === 'Prestado' && claveActivo(r.codigo_activo) === claveActivo(form.codigo_activo));
   const clsFiltro = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white text-slate-700';
   const clsFecha  = 'flex-1 min-w-0 border border-slate-300 rounded-xl px-2 py-1.5 text-sm bg-white text-slate-700';
 
@@ -386,8 +409,17 @@ export default function PrestamosPage() {
                       <Selector label="Motivo de préstamo" value={form.motivo} onChange={set('motivo')} opciones={MOTIVOS} />
                       <Campo label="Ticket (opcional)" value={form.ticket} onChange={set('ticket')} />
                     </div>
-                    <Campo label="Observaciones (opcional)" multiline value={form.observaciones} onChange={set('observaciones')} placeholder="Código de activo, accesorios entregados, estado del equipo..." />
+                    <Campo label="Observaciones (opcional)" multiline value={form.observaciones} onChange={set('observaciones')} placeholder="Accesorios entregados, estado del equipo..." />
                     <SeccionH titulo="Préstamo de equipo" />
+                    <Campo label="Código de activo (opcional)" value={form.codigo_activo} onChange={v => set('codigo_activo')(v.replace(/\D/g, ''))} inputMode="numeric" placeholder="Solo números, se busca en inventario" />
+                    {inv && (
+                      <p className="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 mb-3 text-sm text-slate-700">
+                        En inventario: <span className="font-medium">{describirActivo(inv) || inv.activo}</span>
+                        {inv.estado && `, estado ${inv.estado}`}
+                      </p>
+                    )}
+                    {inv === false && <p className="text-xs text-amber-700 -mt-1 mb-3">Ese código no está en el inventario de cómputo. Puedes guardar igual.</p>}
+                    {yaPrestado && <p className="text-xs text-amber-700 -mt-1 mb-3">Ese equipo figura prestado a {yaPrestado.nombre_colaborador} y sin devolver.</p>}
                     <Campo label="Técnico que entrega" value={form.tecnico_entrega} onChange={set('tecnico_entrega')} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                       <Campo label="Fecha de entrega" type="date" value={form.fecha_entrega} onChange={set('fecha_entrega')} />
