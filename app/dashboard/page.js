@@ -3,6 +3,7 @@ import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import { filtrarPorArea } from '../../lib/acceso';
+import { cantidadDe, esArticulo } from '../../lib/requerimientos';
 import Ico from '../components/Ico';
 import { Encabezado, Estado, Metricas, Tabla } from '../components/Consola';
 import { Grafica, Leyenda } from '../components/Graficas';
@@ -723,6 +724,8 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
       tipo:               i.tipo || i.nombre || 'Equipo',
       nombre_responsable: i.nombre_responsable || '',
       unidad_negocio:     i.unidad_negocio || '',
+      categoria:          i.categoria,
+      cantidad:           cantidadDe(i),
       principal:          '',
       secundario:         '',
     })));
@@ -793,8 +796,8 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
           {/* Campos de activos — primero y visible de inmediato */}
           <div className="border-2 border-emerald-400 rounded-xl overflow-hidden">
             <div className="px-4 py-3" style={{ background: '#14181d' }}>
-              <p className="text-white font-black text-sm">Activos Fijos — Completar requerimiento</p>
-              <p className="text-emerald-200 text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
+              <p className="text-white font-black text-sm">Completar requerimiento</p>
+              <p className="text-emerald-200 text-[11px] mt-0.5">{items.every(esArticulo) ? 'Ingresa el número de requerimiento' : 'Ingresa los códigos de activo y el número de requerimiento'}</p>
             </div>
             <div className="p-4 space-y-4 bg-white">
               <div>
@@ -808,7 +811,7 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
               {itemsActivos.map((item, idx) => (
                 <div key={idx} className="space-y-2 pt-2 border-t border-slate-100">
                   <p className="text-[11px] font-bold text-slate-500">
-                    Artículo {idx + 1}: {item.tipo}
+                    Artículo {idx + 1}: {item.tipo}{esArticulo(item) && ` × ${item.cantidad}`}
                   </p>
                   {item.nombre_responsable && (
                     <p className="text-xs text-slate-500">
@@ -816,6 +819,7 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
                       {item.unidad_negocio && ` · ${item.unidad_negocio}`}
                     </p>
                   )}
+                  {!esArticulo(item) && (<>
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 mb-1">
                       Código activo principal <span className="text-slate-400 font-normal">(opcional)</span>
@@ -832,6 +836,7 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
                       onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
                       placeholder="Ej: 00456" />
                   </div>
+                  </>)}
                 </div>
               ))}
               {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
@@ -866,7 +871,7 @@ function PanelDetalleReq({ req, onClose, onCerrado }) {
                 </div>
               </div>
               <div className="px-3 py-2.5 space-y-1.5">
-                {item.nombre_responsable
+                {esArticulo(item) ? <FilaD label="Cantidad" valor={cantidadDe(item)} /> : item.nombre_responsable
                   ? <FilaD label="Responsable" valor={item.nombre_responsable} />
                   : <p className="text-[11px] text-slate-400 italic">Sin responsable</p>}
                 {item.codigo_responsable && <FilaD label="Código"  valor={item.codigo_responsable} />}
@@ -955,7 +960,7 @@ function RequerimientosSidebar() {
           return (
             <button key={r.id} onClick={() => setSeleccionado(r)} className={FILA_LISTA}>
               <ContenidoFila dato={r.fecha}
-                titulo={its.slice(0, 2).map(i => i.tipo || '—').join(', ') + (its.length > 2 ? ` y ${its.length - 2} más` : '')}
+                titulo={its.slice(0, 2).map(i => (i.tipo || '—') + (esArticulo(i) ? ` × ${cantidadDe(i)}` : '')).join(', ') + (its.length > 2 ? ` y ${its.length - 2} más` : '')}
                 detalle={[`${its.length} artículo${its.length !== 1 ? 's' : ''}`, ...responsables].join(' · ')} />
             </button>
           );

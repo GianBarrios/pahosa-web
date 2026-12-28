@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { cantidadDe, esArticulo, faltaEnSolicitud, filaDeSolicitud } from '../../../lib/requerimientos';
 import Ico from '../../components/Ico';
 import { Metricas, Estado, Tabla } from '../../components/Consola';
 
@@ -163,7 +164,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
   const [error,          setError]          = useState('');
 
   function itemVacio() {
-    return { _id: Math.random(), articulo: null, nombre_responsable: '', codigo_responsable: '', unidad_negocio: '' };
+    return { _id: Math.random(), articulo: null, cantidad: '', nombre_responsable: '', codigo_responsable: '', unidad_negocio: '' };
   }
 
   useEffect(() => {
@@ -174,34 +175,14 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
   }, [visible]);
 
   async function guardar() {
-    if (!fecha) { setError('Selecciona la fecha.'); return; }
-    for (let i = 0; i < items.length; i++) {
-      if (!items[i].articulo)               { setError(`Selecciona el artículo ${i+1}.`); return; }
-      if (!items[i].nombre_responsable.trim()) { setError(`Ingresa el responsable del artículo ${i+1}.`); return; }
-    }
+    const falta = faltaEnSolicitud({ fecha, autoriza: nombreAutoriza, items });
+    if (falta) { setError(falta); return; }
     setGuardando(true); setError('');
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const uid = session?.user?.id ?? null;
-      const itemsGuardar = items.map(it => ({
-        articulo_id:        it.articulo.id,
-        codigo_articulo:    it.articulo.codigo,
-        tipo:               it.articulo.nombre,
-        nombre_responsable: it.nombre_responsable.trim().toUpperCase(),
-        codigo_responsable: it.codigo_responsable.trim() || null,
-        unidad_negocio:     it.unidad_negocio.trim().toUpperCase() || null,
-        codigo_principal:   null,
-        codigo_secundario:  null,
-      }));
-      const { error: err } = await supabase.from('requerimientos').insert({
-        tecnico_id:         uid,
-        fecha,
-        tipo:               itemsGuardar.map(i => i.tipo).join(', '),
-        items:              itemsGuardar,
-        nombre_responsable: itemsGuardar[0].nombre_responsable,
-        nombre_autoriza:    nombreAutoriza.trim().toUpperCase() || null,
-        estado:             'pendiente',
-      });
+      const { error: err } = await supabase.from('requerimientos')
+        .insert(filaDeSolicitud({ fecha, autoriza: nombreAutoriza, items, tecnicoId: uid }));
       if (err) throw err;
       onGuardado();
     } catch (e) { setError(e.message); }
@@ -231,7 +212,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
             <input type="date" value={fecha} onChange={e => setFecha(e.target.value)} className={inputCls} />
           </div>
           <div>
-            <Label optional>Nombre de quien autoriza</Label>
+            <Label optional={!items.some(i => esArticulo(i.articulo))}>Nombre de quien autoriza</Label>
             <input type="text" value={nombreAutoriza} onChange={e => setNombreAutoriza(e.target.value.toUpperCase())}
               placeholder="Nombre del autorizante" className={inputCls} />
           </div>
@@ -257,6 +238,13 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
                       <ArticuloCombobox articulos={articulos} value={item.articulo}
                         onChange={art => setItems(prev => prev.map(i => i._id === item._id ? { ...i, articulo: art } : i))} />
                     </div>
+                    {esArticulo(item.articulo) ? (
+                      <div><Label>Cantidad</Label>
+                        <input className={inputCls} value={item.cantidad} inputMode="numeric" maxLength={5}
+                          onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, cantidad: e.target.value.replace(/\D/g, '') } : i))}
+                          placeholder="Ej: 2" />
+                      </div>
+                    ) : (<>
                     <div><Label>Nombre del responsable</Label>
                       <input className={inputCls} value={item.nombre_responsable}
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, nombre_responsable: e.target.value.toUpperCase() } : i))}
@@ -272,6 +260,7 @@ function PanelNuevoEquipo({ visible, onClose, onGuardado }) {
                         onChange={e => setItems(prev => prev.map(i => i._id === item._id ? { ...i, unidad_negocio: e.target.value.toUpperCase() } : i))}
                         placeholder="Ej: TECNOLOGÍA, CONTABILIDAD..." />
                     </div>
+                    </>)}
                   </div>
                 </div>
               ))}
@@ -313,6 +302,8 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
       tipo:               i.tipo || i.nombre || 'Equipo',
       nombre_responsable: i.nombre_responsable || '',
       unidad_negocio:     i.unidad_negocio || '',
+      categoria:          i.categoria,
+      cantidad:           cantidadDe(i),
       principal:          '',
       secundario:         '',
     })));
@@ -376,8 +367,8 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
           {!completado && (
             <div className="border border-slate-300 rounded-xl overflow-hidden">
               <div className="px-4 py-3" style={{ background: '#14181d' }}>
-                <p className="text-white font-black text-sm">Activos Fijos — Completar requerimiento</p>
-                <p className="text-slate-300 text-[11px] mt-0.5">Ingresa los códigos de activo y el número de requerimiento</p>
+                <p className="text-white font-black text-sm">Completar requerimiento</p>
+                <p className="text-slate-300 text-[11px] mt-0.5">{items.every(esArticulo) ? 'Ingresa el número de requerimiento' : 'Ingresa los códigos de activo y el número de requerimiento'}</p>
               </div>
               <div className="p-4 space-y-4 bg-white">
                 {/* Número de requerimiento arriba del todo */}
@@ -391,7 +382,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                 {itemsActivos.map((item, idx) => (
                   <div key={idx} className="space-y-2 pt-2 border-t border-slate-100">
                     <div className="text-[11px] font-bold text-slate-500">
-                      Artículo {idx + 1}: {item.tipo}
+                      Artículo {idx + 1}: {item.tipo}{esArticulo(item) && ` × ${item.cantidad}`}
                     </div>
                     {item.nombre_responsable && (
                       <div className="text-xs text-slate-500">
@@ -399,6 +390,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                         {item.unidad_negocio && ` · ${item.unidad_negocio}`}
                       </div>
                     )}
+                    {!esArticulo(item) && (<>
                     <div>
                       <Label optional>Código de activo principal</Label>
                       <input className={inputCls} value={item.principal}
@@ -411,6 +403,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                         onChange={e => setItemField(idx, 'secundario', e.target.value.toUpperCase())}
                         placeholder="Ej: 00456" />
                     </div>
+                    </>)}
                   </div>
                 ))}
                 {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</p>}
@@ -453,12 +446,13 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
                       </div>
                     </div>
                     <div className="px-3 py-2 space-y-1.5">
+                      {esArticulo(item) && <Fila label="Cantidad" valor={cantidadDe(item)} />}
                       {item.nombre_responsable && <Fila label="Responsable" valor={item.nombre_responsable} />}
                       {item.codigo_responsable && <Fila label="Código"      valor={item.codigo_responsable} />}
                       {item.unidad_negocio     && <Fila label="Unidad"      valor={item.unidad_negocio} />}
                       {completado && princip   && <Fila label="Activo princ."  valor={princip} />}
                       {completado && secund    && <Fila label="Activo secund." valor={secund} />}
-                      {!item.nombre_responsable && !princip && !secund && (
+                      {!esArticulo(item) && !item.nombre_responsable && !princip && !secund && (
                         <p className="text-[11px] text-slate-400 italic">Sin responsable asignado</p>
                       )}
                     </div>
@@ -475,6 +469,7 @@ function PanelDetalleEquipo({ req, onClose, onActualizado }) {
 
 /* ── Columnas de los listados ── */
 const articulosDe = r => (r.items?.length ? r.items : (r.tipo ? [{ tipo: r.tipo }] : []));
+const unidadesDe = r => articulosDe(r).reduce((n, i) => n + cantidadDe(i), 0);
 const resumen = lista => [...lista.slice(0, 3), ...(lista.length > 3 ? [`y ${lista.length - 3} más`] : [])].join(', ');
 const EstadoReq = ({ req, pendiente }) => (
   <Estado tono={req.estado === 'completado' ? 'ok' : 'aviso'} texto={req.estado === 'completado' ? 'Completado' : pendiente} />
@@ -482,8 +477,8 @@ const EstadoReq = ({ req, pendiente }) => (
 
 const COLS_EQUIPO = [
   { t: 'Requerimiento', v: r => r.numero_requerimiento, cls: 'font-mono whitespace-nowrap' },
-  { t: 'Artículos',     v: r => resumen(articulosDe(r).map(i => `${i.codigo_articulo ? `#${i.codigo_articulo} ` : ''}${i.tipo || i.nombre || '—'}`)), cls: 'font-medium' },
-  { t: 'Cantidad',      v: r => articulosDe(r).length, c: r => String(articulosDe(r).length), cls: 'font-mono', oculta: 'hidden sm:table-cell' },
+  { t: 'Artículos',     v: r => resumen(articulosDe(r).map(i => `${i.codigo_articulo ? `#${i.codigo_articulo} ` : ''}${i.tipo || i.nombre || '—'}${esArticulo(i) ? ` × ${cantidadDe(i)}` : ''}`)), cls: 'font-medium' },
+  { t: 'Cantidad',      v: r => unidadesDe(r), c: r => String(unidadesDe(r)), cls: 'font-mono', oculta: 'hidden sm:table-cell' },
   { t: 'Responsable',   v: r => [...new Set(articulosDe(r).map(i => i.nombre_responsable).filter(Boolean))].join(', '), oculta: 'hidden md:table-cell' },
   { t: 'Fecha',         v: r => r.fecha, c: r => fmtFecha(r.fecha), cls: 'whitespace-nowrap' },
   { t: 'Estado',        v: r => r.estado, c: r => <EstadoReq req={r} pendiente="Pendiente" /> },
