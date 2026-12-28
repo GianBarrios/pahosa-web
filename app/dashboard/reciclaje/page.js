@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
 import { AccionesFila, Tabla } from '../../components/Consola';
@@ -41,8 +41,11 @@ function shapeIdDeMotivo(motivo) {
 }
 
 function equipoVacio() {
-  return { codigoActivo: '', cantidad: '1', um: 'UN', noSerie: '', codigo: '', descripcion: '' };
+  return { cantidad: '1', um: 'UN', noSerie: '', codigo: '', descripcion: '' };
 }
+
+// Las actas anteriores tenían aparte el código de activo
+const conCodigo = ({ codigoActivo, ...eq }) => ({ ...eq, codigo: eq.codigo || codigoActivo || '' });
 
 const VACIO = {
   fecha: new Date().toISOString().slice(0, 10),
@@ -227,22 +230,16 @@ async function descargarExcel(r) {
   );
 }
 
-// ── Búsqueda de equipo por código de activo en Bajas ya registradas ─────────
-async function buscarBajaPorActivo(codigoActivo) {
-  const codigo = s(codigoActivo);
-  if (!codigo) return null;
-  const { data, error } = await supabase
-    .from('registros')
-    .select('diagnostico')
-    .filter('diagnostico->>codigoActivo', 'eq', codigo)
-    .limit(1)
-    .maybeSingle();
-  if (error || !data) return null;
-  const d = data.diagnostico || {};
-  return {
-    codigo:      d.codigoActivo || codigo,
-    descripcion: [d.equipo, d.marcaModelo].filter(Boolean).join(' - '),
-  };
+// ── Serie y descripción de un código de activo: del inventario o, si no está ahí, de su baja ──
+async function buscarEquipo(codigo) {
+  const { data: inv } = await supabase.from('inventario').select('tipo,marca,modelo,serie')
+    .ilike('activo', codigo).limit(1).maybeSingle();
+  if (inv) return { noSerie: s(inv.serie), descripcion: [inv.tipo, inv.marca, inv.modelo].map(s).filter(Boolean).join(' ') };
+
+  const { data: baja } = await supabase.from('registros').select('diagnostico')
+    .filter('diagnostico->>codigoActivo', 'eq', codigo).limit(1).maybeSingle();
+  const d = baja?.diagnostico;
+  return d ? { noSerie: '', descripcion: [d.equipo, d.marcaModelo].map(s).filter(Boolean).join(' ') } : null;
 }
 
 function Spinner() {
@@ -276,21 +273,36 @@ function Campo({ label, value, onChange, placeholder = '', textarea, optional, f
 
 /* ── Fila de equipo (con búsqueda por código de activo) ──────────────────── */
 function FilaEquipo({ item, index, onChange, onEliminar, permiteEliminar }) {
-  const [buscando, setBuscando] = useState(false);
-  const set = (campo) => (val) => onChange(index, { ...item, [campo]: val });
+  const [busqueda, setBusqueda] = useState(''); // '' | 'buscando' | 'no'
+  const espera  = useRef(null);
+  const llenado = useRef(null); // lo que puso la última búsqueda, para quitarlo si cambia el código
+  const set = (campo) => (val) => onChange(index, eq => ({ ...eq, [campo]: val }));
 
-  useEffect(() => {
-    const codigo = s(item.codigoActivo);
-    if (!codigo) return;
-    const t = setTimeout(async () => {
-      setBuscando(true);
-      const baja = await buscarBajaPorActivo(codigo);
-      setBuscando(false);
-      if (baja) onChange(index, { ...item, codigo: baja.codigo, descripcion: baja.descripcion });
+  useEffect(() => () => clearTimeout(espera.current), []);
+
+  function cambiarCodigo(codigo) {
+    const antes = llenado.current;
+    llenado.current = null;
+    onChange(index, eq => ({
+      ...eq, codigo,
+      noSerie:     antes && eq.noSerie === antes.noSerie ? '' : eq.noSerie,
+      descripcion: antes && eq.descripcion === antes.descripcion ? '' : eq.descripcion,
+    }));
+    clearTimeout(espera.current);
+    setBusqueda('');
+    const buscado = codigo.trim();
+    if (!buscado || /^n\/?a?$/i.test(buscado)) return; // NA: equipo sin activo, se llena a mano
+    const turno = setTimeout(async () => {
+      setBusqueda('buscando');
+      const hallado = await buscarEquipo(buscado);
+      if (espera.current !== turno) return; // el código cambió mientras se buscaba
+      setBusqueda(hallado ? '' : 'no');
+      if (!hallado) return;
+      llenado.current = hallado;
+      onChange(index, eq => ({ ...eq, noSerie: hallado.noSerie || eq.noSerie, descripcion: hallado.descripcion || eq.descripcion }));
     }, 600);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.codigoActivo]);
+    espera.current = turno;
+  }
 
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
@@ -301,14 +313,14 @@ function FilaEquipo({ item, index, onChange, onEliminar, permiteEliminar }) {
             className="text-xs text-red-400 hover:text-red-600 font-semibold">Eliminar</button>
         )}
       </div>
-      <Campo label="Código de activo" value={item.codigoActivo} onChange={set('codigoActivo')} optional placeholder="Ej: 12345" />
-      {buscando && <p className="text-[11px] text-slate-400">Buscando en bajas registradas...</p>}
+      <Campo label="Código" value={item.codigo} onChange={cambiarCodigo} placeholder="Código de activo, o NA si no tiene"
+        ayuda={busqueda === 'no' ? 'No se encontró ese activo. Escribe la serie y la descripción.' : ''} />
+      {busqueda === 'buscando' && <p className="text-xs text-slate-500">Buscando el activo...</p>}
       <div className="grid grid-cols-2 gap-3">
         <Campo label="Cantidad" value={item.cantidad} onChange={set('cantidad')} />
         <Campo label="U/M" value={item.um} onChange={set('um')} />
       </div>
       <Campo label="No. de serie" value={item.noSerie} onChange={set('noSerie')} optional />
-      <Campo label="Código" value={item.codigo} onChange={set('codigo')} optional />
       <Campo label="Descripción" value={item.descripcion} onChange={set('descripcion')} optional />
     </div>
   );
@@ -334,7 +346,7 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
           motivos:               registro.motivos                || [],
           motivoOtro:            registro.motivo_envio            || '',
           observaciones:         registro.observaciones          || '',
-          equipos: registro.equipos?.length ? registro.equipos : [equipoVacio()],
+          equipos: registro.equipos?.length ? registro.equipos.map(conCodigo) : [equipoVacio()],
         }
       : { ...VACIO, equipos: [equipoVacio()] });
     setError('');
@@ -366,7 +378,7 @@ function ModalReciclaje({ visible, onClose, registro, onGuardado }) {
   }
 
   function cambiarEquipo(index, nuevo) {
-    setForm(f => { const equipos = [...f.equipos]; equipos[index] = nuevo; return { ...f, equipos }; });
+    setForm(f => { const equipos = [...f.equipos]; equipos[index] = nuevo(equipos[index]); return { ...f, equipos }; });
   }
   function agregarEquipo() {
     if (form.equipos.length >= MAX_EQUIPOS) return;
