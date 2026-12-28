@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import Ico from '../../components/Ico';
+import { enListado, useCatalogos } from '../../../lib/catalogos';
 import HistorialActivo, { claveActivo, prestamosVigentes } from '../../components/HistorialActivo';
 import { AccionesFila, Desglose, Encabezado, Estado } from '../../components/Consola';
 
@@ -197,17 +198,19 @@ function Chips({ label, opciones, valor, onChange }) {
   );
 }
 
-function SelectorCatalogo({ label, value, onChange, opciones }) {
-  const val = (value || '').toUpperCase();
-  const coincide = opciones.includes(val);
+// Se elige de un listado de Configuración. Un dato antiguo que no esté en él se conserva hasta elegir otro.
+function SelectorCatalogo({ label, value, onChange, opciones, vacio }) {
+  if (!opciones.length) return <Campo label={label} value={value} onChange={onChange} upper />;
+  const val = enListado(opciones, value);
+  const coincide = !!val;
   return (
     <div>
       <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
       <select value={coincide ? val : ''} onChange={e => onChange(e.target.value)}
         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 bg-white focus:border-indigo-500 focus:outline-none">
         {coincide
-          ? <option value="">Sin ubicación</option>
-          : <option value="" disabled>{value || 'Sin ubicación'}</option>}
+          ? <option value="">{vacio}</option>
+          : <option value="" disabled>{value || vacio}</option>}
         {opciones.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
     </div>
@@ -329,14 +332,9 @@ function TabComputo({ perfil }) {
   const [form,        setForm]        = useState(COMPUTO_VACIO);
   const [guardando,   setGuardando]   = useState(false);
   const [err,         setErr]         = useState('');
-  const [ubicaciones, setUbicaciones] = useState([]);
+  const { nombresEmpresas, ubicaciones, areas } = useCatalogos();
   const [prestados,   setPrestados]   = useState({}); // por código de activo
   const set = c => v => setForm(f => ({ ...f, [c]: v }));
-
-  useEffect(() => {
-    supabase.from('ubicaciones_finca').select('nombre').order('nombre')
-      .then(({ data }) => setUbicaciones((data || []).map(u => u.nombre)));
-  }, []);
 
   const cargar = useCallback(async () => {
     // Promover Nuevo → Activo si han pasado 30 días
@@ -462,11 +460,11 @@ function TabComputo({ perfil }) {
           )}
           <SecLabel titulo="Identificación" />
           <Campo label="Código de Activo *" value={form.activo} onChange={set('activo')} placeholder="ej: ACT-001" upper />
-          <Campo label="Localidad" value={form.localidad} onChange={set('localidad')} upper />
+          <SelectorCatalogo label="Localidad" value={form.localidad} onChange={set('localidad')} opciones={areas} vacio="Sin localidad" />
           <Campo label="Fecha" value={form.fecha} onChange={set('fecha')} placeholder="DD/MM/AAAA" />
-          <SelectorCatalogo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} opciones={ubicaciones} />
+          <SelectorCatalogo label="Ubicación" value={form.ubicacion} onChange={set('ubicacion')} opciones={ubicaciones} vacio="Sin ubicación" />
           <Campo label="Responsable del activo" value={form.responsableActivo} onChange={set('responsableActivo')} upper />
-          <Campo label="Empresa" value={form.empresa} onChange={set('empresa')} upper />
+          <SelectorCatalogo label="Empresa" value={form.empresa} onChange={set('empresa')} opciones={nombresEmpresas} vacio="Sin empresa" />
           <Campo label="Orden C" value={form.ordenC} onChange={set('ordenC')} />
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Estado</label>

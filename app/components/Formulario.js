@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../lib/textoEnLineas';
+import { enListado } from '../../lib/catalogos';
 import Ico from './Ico';
 
 /* ── Componentes de formulario ── */
@@ -34,6 +35,21 @@ export function Selector({ label, value, onChange, opciones }) {
         {value && !opciones.includes(value) && <option>{value}</option>}
         {opciones.map(o => <option key={o}>{o}</option>)}
       </select>
+    </div>
+  );
+}
+
+/* Se elige de un listado de Configuración (lib/catalogos.js). Conserva un dato antiguo que no esté
+   en él y lo avisa. Si el listado está vacío deja escribir, para no bloquear el formulario.
+   `libre` y `ayuda` son para una lista que depende de otro campo y puede estar vacía a propósito. */
+export function CampoListado({ label, value, onChange, opciones, libre = !opciones.length, ayuda }) {
+  if (libre) return <Campo label={label} value={value} onChange={onChange} />;
+  const elegida = enListado(opciones, value);
+  return (
+    <div>
+      <Selector label={label} value={elegida || value} onChange={onChange} opciones={opciones} />
+      {value && !elegida && <p className="text-xs text-amber-700 -mt-1 mb-3">No está en el listado de Configuración. Elige una opción para actualizarlo.</p>}
+      {!value && ayuda && <p className="text-xs text-slate-500 -mt-1 mb-3">{ayuda}</p>}
     </div>
   );
 }

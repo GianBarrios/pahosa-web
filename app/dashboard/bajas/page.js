@@ -4,9 +4,10 @@ import { supabase } from '../../../lib/supabase';
 import { abrirPDF } from '../../../lib/generarPdf';
 import { descargarExcel } from '../../../lib/generarExcel';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
+import { enListado, numeroDeEmpresa, numerosDeEmpresa, useCatalogos } from '../../../lib/catalogos';
 import Ico from '../../components/Ico';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, CampoLineas, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
+import { Campo, CampoLineas, CampoListado, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
 
 const ESTADOS = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Enviado a Gerencia', 'Entregadas a AF', 'De baja'];
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -388,6 +389,7 @@ export default function BajasPage() {
   const [registroEditando, setRegistroEditando] = useState(null);
 
   const [invEncontrado, setInvEncontrado] = useState(null);
+  const { empresas, nombresEmpresas, ubicaciones } = useCatalogos();
   const debounceRef = useRef(null);
   const [seleccion,    setSeleccion]    = useState(null);
   const [mesDescarga,  setMesDescarga]  = useState('');
@@ -425,12 +427,19 @@ export default function BajasPage() {
     return () => clearTimeout(debounceRef.current);
   }, [diag.codigoActivo]);
 
+  // El N° de compañía es el que está registrado con esa empresa
+  function elegirEmpresa(empresa) {
+    setDiag(d => ({ ...d, empresa }));
+    if (empresas.length) setBajas(b => ({ ...b, numCompania: numeroDeEmpresa(empresas, empresa) }));
+  }
+
   function autocompletar() {
     if (!invEncontrado) return;
+    const empresaInv = empresas.length ? enListado(nombresEmpresas, invEncontrado.empresa) : invEncontrado.empresa;
+    if (empresaInv) elegirEmpresa(empresaInv);
     setDiag(d => ({
       ...d,
       nombre:      invEncontrado.responsable_activo || d.nombre,
-      empresa:     invEncontrado.empresa            || d.empresa,
       equipo:      invEncontrado.tipo               || d.equipo,
       memoriaRam:  invEncontrado.ram                || d.memoriaRam,
       marcaModelo: [invEncontrado.marca, invEncontrado.modelo].filter(Boolean).join(' ') || d.marcaModelo,
@@ -910,9 +919,9 @@ export default function BajasPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                       <Campo label="Nombre" value={diag.nombre} onChange={v => setDiag(d => ({...d, nombre:v}))} />
                       <Campo label="Código" value={diag.codigo} onChange={v => setDiag(d => ({...d, codigo:v}))} />
-                      <Campo label="Empresa" value={diag.empresa} onChange={v => setDiag(d => ({...d, empresa:v}))} />
+                      <CampoListado label="Empresa" value={diag.empresa} onChange={elegirEmpresa} opciones={nombresEmpresas} />
                       <Campo label="Puesto" value={diag.puesto} onChange={v => setDiag(d => ({...d, puesto:v}))} />
-                      <Campo label="Área en donde labora" value={diag.area} onChange={v => setDiag(d => ({...d, area:v}))} />
+                      <CampoListado label="Área en donde labora" opciones={ubicaciones} value={diag.area} onChange={v => setDiag(d => ({...d, area:v}))} />
                     </div>
 
                     <SeccionH titulo="Descripción del equipo" />
@@ -973,7 +982,9 @@ export default function BajasPage() {
                   <>
                     <SeccionH titulo="Datos del activo" />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
-                      <Campo label="N° de Compañía" value={bajas.numCompania} onChange={v => setBajas(b => ({...b, numCompania:v}))} type="number" />
+                      <CampoListado label="N° de Compañía" value={bajas.numCompania} onChange={v => setBajas(b => ({...b, numCompania:v}))}
+                        opciones={numerosDeEmpresa(empresas, diag.empresa)} libre={!empresas.length}
+                        ayuda={diag.empresa ? 'Elige el número de la empresa' : 'Se llena al elegir la empresa en Diagnóstico'} />
                       <Campo label="Fecha de Baja" value={bajas.fechaBaja} onChange={v => setBajas(b => ({...b, fechaBaja:v}))} type="date" />
                     </div>
 
