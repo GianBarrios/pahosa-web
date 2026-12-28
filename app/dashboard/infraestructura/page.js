@@ -524,6 +524,9 @@ const FUENTE_BADGE = {
   'Impresora': 'bg-purple-50 text-purple-700 border-purple-200',
 };
 
+// "NA", "N/A", "DHCP" o un guion no son una IP; una mal escrita ("192.168.1") sí se lista, para poder corregirla
+const tieneIP = r => /\d+[.,]\d+/.test(r.ip || '');
+
 function TabIPs() {
   const [rows,     setRows]     = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -563,7 +566,7 @@ function TabIPs() {
         mac:       '—',
         ip:        r.ip,
       })),
-    ];
+    ].filter(tieneIP);
 
     // Ordenar por IP numérica
     lista.sort((a, b) => {
