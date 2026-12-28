@@ -20,7 +20,8 @@ const CAMPOS_PROVEEDOR = [
 const CAMPOS_ARTICULO = [
   { key: 'codigo', label: 'Código', ancho: 'sm:w-36', cls: 'font-mono' },
   { key: 'nombre', label: 'Nombre', cls: 'font-medium' },
-  { key: 'estado', label: 'Estado', opciones: ['Activo', 'Inactivo'], ancho: 'sm:w-32', celda: r => <Estado valor={r.estado || 'Activo'} /> },
+  { key: 'categoria', label: 'Categoría', opciones: ['Activo', 'Artículo'], elegir: true, ancho: 'sm:w-48', celda: r => r.categoria || 'Sin categoría' },
+  { key: 'estado', label: 'Estado', opciones: ['Activo', 'Inactivo'], ancho: 'sm:w-44', celda: r => <Estado valor={r.estado || 'Activo'} /> },
 ];
 
 export default function ConfiguracionPage() {
@@ -212,7 +213,7 @@ export default function ConfiguracionPage() {
             catalogo={proveedores} campos={CAMPOS_PROVEEDOR} />
         )}
         {pestana === 'articulos' && (
-          <Catalogo titulo="Artículos" detalle="Los activos se pueden elegir en Requerimientos" vacio="Sin artículos"
+          <Catalogo titulo="Artículos" detalle="En Requerimientos se eligen los que están en estado Activo" vacio="Sin artículos"
             catalogo={articulos} campos={CAMPOS_ARTICULO} />
         )}
       </div>

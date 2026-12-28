@@ -44,12 +44,13 @@ export function useCatalogo(tabla, orden) {
 }
 
 /**
- * campos: [{ key, label, opcional?, soloNumeros?, unico?, opciones?, ancho?, cls?, celda? }]
- * El campo `unico` no se puede repetir en la lista. Con `opciones` se elige de ellas; la primera es la inicial.
+ * campos: [{ key, label, opcional?, soloNumeros?, unico?, opciones?, elegir?, ancho?, cls?, celda? }]
+ * El campo `unico` no se puede repetir en la lista. Con `opciones` se elige de ellas; la primera es la inicial,
+ * salvo con `elegir`, que obliga a escoger una.
  */
 export default function Catalogo({ titulo, detalle, catalogo, campos, vacio }) {
   const { tabla, filas, error: errCarga, cargar } = catalogo;
-  const enBlanco = Object.fromEntries(campos.map(c => [c.key, c.opciones?.[0] || '']));
+  const enBlanco = Object.fromEntries(campos.map(c => [c.key, (!c.elegir && c.opciones?.[0]) || '']));
   const [form,      setForm]      = useState(enBlanco);
   const [editando,  setEditando]  = useState(null); // id
   const [guardando, setGuardando] = useState(false);
@@ -110,7 +111,9 @@ export default function Catalogo({ titulo, detalle, catalogo, campos, vacio }) {
             {campos.map(c => c.opciones ? (
               <select key={c.key} value={form[c.key]} onChange={e => setForm(f => ({ ...f, [c.key]: e.target.value }))}
                 aria-label={`${titulo}: ${c.label}`} className={`${CLS_CAMPO} ${c.ancho || ''}`}>
-                {c.opciones.map(o => <option key={o}>{o}</option>)}
+                {c.elegir && <option value="" disabled>{c.label}</option>}
+                {/* Un valor antiguo fuera de las opciones se muestra tal cual */}
+                {[...new Set([...c.opciones, form[c.key]].filter(Boolean))].map(o => <option key={o} value={o}>{c.label}: {o}</option>)}
               </select>
             ) : (
               <input key={c.key} type="text" value={form[c.key]} inputMode={c.soloNumeros ? 'numeric' : undefined}
