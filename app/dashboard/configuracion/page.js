@@ -4,31 +4,18 @@ import { IoAddOutline, IoSearchOutline } from 'react-icons/io5';
 import { supabase } from '../../../lib/supabase';
 import { AccionesFila, Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
 import { BTN_PRI } from '../../components/Ventana';
+import Catalogo, { Aviso, CLS_CAMPO, TituloSeccion, Vacio, useCatalogo } from './Catalogo';
 
-const SIN_AREA  = 'Sin área asignada';
-const CLS_CAMPO = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white text-slate-700 placeholder-slate-400 focus:border-indigo-500 focus:outline-none';
+const SIN_AREA = 'Sin área asignada';
 
-function Aviso({ children }) {
-  return <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{children}</p>;
-}
-
-function Vacio({ titulo, detalle }) {
-  return (
-    <div className="bg-white border border-slate-200 rounded-xl px-4 py-10 text-center">
-      <p className="text-sm font-medium text-slate-800">{titulo}</p>
-      <p className="text-xs text-slate-500 mt-1">{detalle}</p>
-    </div>
-  );
-}
-
-function TituloSeccion({ titulo, detalle }) {
-  return (
-    <div>
-      <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
-      <p className="text-xs text-slate-500">{detalle}</p>
-    </div>
-  );
-}
+const CAMPOS_EMPRESA = [
+  { key: 'numero', label: 'Número', soloNumeros: true, unico: true, ancho: 'sm:w-28', cls: 'font-mono' },
+  { key: 'nombre', label: 'Nombre', cls: 'font-medium' },
+];
+const CAMPOS_PROVEEDOR = [
+  { key: 'nombre',    label: 'Nombre', unico: true, cls: 'font-medium' },
+  { key: 'direccion', label: 'Dirección', opcional: true },
+];
 
 export default function ConfiguracionPage() {
   const [areas,       setAreas]       = useState([]);
@@ -43,6 +30,9 @@ export default function ConfiguracionPage() {
   const [areaElegida,    setAreaElegida]    = useState('');
   const [busqueda,       setBusqueda]       = useState('');
   const [filtroArea,     setFiltroArea]     = useState('');
+
+  const empresas    = useCatalogo('empresas', 'numero');
+  const proveedores = useCatalogo('proveedores', 'nombre');
 
   const cargar = useCallback(async () => {
     const [a, u] = await Promise.all([
@@ -133,6 +123,8 @@ export default function ConfiguracionPage() {
             { l: 'Áreas de atención', v: areas.length },
             { l: 'Ubicaciones de finca', v: ubicaciones.length },
             { l: 'Áreas sin ubicaciones', v: sinUbicaciones, tono: sinUbicaciones ? 'aviso' : 'ok' },
+            { l: 'Empresas', v: empresas.filas?.length ?? '—' },
+            { l: 'Proveedores', v: proveedores.filas?.length ?? '—' },
           ]} />
 
           <div className="grid grid-cols-1 xl:grid-cols-5 gap-x-4 gap-y-6 items-start pt-1">
@@ -191,6 +183,13 @@ export default function ConfiguracionPage() {
           </div>
         </>
       )}
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-4 gap-y-6 items-start pt-3">
+        <Catalogo titulo="Empresas" detalle="Número y nombre de cada empresa" vacio="Sin empresas"
+          catalogo={empresas} campos={CAMPOS_EMPRESA} />
+        <Catalogo titulo="Proveedores" detalle="Nombre y dirección de cada proveedor" vacio="Sin proveedores"
+          catalogo={proveedores} campos={CAMPOS_PROVEEDOR} />
+      </div>
     </div>
   );
 }
