@@ -7,6 +7,8 @@ import { cantidadDe, esArticulo } from '../../lib/requerimientos';
 import Ico from '../components/Ico';
 import { Encabezado, Estado, Metricas, Tabla } from '../components/Consola';
 import { Grafica, Leyenda } from '../components/Graficas';
+import { PanelFormatos, PanelPorAtender, resumirFormatos, useFormatos } from './Formatos';
+import { ContenidoFila, FILA_LISTA, Panel } from './Piezas';
 
 /* ─────────────────────────────────────────────
    CONSTANTES
@@ -445,25 +447,10 @@ function contarPorMes(items, meses) {
    PIEZAS DEL PANEL
 ───────────────────────────────────────────── */
 // Orden fijo y validado para daltonismo; cada serie conserva su color con cualquier filtro
-const SERIE = { azul: '#2a78d6', naranja: '#eb6834', verde: '#1baf7a', amarillo: '#eda100' };
+const SERIE = { azul: '#2a78d6', naranja: '#eb6834', verde: '#1baf7a', amarillo: '#eda100', violeta: '#6a4ce2' };
 
 function duracion(t) {
   return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t / 60)}h${t % 60 ? ` ${t % 60}m` : ''}`;
-}
-
-function Panel({ titulo, detalle, derecha, children }) {
-  return (
-    <section className="bg-white border border-slate-200 rounded-2xl min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 border-b border-slate-200">
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
-          {detalle && <p className="text-xs text-slate-500">{detalle}</p>}
-        </div>
-        {derecha}
-      </div>
-      <div className="p-3">{children}</div>
-    </section>
-  );
 }
 
 /* Lista de la columna derecha. cuentas: [{ n, texto, tono }] */
@@ -480,21 +467,6 @@ function ListaPendientes({ titulo, cuentas, cargando, vacio, children }) {
         {cargando ? <p className="px-3 py-3 text-xs text-slate-500">Cargando...</p> : children?.length ? children : <p className="px-3 py-3 text-xs text-slate-500">{vacio}</p>}
       </div>
     </section>
-  );
-}
-const FILA_LISTA = 'block w-full text-left px-3 py-2 hover:bg-indigo-50';
-function ContenidoFila({ titulo, dato, detalle, aviso }) {
-  return (
-    <>
-      <span className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-slate-900 truncate">{titulo}</span>
-        {dato && <span className="font-mono text-[11px] text-slate-500 shrink-0">{dato}</span>}
-      </span>
-      <span className="flex items-baseline justify-between gap-2 text-xs text-slate-500">
-        <span className="truncate">{detalle}</span>
-        {aviso && <span className="text-red-700 shrink-0">{aviso}</span>}
-      </span>
-    </>
   );
 }
 
@@ -1264,11 +1236,14 @@ export default function DashboardPage() {
   const [invAC,             setInvAC]             = useState([]);
   const [invAntenas,        setInvAntenas]        = useState([]);
   const [invImpresoras,     setInvImpresoras]     = useState([]);
+  const [invUps,            setInvUps]            = useState([]);
   const [perfiles,          setPerfiles]          = useState([]);
   const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
   const [incidenciasRed,    setIncidenciasRed]    = useState([]);
   const [mantenimientos,    setMantenimientos]    = useState([]);
   const [nombreUsuario,     setNombreUsuario]     = useState('');
+  const [miPerfil,          setMiPerfil]          = useState(null);
+  const formatos = useFormatos();
   const [cargando,          setCargando]          = useState(true);
 
   // Filtro de fecha: tipo puede ser 'todo','hoy','semana','mes','anio','dia'
@@ -1284,6 +1259,7 @@ export default function DashboardPage() {
         { data: ac },
         { data: ant },
         { data: impr },
+        { data: upsData },
         { data: profs },
         { data: incEnerg },
         { data: incRed },
@@ -1296,7 +1272,8 @@ export default function DashboardPage() {
         supabase.from('inventario_ac').select('id, created_at'),
         supabase.from('inventario_antenas').select('id, created_at'),
         supabase.from('impresoras').select('id, created_at'),
-        supabase.from('profiles').select('id, nombre, rol'),
+        supabase.from('ups').select('id, created_at'),
+        supabase.from('profiles').select('id, nombre, rol, modulos_permitidos, areas_permitidas'),
         supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
         supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
         supabase.from('mantenimientos').select('id, tipo, fecha, equipo, gramos_refrigerante, finca').eq('tipo', 'Aires'),
@@ -1308,6 +1285,7 @@ export default function DashboardPage() {
       setInvAC(ac               || []);
       setInvAntenas(ant         || []);
       setInvImpresoras(impr     || []);
+      setInvUps(upsData         || []);
       setPerfiles(profs         || []);
       setIncidenciasEnerg(incEnerg || []);
       setIncidenciasRed(incRed  || []);
@@ -1315,6 +1293,7 @@ export default function DashboardPage() {
       if (session) {
         const userId = session.user.id;
         const perfil = (profs||[]).find(p=>p.id===userId);
+        setMiPerfil(perfil || null);
         setNombreUsuario(perfil?.nombre || session.user.email?.split('@')[0] || 'Usuario');
       }
       setCargando(false);
@@ -1354,6 +1333,7 @@ export default function DashboardPage() {
   const invACF              = useMemo(() => filtrarItems(invAC,             filtro),                   [invAC,             filtro]);
   const invAntenasF         = useMemo(() => filtrarItems(invAntenas,        filtro),                   [invAntenas,        filtro]);
   const invImpF             = useMemo(() => filtrarItems(invImpresoras,     filtro),                   [invImpresoras,     filtro]);
+  const invUpsF             = useMemo(() => filtrarItems(invUps,            filtro),                   [invUps,            filtro]);
   const incEnergF           = useMemo(() => filtrarItems(incidenciasEnerg,  filtro, 'fecha'),          [incidenciasEnerg,  filtro]);
   const incRedF             = useMemo(() => filtrarItems(incidenciasRed,    filtro, 'fecha_inicio'),   [incidenciasRed,    filtro]);
   const mantenimientosF     = useMemo(() => filtrarItems(mantenimientos,    filtro, 'fecha'),          [mantenimientos,    filtro]);
@@ -1387,7 +1367,7 @@ export default function DashboardPage() {
   const procesadas      = registrosFiltrados.filter(r=>r.estado==='Procesado').length;
   const pendientes      = registrosFiltrados.filter(r=>!r.estado||r.estado==='Pendiente de firmar').length;
   const pctProcesadas   = totalBajas > 0 ? Math.round((procesadas/totalBajas)*100) : 0;
-  const totalInventario = invComputoF.length + invACF.length + invAntenasF.length + invImpF.length;
+  const totalInventario = invComputoF.length + invACF.length + invAntenasF.length + invImpF.length + invUpsF.length;
 
   const conteoEstados = registrosFiltrados.reduce((acc, r) => {
     const e = r.estado || 'Pendiente de firmar';
@@ -1406,14 +1386,22 @@ export default function DashboardPage() {
     { label:'Aire A/C',   color: SERIE.naranja, total: invACF.length, data: contarPorMes(invACF,      mesesGraf) },
     { label:'Antenas',    color: SERIE.verde,   total: invAntenasF.length, data: contarPorMes(invAntenasF, mesesGraf) },
     { label:'Impresoras', color: SERIE.amarillo, total: invImpF.length, data: contarPorMes(invImpF,     mesesGraf) },
+    { label:'UPS',        color: SERIE.violeta, total: invUpsF.length, data: contarPorMes(invUpsF,     mesesGraf) },
   ];
 
-  // Barras: inventario total, bajas y entregas por mes (datos filtrados)
-  const invNuevoF = [...invComputoF, ...invACF, ...invAntenasF, ...invImpF];
+  // Todos los formatos: registrados en el período y pendientes de cualquier fecha
+  const resumen    = resumirFormatos({ ...formatos, registros, entregas }, miPerfil);
+  const porAtender = resumen.reduce((s, f) => s + f.pendientes.length, 0);
+  const urgentes   = resumen.some(f => f.pendientes.some(p => p.tono === 'mal'));
+  const otrosF     = filtrarItems(resumen.filter(f => f.otro).flatMap(f => f.filas || []), filtro);
+
+  // Barras: inventario total, bajas, entregas y otros formatos por mes (datos filtrados)
+  const invNuevoF = [...invComputoF, ...invACF, ...invAntenasF, ...invImpF, ...invUpsF];
   const seriesBarras = [
     { label:'Inventario', color: SERIE.azul,    total: totalInventario, data: contarPorMes(invNuevoF,           mesesGraf) },
     { label:'Bajas',      color: SERIE.naranja, total: totalBajas, data: contarPorMes(registrosFiltrados,  mesesGraf) },
     { label:'Entregas',   color: SERIE.verde,   total: entregasFiltradas.length, data: contarPorMes(entregasFiltradas,   mesesGraf) },
+    { label:'Otros formatos', color: SERIE.amarillo, total: otrosF.length, data: contarPorMes(otrosF, mesesGraf) },
   ];
 
   const periodo = etiquetaFiltro(filtro);
@@ -1476,6 +1464,8 @@ export default function DashboardPage() {
           { l: 'Inventario',      v: totalInventario,          nota: 'equipos' },
           { l: 'Bajas',           v: totalBajas,               nota: 'registros' },
           { l: 'Entregas',        v: entregasFiltradas.length, nota: 'equipos' },
+          { l: 'Otros',           v: otrosF.length,            nota: 'formatos' },
+          { l: 'Por atender',     v: porAtender, nota: 'en total', tono: urgentes ? 'mal' : porAtender ? 'aviso' : 'ok' },
           { l: 'Cortes',          v: incEnergF.length,         nota: 'de energía' },
           { l: 'Sin energía',     v: duracion(suma('minutos_corte_energia')), nota: 'acumulado' },
           { l: 'Sin red',         v: duracion(suma('minutos_corte_red')),     nota: 'acumulado' },
@@ -1489,13 +1479,19 @@ export default function DashboardPage() {
           <ProyectosSidebar />
         </div>
 
+        {/* 2c. FORMATOS Y PENDIENTES */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3 items-start">
+          <PanelFormatos resumen={resumen} enPeriodo={filas => filtrarItems(filas, filtro)} periodo={periodo} />
+          <PanelPorAtender resumen={resumen} />
+        </div>
+
         {/* 3-4. GRÁFICAS LADO A LADO */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <Panel titulo="Inventario por categoría" detalle={`Equipos nuevos por mes, ${periodo}`} derecha={<Leyenda items={seriesLineas} />}>
             <Grafica tipo="lineas" series={seriesLineas} grupos={mesesGraf} descripcion="Equipos nuevos por mes y categoría" />
           </Panel>
           <Panel titulo="Actividad mensual" detalle={`Registros por mes, ${periodo}`} derecha={<Leyenda items={seriesBarras} />}>
-            <Grafica tipo="columnas" series={seriesBarras} grupos={mesesGraf} descripcion="Inventario, bajas y entregas por mes" />
+            <Grafica tipo="columnas" series={seriesBarras} grupos={mesesGraf} descripcion="Inventario, bajas, entregas y otros formatos por mes" />
           </Panel>
         </div>
 
