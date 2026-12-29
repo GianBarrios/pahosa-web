@@ -5,6 +5,8 @@ import Ico from '../../components/Ico';
 import { AccionesFila, Tabla } from '../../components/Consola';
 import { CampoListado } from '../../components/Formulario';
 import { destinoDeProveedor, useProveedores } from '../../../lib/catalogos';
+import { BTN_SEC } from '../../components/Ventana';
+import Resumen from './Resumen';
 
 const ACCENT = '#1c5fb0';
 const MAX_EQUIPOS = 15; // la plantilla solo tiene espacio para 15 filas (24-38)
@@ -515,6 +517,8 @@ export default function ReciclajePage() {
   const [busqueda,  setBusqueda]  = useState('');
   const [modal,     setModal]     = useState(false);
   const [seleccion, setSeleccion] = useState(null);
+  const [marcadas,  setMarcadas]  = useState([]); // actas elegidas para el resumen
+  const [resumen,   setResumen]   = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -534,10 +538,21 @@ export default function ReciclajePage() {
   const filtrados = lista.filter(r => {
     const q = busqueda.toLowerCase();
     return !q || [
-      r.destinatario_empresa, r.destinatario_nombre, (r.motivos || []).join(' '), String(r.numero || ''),
+      r.destinatario_empresa, r.destinatario_nombre, (r.motivos || []).join(' '), String(r.numero || ''), r.fecha,
       ...(r.equipos || []).map(eq => eq.descripcion),
     ].some(v => (v || '').toLowerCase().includes(q));
   });
+
+  const elegidas = lista.filter(r => marcadas.includes(r.id));
+  const todasMarcadas = filtrados.length > 0 && filtrados.every(r => marcadas.includes(r.id));
+  const marcar = id => setMarcadas(l => (l.includes(id) ? l.filter(x => x !== id) : [...l, id]));
+  const columnas = [
+    { t: 'Elegir', v: r => (marcadas.includes(r.id) ? 1 : 0), c: r => (
+      <input type="checkbox" checked={marcadas.includes(r.id)} onChange={() => marcar(r.id)}
+        aria-label={`Elegir el acta ${r.numero || ''}`} className="w-4 h-4 align-middle accent-indigo-600 cursor-pointer" />
+    ) },
+    ...COLS_ACTAS,
+  ];
 
   return (
     <div className="p-4 sm:p-5 space-y-3 bg-slate-50 min-h-full">
@@ -546,6 +561,10 @@ export default function ReciclajePage() {
           <h1 className="titulo-pagina">Envío Desechos Informáticos</h1>
           <p className="detalle-pagina">Actas de envío de desechos informáticos a reciclaje</p>
         </div>
+        <div className="flex items-center gap-2">
+        <button type="button" onClick={() => setResumen(true)} disabled={!elegidas.length && !filtrados.length} className={BTN_SEC}>
+          {elegidas.length ? `Resumen (${elegidas.length})` : 'Resumen'}
+        </button>
         <button onClick={() => { setSeleccion(null); setModal(true); }}
           className="flex items-center gap-2 text-white text-sm font-bold rounded-xl px-3 py-1.5 shadow-sm"
           style={{ background: ACCENT }}>
@@ -554,6 +573,7 @@ export default function ReciclajePage() {
           </svg>
           Nueva Acta
         </button>
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -561,7 +581,7 @@ export default function ReciclajePage() {
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/>
           </svg>
-          <input type="text" placeholder="Buscar por empresa, destinatario, equipo..."
+          <input type="text" placeholder="Buscar por empresa, destinatario, equipo o fecha (2026-12)..."
             value={busqueda} onChange={e => setBusqueda(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none" />
         </div>
@@ -573,7 +593,13 @@ export default function ReciclajePage() {
         )}
       </div>
 
-      <p className="text-xs text-slate-500 font-medium px-1">{filtrados.length} acta(s)</p>
+      <div className="flex items-center gap-3 flex-wrap text-xs text-slate-500 font-medium px-1">
+        <span>{filtrados.length} acta(s){elegidas.length > 0 && `, ${elegidas.length} elegida(s)`}</span>
+        {filtrados.length > 0 && !todasMarcadas && (
+          <button type="button" onClick={() => setMarcadas(l => [...new Set([...l, ...filtrados.map(r => r.id)])])} className="text-indigo-600 hover:underline">Elegir todas</button>
+        )}
+        {elegidas.length > 0 && <button type="button" onClick={() => setMarcadas([])} className="text-indigo-600 hover:underline">Quitar selección</button>}
+      </div>
 
       {cargando ? <Spinner /> : filtrados.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm py-12 text-center">
@@ -582,10 +608,12 @@ export default function ReciclajePage() {
           <p className="text-slate-400 text-xs mt-1">{busqueda ? 'Prueba con otra búsqueda' : 'Registra el primer envío'}</p>
         </div>
       ) : (
-        <Tabla cols={COLS_ACTAS} filas={filtrados} acciones={r => (
+        <Tabla cols={columnas} filas={filtrados} acciones={r => (
           <AccionesFila onDescargar={() => descargarExcel(r)} onEditar={() => { setSeleccion(r); setModal(true); }} onEliminar={() => eliminar(r.id)} />
         )} />
       )}
+
+      {resumen && <Resumen actas={elegidas.length ? elegidas : filtrados} onCerrar={() => setResumen(false)} />}
 
       <ModalReciclaje visible={modal} onClose={() => setModal(false)}
         registro={seleccion} onGuardado={() => { setModal(false); cargar(); }} />
