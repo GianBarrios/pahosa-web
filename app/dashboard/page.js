@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import { filtrarPorArea } from '../../lib/acceso';
@@ -51,11 +52,11 @@ function duracion(t) {
 /* Lista de casos abiertos. cuentas: [{ n, texto, tono }] */
 function ListaPendientes({ titulo, cuentas, cargando, vacio, children }) {
   return (
-    <section className="h-52 min-w-0 bg-white border border-slate-200 rounded-2xl flex flex-col overflow-hidden">
+    <section className="max-h-52 xl:max-h-none xl:flex-1 xl:min-h-0 min-w-0 bg-white border border-slate-200 xl:border-0 xl:border-b rounded-2xl xl:rounded-none flex flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-3 h-9 shrink-0 bg-slate-50 border-b border-slate-200">
         <h3 className="text-xs font-semibold text-slate-900">{titulo}</h3>
         <span className="flex gap-3 text-xs">
-          {cuentas.map(c => <Estado key={c.texto} tono={c.tono} texto={`${c.n} ${c.texto}`} />)}
+          {cuentas.map(c => <Estado key={c.texto} tono={c.tono} texto={`${c.n} ${c.n === 1 ? c.texto.slice(0, -1) : c.texto}`} />)}
         </span>
       </div>
       <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
@@ -467,10 +468,12 @@ function RequerimientosSidebar() {
         })}
       </ListaPendientes>
 
-      {seleccionado && (
+      {/* Fuera de la columna: dentro quedaría debajo de la barra superior */}
+      {seleccionado && createPortal(
         <PanelDetalleReq req={seleccionado}
           onClose={() => setSeleccionado(null)}
-          onCerrado={() => { setSeleccionado(null); cargar(); }} />
+          onCerrado={() => { setSeleccionado(null); cargar(); }} />,
+        document.body,
       )}
     </>
   );
@@ -503,10 +506,12 @@ function CaidasRedSidebar() {
         ))}
       </ListaPendientes>
 
-      {casoSeleccion && (
+      {/* Fuera de la columna: dentro quedaría debajo de la barra superior */}
+      {casoSeleccion && createPortal(
         <PanelCasoRed caso={casoSeleccion}
           onClose={() => setCasoSeleccion(null)}
-          onCerrado={() => { setCasoSeleccion(null); cargar(); }} />
+          onCerrado={() => { setCasoSeleccion(null); cargar(); }} />,
+        document.body,
       )}
     </>
   );
@@ -696,10 +701,12 @@ function IncidenciasACSidebar() {
         ))}
       </ListaPendientes>
 
-      {casoSeleccion && (
+      {/* Fuera de la columna: dentro quedaría debajo de la barra superior */}
+      {casoSeleccion && createPortal(
         <PanelCasoAC caso={casoSeleccion}
           onClose={() => setCasoSeleccion(null)}
-          onCerrado={() => { setCasoSeleccion(null); cargar(); }} />
+          onCerrado={() => { setCasoSeleccion(null); cargar(); }} />,
+        document.body,
       )}
     </>
   );
@@ -879,7 +886,9 @@ export default function DashboardPage() {
   const abiertas = datos.red.filter(r => r.estado === 'abierto').length;
 
   return (
-    <div className="bg-slate-50 p-4 sm:p-5 space-y-3">
+    <div className="flex flex-col xl:flex-row bg-slate-50">
+    {/* Las columnas dependen del ancho que queda entre el menú y los casos abiertos, no del de la pantalla */}
+    <div className="@container flex-1 min-w-0 p-4 sm:p-5 space-y-3">
       <Encabezado titulo="Panel de control" detalle={`Bienvenido, ${nombre}. Período: ${periodo}`}>
         {elegido && <Link href={`/dashboard/${elegido.href}`} className="text-xs text-indigo-600 hover:underline">Abrir {elegido.label}</Link>}
       </Encabezado>
@@ -888,7 +897,7 @@ export default function DashboardPage() {
       {fallos.length > 0 && <p role="alert" className="text-xs text-red-700">No se pudo leer: {fallos.join(', ')}. Recarga la página para intentarlo de nuevo.</p>}
 
       {/* INDICADORES */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 @2xl:grid-cols-3 @min-[64rem]:grid-cols-6 gap-3">
         <Indicador titulo="Registros" valor={miles(v.visibles.length)} n={v.visibles.length} nota={elegido?.label || 'Todos los formatos'} previo={v.previas && previo(v.previas.length)} />
         <Indicador titulo="Por atender" valor={miles(v.pendientes.length)} nota={`${urgentes} urgente${urgentes === 1 ? '' : 's'}`} pie="De todas las fechas"
           tono={urgentes ? 'mal' : v.pendientes.length ? 'aviso' : 'ok'} />
@@ -901,8 +910,8 @@ export default function DashboardPage() {
       </div>
 
       {/* ACTIVIDAD Y ESTADO */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-        <Panel className="xl:col-span-2" titulo="Actividad" detalle={`Registros por ${POR[v.actividad.por]}, ${periodo}`} derecha={<Leyenda items={v.series} />}>
+      <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-3">
+        <Panel className="@2xl:col-span-2" titulo="Actividad" detalle={`Registros por ${POR[v.actividad.por]}, ${periodo}`} derecha={<Leyenda items={v.series} />}>
           {v.series.length === 0 ? <Vacio>Sin registros con estos filtros</Vacio>
             : <Grafica tipo="apiladas" alto={270} series={v.series} grupos={v.actividad.grupos} descripcion={`Registros por ${POR[v.actividad.por]} y tipo`} />}
         </Panel>
@@ -918,7 +927,7 @@ export default function DashboardPage() {
       </div>
 
       {/* DESGLOSES: cada barra filtra todo el tablero */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 @2xl:grid-cols-2 @min-[64rem]:grid-cols-3 gap-3">
         <Panel titulo="Registros por formato" detalle="Elige una barra para filtrar">
           <Barras elegido={filtros.formato} onElegir={elegir('formato')}
             items={v.porFormato.map(f => { const p = f.filas.filter(r => r.pendiente).length; return { ...f, aviso: p > 0 && `${p} por atender` }; })} />
@@ -926,30 +935,20 @@ export default function DashboardPage() {
         <Panel titulo="Registros por técnico" detalle="Elige una barra para filtrar">
           <Barras elegido={filtros.tecnico} onElegir={elegir('tecnico')} items={v.porTecnico} />
         </Panel>
-        <PanelPorAtender filas={v.pendientes} className="lg:col-span-2 xl:col-span-1" />
+        <PanelPorAtender filas={v.pendientes} className="@2xl:col-span-2 @min-[64rem]:col-span-1" />
       </div>
-
-      {/* SEGUIMIENTO */}
-      <Seccion titulo="Casos abiertos" detalle="Situación actual, sin filtros">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-          <ProyectosSidebar />
-          <RequerimientosSidebar />
-          <IncidenciasACSidebar />
-          <CaidasRedSidebar />
-        </div>
-      </Seccion>
 
       {/* INVENTARIO E INFRAESTRUCTURA */}
       <Seccion titulo="Inventario e infraestructura" detalle="Sigue el período; los filtros de formato y técnico no se aplican aquí">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-          <Panel className="xl:col-span-2" titulo="Equipos nuevos por categoría" detalle={`Por ${POR[v.altas.por]}, ${periodo}`} derecha={<Leyenda items={v.lineas} />}>
+        <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-3">
+          <Panel className="@2xl:col-span-2" titulo="Equipos nuevos por categoría" detalle={`Por ${POR[v.altas.por]}, ${periodo}`} derecha={<Leyenda items={v.lineas} />}>
             <Grafica tipo="lineas" alto={240} series={v.lineas} grupos={v.altas.grupos} descripcion={`Equipos nuevos por ${POR[v.altas.por]} y categoría`} />
           </Panel>
           <Panel titulo="Inventario por estado" detalle="Todo el inventario actual, sin antenas">
             <Barras items={v.porEstado} visibles={6} vacio="Sin equipos" />
           </Panel>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+        <div className="grid grid-cols-1 @4xl:grid-cols-2 gap-3 items-start">
           <Panel titulo="Cortes de energía y red" detalle={`Últimos 10 cortes en minutos, ${periodo}`}
             derecha={<Leyenda items={[
               { label: 'Energía', color: SERIE.naranja, total: duracion(energia) },
@@ -962,6 +961,16 @@ export default function DashboardPage() {
           </Panel>
         </div>
       </Seccion>
+
+    </div>
+
+      {/* CASOS ABIERTOS: columna derecha en pantallas grandes, al final en las demás */}
+      <aside aria-label="Casos abiertos" className="px-4 pb-4 sm:px-5 sm:pb-5 xl:p-0 grid grid-cols-1 gap-3 md:grid-cols-2 xl:gap-0 xl:flex xl:flex-col xl:w-72 xl:shrink-0 xl:sticky xl:top-12 xl:h-[calc(100vh-3rem)] xl:border-l border-slate-200 xl:bg-white">
+        <ProyectosSidebar />
+        <RequerimientosSidebar />
+        <IncidenciasACSidebar />
+        <CaidasRedSidebar />
+      </aside>
 
       <ModalDetalleGramos visible={modalGramos} onClose={() => setModalGramos(false)} total={gramos} etiqueta={periodo}
         detalle={v.aires.filter(m => m.gramos_refrigerante > 0).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))} />
