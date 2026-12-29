@@ -1,8 +1,8 @@
 'use client';
-// Gráficas SVG del dashboard: líneas, columnas agrupadas y detalle al pasar el cursor.
+// Gráficas SVG del dashboard: líneas, columnas agrupadas o apiladas y detalle al pasar el cursor.
 import { useEffect, useRef, useState } from 'react';
 
-const ALTO = 190;
+const ALTO_BASE = 190;
 const MARGEN = { arriba: 10, derecha: 12, abajo: 24, izquierda: 32 };
 
 /* Ancho real del contenedor: el texto conserva su tamaño en cualquier pantalla */
@@ -27,14 +27,14 @@ function escala(max) {
 }
 
 /* series: [{ label, color, data: [n por grupo] }]; grupos: [{ key, label, titulo? }] */
-export function Grafica({ tipo, series, grupos, formato = v => v, descripcion }) {
+export function Grafica({ tipo, series, grupos, formato = v => v, alto: ALTO = ALTO_BASE, descripcion }) {
   const [ref, W] = useAncho();
   const [activo, setActivo] = useState(null);
 
   const pw = Math.max(W - MARGEN.izquierda - MARGEN.derecha, 0);
   const ph = ALTO - MARGEN.arriba - MARGEN.abajo;
   const n  = grupos.length;
-  const { tope, marcas } = escala(Math.max(...series.flatMap(s => s.data), 0));
+  const { tope, marcas } = escala(Math.max(...(tipo === 'apiladas' ? grupos.map((_, i) => series.reduce((t, s) => t + (s.data[i] || 0), 0)) : series.flatMap(s => s.data)), 0));
   const gw = pw / Math.max(n, 1);
   const x  = i => MARGEN.izquierda + gw * (i + 0.5);
   const y  = v => MARGEN.arriba + ph - (v / tope) * ph;
@@ -45,6 +45,16 @@ export function Grafica({ tipo, series, grupos, formato = v => v, descripcion })
   const columna = (px, v) => {
     const h = y(0) - y(v), r = Math.min(3, h, bw / 2);
     return `M${px},${y(0)} v${-(h - r)} q0,${-r} ${r},${-r} h${bw - 2 * r} q${r},0 ${r},${r} v${h - r} z`;
+  };
+  // Apiladas: 2 px entre tramos y solo el de arriba redondeado
+  const ba = Math.max(3, Math.min(24, gw * 0.65));
+  const pila = i => {
+    let base = 0;
+    const tramos = series.filter(s => s.data[i] > 0);
+    return tramos.map((s, k) => {
+      const y1 = y(base) - (k ? 2 : 0), y2 = y(base += s.data[i]), h = Math.max(y1 - y2, 1), r = k === tramos.length - 1 ? Math.min(3, h, ba / 2) : 0;
+      return <path key={s.label} fill={s.color} d={`M${x(i) - ba / 2},${y1} v${-(h - r)} q0,${-r} ${r},${-r} h${ba - 2 * r} q${r},0 ${r},${r} v${h - r} z`} />;
+    });
   };
   const cada = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / (Math.max(...grupos.map(g => g.label.length)) * 7 + 10))))); // etiquetas que caben
 
@@ -74,6 +84,7 @@ export function Grafica({ tipo, series, grupos, formato = v => v, descripcion })
                   ))}
                 </g>
               ))
+            : tipo === 'apiladas' ? grupos.map((g, i) => <g key={g.key}>{pila(i)}</g>)
             : series.map((s, si) => s.data.map((v, i) => v > 0 && <path key={`${si}-${i}`} d={columna(bx(i, si), v)} fill={s.color} />))}
 
           {grupos.map((g, i) => (
@@ -91,6 +102,9 @@ export function Grafica({ tipo, series, grupos, formato = v => v, descripcion })
               <span className="ml-auto font-mono text-slate-900">{formato(s.data[activo] || 0)}</span>
             </p>
           ))}
+          {tipo === 'apiladas' && series.length > 1 && (
+            <p className="flex mt-1 pt-1 border-t border-slate-200 text-slate-600">Total<span className="ml-auto font-mono text-slate-900">{formato(series.reduce((t, s) => t + (s.data[activo] || 0), 0))}</span></p>
+          )}
         </div>
       )}
     </div>

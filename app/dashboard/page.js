@@ -5,58 +5,17 @@ import { supabase } from '../../lib/supabase';
 import { filtrarPorArea } from '../../lib/acceso';
 import { cantidadDe, esArticulo } from '../../lib/requerimientos';
 import Ico from '../components/Ico';
-import { Encabezado, Estado, Metricas, Tabla } from '../components/Consola';
+import { Encabezado, Estado, Tabla } from '../components/Consola';
 import { Grafica, Leyenda } from '../components/Graficas';
-import { PanelFormatos, PanelPorAtender, resumirFormatos, useFormatos } from './Formatos';
-import { ContenidoFila, FILA_LISTA, Panel } from './Piezas';
-
-/* ─────────────────────────────────────────────
-   CONSTANTES
-───────────────────────────────────────────── */
-const ESTADO_COLOR = {
-  'Pendiente de firmar': '#f59e0b',
-  'Firmado':             '#3b82f6',
-  'Firmadas':            '#3b82f6',
-  'Enviado a Gerencia':  '#6366f1',
-  'Entregadas a AF':     '#8b5cf6',
-  'De baja':             '#94a3b8',
-  'Procesado':           '#10b981',
-};
-const ESTADO_BG = {
-  'Pendiente de firmar': 'bg-amber-100 text-amber-800 border-amber-200',
-  'Firmado':             'bg-blue-100 text-blue-800 border-blue-200',
-  'Firmadas':            'bg-blue-100 text-blue-800 border-blue-200',
-  'Enviado a Gerencia':  'bg-indigo-100 text-indigo-800 border-indigo-200',
-  'Entregadas a AF':     'bg-purple-100 text-purple-800 border-purple-200',
-  'De baja':             'bg-slate-100 text-slate-700 border-slate-200',
-  'Procesado':           'bg-emerald-100 text-emerald-800 border-emerald-200',
-};
-const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
-                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const DIAS_SEMANA = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
-const BARRAS_CONFIG = [
-  { label: 'Pendiente de firmar', color: '#f59e0b' },
-  { label: 'Firmado',             color: '#3b82f6' },
-  { label: 'Enviado a Gerencia',  color: '#6366f1' },
-  { label: 'Entregadas a AF',     color: '#8b5cf6' },
-  { label: 'De baja',             color: '#94a3b8' },
-  { label: 'Procesado',           color: '#10b981' },
-];
-const AVATAR_COLORS = [
-  'bg-emerald-500','bg-teal-500','bg-indigo-600',
-  'bg-sky-600','bg-indigo-500','bg-indigo-500',
-  'bg-rose-500','bg-amber-500',
-];
+import { agrupar, enRango, etiquetaPeriodo, rangoDe } from '../../lib/periodo';
+import { traerTodo } from '../../lib/traerTodo';
+import { BarraFiltros, SIN_FILTROS } from './Filtros';
+import { GRUPOS, PanelPorAtender, prepararFormatos, useFormatos } from './Formatos';
+import { Barras, ContenidoFila, Dona, FILA_LISTA, Indicador, Panel, Seccion, Vacio } from './Piezas';
 
 /* ─────────────────────────────────────────────
    HELPERS
 ───────────────────────────────────────────── */
-function iniciales(n) {
-  return (n||'U').split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase();
-}
-function avatarColor(n) {
-  return AVATAR_COLORS[(n||'U').charCodeAt(0) % AVATAR_COLORS.length];
-}
 
 /* "HH:MM" 24h  →  "08:30 AM" / "02:15 PM" */
 function fmt12h(str) {
@@ -78,370 +37,6 @@ function fmtFechaCorte(str) {
   });
 }
 
-function rangoDesde(tipo) {
-  const hoy = new Date();
-  hoy.setHours(0,0,0,0);
-  if (tipo === 'hoy')   return hoy;
-  if (tipo === 'semana') {
-    const d = new Date(hoy);
-    d.setDate(hoy.getDate() - ((hoy.getDay()+6)%7));
-    return d;
-  }
-  if (tipo === 'mes') return new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-  if (tipo === 'anio') return new Date(hoy.getFullYear(), 0, 1);
-  return null; // 'todo'
-}
-
-/* Filtra cualquier array según el filtro activo.
-   campo: nombre del campo de fecha ('created_at', 'fecha', 'fecha_inicio', etc.) */
-function filtrarItems(items, filtro, campo = 'created_at') {
-  if (!items?.length || filtro.tipo === 'todo') return items || [];
-  function getDate(item) {
-    const v = item[campo];
-    if (!v) return null;
-    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(v + 'T00:00:00');
-    return new Date(v);
-  }
-  if (filtro.tipo === 'dia') {
-    const d = filtro.dia;
-    const fin = new Date(d); fin.setDate(fin.getDate() + 1);
-    return items.filter(r => { const t = getDate(r); return t && t >= d && t < fin; });
-  }
-  if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
-    const desde = new Date(filtro.desde + 'T00:00:00');
-    const hasta = new Date(filtro.hasta + 'T23:59:59');
-    return items.filter(r => { const t = getDate(r); return t && t >= desde && t <= hasta; });
-  }
-  const desde = rangoDesde(filtro.tipo);
-  if (!desde) return items;
-  return items.filter(r => { const t = getDate(r); return t && t >= desde; });
-}
-
-function fmtFiltroFecha(iso) {
-  if (!iso) return '';
-  const d = new Date(iso + 'T00:00:00');
-  return `${d.getDate()} ${MESES_ES[d.getMonth()].slice(0,3)} ${d.getFullYear()}`;
-}
-
-function etiquetaFiltro(filtro) {
-  if (filtro.tipo === 'hoy')   return 'Hoy';
-  if (filtro.tipo === 'semana') return 'Esta semana';
-  if (filtro.tipo === 'mes')   return `${MESES_ES[new Date().getMonth()]} ${new Date().getFullYear()}`;
-  if (filtro.tipo === 'anio')  return `Año ${new Date().getFullYear()}`;
-  if (filtro.tipo === 'dia') {
-    const d = filtro.dia;
-    return `${d.getDate()} ${MESES_ES[d.getMonth()]} ${d.getFullYear()}`;
-  }
-  if (filtro.tipo === 'rango') {
-    const desde = filtro.desde ? fmtFiltroFecha(filtro.desde) : '?';
-    const hasta = filtro.hasta ? fmtFiltroFecha(filtro.hasta) : '?';
-    return `${desde} — ${hasta}`;
-  }
-  return 'Todo el historial';
-}
-
-/* ─────────────────────────────────────────────
-   DONUT PROGRESS
-───────────────────────────────────────────── */
-function DonutProgress({ percent, color='#1c5fb0' }) {
-  const r = 54, circ = 2*Math.PI*r;
-  const offset = circ - (Math.min(percent,100)/100)*circ;
-  return (
-    <div className="relative w-32 h-32">
-      <svg className="w-full h-full -rotate-90" viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#e2e8f0" strokeWidth="16"/>
-        <circle cx="70" cy="70" r={r} fill="none" stroke={color} strokeWidth="16"
-          strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"/>
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-black text-slate-800">{percent}%</span>
-        <span className="text-[11px] text-slate-500 font-medium">procesadas</span>
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   BADGE ESTADO
-───────────────────────────────────────────── */
-function BadgeEstado({ estado }) {
-  const cls = ESTADO_BG[estado] || 'bg-slate-100 text-slate-700 border-slate-200';
-  return (
-    <span className={`inline-flex items-center text-[11px] font-semibold rounded px-2 py-0.5 border ${cls}`}>
-      {estado || 'Pendiente de firmar'}
-    </span>
-  );
-}
-
-
-/* ─────────────────────────────────────────────
-   BARRA PROGRESO
-───────────────────────────────────────────── */
-function BarraProgreso({ label, valor, max, color }) {
-  const pct = max > 0 ? Math.round((valor/max)*100) : 0;
-  return (
-    <div className="mb-3">
-      <div className="flex justify-between text-xs mb-1">
-        <span className="font-medium text-slate-700">{label}</span>
-        <span className="text-slate-400">{valor} ({pct}%)</span>
-      </div>
-      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-700"
-          style={{ width:`${pct}%`, background:color }} />
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   CARD TECNICO
-───────────────────────────────────────────── */
-function TecnicoCard({ perfil, total, procesadas }) {
-  const color = avatarColor(perfil.nombre);
-  const pct = total > 0 ? Math.round((procesadas/total)*100) : 0;
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3 hover:shadow-[0_4px_16px_rgba(26,107,53,0.15)] hover:border-indigo-200 transition-all">
-      <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center font-bold text-white text-sm shrink-0`}>
-          {iniciales(perfil.nombre)}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-slate-800 truncate">{perfil.nombre||'Usuario'}</p>
-          <span className={`inline-flex items-center text-[11px] font-semibold rounded px-2 py-0.5 mt-0.5 ${
-            perfil.rol==='supervisor'
-              ? 'bg-amber-100 text-amber-800 border border-amber-200'
-              : 'bg-slate-100 text-slate-600 border border-slate-200'
-          }`}>
-            {perfil.rol==='supervisor'?'Supervisor':'Técnico'}
-          </span>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="bg-slate-50 rounded-xl p-2.5 text-center">
-          <p className="text-xl font-black text-slate-800 leading-none">{total}</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">Bajas</p>
-        </div>
-        <div className="bg-emerald-50 rounded-xl p-2.5 text-center">
-          <p className="text-xl font-black text-emerald-700 leading-none">{procesadas}</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">Procesadas</p>
-        </div>
-      </div>
-      {total > 0 && (
-        <div>
-          <div className="flex justify-between text-[11px] mb-1">
-            <span className="text-slate-400">Eficiencia</span>
-            <span className="text-slate-600 font-semibold">{pct}%</span>
-          </div>
-          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div className="h-full rounded-full bg-indigo-600" style={{ width:`${pct}%` }} />
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   CALENDARIO INTERACTIVO (filtro)
-───────────────────────────────────────────── */
-function CalendarioFiltro({ todosRegistros, filtro, setFiltro }) {
-  const hoy = new Date();
-  const [calMes,  setCalMes]  = useState(hoy.getMonth());
-  const [calAnio, setCalAnio] = useState(hoy.getFullYear());
-
-  const primerDia   = new Date(calAnio, calMes, 1).getDay();
-  const offsetLun   = (primerDia + 6) % 7;
-  const diasEnMes   = new Date(calAnio, calMes+1, 0).getDate();
-
-  // Días del mes visible que tienen registros
-  const diasConReg = useMemo(() => {
-    const s = new Set();
-    todosRegistros.forEach(r => {
-      const d = new Date(r.created_at);
-      if (d.getFullYear()===calAnio && d.getMonth()===calMes) s.add(d.getDate());
-    });
-    return s;
-  }, [todosRegistros, calMes, calAnio]);
-
-  const celdas = [];
-  for (let i=0; i<offsetLun; i++) celdas.push(null);
-  for (let d=1; d<=diasEnMes; d++) celdas.push(d);
-
-  const esDiaActivo = (d) => {
-    if (filtro.tipo === 'dia') {
-      const fd = filtro.dia;
-      return fd.getDate()===d && fd.getMonth()===calMes && fd.getFullYear()===calAnio;
-    }
-    if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
-      const fecha   = new Date(calAnio, calMes, d);
-      const desde   = new Date(filtro.desde + 'T00:00:00');
-      const hasta   = new Date(filtro.hasta + 'T23:59:59');
-      return fecha >= desde && fecha <= hasta;
-    }
-    return false;
-  };
-  const esHoy = (d) => {
-    return d===hoy.getDate() && calMes===hoy.getMonth() && calAnio===hoy.getFullYear();
-  };
-
-  const mesAnterior = () => {
-    if (calMes===0) { setCalMes(11); setCalAnio(y=>y-1); }
-    else setCalMes(m=>m-1);
-  };
-  const mesSiguiente = () => {
-    if (calMes===11) { setCalMes(0); setCalAnio(y=>y+1); }
-    else setCalMes(m=>m+1);
-  };
-  const clickDia = (d) => {
-    const fecha = new Date(calAnio, calMes, d, 0, 0, 0, 0);
-    if (filtro.tipo==='dia' && esDiaActivo(d)) {
-      setFiltro({ tipo:'todo' }); // deseleccionar
-    } else {
-      setFiltro({ tipo:'dia', dia: fecha });
-    }
-  };
-
-  return (
-    <div>
-      {/* Navegación de mes */}
-      <div className="flex items-center justify-between mb-3">
-        <button onClick={mesAnterior}
-          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
-          </svg>
-        </button>
-        <h3 className="text-sm font-bold text-slate-800">{MESES_ES[calMes]} {calAnio}</h3>
-        <button onClick={mesSiguiente}
-          className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
-          </svg>
-        </button>
-      </div>
-
-      {/* Cabecera días */}
-      <div className="grid grid-cols-7 gap-0.5 mb-1">
-        {DIAS_SEMANA.map(d => (
-          <div key={d} className="text-center text-[11px] font-bold text-slate-400 py-1">{d}</div>
-        ))}
-      </div>
-
-      {/* Grilla días */}
-      <div className="grid grid-cols-7 gap-0.5">
-        {celdas.map((d, i) => {
-          if (!d) return <div key={`e${i}`}/>;
-          const activo    = esDiaActivo(d);
-          const hoyFlag   = esHoy(d);
-          const tieneReg  = diasConReg.has(d);
-          return (
-            <button
-              key={d}
-              onClick={() => clickDia(d)}
-              disabled={!tieneReg && !hoyFlag}
-              className={`
-                relative text-center text-xs py-1.5 rounded-lg font-medium transition-all
-                ${activo
-                  ? 'bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-600/30'
-                  : hoyFlag
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : tieneReg
-                      ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer'
-                      : 'text-slate-300 cursor-default'}
-              `}
-            >
-              {d}
-              {tieneReg && !activo && !hoyFlag && (
-                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-400"/>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Leyenda */}
-      <div className="mt-3 flex items-center gap-3 text-[11px] text-slate-400">
-        <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-indigo-400 inline-block"/>
-          Con registros
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-slate-900 inline-block"/>
-          Hoy
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   ÍCONOS
-───────────────────────────────────────────── */
-function IcoListCheck() {
-  return <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-  </svg>;
-}
-function IcoCheck() {
-  return <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-  </svg>;
-}
-function IcoBox() {
-  return <svg className="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
-  </svg>;
-}
-function IcoClock() {
-  return <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-  </svg>;
-}
-
-/* ─────────────────────────────────────────────
-   HELPERS GRÁFICA
-───────────────────────────────────────────── */
-function mesKey(date) {
-  const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-}
-function ultimos6Meses() {
-  const hoy = new Date();
-  return Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(hoy.getFullYear(), hoy.getMonth() - (5 - i), 1);
-    return { key: mesKey(d), label: MESES_ES[d.getMonth()].slice(0,3) };
-  });
-}
-/** Devuelve los meses a mostrar en la gráfica según el filtro activo */
-function mesesGrafica(filtro) {
-  const hoy = new Date();
-  if (filtro.tipo === 'anio') {
-    return Array.from({ length: 12 }, (_, i) => {
-      const d = new Date(hoy.getFullYear(), i, 1);
-      return { key: mesKey(d), label: MESES_ES[i].slice(0,3) };
-    });
-  }
-  if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
-    const desde = new Date(filtro.desde + 'T00:00:00');
-    const hasta = new Date(filtro.hasta + 'T23:59:59');
-    const meses = [];
-    let cur = new Date(desde.getFullYear(), desde.getMonth(), 1);
-    while (cur <= hasta && meses.length < 24) {
-      meses.push({ key: mesKey(cur), label: MESES_ES[cur.getMonth()].slice(0,3) });
-      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
-    }
-    return meses.length > 0 ? meses : ultimos6Meses();
-  }
-  return ultimos6Meses();
-}
-function contarPorMes(items, meses) {
-  const cnts = {};
-  for (const it of (items||[])) {
-    const k = mesKey(it.created_at);
-    cnts[k] = (cnts[k]||0) + 1;
-  }
-  return meses.map(m => cnts[m.key] || 0);
-}
 
 /* ─────────────────────────────────────────────
    PIEZAS DEL PANEL
@@ -453,10 +48,10 @@ function duracion(t) {
   return t === 0 ? '—' : t < 60 ? `${t}m` : `${Math.floor(t / 60)}h${t % 60 ? ` ${t % 60}m` : ''}`;
 }
 
-/* Lista de la columna derecha. cuentas: [{ n, texto, tono }] */
+/* Lista de casos abiertos. cuentas: [{ n, texto, tono }] */
 function ListaPendientes({ titulo, cuentas, cargando, vacio, children }) {
   return (
-    <section className="flex-1 min-h-0 bg-white border border-slate-200 xl:border-0 xl:border-b rounded-2xl xl:rounded-none flex flex-col overflow-hidden">
+    <section className="h-52 min-w-0 bg-white border border-slate-200 rounded-2xl flex flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-3 h-9 shrink-0 bg-slate-50 border-b border-slate-200">
         <h3 className="text-xs font-semibold text-slate-900">{titulo}</h3>
         <span className="flex gap-3 text-xs">
@@ -470,73 +65,6 @@ function ListaPendientes({ titulo, cuentas, cargando, vacio, children }) {
   );
 }
 
-
-/* ─────────────────────────────────────────────
-   GRÁFICA DE CORTES (barras horizontales por evento)
-───────────────────────────────────────────── */
-function GraficaCortes({ datos }) {
-  // datos: array de { fecha, localidad, minutos_corte_energia, minutos_corte_red }
-  // Mostrar los últimos 10 eventos
-  const eventos = datos.slice(-10);
-  if (!eventos.length) return (
-    <div className="flex items-center justify-center h-32 text-slate-400 text-sm">
-      Sin datos de cortes registrados
-    </div>
-  );
-
-  const maxMin = Math.max(...eventos.map(e => Math.max(e.minutos_corte_energia || 0, e.minutos_corte_red || 0)), 1);
-  const barMax = Math.ceil(maxMin / 30) * 30 || 60;
-
-  return (
-    <div className="space-y-3">
-      {eventos.map((ev, i) => {
-        const pctEnerg = Math.min(((ev.minutos_corte_energia || 0) / barMax) * 100, 100);
-        const pctRed   = Math.min(((ev.minutos_corte_red    || 0) / barMax) * 100, 100);
-        const fmtMin   = m => !m ? '—' : m < 60 ? `${m}m` : `${Math.floor(m/60)}h${m%60?` ${m%60}m`:''}`;
-        return (
-          <div key={ev.id || i} className="group">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xs font-bold text-slate-700 truncate max-w-[130px]" title={ev.localidad}>
-                  {ev.localidad || '—'}
-                </span>
-                {ev.servidores_apagados && (
-                  <span className="text-[11px] font-semibold bg-blue-100 text-blue-700 rounded px-2 py-0.5 shrink-0">Serv.</span>
-                )}
-              </div>
-              <div className="flex flex-col items-end shrink-0 ml-2 gap-0.5">
-                <span className="text-[11px] text-slate-500 font-medium">{fmtFechaCorte(ev.fecha)}</span>
-                {ev.inicio_corte && ev.fin_corte && (
-                  <span className="text-[11px] text-amber-600 font-semibold">
-                    {fmt12h(ev.inicio_corte)} → {fmt12h(ev.fin_corte)}
-                  </span>
-                )}
-              </div>
-            </div>
-            {/* Barra energía */}
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] text-amber-600 font-semibold w-14 shrink-0 text-right"><Ico e="⚡" /> {fmtMin(ev.minutos_corte_energia)}</span>
-              <div className="flex-1 h-4 bg-amber-50 rounded-full overflow-hidden border border-amber-100">
-                <div className="h-full rounded-full bg-amber-400 transition-all duration-700"
-                  style={{ width: `${pctEnerg}%` }} />
-              </div>
-            </div>
-            {/* Barra red */}
-            {ev.servidores_apagados && (
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-blue-600 font-semibold w-14 shrink-0 text-right"><Ico e="🌐" /> {fmtMin(ev.minutos_corte_red)}</span>
-                <div className="flex-1 h-4 bg-blue-50 rounded-full overflow-hidden border border-blue-100">
-                  <div className="h-full rounded-full bg-blue-400 transition-all duration-700"
-                    style={{ width: `${pctRed}%` }} />
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 /* ─────────────────────────────────────────────
    GRÁFICA VERTICAL CORTES DE ENERGÍA
@@ -1229,307 +757,214 @@ const COLS_CAIDAS = [
   { t: 'Estado',    v: r => r.estado, c: r => <Estado tono={r.estado === 'abierto' ? 'mal' : 'ok'} texto={r.estado === 'abierto' ? 'Abierta' : ['Cerrada', r.hora_fin && fmt12h(r.hora_fin)].filter(Boolean).join(' ')} /> },
 ];
 
-export default function DashboardPage() {
-  const [registros,         setRegistros]         = useState([]);
-  const [entregas,          setEntregas]          = useState([]);
-  const [invComputo,        setInvComputo]        = useState([]);
-  const [invAC,             setInvAC]             = useState([]);
-  const [invAntenas,        setInvAntenas]        = useState([]);
-  const [invImpresoras,     setInvImpresoras]     = useState([]);
-  const [invUps,            setInvUps]            = useState([]);
-  const [perfiles,          setPerfiles]          = useState([]);
-  const [incidenciasEnerg,  setIncidenciasEnerg]  = useState([]);
-  const [incidenciasRed,    setIncidenciasRed]    = useState([]);
-  const [mantenimientos,    setMantenimientos]    = useState([]);
-  const [nombreUsuario,     setNombreUsuario]     = useState('');
-  const [miPerfil,          setMiPerfil]          = useState(null);
-  const formatos = useFormatos();
-  const [cargando,          setCargando]          = useState(true);
+const INVENTARIO = [
+  { tabla: 'inventario',         label: 'Cómputo',    color: SERIE.azul },
+  { tabla: 'inventario_ac',      label: 'Aire A/C',   color: SERIE.naranja },
+  { tabla: 'inventario_antenas', label: 'Antenas',    color: SERIE.verde, sinEstado: true },
+  { tabla: 'impresoras',         label: 'Impresoras', color: SERIE.amarillo },
+  { tabla: 'ups',                label: 'UPS',        color: SERIE.violeta },
+];
+const COLOR_GRUPO = [SERIE.azul, SERIE.naranja, SERIE.verde, SERIE.amarillo];
+const POR = { hora: 'hora', dia: 'día', mes: 'mes', anio: 'año' };
 
-  // Filtro de fecha: tipo puede ser 'todo','hoy','semana','mes','anio','dia'
-  const [filtro, setFiltro] = useState({ tipo: 'mes' });
+const miles = n => n.toLocaleString('es-CR');
+const sumar = (filas, campo) => filas.reduce((s, r) => s + (r[campo] || 0), 0);
+/** Filas agrupadas por clave, de mayor a menor: [{ id, label, n, filas }] */
+function contarPor(filas, clave) {
+  const m = new Map();
+  filas.forEach(r => {
+    const { id, label } = clave(r);
+    if (!m.has(id)) m.set(id, { id, label, n: 0, filas: [] });
+    const g = m.get(id);
+    g.n += 1; g.filas.push(r);
+  });
+  return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+}
+
+export default function DashboardPage() {
+  const [datos,       setDatos]       = useState(null);
+  const [filtros,     setFiltros]     = useState(SIN_FILTROS);
   const [modalGramos, setModalGramos] = useState(false);
+  const formatos = useFormatos();
 
   useEffect(() => {
-    async function cargar() {
-      const [
-        { data: regs },
-        { data: ent },
-        { data: comp },
-        { data: ac },
-        { data: ant },
-        { data: impr },
-        { data: upsData },
-        { data: profs },
-        { data: incEnerg },
-        { data: incRed },
-        { data: mants },
-        { data: { session } },
-      ] = await Promise.all([
-        supabase.from('registros').select('*').order('created_at', { ascending: false }),
-        supabase.from('entregas').select('id, created_at'),
-        supabase.from('inventario').select('id, created_at'),
-        supabase.from('inventario_ac').select('id, created_at'),
-        supabase.from('inventario_antenas').select('id, created_at'),
-        supabase.from('impresoras').select('id, created_at'),
-        supabase.from('ups').select('id, created_at'),
+    (async () => {
+      const [energia, red, aires, { data: perfiles }, { data: { session } }, ...inventarios] = await Promise.all([
+        traerTodo('incidencias_energia', '*'),
+        traerTodo('incidencias_red', '*'),
+        traerTodo('mantenimientos', 'id, tipo, fecha, equipo, gramos_refrigerante, finca', q => q.eq('tipo', 'Aires')),
         supabase.from('profiles').select('id, nombre, rol, modulos_permitidos, areas_permitidas'),
-        supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
-        supabase.from('incidencias_red').select('*').order('fecha_inicio', { ascending: false }),
-        supabase.from('mantenimientos').select('id, tipo, fecha, equipo, gramos_refrigerante, finca').eq('tipo', 'Aires'),
         supabase.auth.getSession(),
+        ...INVENTARIO.map(i => traerTodo(i.tabla, i.sinEstado ? 'id, created_at' : 'id, created_at, estado')),
       ]);
-      setRegistros(regs         || []);
-      setEntregas(ent           || []);
-      setInvComputo(comp        || []);
-      setInvAC(ac               || []);
-      setInvAntenas(ant         || []);
-      setInvImpresoras(impr     || []);
-      setInvUps(upsData         || []);
-      setPerfiles(profs         || []);
-      setIncidenciasEnerg(incEnerg || []);
-      setIncidenciasRed(incRed  || []);
-      setMantenimientos(mants   || []);
-      if (session) {
-        const userId = session.user.id;
-        const perfil = (profs||[]).find(p=>p.id===userId);
-        setMiPerfil(perfil || null);
-        setNombreUsuario(perfil?.nombre || session.user.email?.split('@')[0] || 'Usuario');
-      }
-      setCargando(false);
-    }
-    cargar();
+      setDatos({
+        energia: (energia || []).sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')),
+        red:     (red || []).sort((a, b) => (b.fecha_inicio || '').localeCompare(a.fecha_inicio || '')),
+        aires:   aires || [],
+        inventario: INVENTARIO.map((i, k) => ({ ...i, fallo: !inventarios[k], filas: inventarios[k] || [] })),
+        nombres: Object.fromEntries((perfiles || []).map(p => [p.id, p.nombre])),
+        perfil:  (perfiles || []).find(p => p.id === session?.user.id) || null,
+        correo:  session?.user.email,
+      });
+    })();
   }, []);
 
-  /* ── Filtrar registros según periodo ── */
-  const registrosFiltrados = useMemo(() => {
-    if (filtro.tipo === 'todo') return registros;
-    if (filtro.tipo === 'dia') {
-      const d = filtro.dia;
-      const fin = new Date(d); fin.setDate(fin.getDate()+1);
-      return registros.filter(r => {
-        const t = new Date(r.created_at);
-        return t >= d && t < fin;
-      });
-    }
-    if (filtro.tipo === 'rango' && filtro.desde && filtro.hasta) {
-      const desde = new Date(filtro.desde + 'T00:00:00');
-      const hasta = new Date(filtro.hasta + 'T23:59:59');
-      return registros.filter(r => {
-        const t = new Date(r.created_at);
-        return t >= desde && t <= hasta;
-      });
-    }
-    const desde = rangoDesde(filtro.tipo);
-    if (!desde) return registros;
-    return registros.filter(r => new Date(r.created_at) >= desde);
-  }, [registros, filtro]);
+  const lista = useMemo(() => (formatos && datos ? prepararFormatos(formatos, datos.perfil, datos.nombres) : null), [formatos, datos]);
 
-  /* ── Filtrar entregas según el mismo periodo ── */
-  const entregasFiltradas   = useMemo(() => filtrarItems(entregas,          filtro),                   [entregas,          filtro]);
+  const v = useMemo(() => {
+    if (!lista) return null;
+    const { periodo, formato, tecnico } = filtros;
+    const rango  = rangoDe(periodo);
+    const todas  = lista.flatMap(f => f.filas);
+    const esFormato = r => !formato || r.formato.tabla === formato;
+    const esTecnico = r => !tecnico || r.quien.id === tecnico;
+    const delPeriodo = enRango(todas, rango);
+    const elegidas   = todas.filter(r => esFormato(r) && esTecnico(r));
+    const visibles   = enRango(elegidas, rango);
+    const conEstado  = visibles.filter(r => r.formato.pendiente);
+    const urgentes   = conEstado.filter(r => r.pendiente?.[1] === 'mal').length;
+    const alDia      = conEstado.filter(r => !r.pendiente).length;
+    const actividad  = agrupar(rango, elegidas.map(r => r.created_at));
+    const equipos    = datos.inventario.flatMap(i => i.filas);
+    const altas      = agrupar(rango, equipos.map(r => r.created_at));
+    const energia    = enRango(datos.energia, rango, 'fecha');
+    const aires      = enRango(datos.aires, rango, 'fecha');
+    const antes      = (filas, campo) => rango && enRango(filas, rango.previo, campo);
+    return {
+      rango, visibles, conEstado: conEstado.length, urgentes, alDia, actividad, altas, energia, aires,
+      pendientes: elegidas.filter(r => r.pendiente),
+      previas:    antes(elegidas),
+      series: GRUPOS.map((g, i) => {
+        const filas = visibles.filter(r => r.formato.grupo === g);
+        return { label: g, color: COLOR_GRUPO[i], total: filas.length, data: actividad.contar(filas) };
+      }).filter(s => s.total > 0),
+      // Cada gráfica que filtra ignora su propio filtro, para poder cambiar de una barra a otra
+      porFormato: contarPor(delPeriodo.filter(esTecnico), r => ({ id: r.formato.tabla, label: r.formato.label })),
+      porTecnico: contarPor(delPeriodo.filter(esFormato), r => ({ id: r.quien.id, label: r.quien.nombre })),
+      equipos,
+      equiposNuevos: enRango(equipos, rango), equiposAntes: antes(equipos),
+      energiaAntes:  antes(datos.energia, 'fecha'), airesAntes: antes(datos.aires, 'fecha'),
+      lineas: datos.inventario.map(i => { const filas = enRango(i.filas, rango); return { label: i.label, color: i.color, total: filas.length, data: altas.contar(filas) }; }),
+      porEstado: contarPor(datos.inventario.filter(i => !i.sinEstado).flatMap(i => i.filas), r => ({ id: r.estado || '', label: r.estado || 'Sin estado' })),
+      red: enRango(datos.red, rango, 'fecha_inicio'),
+    };
+  }, [lista, datos, filtros]);
 
-  /* ── Filtrar inventario, incidencias y red ── */
-  const invComputoF         = useMemo(() => filtrarItems(invComputo,        filtro),                   [invComputo,        filtro]);
-  const invACF              = useMemo(() => filtrarItems(invAC,             filtro),                   [invAC,             filtro]);
-  const invAntenasF         = useMemo(() => filtrarItems(invAntenas,        filtro),                   [invAntenas,        filtro]);
-  const invImpF             = useMemo(() => filtrarItems(invImpresoras,     filtro),                   [invImpresoras,     filtro]);
-  const invUpsF             = useMemo(() => filtrarItems(invUps,            filtro),                   [invUps,            filtro]);
-  const incEnergF           = useMemo(() => filtrarItems(incidenciasEnerg,  filtro, 'fecha'),          [incidenciasEnerg,  filtro]);
-  const incRedF             = useMemo(() => filtrarItems(incidenciasRed,    filtro, 'fecha_inicio'),   [incidenciasRed,    filtro]);
-  const mantenimientosF     = useMemo(() => filtrarItems(mantenimientos,    filtro, 'fecha'),          [mantenimientos,    filtro]);
-  const gramosAgregados     = useMemo(
-    () => mantenimientosF.reduce((s, m) => s + (m.gramos_refrigerante || 0), 0),
-    [mantenimientosF]
-  );
-  const detalleGramos = useMemo(
-    () => mantenimientosF
-      .filter(m => (m.gramos_refrigerante || 0) > 0)
-      .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')),
-    [mantenimientosF]
-  );
+  const tecnicos = useMemo(() => (lista
+    ? contarPor(lista.flatMap(f => f.filas), r => ({ id: r.quien.id, label: r.quien.nombre })).map(t => ({ id: t.id, nombre: t.label })).sort((a, b) => a.nombre.localeCompare(b.nombre))
+    : []), [lista]);
 
-  if (cargando) {
+  if (!v) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="flex flex-col items-center gap-3">
-          <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-          </svg>
-          <p className="text-slate-600 text-sm font-medium">Cargando datos...</p>
-        </div>
+      <div role="status" className="flex flex-col items-center justify-center gap-3 h-64">
+        <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+        <p className="text-slate-600 text-sm font-medium">Cargando datos...</p>
       </div>
     );
   }
 
-  /* ── Cálculos sobre datos filtrados ── */
-  const totalBajas      = registrosFiltrados.length;
-  const procesadas      = registrosFiltrados.filter(r=>r.estado==='Procesado').length;
-  const pendientes      = registrosFiltrados.filter(r=>!r.estado||r.estado==='Pendiente de firmar').length;
-  const pctProcesadas   = totalBajas > 0 ? Math.round((procesadas/totalBajas)*100) : 0;
-  const totalInventario = invComputoF.length + invACF.length + invAntenasF.length + invImpF.length + invUpsF.length;
+  const nombre   = datos.perfil?.nombre || datos.correo?.split('@')[0] || 'Usuario';
+  const periodo  = etiquetaPeriodo(filtros.periodo, v.rango);
+  const previo   = n => v.rango && { n, texto: v.rango.previo.texto };
+  const fallos   = [...lista, ...datos.inventario].filter(f => f.fallo).map(f => f.label);
+  const elegido  = lista.find(f => f.tabla === filtros.formato);
+  const urgentes = v.pendientes.filter(r => r.pendiente[1] === 'mal').length;
+  const elegir   = campo => id => setFiltros(f => ({ ...f, [campo]: id }));
+  const gramos   = sumar(v.aires, 'gramos_refrigerante');
+  const energia  = sumar(v.energia, 'minutos_corte_energia');
+  const sinRed   = sumar(v.energia, 'minutos_corte_red');
+  const abiertas = datos.red.filter(r => r.estado === 'abierto').length;
 
-  const conteoEstados = registrosFiltrados.reduce((acc, r) => {
-    const e = r.estado || 'Pendiente de firmar';
-    acc[e] = (acc[e]||0)+1;
-    return acc;
-  }, {});
-
-  const ultimas5 = registrosFiltrados.slice(0, 5);
-
-  /* ── Gráficas: meses dinámicos según filtro ── */
-  const mesesGraf = mesesGrafica(filtro);
-
-  // Líneas: desglose del inventario por categoría (datos filtrados)
-  const seriesLineas = [
-    { label:'Cómputo',    color: SERIE.azul,    total: invComputoF.length, data: contarPorMes(invComputoF, mesesGraf) },
-    { label:'Aire A/C',   color: SERIE.naranja, total: invACF.length, data: contarPorMes(invACF,      mesesGraf) },
-    { label:'Antenas',    color: SERIE.verde,   total: invAntenasF.length, data: contarPorMes(invAntenasF, mesesGraf) },
-    { label:'Impresoras', color: SERIE.amarillo, total: invImpF.length, data: contarPorMes(invImpF,     mesesGraf) },
-    { label:'UPS',        color: SERIE.violeta, total: invUpsF.length, data: contarPorMes(invUpsF,     mesesGraf) },
-  ];
-
-  // Todos los formatos: registrados en el período y pendientes de cualquier fecha
-  const resumen    = resumirFormatos({ ...formatos, registros, entregas }, miPerfil);
-  const porAtender = resumen.reduce((s, f) => s + f.pendientes.length, 0);
-  const urgentes   = resumen.some(f => f.pendientes.some(p => p.tono === 'mal'));
-  const otrosF     = filtrarItems(resumen.filter(f => f.otro).flatMap(f => f.filas || []), filtro);
-
-  // Barras: inventario total, bajas, entregas y otros formatos por mes (datos filtrados)
-  const invNuevoF = [...invComputoF, ...invACF, ...invAntenasF, ...invImpF, ...invUpsF];
-  const seriesBarras = [
-    { label:'Inventario', color: SERIE.azul,    total: totalInventario, data: contarPorMes(invNuevoF,           mesesGraf) },
-    { label:'Bajas',      color: SERIE.naranja, total: totalBajas, data: contarPorMes(registrosFiltrados,  mesesGraf) },
-    { label:'Entregas',   color: SERIE.verde,   total: entregasFiltradas.length, data: contarPorMes(entregasFiltradas,   mesesGraf) },
-    { label:'Otros formatos', color: SERIE.amarillo, total: otrosF.length, data: contarPorMes(otrosF, mesesGraf) },
-  ];
-
-  const periodo = etiquetaFiltro(filtro);
-  const suma    = campo => incEnergF.reduce((s, r) => s + (r[campo] || 0), 0);
-  const redAbiertas = incRedF.filter(r => r.estado === 'abierto').length;
-  const redCerradas = incRedF.filter(r => r.estado === 'cerrado').length;
-
-  const FILTROS_RAPIDOS = [
-    { tipo:'hoy',    label:'Hoy' },
-    { tipo:'semana', label:'Semana' },
-    { tipo:'mes',    label:'Mes' },
-    { tipo:'anio',   label:'Año' },
-    { tipo:'todo',   label:'Todo' },
-  ];
-
-  const claseFiltro = activo => `px-2.5 h-7 text-xs border-r border-slate-300 last:border-r-0 whitespace-nowrap ${
-    activo ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`;
-  const claseFecha = 'text-xs border border-slate-300 bg-white text-slate-700 rounded px-2 h-7';
-
-  /* ── Render ── */
   return (
-    <div className="flex bg-slate-50">
+    <div className="bg-slate-50 p-4 sm:p-5 space-y-3">
+      <Encabezado titulo="Panel de control" detalle={`Bienvenido, ${nombre}. Período: ${periodo}`}>
+        {elegido && <Link href={`/dashboard/${elegido.href}`} className="text-xs text-indigo-600 hover:underline">Abrir {elegido.label}</Link>}
+      </Encabezado>
 
-      {/* ══════════════════════════════════
-          CONTENIDO PRINCIPAL
-      ══════════════════════════════════ */}
-      <div className="flex-1 min-w-0 p-4 sm:p-5 space-y-3">
+      <BarraFiltros filtros={filtros} onCambio={setFiltros} formatos={lista} tecnicos={tecnicos} />
+      {fallos.length > 0 && <p role="alert" className="text-xs text-red-700">No se pudo leer: {fallos.join(', ')}. Recarga la página para intentarlo de nuevo.</p>}
 
-        {/* 1. ENCABEZADO + PERÍODO */}
-        <Encabezado titulo="Panel de control" detalle={`Bienvenido, ${nombreUsuario}. Período: ${periodo}`}>
-          {/* Solo se muestra cuando el período es "Personalizado" */}
-          {filtro.tipo === 'rango' && (
-            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-              <label className="flex items-center gap-1.5">Desde
-                <input type="date" value={filtro.desde || ''} className={claseFecha}
-                  onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: e.target.value, hasta: prev.hasta || '' }))} />
-              </label>
-              <label className="flex items-center gap-1.5">Hasta
-                <input type="date" value={filtro.hasta || ''} className={claseFecha}
-                  onChange={e => setFiltro(prev => ({ tipo: 'rango', desde: prev.desde || '', hasta: e.target.value }))} />
-              </label>
-            </div>
+      {/* INDICADORES */}
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <Indicador titulo="Registros" valor={miles(v.visibles.length)} n={v.visibles.length} nota={elegido?.label || 'Todos los formatos'} previo={v.previas && previo(v.previas.length)} />
+        <Indicador titulo="Por atender" valor={miles(v.pendientes.length)} nota={`${urgentes} urgente${urgentes === 1 ? '' : 's'}`} pie="De todas las fechas"
+          tono={urgentes ? 'mal' : v.pendientes.length ? 'aviso' : 'ok'} />
+        <Indicador titulo="Equipos nuevos" valor={miles(v.equiposNuevos.length)} n={v.equiposNuevos.length} nota={`${miles(v.equipos.length)} en inventario`} previo={v.equiposAntes && previo(v.equiposAntes.length)} />
+        <Indicador titulo="Sin energía" valor={duracion(energia)} n={energia} nota={`${v.energia.length} corte${v.energia.length === 1 ? '' : 's'}`} previo={v.energiaAntes && previo(sumar(v.energiaAntes, 'minutos_corte_energia'))} />
+        <Indicador titulo="Sin red" valor={duracion(sinRed)} n={sinRed} nota={`${abiertas} caída${abiertas === 1 ? '' : 's'} abierta${abiertas === 1 ? '' : 's'}`} tono={abiertas ? 'mal' : 'ok'}
+          previo={v.energiaAntes && previo(sumar(v.energiaAntes, 'minutos_corte_red'))} />
+        <Indicador titulo="Gramos A/C" valor={miles(gramos)} n={gramos} nota={`${v.aires.length} servicio${v.aires.length === 1 ? '' : 's'}, ver detalle`} onClick={() => setModalGramos(true)}
+          previo={v.airesAntes && previo(sumar(v.airesAntes, 'gramos_refrigerante'))} />
+      </div>
+
+      {/* ACTIVIDAD Y ESTADO */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+        <Panel className="xl:col-span-2" titulo="Actividad" detalle={`Registros por ${POR[v.actividad.por]}, ${periodo}`} derecha={<Leyenda items={v.series} />}>
+          {v.series.length === 0 ? <Vacio>Sin registros con estos filtros</Vacio>
+            : <Grafica tipo="apiladas" alto={270} series={v.series} grupos={v.actividad.grupos} descripcion={`Registros por ${POR[v.actividad.por]} y tipo`} />}
+        </Panel>
+        <Panel titulo="Estado de los registros" detalle={`De los que requieren firma o seguimiento, ${periodo}`}>
+          {v.conEstado === 0 ? <Vacio>Sin registros con estos filtros</Vacio> : (
+            <Dona centro={`${Math.round((v.alDia / v.conEstado) * 100)}%`} nota="al día" partes={[
+              { label: 'Al día',      n: v.alDia, tono: 'ok' },
+              { label: 'Por atender', n: v.conEstado - v.alDia - v.urgentes, tono: 'aviso' },
+              { label: 'Urgentes',    n: v.urgentes, tono: 'mal' },
+            ]} />
           )}
-          <div role="group" aria-label="Período" className="flex border border-slate-300 rounded overflow-hidden">
-            {FILTROS_RAPIDOS.map(f => (
-              <button key={f.tipo} onClick={() => setFiltro({ tipo: f.tipo })} aria-pressed={filtro.tipo === f.tipo}
-                className={claseFiltro(filtro.tipo === f.tipo)}>
-                {f.label}
-              </button>
-            ))}
-            <button onClick={() => setFiltro({ tipo: 'rango', desde: '', hasta: '' })} aria-pressed={filtro.tipo === 'rango'}
-              className={claseFiltro(filtro.tipo === 'rango')}>
-              Personalizado
-            </button>
-          </div>
-        </Encabezado>
+        </Panel>
+      </div>
 
-        {/* 2. MÉTRICAS DEL PERÍODO */}
-        <Metricas items={[
-          { l: 'Inventario',      v: totalInventario,          nota: 'equipos' },
-          { l: 'Bajas',           v: totalBajas,               nota: 'registros' },
-          { l: 'Entregas',        v: entregasFiltradas.length, nota: 'equipos' },
-          { l: 'Otros',           v: otrosF.length,            nota: 'formatos' },
-          { l: 'Por atender',     v: porAtender, nota: 'en total', tono: urgentes ? 'mal' : porAtender ? 'aviso' : 'ok' },
-          { l: 'Cortes',          v: incEnergF.length,         nota: 'de energía' },
-          { l: 'Sin energía',     v: duracion(suma('minutos_corte_energia')), nota: 'acumulado' },
-          { l: 'Sin red',         v: duracion(suma('minutos_corte_red')),     nota: 'acumulado' },
-          { l: 'Caídas red',      v: redAbiertas, nota: 'abiertas', tono: redAbiertas ? 'mal' : 'ok' },
-          { l: 'Gramos A/C', v: gramosAgregados.toLocaleString('es-CR'), onClick: () => setModalGramos(true),
-            nota: `${mantenimientosF.length} servicio${mantenimientosF.length !== 1 ? 's' : ''}` },
-        ]} />
+      {/* DESGLOSES: cada barra filtra todo el tablero */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+        <Panel titulo="Registros por formato" detalle="Elige una barra para filtrar">
+          <Barras elegido={filtros.formato} onElegir={elegir('formato')}
+            items={v.porFormato.map(f => { const p = f.filas.filter(r => r.pendiente).length; return { ...f, aviso: p > 0 && `${p} por atender` }; })} />
+        </Panel>
+        <Panel titulo="Registros por técnico" detalle="Elige una barra para filtrar">
+          <Barras elegido={filtros.tecnico} onElegir={elegir('tecnico')} items={v.porTecnico} />
+        </Panel>
+        <PanelPorAtender filas={v.pendientes} className="lg:col-span-2 xl:col-span-1" />
+      </div>
 
-        {/* 2b. PROYECTOS ACTIVOS — visible en mobile/tablet (en xl aparece en el sidebar derecho) */}
-        <div className="xl:hidden">
+      {/* SEGUIMIENTO */}
+      <Seccion titulo="Casos abiertos" detalle="Situación actual, sin filtros">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <ProyectosSidebar />
+          <RequerimientosSidebar />
+          <IncidenciasACSidebar />
+          <CaidasRedSidebar />
         </div>
+      </Seccion>
 
-        {/* 2c. FORMATOS Y PENDIENTES */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3 items-start">
-          <PanelFormatos resumen={resumen} enPeriodo={filas => filtrarItems(filas, filtro)} periodo={periodo} />
-          <PanelPorAtender resumen={resumen} />
-        </div>
-
-        {/* 3-4. GRÁFICAS LADO A LADO */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <Panel titulo="Inventario por categoría" detalle={`Equipos nuevos por mes, ${periodo}`} derecha={<Leyenda items={seriesLineas} />}>
-            <Grafica tipo="lineas" series={seriesLineas} grupos={mesesGraf} descripcion="Equipos nuevos por mes y categoría" />
+      {/* INVENTARIO E INFRAESTRUCTURA */}
+      <Seccion titulo="Inventario e infraestructura" detalle="Sigue el período; los filtros de formato y técnico no se aplican aquí">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+          <Panel className="xl:col-span-2" titulo="Equipos nuevos por categoría" detalle={`Por ${POR[v.altas.por]}, ${periodo}`} derecha={<Leyenda items={v.lineas} />}>
+            <Grafica tipo="lineas" alto={240} series={v.lineas} grupos={v.altas.grupos} descripcion={`Equipos nuevos por ${POR[v.altas.por]} y categoría`} />
           </Panel>
-          <Panel titulo="Actividad mensual" detalle={`Registros por mes, ${periodo}`} derecha={<Leyenda items={seriesBarras} />}>
-            <Grafica tipo="columnas" series={seriesBarras} grupos={mesesGraf} descripcion="Inventario, bajas, entregas y otros formatos por mes" />
+          <Panel titulo="Inventario por estado" detalle="Todo el inventario actual, sin antenas">
+            <Barras items={v.porEstado} visibles={6} vacio="Sin equipos" />
           </Panel>
         </div>
-
-        {/* 5+6. CORTES DE ENERGÍA + CAÍDAS DE RED — lado a lado */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
           <Panel titulo="Cortes de energía y red" detalle={`Últimos 10 cortes en minutos, ${periodo}`}
             derecha={<Leyenda items={[
-              { label: 'Energía', color: SERIE.naranja, total: duracion(suma('minutos_corte_energia')) },
-              { label: 'Red',     color: SERIE.azul,    total: duracion(suma('minutos_corte_red')) },
+              { label: 'Energía', color: SERIE.naranja, total: duracion(energia) },
+              { label: 'Red',     color: SERIE.azul,    total: duracion(sinRed) },
             ]} />}>
-            <GraficaVerticalCortes datos={incEnergF} />
+            <GraficaVerticalCortes datos={v.energia} />
           </Panel>
-
-          <div className="space-y-2 min-w-0">
-            <div className="flex items-baseline justify-between gap-3 pt-1">
-              <h2 className="text-sm font-semibold text-slate-900">Caídas de red</h2>
-              <p className="text-xs text-slate-500">{incRedF.length} en total, {redAbiertas} abiertas, {redCerradas} cerradas</p>
-            </div>
-            {incRedF.length === 0
-              ? <p className="bg-white border border-slate-200 rounded-2xl py-8 text-center text-xs text-slate-500">Sin caídas de red en el período</p>
-              : <Tabla cols={COLS_CAIDAS} filas={incRedF.slice(0, 10)} />}
-          </div>
+          <Panel titulo="Caídas de red" detalle={`${v.red.length} en ${periodo}, las 10 más recientes`}>
+            {v.red.length === 0 ? <Vacio>Sin caídas de red en el período</Vacio> : <Tabla cols={COLS_CAIDAS} filas={v.red.slice(0, 10)} />}
+          </Panel>
         </div>
+      </Seccion>
 
-      </div>
-
-      {/* ══════════════════════════════════
-          COLUMNA DERECHA — PENDIENTES
-      ══════════════════════════════════ */}
-      <div className="w-72 shrink-0 border-l border-slate-200 bg-white hidden xl:flex xl:flex-col sticky top-12 h-[calc(100vh-3rem)]">
-        <ProyectosSidebar />
-        <RequerimientosSidebar />
-        <IncidenciasACSidebar />
-        <CaidasRedSidebar />
-      </div>
-
-      <ModalDetalleGramos visible={modalGramos} onClose={() => setModalGramos(false)}
-        detalle={detalleGramos} total={gramosAgregados} etiqueta={etiquetaFiltro(filtro)} />
+      <ModalDetalleGramos visible={modalGramos} onClose={() => setModalGramos(false)} total={gramos} etiqueta={periodo}
+        detalle={v.aires.filter(m => m.gramos_refrigerante > 0).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))} />
     </div>
   );
 }

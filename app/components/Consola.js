@@ -17,7 +17,7 @@ export function Encabezado({ titulo, detalle, children }) {
 }
 
 /* ── Estados ── un punto de color más el texto; el color nunca va solo */
-const TONOS = { ok: '#1a7f4b', aviso: '#c47a00', mal: '#c4302b', info: '#1c5fb0', neutro: '#8b95a1' };
+export const TONOS = { ok: '#1a7f4b', aviso: '#c47a00', mal: '#c4302b', info: '#1c5fb0', neutro: '#8b95a1' };
 const TONO_DE = {
   'Activo': 'ok', 'Procesado': 'ok', 'Finalizado': 'ok', 'cerrado': 'ok', 'completado': 'ok',
   'Nuevo': 'info', 'Firmado': 'info', 'Firmadas': 'info', 'Enviado a Gerencia': 'info', 'Entregadas a AF': 'info',
