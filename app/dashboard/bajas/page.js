@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { abrirPDF } from '../../../lib/generarPdf';
+import { abrirPDF, descargarPdfsBajas } from '../../../lib/generarPdf';
 import { descargarExcel } from '../../../lib/generarExcel';
 import { sanitizarObjeto } from '../../../lib/sanitizar';
 import { enListado, numeroDeEmpresa, numerosDeEmpresa, useCatalogos } from '../../../lib/catalogos';
+import { IoDownloadOutline } from 'react-icons/io5';
 import Ico from '../../components/Ico';
+import { BTN_PRI } from '../../components/Ventana';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
 import { Campo, CampoLineas, CampoListado, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
 
@@ -22,45 +24,6 @@ function fechaHoyISO() {
   return fechaLocalISO(new Date());
 }
 
-
-function descargarCSVMes(bajas, mesKey) {
-  const [anio, mes] = mesKey.split('-').map(Number);
-  const etiqueta = `${MESES_ES[mes - 1]}_${anio}`;
-
-  const headers = [
-    'Fecha registro', 'Código Activo', 'Nombre Responsable', 'Código Responsable',
-    'Empresa', 'Área', 'Puesto', 'Tipo Equipo', 'Marca / Modelo',
-    'Procesador', 'RAM', 'S.O.', 'Disco Usado', 'Disco Libre',
-    'Descripción Falla', 'Causa Falla', 'Solución', 'Observaciones',
-    'N° Compañía', 'Fecha Baja', 'Motivo Baja',
-    'Procede Cobro', 'Colaborador a Cobrar', 'Código Colaborador',
-    'Estado', 'Técnico',
-  ];
-
-  const filas = bajas.map(r => {
-    const d = r.diagnostico || {}, b = r.bajas || {};
-    const fecha = new Date(r.created_at).toLocaleDateString('es-MX', { day:'2-digit', month:'2-digit', year:'numeric' });
-    return [
-      fecha,
-      d.codigoActivo, d.nombre, d.codigo,
-      d.empresa, d.area, d.puesto, d.equipo, d.marcaModelo,
-      d.procesador, d.memoriaRam, d.sistemaOperativo, d.discoUsado, d.discoLibre,
-      d.descripcionFalla, d.causaFalla, d.solucion, d.observaciones,
-      b.numCompania, b.fechaBaja, motivoBaja(b),
-      b.procedeSI ? 'Sí' : b.procedeNO ? 'No' : '',
-      b.colaboradorCobrar, b.codigoColaborador,
-      r.estado, r.tecnico_nombre,
-    ].map(v => `"${(v ?? '').toString().replace(/"/g, '""')}"`).join(',');
-  });
-
-  const csv = '﻿' + [headers.join(','), ...filas].join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href = url; a.download = `Bajas_${etiqueta}.csv`;
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a); URL.revokeObjectURL(url);
-}
 
 const ESTADO_CFG = {
   'Pendiente de firmar': { bg:'bg-amber-100',   text:'text-amber-900',   dot:'bg-amber-500',   border:'border-amber-300'   },
@@ -392,8 +355,9 @@ export default function BajasPage() {
   const { empresas, nombresEmpresas, ubicaciones } = useCatalogos();
   const debounceRef = useRef(null);
   const [seleccion,    setSeleccion]    = useState(null);
-  const [mesDescarga,  setMesDescarga]  = useState('');
-  const [descargando,  setDescargando]  = useState(false);
+  const [marcadas,     setMarcadas]     = useState([]);     // ids de las bajas elegidas para descargar
+  const [avance,       setAvance]       = useState(null);   // cuántos PDF van, o null si no se está descargando
+  const [avisoPdf,     setAvisoPdf]     = useState('');
   const [accessToken,  setAccessToken]  = useState(null);
 
   useEffect(() => {
@@ -666,19 +630,12 @@ export default function BajasPage() {
     return [...set].sort((a, b) => b.localeCompare(a));
   })();
 
-  function handleDescargarMes() {
-    if (!mesDescarga) return;
-    const [anio, mes] = mesDescarga.split('-').map(Number);
-    const bajasDelMes = registros.filter(r => {
-      const d = new Date(r.created_at);
-      return d.getFullYear() === anio && d.getMonth() + 1 === mes;
-    });
-    if (!bajasDelMes.length) return;
-    setDescargando(true);
-    setTimeout(() => {
-      descargarCSVMes(bajasDelMes, mesDescarga);
-      setDescargando(false);
-    }, 50);
+  /* El mes es un atajo de las fechas Desde y Hasta */
+  const finDeMes   = mk => { const [a, m] = mk.split('-').map(Number); return `${mk}-${new Date(a, m, 0).getDate()}`; };
+  const mesElegido = mesesDisponibles.find(mk => filtroDesde === `${mk}-01` && filtroHasta === finDeMes(mk)) || '';
+  function elegirMes(mk) {
+    setFiltroDesde(mk && `${mk}-01`);
+    setFiltroHasta(mk && finDeMes(mk));
   }
 
   const filtrados = registros.filter(r => {
@@ -698,6 +655,38 @@ export default function BajasPage() {
     const okHasta = !filtroHasta || fechaReg <= filtroHasta;
     return ok && (filtroEstado === 'Todos' || r.estado === filtroEstado) && okDesde && okHasta;
   });
+
+  /* ── Selección para descargar ── */
+  const elegidas = registros.filter(r => marcadas.includes(r.id));
+  const ocultas  = elegidas.filter(r => !filtrados.includes(r)).length;
+  const todas    = filtrados.length > 0 && filtrados.every(r => marcadas.includes(r.id));
+  const marcar   = id => setMarcadas(l => (l.includes(id) ? l.filter(x => x !== id) : [...l, id]));
+  function marcarTodas() {
+    const ids = filtrados.map(r => r.id);
+    setMarcadas(l => (todas ? l.filter(id => !ids.includes(id)) : [...new Set([...l, ...ids])]));
+  }
+  async function descargarElegidas() {
+    setAvance(0); setAvisoPdf('');
+    try {
+      const { fallidas, sinFotos } = await descargarPdfsBajas(elegidas, setAvance);
+      setAvisoPdf([
+        fallidas.length && `No se pudo generar el PDF de: ${fallidas.join(', ')}.`,
+        sinFotos.length && `Se descargaron sin alguna de sus fotos: ${sinFotos.join(', ')}.`,
+      ].filter(Boolean).join(' '));
+    } catch (e) {
+      setAvisoPdf(`No se pudieron descargar los PDF: ${e.message}`);
+    } finally { setAvance(null); }
+  }
+  const columnas = [
+    { t: 'Elegir', v: r => (marcadas.includes(r.id) ? 0 : 1), cls: 'w-16', c: r => (
+      // Sin propagar: el clic en la fila abre el detalle
+      <label onClick={e => e.stopPropagation()} className="inline-flex p-2 -m-2 cursor-pointer">
+        <input type="checkbox" checked={marcadas.includes(r.id)} onChange={() => marcar(r.id)} disabled={avance !== null}
+          aria-label={`Elegir la baja ${r.diagnostico?.codigoActivo || ''}`} className="w-4 h-4 accent-indigo-600 cursor-pointer" />
+      </label>
+    ) },
+    ...COLS_BAJAS,
+  ];
 
   const tabs = [
     { key:'diagnostico', label:'Diagnóstico', num: 1 },
@@ -792,56 +781,18 @@ export default function BajasPage() {
           )}
         </div>
 
-        {/* Fila 2: descarga por mes */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full min-w-0 sm:w-auto sm:flex-1 sm:min-w-[480px]">
-          <div className="flex items-center gap-2 shrink-0">
-            <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span className="text-xs font-medium text-slate-600">Descargar bajas por mes</span>
-          </div>
-          <select
-            value={mesDescarga}
-            onChange={e => setMesDescarga(e.target.value)}
-            className="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:border-indigo-400 focus:outline-none text-slate-700 font-medium min-w-[180px]"
-          >
-            <option value="">Seleccionar mes...</option>
+        {/* Mes completo */}
+        <label className="flex items-center gap-2 w-full sm:w-auto">
+          <span className="text-xs font-semibold text-slate-500 shrink-0">Mes</span>
+          <select value={mesElegido} onChange={e => elegirMes(e.target.value)}
+            className="flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-white focus:border-indigo-400 focus:outline-none text-slate-700 font-medium min-w-[180px]">
+            <option value="">Todos los meses</option>
             {mesesDisponibles.map(mk => {
               const [anio, mes] = mk.split('-').map(Number);
-              const count = registros.filter(r => {
-                const d = new Date(r.created_at);
-                return d.getFullYear() === anio && d.getMonth() + 1 === mes;
-              }).length;
-              return (
-                <option key={mk} value={mk}>
-                  {MESES_ES[mes - 1]} {anio} — {count} baja{count !== 1 ? 's' : ''}
-                </option>
-              );
+              return <option key={mk} value={mk}>{MESES_ES[mes - 1]} {anio}</option>;
             })}
           </select>
-          <button
-            onClick={handleDescargarMes}
-            disabled={!mesDescarga || descargando}
-            className="flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-bold px-3 py-1.5 rounded-xl transition-colors shrink-0"
-          >
-            {descargando ? (
-              <>
-                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                </svg>
-                Descargando...
-              </>
-            ) : (
-              <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                </svg>
-                Descargar Excel
-              </>
-            )}
-          </button>
-        </div>
+        </label>
       </div>
 
       {/* Tabla */}
@@ -868,7 +819,26 @@ export default function BajasPage() {
           </p>
         </div>
       ) : (
-        <Tabla cols={COLS_BAJAS} filas={filtrados} onFila={setSeleccion} />
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 text-sm text-slate-700">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={todas} onChange={marcarTodas} disabled={avance !== null} className="w-4 h-4 accent-indigo-600 cursor-pointer" />
+              Elegir {filtrados.length === 1 ? 'la baja' : `las ${filtrados.length} bajas`} de la lista
+            </label>
+            {elegidas.length > 0 && (
+              <span className="text-xs text-slate-500">
+                {elegidas.length} elegida{elegidas.length !== 1 ? 's' : ''}{ocultas > 0 && `, ${ocultas} fuera de los filtros actuales`}
+                <button type="button" onClick={() => setMarcadas([])} disabled={avance !== null} className="ml-3 text-indigo-600 hover:underline">Quitar selección</button>
+              </span>
+            )}
+            <button type="button" onClick={descargarElegidas} disabled={!elegidas.length || avance !== null} className={`${BTN_PRI} sm:ml-auto`}>
+              <IoDownloadOutline aria-hidden="true" className="text-base" />
+              {avance !== null ? `Generando ${avance} de ${elegidas.length}...` : elegidas.length ? `Descargar PDF (${elegidas.length})` : 'Descargar PDF'}
+            </button>
+          </div>
+          {avisoPdf && <p role="alert" className="text-sm text-red-700">{avisoPdf}</p>}
+        <Tabla cols={columnas} filas={filtrados} onFila={setSeleccion} />
+        </div>
       )}
 
       {/* ── Modal nueva baja ── */}
@@ -1157,7 +1127,7 @@ export default function BajasPage() {
           esSupervisor={esSupervisor}
           onCambiarEstado={cambiarEstado}
           actualizando={actualizando}
-          onAbrirPDF={r => abrirPDF(r.diagnostico, r.bajas, r.fotos, r.bajas?.firma)}
+          onAbrirPDF={abrirPDF}
           onDescargarExcel={r => descargarExcel(r.diagnostico, r.bajas, r.fotos)}
           srcFoto={srcFoto}
           onEditar={abrirEdicion}
