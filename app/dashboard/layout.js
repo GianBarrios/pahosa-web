@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { moduloPermitido } from '../../lib/acceso';
 import IrA from '../components/IrA';
 
-const INACTIVIDAD_MS  = 10 * 60 * 1000; // 10 minutos → cerrar sesión
+const INACTIVIDAD_MS  = 30 * 60 * 1000; // 30 minutos → cerrar sesión
 const ADVERTENCIA_MS  = 30 * 1000;       // avisar 30 s antes
 
 /* ── Íconos SVG ── */
