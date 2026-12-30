@@ -1,6 +1,7 @@
 'use client';
 // Campos de formulario que comparten Bajas, Eliminación de Información y Escalamientos.
 import { useEffect, useId, useRef, useState } from 'react';
+import { IoCheckmarkCircle } from 'react-icons/io5';
 import { supabase } from '../../lib/supabase';
 import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../lib/textoEnLineas';
 import { enListado } from '../../lib/catalogos';
@@ -298,6 +299,28 @@ export function FirmaCanvas({ firma, onChange }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* ── Firmas de varias personas: se elige quién firma y cada una usa su recuadro ── */
+export function PanelFirmas({ firmantes, firmas, nombres, onFirma, onNombre, nota }) {
+  const [quien, setQuien] = useState(firmantes[0].key);
+  const actual = firmantes.find(f => f.key === quien);
+  return (
+    <>
+      <p className="text-xs text-slate-500 mb-3">Puedes guardar sin firmas y agregarlas después con Editar. {nota}</p>
+      <div role="radiogroup" aria-label="Quién firma" className={`grid ${firmantes.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 mb-4`}>
+        {firmantes.map(({ key, label }) => (
+          <button key={key} type="button" role="radio" aria-checked={quien === key} onClick={() => setQuien(key)}
+            className={`flex items-center justify-center gap-1 px-1.5 py-2 border rounded-xl text-[13px] ${quien === key ? 'border-indigo-600 bg-indigo-50 text-indigo-700 font-medium' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+            {label}{firmas[key] && <IoCheckmarkCircle aria-label="firmado" className="text-emerald-600 shrink-0" />}
+          </button>
+        ))}
+      </div>
+      <SeccionH titulo={actual.titulo} />
+      <Campo label="Nombre" value={nombres[quien]} onChange={v => onNombre(quien, v)} />
+      <FirmaCanvas key={quien} firma={firmas[quien] || null} onChange={v => onFirma(quien, v)} />
+    </>
   );
 }
 

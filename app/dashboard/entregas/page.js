@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Ico from '../../components/Ico';
 import { Encabezado, Tabla } from '../../components/Consola';
-import { CampoListado } from '../../components/Formulario';
+import { CampoListado, PanelFirmas } from '../../components/Formulario';
+import { FIRMANTES, campoDe, dibujarFirmasEntrega, firmasDe, nombresDe } from '../../../lib/firmasEntrega';
 import { useCatalogos } from '../../../lib/catalogos';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -203,22 +204,8 @@ async function descargarPDF(e) {
   // Nombre técnico en área de firma  (mupdf y=424.5, x=270.8)
   dt(p2, s(e.nombre_tecnico), 270.8, 424.5, 8.8, true);
 
-  // Firma del colaborador — encima del nombre (sobre la línea en x=96.3-247.6, y_linea=433.5)
-  // Área de imagen: mupdf y=394 a y=422  →  altura=28, ancho=151
-  const firmaData = e.firma_tecnico || e.firma_colaborador || e.firma || null;
-  console.log('[PDF firma] firma_tecnico:', e.firma_tecnico ? `OK (${e.firma_tecnico.length} chars, empieza: ${e.firma_tecnico.substring(0,30)})` : 'null/vacío');
-  if (firmaData && firmaData.includes('base64,')) {
-    try {
-      const [header, b64] = firmaData.split('base64,');
-      const imgBytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-      const img = header.includes('png')
-        ? await pdfDoc.embedPng(imgBytes)
-        : await pdfDoc.embedJpg(imgBytes);
-      p2.drawImage(img, { x: 96.3, y: rY(368, 100), width: 151, height: 100 });
-    } catch (err) {
-      console.warn('No se pudo insertar firma:', err?.message);
-    }
-  }
+  // Firmas del colaborador y del técnico — encima de cada nombre
+  await dibujarFirmasEntrega(pdfDoc, p2, e, b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
 
   // Estado físico en que se entregó — caja interna (mupdf y=505 a 631)
   dt(p2, s(e.estado_fisico_entrega), 93, 510, 8.8);
@@ -385,28 +372,28 @@ function YesNo({ val }) {
 function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirmando, onDescargarPDF, onEditar }) {
   if (!entrega) return null;
 
-  const [firmaLocal,      setFirmaLocal]      = useState(entrega.firma_tecnico || null);
-  const [guardandoFirma,  setGuardandoFirma]  = useState(false);
+  const [firmas,         setFirmas]         = useState(() => firmasDe(entrega));
+  const [guardandoFirma, setGuardandoFirma] = useState(null); // quién
 
-  const handleFirmaUpload = async (ev) => {
+  const subirFirma = (ev, quien, columna) => {
     const file = ev.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async (e) => {
       const dataUrl = e.target.result;
-      setFirmaLocal(dataUrl);
-      setGuardandoFirma(true);
+      setGuardandoFirma(quien);
       try {
         const { error } = await supabase
           .from('entregas')
-          .update({ firma_tecnico: dataUrl })
+          .update({ [columna]: dataUrl })
           .eq('id', entrega.id);
         if (error) throw error;
-        entrega.firma_tecnico = dataUrl; // actualizar referencia local para PDF
+        entrega[columna] = dataUrl; // actualizar referencia local para PDF
+        setFirmas(f => ({ ...f, [quien]: dataUrl }));
       } catch (err) {
         alert('Error guardando firma: ' + (err?.message || err));
       }
-      setGuardandoFirma(false);
+      setGuardandoFirma(null);
     };
     reader.readAsDataURL(file);
   };
@@ -592,33 +579,30 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
             </div>
           </section>
 
-          {/* Firma */}
+          {/* Firmas */}
           <section>
-            <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">
-              Firma del Colaborador
-            </h3>
-            {firmaLocal ? (
-              <div className="bg-slate-50 rounded-xl p-3 flex flex-col items-center gap-2">
-                <img
-                  src={firmaLocal}
-                  alt="Firma"
-                  className="max-h-24 max-w-full object-contain border border-slate-200 rounded-lg bg-white p-1"
-                />
-                <label className="cursor-pointer text-xs text-indigo-600 hover:text-indigo-700 font-medium underline underline-offset-2">
-                  {guardandoFirma ? 'Guardando...' : 'Cambiar firma'}
-                  <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
-                </label>
-              </div>
-            ) : (
-              <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-xl p-5 transition-colors">
-                <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.338-2.32 5.75 5.75 0 011.076 11.095" />
-                </svg>
-                <p className="text-sm font-medium text-slate-500">{guardandoFirma ? 'Guardando...' : 'Subir imagen de firma'}</p>
-                <p className="text-xs text-slate-400">PNG, JPG — la firma se guardará en el registro</p>
-                <input type="file" accept="image/*" className="hidden" onChange={handleFirmaUpload} disabled={guardandoFirma} />
-              </label>
-            )}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2">Firmas</h3>
+              <button type="button" onClick={() => onEditar(entrega, true)}
+                className="text-xs font-semibold text-indigo-700 border border-indigo-200 hover:bg-indigo-50 rounded-lg px-3 py-1">
+                Firmar aquí
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {FIRMANTES.map(({ key, titulo, nombre, firma }) => (
+                <div key={key} className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">{titulo}</p>
+                  <p className="text-sm font-medium text-slate-700 mb-2">{s(entrega[nombre]) || '—'}</p>
+                  {firmas[key]
+                    ? <img src={firmas[key]} alt={`Firma: ${titulo}`} className="w-full h-20 object-contain bg-white border border-slate-200 rounded-lg" />
+                    : <p className="text-xs text-amber-700">Sin firma</p>}
+                  <label className="mt-2 inline-block cursor-pointer text-xs text-indigo-600 hover:text-indigo-700 font-medium underline underline-offset-2">
+                    {guardandoFirma === key ? 'Guardando...' : firmas[key] ? 'Cambiar por una imagen' : 'Subir imagen de firma'}
+                    <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={ev => subirFirma(ev, key, firma)} disabled={!!guardandoFirma} />
+                  </label>
+                </div>
+              ))}
+            </div>
           </section>
         </div>
 
@@ -639,7 +623,7 @@ function ModalDetalle({ entrega, onCerrar, onEliminar, confirmando, setConfirman
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Eliminar — izquierda, solo ícono + texto sutil */}
               <button onClick={() => setConfirmando(true)}
                 className="flex items-center gap-1.5 text-sm text-red-400 hover:text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl transition-colors">
@@ -714,6 +698,13 @@ export default function EntregasPage() {
   const [guardandoEdit, setGuardandoEdit] = useState(false);
   const [errEdit,       setErrEdit]       = useState('');
   const [modelosCustom, setModelosCustom] = useState([]);
+  const irAFirmas  = useRef(false);
+  const refFirmas  = useRef(null);
+
+  // "Firmar aquí" abre la edición directamente en las firmas
+  useEffect(() => {
+    if (editando && irAFirmas.current) refFirmas.current?.scrollIntoView({ block: 'start' });
+  }, [editando]);
 
   const cargar = async () => {
     setCargando(true);
@@ -749,7 +740,8 @@ export default function EntregasPage() {
     setConfirmando(false);
   };
 
-  const abrirEdicion = (e) => {
+  const abrirEdicion = (e, firmar = false) => {
+    irAFirmas.current = firmar;
     setSeleccion(null);
     setConfirmando(false);
     setEditDatos({
@@ -791,6 +783,10 @@ export default function EntregasPage() {
       estado_fisico:         e.estado_fisico         || 'EQUIPO NUEVO',
       estado_fisico_entrega: e.estado_fisico_entrega || '',
       observaciones:         e.observaciones         || '',
+      // Firmas
+      nombre_tecnico:        e.nombre_tecnico        || '',
+      firma_tecnico:         e.firma_tecnico         || null,
+      firma_entrega:         e.firma_entrega         || null,
       // Foto del equipo
       foto_key:              e.archivos?.foto_key    || null,
       foto_imagen:           e.archivos?.foto_imagen || null,
@@ -841,6 +837,9 @@ export default function EntregasPage() {
         estado_fisico:         editDatos.estado_fisico,
         estado_fisico_entrega: editDatos.estado_fisico_entrega,
         observaciones:         editDatos.observaciones,
+        nombre_tecnico:        editDatos.nombre_tecnico,
+        firma_tecnico:         editDatos.firma_tecnico,
+        firma_entrega:         editDatos.firma_entrega,
         archivos:              {
                                foto_key:    editDatos.foto_key    || null,
                                foto_imagen: editDatos.foto_imagen || null,
@@ -1177,10 +1176,18 @@ export default function EntregasPage() {
                   </div>
                 </section>
 
-                {errEdit && (
-                  <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2">{errEdit}</p>
-                )}
+                {/* Firmas */}
+                <section ref={refFirmas} className="scroll-mt-4">
+                  <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Firmas</h3>
+                  <PanelFirmas firmantes={FIRMANTES} firmas={firmasDe(editDatos)} nombres={nombresDe(editDatos)}
+                    onFirma={(quien, v) => setEditDatos(d => ({ ...d, [campoDe(quien, 'firma')]: v }))}
+                    onNombre={(quien, v) => setEditDatos(d => ({ ...d, [campoDe(quien, 'nombre')]: v }))} />
+                </section>
               </div>
+
+              {errEdit && (
+                <p role="alert" className="mx-6 mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-2">{errEdit}</p>
+              )}
 
               <div className="flex gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl shrink-0">
                 <button type="button" onClick={() => setEditando(null)}

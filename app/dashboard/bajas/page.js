@@ -9,7 +9,8 @@ import { IoDownloadOutline } from 'react-icons/io5';
 import Ico from '../../components/Ico';
 import { BTN_PRI } from '../../components/Ventana';
 import { Encabezado, Estado, Metricas, Tabla } from '../../components/Consola';
-import { Campo, CampoLineas, CampoListado, Check, FirmaCanvas, FotoInput, SeccionH } from '../../components/Formulario';
+import { Campo, CampoLineas, CampoListado, Check, FotoInput, PanelFirmas, SeccionH } from '../../components/Formulario';
+import { FIRMANTES, NOTA_GERENTE, firmasDe, limpiarBaja, nombresDe } from '../../../lib/firmasBaja';
 
 const ESTADOS = ['Todos', 'Pendiente de firmar', 'Firmadas', 'Enviado a Gerencia', 'Entregadas a AF', 'De baja'];
 const MESES_ES     = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
@@ -54,6 +55,8 @@ const BAJAS_VACIO = {
   denunciaMP:false, reclamoSeguro:false, actaNotarial:false,
   facturaVenta:false, diagnosticoTecnico:false, fotografia:false,
 };
+
+const campoFirma = quien => FIRMANTES.find(f => f.key === quien);
 
 function motivoBaja(b) {
   if (!b) return '';
@@ -272,15 +275,21 @@ function ModalDetalleBaja({ r, onCerrar, esSupervisor, onCambiarEstado, actualiz
             </section>
           )}
 
-          {/* Firma */}
-          {b.firma && (
-            <section>
-              <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Firma</h3>
-              <div className="border border-slate-200 rounded-xl overflow-hidden">
-                <img src={b.firma} alt="Firma" className="w-full max-h-32 object-contain p-2 bg-white" />
-              </div>
-            </section>
-          )}
+          {/* Firmas */}
+          <section>
+            <h3 className="text-xs font-bold text-indigo-700 border-l-2 border-indigo-500 pl-2 mb-3">Firmas</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {FIRMANTES.map(({ key, titulo }) => (
+                <div key={key} className="bg-slate-50 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-0.5">{titulo}</p>
+                  <p className="text-sm font-medium text-slate-700 mb-2">{nombresDe(b, d)[key] || '—'}</p>
+                  {firmasDe(b)[key]
+                    ? <img src={firmasDe(b)[key]} alt={`Firma: ${titulo}`} className="w-full h-20 object-contain bg-white border border-slate-200 rounded-lg" />
+                    : <p className="text-xs text-amber-700">Sin firma</p>}
+                </div>
+              ))}
+            </div>
+          </section>
 
           {/* Técnico */}
           <div className="bg-slate-50 rounded-xl p-3">
@@ -345,7 +354,6 @@ export default function BajasPage() {
   const [diag,           setDiag]          = useState(DIAG_VACIO);
   const [bajas,          setBajas]         = useState(BAJAS_VACIO);
   const [fotos,          setFotos]         = useState({ foto1: null, foto2: null });
-  const [firma,          setFirma]         = useState(null);
   const [guardando,      setGuardando]     = useState(false);
   const [errModal,       setErrModal]      = useState('');
   const [modoEdicion,    setModoEdicion]   = useState(false);
@@ -532,14 +540,14 @@ export default function BajasPage() {
         // ── ACTUALIZAR registro existente ──
         const { error } = await supabase.from('registros').update({
           diagnostico: sanitizarObjeto(diag),
-          bajas:       sanitizarObjeto({ ...bajas, firma }),
+          bajas:       limpiarBaja(bajas, sanitizarObjeto),
           fotos:       fotosGuardadas,
           estado:      bajas.estado || 'Pendiente de firmar',
         }).eq('id', registroEditando.id);
         if (error) throw error;
 
         setModal(false); setModoEdicion(false); setRegistroEditando(null);
-        setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setFirma(null); setTab('diagnostico');
+        setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setTab('diagnostico');
         await cargarRegistros();
         return;
       }
@@ -554,7 +562,7 @@ export default function BajasPage() {
         tecnico_id:    user.id,
         tecnico_nombre: tecnicoNombreGuardado,
         diagnostico:   sanitizarObjeto(diag),
-        bajas:         sanitizarObjeto({ ...bajas, firma }),
+        bajas:         limpiarBaja(bajas, sanitizarObjeto),
         fotos:         fotosGuardadas,
         archivos:      {},
         estado:        bajas.estado || 'Pendiente de firmar',
@@ -577,7 +585,7 @@ export default function BajasPage() {
       }).catch(e => console.warn('[sheets-sync]', e));
 
       setModal(false);
-      setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setFirma(null); setTab('diagnostico');
+      setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO); setFotos({ foto1: null, foto2: null }); setTab('diagnostico');
       await cargarRegistros();
     } catch (err) {
       setErrModal(err.message || 'Error al guardar');
@@ -589,7 +597,7 @@ export default function BajasPage() {
   function abrirModal() {
     setModoEdicion(false); setRegistroEditando(null);
     setModal(true); setTab('diagnostico'); setDiag(DIAG_VACIO); setBajas(BAJAS_VACIO);
-    setFotos({ foto1: null, foto2: null }); setFirma(null); setErrModal(''); setInvEncontrado(null);
+    setFotos({ foto1: null, foto2: null }); setErrModal(''); setInvEncontrado(null);
   }
 
   function abrirEdicion(r) {
@@ -602,7 +610,6 @@ export default function BajasPage() {
       foto1: r.fotos?.foto1 ? { ...r.fotos.foto1, preview: srcFoto(r.fotos.foto1) } : null,
       foto2: r.fotos?.foto2 ? { ...r.fotos.foto2, preview: srcFoto(r.fotos.foto2) } : null,
     });
-    setFirma(r.bajas?.firma || null);
     setErrModal(''); setInvEncontrado(null);
     setTab('diagnostico'); setModal(true);
   }
@@ -692,7 +699,7 @@ export default function BajasPage() {
     { key:'diagnostico', label:'Diagnóstico', num: 1 },
     { key:'baja',        label:'Datos de baja', num: 2 },
     { key:'fotos',       label:'Fotos', num: 3 },
-    { key:'firma',       label:'Firma', num: 4 },
+    { key:'firma',       label:'Firmas', num: 4 },
   ];
 
   return (
@@ -1051,7 +1058,11 @@ export default function BajasPage() {
                 )}
 
                 {tab === 'firma' && (
-                  <FirmaCanvas firma={firma} onChange={setFirma} />
+                  <PanelFirmas firmantes={FIRMANTES} nota={NOTA_GERENTE} firmas={firmasDe(bajas)} nombres={nombresDe(bajas, diag)}
+                    onFirma={(quien, v) => setBajas(b => ({ ...b, [campoFirma(quien).firma]: v }))}
+                    onNombre={(quien, v) => (campoFirma(quien).nombre
+                      ? setBajas(b => ({ ...b, [campoFirma(quien).nombre]: v.slice(0, 50) }))
+                      : setDiag(d => ({ ...d, nombre: v })))} />
                 )}
               </div>
 
