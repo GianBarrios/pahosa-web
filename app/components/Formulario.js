@@ -2,9 +2,9 @@
 // Campos de formulario que comparten Bajas, Eliminación de Información y Escalamientos.
 import { useEffect, useId, useRef, useState } from 'react';
 import { IoCheckmarkCircle } from 'react-icons/io5';
-import { supabase } from '../../lib/supabase';
 import { aLineas, aTexto, cambiarLinea, MAX_POR_LINEA } from '../../lib/textoEnLineas';
 import { enListado } from '../../lib/catalogos';
+import { prepararFoto, subirFoto } from '../../lib/subirFoto';
 import Ico from './Ico';
 
 /* ── Componentes de formulario ── */
@@ -328,38 +328,30 @@ export function FotoInput({ label, valor, onChange }) {
   const [subiendo, setSubiendo] = useState(false);
   const [errUpload, setErrUpload] = useState('');
 
+  async function subir(preview, nombre) {
+    setErrUpload('');
+    onChange({ preview, driveId: null, uploading: true });
+    setSubiendo(true);
+    try {
+      onChange({ preview, driveId: await subirFoto(preview, nombre), uploading: false });
+    } catch (err) {
+      setErrUpload(err.message);
+      // Si falla Drive, guardar el dataUrl como respaldo
+      onChange({ preview, dataUrl: preview, uploading: false });
+    } finally {
+      setSubiendo(false);
+    }
+  }
+
   async function handleFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     setErrUpload('');
-
-    // Mostrar preview inmediato (dataUrl local)
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const previewUrl = ev.target.result;
-      onChange({ preview: previewUrl, driveId: null, uploading: true });
-      setSubiendo(true);
-      try {
-        const form = new FormData();
-        form.append('file', file);
-        const { data: { session } } = await supabase.auth.getSession();
-        const res  = await fetch('/api/upload-foto', {
-          method: 'POST',
-          headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
-          body: form,
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data.error || 'Error al subir foto');
-        onChange({ preview: previewUrl, driveId: data.driveId, uploading: false });
-      } catch (err) {
-        setErrUpload(err.message);
-        // Si falla Drive, guardar el dataUrl como respaldo
-        onChange({ preview: previewUrl, dataUrl: previewUrl, uploading: false });
-      } finally {
-        setSubiendo(false);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      await subir(await prepararFoto(file), file.name);
+    } catch (err) {
+      setErrUpload(err.message);
+    }
   }
 
   const previewSrc = valor?.preview || valor?.dataUrl || null;
@@ -387,7 +379,15 @@ export function FotoInput({ label, valor, onChange }) {
             className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold flex items-center justify-center shadow-md">
             ✕
           </button>
-          {errUpload && <p className="text-xs text-amber-600 mt-1"><Ico e="⚠" /> {errUpload} (guardado como base64)</p>}
+          {errUpload && (
+            <div role="alert" className="text-xs text-amber-700 mt-2">
+              <p><Ico e="⚠" /> {errUpload}. No llegó a Drive, pero la foto se guardará dentro del registro.</p>
+              <button type="button" onClick={() => subir(previewSrc, `foto_${Date.now()}.png`)}
+                className="mt-2 px-3 py-1.5 border border-slate-300 rounded-xl text-slate-700 font-medium hover:bg-slate-50">
+                Reintentar
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <label className="cursor-pointer block">
@@ -398,6 +398,7 @@ export function FotoInput({ label, valor, onChange }) {
             </svg>
           </div>
           <p className="text-xs text-slate-400 group-hover:text-indigo-600">Haz clic para seleccionar imagen</p>
+          {errUpload && <p role="alert" className="text-xs text-amber-700 mt-2">{errUpload}</p>}
           <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
         </label>
       )}
