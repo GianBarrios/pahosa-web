@@ -1,26 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { ITEMS_SALA as ITEMS } from '../../../lib/revisiones';
 import Ico from '../../components/Ico';
 
 /* ─── Items del checklist ─────────────────────────────────────── */
-const ITEMS = [
-  { key: 'apagador_luces',    label: 'Apagador de Luces' },
-  { key: 'luces_sala',        label: 'Luces de la Sala de Reuniones' },
-  { key: 'ac_funciona',       label: 'Aire Acondicionado Funciona' },
-  { key: 'control_ac',        label: 'Control de Aire Acondicionado' },
-  { key: 'ac_necesita_manto', label: 'Aire Acondicionado Necesita Manto' },
-  { key: 'tv_funciona',       label: 'Television Funciona' },
-  { key: 'control_tv',        label: 'Control de Television Funciona' },
-  { key: 'cable_hdmi',        label: 'Cable HDMI Funciona' },
-  { key: 'camara_video',      label: 'Camara de Videoconferencia Funciona' },
-  { key: 'conexiones_luz',    label: 'Conexiones de Luz Funcionan' },
-  { key: 'puertos_ethernet',  label: 'Puertos Ethernet Funcionan' },
-  { key: 'cable_tipo_c',      label: 'Cable Tipo C para Proyectar Funciona' },
-  { key: 'prueba_llamada',    label: 'Prueba de Llamada (Audio y Video)' },
-  { key: 'bocinas_tv',        label: 'Bocinas de TV Funcionan' },
-  { key: 'adjunto_fotos',     label: 'Adjunto Fotografias' },
-];
 
 const ROW_TOP = [269.09,284.45,299.81,315.17,330.53,345.91,361.27,376.63,391.99,407.35,422.71,438.07,453.43,468.79,484.15];
 const ROW_BOT = [284.45,299.81,315.17,330.53,345.91,361.27,376.63,391.99,407.35,422.71,438.07,453.43,468.79,484.15,499.51];

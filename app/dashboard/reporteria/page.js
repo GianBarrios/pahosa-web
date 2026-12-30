@@ -1,275 +1,52 @@
 'use client';
+// Reportería: un Excel por formato, o uno solo con todos. Solo para supervisores.
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-import { descargarReporteExcel, descargarReporteMultiHoja } from '../../../lib/generarReporteExcel';
-import Ico from '../../components/Ico';
+import { descargarReporteMultiHoja } from '../../../lib/generarReporteExcel';
+import { GRUPOS, REPORTES, armarHojas, contarReportes } from '../../../lib/reportes';
+import { etiquetaPeriodo, rangoDe } from '../../../lib/periodo';
+import { IoDownloadOutline } from 'react-icons/io5';
 import { Encabezado } from '../../components/Consola';
+import { BTN_PRI, BTN_SEC } from '../../components/Ventana';
+import { SelectorPeriodo } from '../Filtros';
 
-// ── Encabezados de cada reporte ───────────────────────────────────────────────
+const suma = v => (v || []).reduce((t, n) => t + (n || 0), 0);
+const cifra = n => n.toLocaleString('es-GT');
 
-const HEADERS_BAJAS = [
-  'ACTIVO', 'AREA', 'FECHA', 'ESTADO BAJA',
-  'COD. RESPONSABLE', 'RESPONSABLE', 'COD EMPRESA', 'EMPRESA',
-  'PUESTO', 'AREA LABORAL', 'DESCRIPCIÓN EQUIPO',
-  'PROCESADOR', 'RAM', 'MARCA', 'MODELO', 'SERIE', 'TARJETA MADRE',
-  'SISTEMA OPERATIVO', 'DISCO USADO', 'DISCO LIBRE',
-  'FALLA', 'CAUSA', 'SOLUCIÓN', 'OBSERVACIONES',
-  'EVALUADOR', 'GESTOR ACTIVOS', 'GERENTE DE AREA', 'COD GERENTE', 'PUESTO GERENTE',
-  'TICKET BAJA', 'TIPO',
-];
-
-const HEADERS_INV = [
-  'N°', 'Activo', 'Localidad', 'Fecha', 'Técnico', 'Ubicación',
-  'Responsable Activo', 'Empresa', 'Orden C', 'Estado', 'Garantía',
-  'Tipo', 'Marca', 'Modelo', 'Serie',
-  'Host', 'MAC', 'IP',
-  'Almacenamiento', 'RAM', 'Arquitectura', 'Familia', 'Generación/SKU', 'Frecuencia',
-  'Observaciones',
-];
-
-const HEADERS_AC = [
-  'N°', 'Activo', 'Responsable', 'Empresa', 'Unidad de Negocio',
-  'Ubicación', 'Año de Servicio', 'Marca', 'Capacidad (BTU)',
-  'Refrigerante', 'Refrigerante (grs)', 'Cultivo', 'Área',
-];
-
-const HEADERS_ANTENAS = [
-  'N°', 'Nombre', 'Tipo', 'Modelo', 'IP', 'Ubicación',
-];
-
-const HEADERS_UPS = [
-  'N°', 'Activo', 'Nombre', 'Serie', 'Antigüedad', 'Estado',
-];
-
-const HEADERS_IMP = [
-  'N°', 'Activo', 'Empresa', 'Ubicación', 'Modelo', 'Serie',
-  'IP', 'Modelo Tóner', 'Estado',
-];
-
-const HEADERS_ENERGIA = [
-  'N°', 'Fecha', 'Localidad / Finca',
-  'Inicio Corte', 'Fin Corte', 'Minutos Corte Energía',
-  'Servidores Apagados', 'Inicio Apagado', 'Fin Apagado', 'Minutos Corte Red',
-];
-
-// ── Conversión de registros a filas ───────────────────────────────────────────
-
-function bajaAFila(reg) {
-  const d = reg.diagnostico || {};
-  const b = reg.bajas       || {};
-
-  const fechaCreacion = reg.created_at
-    ? new Date(reg.created_at).toLocaleDateString('es-GT', { day:'2-digit', month:'2-digit', year:'numeric' })
-    : '';
-
-  // "Marca y Modelo" se captura hoy como un solo campo de texto; se separa
-  // de forma heurística: la primera palabra como marca, el resto como modelo.
-  const marcaModelo = (d.marcaModelo || '').trim();
-  const espacio = marcaModelo.indexOf(' ');
-  const marca  = espacio === -1 ? marcaModelo : marcaModelo.slice(0, espacio);
-  const modelo = espacio === -1 ? ''          : marcaModelo.slice(espacio + 1);
-
-  return [
-    d.codigoActivo      || '',
-    '', // Área (ubicación física del equipo) — aún no se captura en el formulario
-    b.fechaBaja         || fechaCreacion,
-    reg.estado          || 'Pendiente de firmar',
-    d.codigo            || '',
-    d.nombre            || '',
-    b.numCompania       || '',
-    d.empresa           || '',
-    d.puesto            || '',
-    d.area              || '',
-    d.equipo            || '',
-    d.procesador        || '',
-    d.memoriaRam        || '',
-    marca,
-    modelo,
-    '', // Serie — aún no se captura en el formulario
-    d.tarjetaMadre      || '',
-    d.sistemaOperativo  || '',
-    d.discoUsado        || '',
-    d.discoLibre        || '',
-    d.descripcionFalla  || '',
-    d.causaFalla        || '',
-    d.solucion          || '',
-    d.observaciones     || '',
-    '', // Evaluador — aún no se captura en el formulario
-    '', // Gestor Activos — aún no se captura en el formulario
-    '', // Gerente de Área — aún no se captura en el formulario
-    '', // Cod Gerente — aún no se captura en el formulario
-    '', // Puesto Gerente — aún no se captura en el formulario
-    '', // Ticket Baja — aún no se captura en el formulario
-    '', // Tipo — aún no se captura en el formulario
-  ];
-}
-
-function equipoAFila(eq, seq) {
-  return [
-    String(seq).padStart(4, '0'),
-    eq.activo             || '',
-    eq.localidad          || '',
-    eq.fecha              || '',
-    eq.tecnico_nombre     || '',
-    eq.ubicacion          || '',
-    eq.responsable_activo || '',
-    eq.empresa            || '',
-    eq.orden_c            || '',
-    eq.estado             || '',
-    eq.garantia           || '',
-    eq.tipo               || '',
-    eq.marca              || '',
-    eq.modelo             || '',
-    eq.serie              || '',
-    eq.host               || '',
-    eq.mac                || '',
-    eq.ip                 || '',
-    eq.almacenamiento     || '',
-    eq.ram                || '',
-    eq.arq                || '',
-    eq.familia            || '',
-    eq.generacion_sku     || '',
-    eq.frec               || '',
-    eq.otros              || '',
-  ];
-}
-
-function acAFila(r, seq) {
-  return [
-    String(seq).padStart(4, '0'),
-    r.activo          || '',
-    r.responsable     || '',
-    r.empresa         || '',
-    r.unidad_negocio  || '',
-    r.ubicacion       || '',
-    r.anio_servicio   || '',
-    r.marca           || '',
-    r.capacidad       || '',
-    r.refrigerante    || '',
-    String(r.refrigerante_grs || ''),
-    r.cultivo         || '',
-    r.area            || '',
-  ];
-}
-
-function antenaAFila(r, seq) {
-  return [
-    String(seq).padStart(4, '0'),
-    r.nombre    || '',
-    r.tipo      || '',
-    r.modelo    || '',
-    r.ip        || '',
-    r.ubicacion || '',
-  ];
-}
-
-function upsAFila(r, seq) {
-  return [
-    String(seq).padStart(4, '0'),
-    r.activo     || '',
-    r.nombre     || '',
-    r.serie      || '',
-    r.antiguedad || '',
-    r.estado     || '',
-  ];
-}
-
-function impresoraAFila(r, seq) {
-  return [
-    String(seq).padStart(4, '0'),
-    r.activo       || '',
-    r.empresa      || '',
-    r.ubicacion    || '',
-    r.modelo       || '',
-    r.serie        || '',
-    r.ip           || '',
-    r.modelo_toner || '',
-    r.estado       || '',
-  ];
-}
-
-function energiaAFila(r, seq) {
-  return [
-    String(seq).padStart(4, '0'),
-    r.fecha             || '',
-    r.localidad         || '',
-    r.inicio_corte      || '',
-    r.fin_corte         || '',
-    r.minutos_corte_energia != null ? String(r.minutos_corte_energia) : '',
-    r.servidores_apagados ? 'Sí' : 'No',
-    r.inicio_apagado    || '',
-    r.fin_apagado       || '',
-    r.minutos_corte_red != null ? String(r.minutos_corte_red) : '',
-  ];
-}
-
-// ── Componente tarjeta de reporte ─────────────────────────────────────────────
-
-function TarjetaReporte({ titulo, descripcion, icono, datos, cargando, onDescargar, descargando, breakdown }) {
+function Fila({ reporte, cuentas, contando, espera, ocupado, bloqueado, onDescargar }) {
+  const total = suma(cuentas);
+  const fallo = !contando && cuentas?.some(n => n === null);
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-3 px-4 py-3">
-      <span className="hidden sm:block text-lg text-slate-500"><Ico e={icono} /></span>
+    <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-2 px-4 py-3">
       <div className="flex-1 min-w-0">
-        <h2 className="text-sm font-semibold text-slate-900">{titulo}</h2>
-        <p className="text-xs text-slate-500">{descripcion}</p>
-        {breakdown && !cargando && (
+        <h3 className="text-sm font-semibold text-slate-900">{reporte.titulo}</h3>
+        <p className="text-xs text-slate-500">{reporte.detalle}{reporte.sinPeriodo && ' No depende del período.'}</p>
+        {reporte.hojas.length > 1 && !contando && (
           <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-slate-600">
-            {breakdown.map(b => <span key={b.label}>{b.label} <span className="font-mono text-slate-900">{b.n}</span></span>)}
+            {reporte.hojas.map((h, i) => <span key={h.nombre}>{h.nombre.replace('Inc. ', '')} <span className="font-mono text-slate-900">{cuentas?.[i] ?? '—'}</span></span>)}
           </p>
         )}
       </div>
       <p className="text-sm text-slate-500 sm:text-right tabular-nums whitespace-nowrap">
-        {cargando ? 'Cargando registros...' : <><span className="font-mono text-slate-900">{datos.length.toLocaleString()}</span> registro{datos.length !== 1 ? 's' : ''}</>}
+        {contando ? (espera ? '—' : 'Contando...') : fallo ? <span className="text-red-700">No se pudo contar</span>
+          : <><span className="font-mono text-slate-900">{cifra(total)}</span> registro{total !== 1 ? 's' : ''}</>}
       </p>
-      <div className="shrink-0">
-        {/* Botón descargar */}
-        <button
-          onClick={onDescargar}
-          disabled={cargando || descargando || datos.length === 0}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white border border-slate-300 hover:border-indigo-400 hover:text-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-slate-700 font-medium text-sm rounded-xl px-3 py-1.5"
-        >
-          {descargando ? (
-            <>
-              <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-              </svg>
-              Generando Excel...
-            </>
-          ) : (
-            <>
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-              Descargar Excel
-            </>
-          )}
-        </button>
-      </div>
+      <button type="button" onClick={onDescargar} disabled={contando || bloqueado || (!fallo && total === 0)}
+        aria-label={`Descargar Excel de ${reporte.titulo}`} className={`${BTN_SEC} w-full sm:w-40 shrink-0`}>
+        <IoDownloadOutline aria-hidden="true" />{ocupado ? 'Generando...' : 'Descargar Excel'}
+      </button>
     </div>
   );
 }
 
-// ── Página principal ──────────────────────────────────────────────────────────
-
 export default function ReporteriaPage() {
   const router = useRouter();
-  const [verificando,    setVerificando]    = useState(true);
-  const [bajas,          setBajas]          = useState([]);
-  const [invComputo,     setInvComputo]     = useState([]);
-  const [invAC,          setInvAC]          = useState([]);
-  const [invAntenas,     setInvAntenas]     = useState([]);
-  const [invUPS,         setInvUPS]         = useState([]);
-  const [invImpresoras,  setInvImpresoras]  = useState([]);
-  const [incEnerg,       setIncEnerg]       = useState([]);
-  const [nombreMap,      setNombreMap]      = useState({});
-  const [cargandoB,      setCargandoB]      = useState(true);
-  const [cargandoI,      setCargandoI]      = useState(true);
-  const [cargandoE,      setCargandoE]      = useState(true);
-  const [descargandoB,   setDescargandoB]   = useState(false);
-  const [descargandoI,   setDescargandoI]   = useState(false);
-  const [descargandoE,   setDescargandoE]   = useState(false);
+  const [verificando, setVerificando] = useState(true);
+  const [periodo,     setPeriodo]     = useState({ tipo: 'todo' });
+  const [conteo,      setConteo]      = useState(null); // { de: período contado, n: { archivo: [por hoja] } }
+  const [ocupado,     setOcupado]     = useState('');   // archivo que se está generando, o 'todo'
+  const [error,       setError]       = useState('');
 
   // ── Verificar que el usuario sea supervisor ───────────────────────────────
   useEffect(() => {
@@ -284,164 +61,62 @@ export default function ReporteriaPage() {
     verificar();
   }, [router]);
 
-  // ── Cargar datos ──────────────────────────────────────────────────────────
+  const incompleto = periodo.tipo === 'rango' && !rangoDe(periodo);
+
   useEffect(() => {
-    if (verificando) return;
+    if (verificando || incompleto) return undefined;
+    let vigente = true;
+    contarReportes(rangoDe(periodo)).then(n => { if (vigente) setConteo({ de: periodo, n }); });
+    return () => { vigente = false; };
+  }, [verificando, periodo, incompleto]);
 
-    Promise.all([
-      supabase.from('registros').select('*').order('created_at', { ascending: true }),
-      supabase.from('inventario').select('*').order('created_at', { ascending: true }),
-      supabase.from('inventario_ac').select('*').order('created_at', { ascending: true }),
-      supabase.from('inventario_antenas').select('*').order('created_at', { ascending: true }),
-      supabase.from('ups').select('*').order('created_at', { ascending: true }),
-      supabase.from('impresoras').select('*').order('created_at', { ascending: true }),
-      supabase.from('incidencias_energia').select('*').order('fecha', { ascending: true }),
-      supabase.from('profiles').select('id, nombre'),
-    ]).then(([
-      { data: bajasData },
-      { data: computoData },
-      { data: acData },
-      { data: antenasData },
-      { data: upsData },
-      { data: impData },
-      { data: energData },
-      { data: perfiles },
-    ]) => {
-      setBajas(bajasData || []);
-      setCargandoB(false);
-      setInvComputo(computoData   || []);
-      setInvAC(acData             || []);
-      setInvAntenas(antenasData   || []);
-      setInvUPS(upsData           || []);
-      setInvImpresoras(impData    || []);
-      setCargandoI(false);
-      setIncEnerg(energData       || []);
-      setCargandoE(false);
+  const contando = conteo?.de !== periodo;
+  const n = contando ? {} : conteo.n;
+  const conDatos = REPORTES.filter(r => suma(n[r.archivo]) > 0);
 
-      const mapa = {};
-      for (const p of (perfiles || [])) mapa[p.id] = p.nombre;
-      setNombreMap(mapa);
-    });
-  }, [verificando]);
-
-  // ── Descarga Bajas ────────────────────────────────────────────────────────
-  async function descargarBajas() {
-    setDescargandoB(true);
+  async function descargar(clave, reportes, fileName) {
+    setOcupado(clave); setError('');
     try {
-      const rows = bajas.map(r => bajaAFila(r));
-      await descargarReporteExcel({
-        fileName:  'Reporte_Bajas',
-        sheetName: 'Bajas',
-        headers:   HEADERS_BAJAS,
-        rows,
-      });
+      const rango = rangoDe(periodo);
+      const hojas = await armarHojas(reportes, rango);
+      // En el Excel de todos los formatos no se incluyen las hojas vacías
+      await descargarReporteMultiHoja({ fileName, hojas: clave === 'todo' ? hojas.filter(h => h.rows.length) : hojas });
+    } catch (e) {
+      setError(`${e.message || 'No se pudo generar el Excel.'} Intenta de nuevo.`);
     } finally {
-      setDescargandoB(false);
+      setOcupado('');
     }
   }
 
-  // ── Descarga Incidencias Energía ─────────────────────────────────────────
-  async function descargarEnergia() {
-    setDescargandoE(true);
-    try {
-      const rows = incEnerg.map((r, i) => energiaAFila(r, i + 1));
-      await descargarReporteExcel({
-        fileName:  'Reporte_Incidencias_Energia',
-        sheetName: 'Energía Eléctrica',
-        headers:   HEADERS_ENERGIA,
-        rows,
-      });
-    } finally {
-      setDescargandoE(false);
-    }
-  }
-
-  // ── Descarga Inventario (multi-hoja) ─────────────────────────────────────
-  async function descargarInventario() {
-    setDescargandoI(true);
-    try {
-      await descargarReporteMultiHoja({
-        fileName: 'Reporte_Inventario',
-        hojas: [
-          { sheetName: 'Cómputo',           headers: HEADERS_INV,     rows: invComputo.map((r, i)    => equipoAFila(r, i + 1)) },
-          { sheetName: 'Aire Acondicionado', headers: HEADERS_AC,      rows: invAC.map((r, i)         => acAFila(r, i + 1)) },
-          { sheetName: 'Antenas',            headers: HEADERS_ANTENAS, rows: invAntenas.map((r, i)    => antenaAFila(r, i + 1)) },
-          { sheetName: 'UPS',               headers: HEADERS_UPS,     rows: invUPS.map((r, i)        => upsAFila(r, i + 1)) },
-          { sheetName: 'Impresoras',         headers: HEADERS_IMP,     rows: invImpresoras.map((r, i) => impresoraAFila(r, i + 1)) },
-        ],
-      });
-    } finally {
-      setDescargandoI(false);
-    }
-  }
-
-  // ── Pantalla de verificación ──────────────────────────────────────────────
-  if (verificando) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <svg className="w-8 h-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-        </svg>
-      </div>
-    );
-  }
+  if (verificando) return <p className="p-5 text-sm text-slate-500">Verificando acceso...</p>;
 
   return (
-    <div className="space-y-0">
-      <div className="p-4 sm:p-5 space-y-3">
-        <Encabezado titulo="Reportería" detalle="Exportar registros a Excel. Acceso exclusivo para supervisores." />
-        <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200">
+    <div className="p-4 sm:p-5 space-y-3">
+      <Encabezado titulo="Reportería" detalle="Exportar registros a Excel. Acceso exclusivo para supervisores." />
 
-          <TarjetaReporte
-            titulo="Bajas de Activos"
-            descripcion="Todos los registros de bajas con diagnóstico, motivo, documentación y estado."
-            icono="📋"
-            datos={bajas}
-            cargando={cargandoB}
-            onDescargar={descargarBajas}
-            descargando={descargandoB}
-          />
-
-          <TarjetaReporte
-            titulo="Incidencias de Energía Eléctrica"
-            descripcion="Historial de cortes eléctricos: localidad, duración, servidores afectados y tiempos de red."
-            icono="⚡"
-            datos={incEnerg}
-            cargando={cargandoE}
-            onDescargar={descargarEnergia}
-            descargando={descargandoE}
-          />
-
-          <TarjetaReporte
-            titulo="Inventario de Equipos"
-            descripcion="5 hojas: Cómputo, Aire Acondicionado, Antenas, UPS e Impresoras."
-            icono="🖥️"
-            datos={[...invComputo, ...invAC, ...invAntenas, ...invUPS, ...invImpresoras]}
-            cargando={cargandoI}
-            onDescargar={descargarInventario}
-            descargando={descargandoI}
-            breakdown={[
-              { label: 'Cómputo',    n: invComputo.length,    emoji: '💻' },
-              { label: 'A/C',        n: invAC.length,         emoji: '❄️' },
-              { label: 'Antenas',    n: invAntenas.length,    emoji: '📡' },
-              { label: 'UPS',        n: invUPS.length,        emoji: '🔋' },
-              { label: 'Impresoras', n: invImpresoras.length, emoji: '🖨️' },
-            ]}
-          />
-
-        </div>
-
-        {/* Nota informativa */}
-        <div className="flex items-start gap-2">
-          <svg className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-          </svg>
-          <p className="text-xs text-slate-500">
-            Los reportes incluyen <strong>todos los registros</strong> almacenados hasta el momento. El archivo se descarga directamente en tu equipo en formato <strong>.xlsx</strong> compatible con Excel y Google Sheets.
-          </p>
-        </div>
+      <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-end gap-x-4 gap-y-3">
+        <SelectorPeriodo periodo={periodo} onCambio={p => { setPeriodo(p); setError(''); }} />
+        <button type="button" disabled={contando || !!ocupado || conDatos.length === 0} className={`${BTN_PRI} w-full sm:w-auto sm:ml-auto`}
+          onClick={() => descargar('todo', conDatos, 'Reporte_General')}>
+          <IoDownloadOutline aria-hidden="true" />{ocupado === 'todo' ? 'Generando...' : 'Descargar todo en un Excel'}
+        </button>
       </div>
+      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+      <p className="text-xs text-slate-500">
+        {incompleto ? 'Elige las dos fechas del período.' : <>Período: <strong className="text-slate-700">{etiquetaPeriodo(periodo, rangoDe(periodo))}</strong>, según el día en que se registró cada formato.</>}
+      </p>
+
+      {GRUPOS.map(g => (
+        <section key={g} aria-label={g}>
+          <h2 className="text-xs font-semibold text-slate-500 mb-1.5 mt-4">{g}</h2>
+          <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-200">
+            {REPORTES.filter(r => r.grupo === g).map(r => (
+              <Fila key={r.archivo} reporte={r} cuentas={n[r.archivo]} contando={contando} espera={incompleto} ocupado={ocupado === r.archivo} bloqueado={!!ocupado}
+                onDescargar={() => descargar(r.archivo, [r], r.archivo)} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

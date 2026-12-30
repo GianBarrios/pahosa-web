@@ -1,26 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { ITEMS_LIMPIEZA as ITEMS } from '../../../lib/revisiones';
 import Ico from '../../components/Ico';
 
 /* ─── Items del checklist ─────────────────────────────────────── */
-const ITEMS = [
-  { key: 'limpieza_gabinete',       label: 'Limpieza Gabinete' },
-  { key: 'ups_funcionando',         label: 'UPS Funcionando Correctamente (aguanta 10min)' },
-  { key: 'conexiones_electricas',   label: 'Revision de Conexiones Electricas' },
-  { key: 'conexiones_red',          label: 'Revision de Conexiones de Red' },
-  { key: 'alineacion_antena',       label: 'Revision de Alineacion de Antena' },
-  { key: 'teclado_numerico',        label: 'Teclado Numerico Funcional' },
-  { key: 'mouse_funcional',         label: 'Mouse Funcional' },
-  { key: 'switch_estado',           label: 'Switch en buen estado' },
-  { key: 'monitor_funcionando',     label: 'Monitor Funcionando Correctamente' },
-  { key: 'revision_ups',            label: 'Revision UPS (conexiones correctamente)' },
-  { key: 'cables_vga',              label: 'Cables VGA Funcionando Correctamente' },
-  { key: 'cables_poder',            label: 'Cables de poder en buen estado' },
-  { key: 'depuracion_temp',         label: 'Depuracion de Archivos TEMP' },
-  { key: 'antivirus',               label: 'Antivirus Actualizado' },
-  { key: 'biometrico_operativo',    label: 'Operatividad del Biometrico' },
-];
 
 const ROW_TOP = [255.5,269.1,284.5,299.8,315.2,330.5,345.9,361.3,376.6,392.0,407.3,422.7,438.1,453.4,468.8];
 const ROW_BOT = [269.1,284.5,299.8,315.2,330.5,345.9,361.3,376.6,392.0,407.3,422.7,438.1,453.4,468.8,500.5];
