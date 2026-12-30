@@ -345,7 +345,7 @@ export default function DashboardLayout({ children }) {
     clearInterval(timerCuenta.current);
     clearInterval(timerSesion.current);
     setAdvertencia(false);
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' }); // solo este navegador: no cierra la app
     router.replace('/login?razon=inactividad');
   }, [router]);
 
@@ -446,7 +446,7 @@ export default function DashboardLayout({ children }) {
   async function cerrarSesion() {
     clearInterval(timerCuenta.current);
     clearInterval(timerSesion.current);
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' }); // solo este navegador: no cierra la app
     router.replace('/login');
   }
 
