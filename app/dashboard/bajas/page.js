@@ -871,7 +871,7 @@ export default function BajasPage() {
             </div>
 
             {/* Tabs */}
-            <div className="flex overflow-x-auto border-b border-slate-200 bg-slate-50 px-2">
+            <div className="flex overflow-x-auto border-b border-slate-200 bg-slate-50 px-2 shrink-0">
               {tabs.map((t) => (
                 <button key={t.key} onClick={() => setTab(t.key)}
                   className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors relative shrink-0 ${
